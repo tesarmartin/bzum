@@ -1,16 +1,21 @@
 // Spojí herní jádro s hlasem, zvuky a hodinami. Používá TV i demo.
 import { Game, type GameOptions, type HostLink } from '../game/engine.ts';
 import { HostVoice } from '../audio/speaker.ts';
+import { BotCrew } from '../net/bot.ts';
 import { sounds } from '../audio/sounds.ts';
 
 export interface Host { game: Game; voice: HostVoice; stop(): void }
 
-export function createHost(link: HostLink, opt: GameOptions): Host {
+export function createHost(outside: HostLink, opt: GameOptions): Host {
   const voice = new HostVoice();
+  const crew = new BotCrew(outside), link = crew.host;
   const game = new Game(link, voice, sounds, opt);
+  crew.attach(game);
+  game.onBot = (level, name, avatar) => crew.add(level, name, avatar);
+  if (opt.snapshot) crew.revive(opt.snapshot.players.filter((p) => p.connected).map((p) => p.pid));
   const waiting = new Map<number, () => void>();
   let no = 0;
-  const speakerPhone = () => game.online().find((p) => p.canSpeak);
+  const speakerPhone = () => game.online().find((p) => p.canSpeak && !p.remote);
   voice.hasPhone = () => !!speakerPhone();
   voice.viaPhone = (text) => {
     const p = speakerPhone();

@@ -1,0 +1,71 @@
+// Dění ve studiu na mobilu: pro hráče, který hraje na dálku a na televizi nevidí.
+import type { Stage as View } from '../game/types.ts';
+import { plural } from '../game/lines.ts';
+import { Avatar } from './Avatar.tsx';
+import { FxIcon, LETTERS } from './common.tsx';
+
+const num = (n: number) => n.toLocaleString('cs-CZ');
+const sign = (n: number, unit = '') => `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(Math.abs(n))}${unit}`;
+
+export function Stage({ v, me, full }: { v: View; me: number; /** Celé dění, ne jen pořadí pod ovládáním. */ full: boolean }) {
+  const s = v.scene;
+  const asked = 'q' in s ? s.q : '';
+  const line = v.say && !(asked && v.say.startsWith(asked)) ? v.say : '';
+  return (
+    <section className={`stage ${full ? '' : 'slim'}`} aria-label="Dění ve studiu">
+      {full && line && <p className="saying">{line}</p>}
+      {full && <Now v={v} />}
+      <Strip v={v} me={me} />
+    </section>
+  );
+}
+
+function Opts({ opts, correct, picked, picks }: { opts: string[]; correct: number | null; picked?: number | null; picks?: { name: string; i: number | null }[] }) {
+  return <ul className="sopts">{opts.map((o, i) => {
+    const who = picks?.filter((p) => p.i === i).map((p) => p.name).join(', ');
+    return <li key={i} className={`c${i} ${correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}><b>{LETTERS[i]}</b><span>{o}{who && <small>{who}</small>}</span></li>;
+  })}</ul>;
+}
+
+function Now({ v }: { v: View }) {
+  const s = v.scene;
+  const name = (seat: number) => v.players.find((p) => p.seat === seat)?.name ?? '';
+  switch (s.k) {
+    case 'intro': return <ul className="srules">{s.rules.map((r) => <li key={r}>{r}</li>)}</ul>;
+    case 'vote': return <ul className="stext">{s.cats.map((c, i) => <li key={c.id} className={s.win === i ? 'win' : ''}><b>{c.name}</b> {v.players.filter((p) => s.votes[p.seat] === i).map((p) => p.name).join(', ')}</li>)}</ul>;
+    case 'question': {
+      const r = s.reveal;
+      return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.note ? <><s>{s.q}</s> {s.note}</> : s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={r?.correct ?? null} picks={r ? v.players.map((p) => ({ name: p.name, i: r.out[p.seat]?.i ?? null })) : []} />}</>;
+    }
+    case 'bomb': return <><small className="scat">{s.no}. bomba</small>{s.q && s.phase !== 'boom' && s.phase !== 'ready' && <><h3>{s.q}</h3><Opts opts={s.opts} correct={s.correct} picked={s.picked} /></>}</>;
+    case 'buzzer': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} />}</>;
+    case 'guess': {
+      const r = s.reveal, show = (n: number) => `${s.unit ? num(n) : n} ${s.unit}`;
+      return <><h3>{s.q}</h3>{r && <><p className="sexact">{show(r.value)}</p><ol className="stext">{v.players.flatMap((p) => { const o = r.out[p.seat]; return o && o.value !== null ? [{ p, o, value: o.value }] : []; }).sort((a, b) => a.o.place - b.o.place).map(({ p, o, value }) => <li key={p.seat} className={o.place === 1 ? 'win' : ''}><b>{o.place}. {p.name}</b> {show(value)}</li>)}</ol></>}</>;
+    }
+    case 'order': return <><h3>{s.q}</h3><ol className="stext">{s.reveal ? s.reveal.items.map(([t, note], i) => <li key={t}><b>{i + 1}. {t}</b> {note}</li>) : s.items.map((t) => <li key={t}>{t}</li>)}</ol></>;
+    case 'sabotage': return s.list && s.list.length > 0 ? <ul className="stext">{s.list.map((a, i) => <li key={i} className="sfx"><b>{name(a.from)}</b><FxIcon fx={a.fx} size={30} /><b>{name(a.to)}</b></li>)}</ul> : null;
+    case 'podium': {
+      const all = Math.min(3, s.order.length);
+      return <><ol className="stext">{s.order.slice(0, all).map((seat, i) => ({ seat, i })).filter(({ i }) => all - 1 - i < s.shown).map(({ seat, i }) => <li key={seat} className={i ? '' : 'win'}><b>{i + 1}. {name(seat)}</b></li>)}</ol>
+        {s.awardsShown > 0 && <ul className="stext">{s.awards.slice(0, s.awardsShown).map((a) => <li key={a.title}><b>{a.title}:</b> {name(a.seat)}, {a.why}</li>)}</ul>}</>;
+    }
+    default: return null;
+  }
+}
+
+/** Pořadí hráčů, ve finále podle ujetých metrů. U posledního vyhodnocení i kolik kdo získal. */
+function Strip({ v, me }: { v: View; me: number }) {
+  const s = v.scene;
+  if (s.k === 'podium') return null;
+  const race = s.k === 'question' && s.mode === 'race';
+  const gain = (seat: number): number => (s.k === 'scores' ? s.rows.find((r) => r.seat === seat)?.delta : (s.k === 'question' || s.k === 'guess' || s.k === 'order') ? s.reveal?.out[seat]?.delta : 0) ?? 0;
+  const done = s.k === 'question' ? s.answered : s.k === 'guess' || s.k === 'order' ? s.done : s.k === 'bet' || s.k === 'sabotage' ? s.ready : s.k === 'bomb' ? [s.holder] : s.k === 'buzzer' && s.holder ? [s.holder] : s.k === 'vote' ? Object.keys(s.votes).map(Number) : [];
+  const rows = [...v.players].sort((a, b) => (race ? b.pos - a.pos : 0) || b.score - a.score);
+  return (
+    <ol className="strip">{rows.map((p) => {
+      const d = gain(p.seat);
+      return <li key={p.seat} className={`${p.seat === me ? 'mine' : ''} ${done.includes(p.seat) ? 'lit' : ''} ${p.connected ? '' : 'off'}`}><Avatar kind={p.avatar} size={26} /><span>{p.name}</span>{d !== 0 && <em className={d > 0 ? 'up' : 'down'}>{sign(d, race ? ' m' : '')}</em>}<b>{race ? `${p.pos} m` : num(p.score)}</b></li>;
+    })}<li className="sr">{plural(rows.length, 'hráč', 'hráči', 'hráčů')}</li></ol>
+  );
+}

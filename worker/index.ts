@@ -1,12 +1,18 @@
 // Server: statické soubory + místnosti (Durable Object) + hlas moderátora s mezipamětí.
 import { DurableObject } from 'cloudflare:workers';
+import { price, script, type BankFile } from './batch.ts';
 
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>;
   VOICE: DurableObjectNamespace<Voice>;
+  ASSETS: Fetcher;
+  /** Heslo správce: bez něj nejde spustit namluvení dopředu, aby cizí člověk neutrácel tvůj kredit. */
+  ADMIN_PASSWORD?: string;
   TTS_DAILY_CHARS?: string;
   ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string;
   AZURE_SPEECH_KEY?: string; AZURE_SPEECH_REGION?: string; AZURE_VOICE?: string;
+  /** Jen pro zkoušky na počítači: náhradní adresa místo Azure. */
+  AZURE_TEST_URL?: string;
 }
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'no-store' } });
@@ -62,6 +68,13 @@ export default {
       const origin = req.headers.get('origin');
       if (origin && new URL(origin).host !== url.host) return json({ error: 'Cizí web.' }, 403);
       return env.ROOMS.getByName(ws[1]!).fetch(req);
+    }
+
+    if (url.pathname === '/api/namluvit' && req.method === 'POST') {
+      const b = (await req.json().catch(() => null)) as { password?: unknown; action?: unknown; voice?: unknown } | null;
+      if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 8) return json({ error: 'V Cloudflare chybí tajná hodnota ADMIN_PASSWORD (aspoň 8 znaků).' }, 501);
+      const out = await env.VOICE.getByName('cs').batch(String(b?.password ?? ''), String(b?.action ?? 'status'), String(b?.voice ?? ''), url.origin);
+      return json(out, 'error' in out ? 403 : 200);
     }
 
     if (url.pathname === '/api/tts' && req.method === 'POST') {
@@ -168,14 +181,37 @@ export class Room extends DurableObject<Env> {
   }
 }
 
+/** Stav namluvení dopředu. */
+export interface Job {
+  voice: string; origin: string; on: boolean; at: number;
+  total: number; chars: number; done: number; doneChars: number;
+  /** Co se opravdu koupilo a jak dlouho to trvalo. */
+  bought: number; boughtChars: number; ms: number;
+  stopAt: number; day: string; today: number; bad: number; note: string; price: number;
+}
+/** Bezplatný Cloudflare povolí 50 dotazů ven na jedno spuštění. */
+const PER_ALARM = 40, SAMPLE = 100, CLIPS_PER_DAY = 25_000;
+
+/** Porovnání hesla, které neprozradí, kolik znaků sedí. */
+async function same(a: string, b: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all([a, b].map((s) => crypto.subtle.digest('SHA-256', enc.encode(s))));
+  const p = new Uint8Array(x!), q = new Uint8Array(y!);
+  let d = 0; for (let i = 0; i < p.length; i++) d |= p[i]! ^ q[i]!;
+  return d === 0 && b.length > 0;
+}
+
 // ---------- Hlas: každá věta se u poskytovatele koupí jen jednou ----------
 export class Voice extends DurableObject<Env> {
   private pending = new Map<string, Promise<ArrayBuffer | null>>();
+  private texts: string[] | null = null;
+  private misses: number[] = [];
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS clips (id TEXT PRIMARY KEY, mp3 BLOB NOT NULL)');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, chars INTEGER NOT NULL)');
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS job (id INTEGER PRIMARY KEY, state TEXT NOT NULL)');
   }
 
   async get(text: string, want: string): Promise<{ data: ArrayBuffer; voice: string } | null> {
@@ -193,7 +229,7 @@ export class Voice extends DurableObject<Env> {
   }
 
   private clip(voice: string, text: string): Promise<ArrayBuffer | null> {
-    const id = `3|${voice}|${this.env.ELEVENLABS_MODEL}|${text}`;
+    const id = this.id(voice, text);
     const hit = this.ctx.storage.sql.exec<{ mp3: ArrayBuffer }>('SELECT mp3 FROM clips WHERE id = ?', id).toArray()[0];
     if (hit) return Promise.resolve(hit.mp3);
     let job = this.pending.get(id);
@@ -219,6 +255,94 @@ export class Voice extends DurableObject<Env> {
     return mp3;
   }
 
+  // ---------- namluvení dopředu ----------
+  private load(): Job | null {
+    const r = this.ctx.storage.sql.exec<{ state: string }>('SELECT state FROM job WHERE id = 1').toArray()[0];
+    return r ? (JSON.parse(r.state) as Job) : null;
+  }
+  private save(j: Job) { this.ctx.storage.sql.exec('INSERT OR REPLACE INTO job VALUES (1, ?)', JSON.stringify(j)); }
+  private has(id: string) { return this.ctx.storage.sql.exec('SELECT 1 FROM clips WHERE id = ?', id).toArray().length > 0; }
+  private id(voice: string, text: string) { return `3|${voice}|${this.env.ELEVENLABS_MODEL}|${text}`; }
+  private async list(origin: string): Promise<string[]> {
+    if (!this.texts) {
+      const res = await this.env.ASSETS.fetch(`${origin}/otazky.json`);
+      if (!res.ok) throw new Error('Nepodařilo se načíst otázky.');
+      this.texts = script((await res.json()) as BankFile);
+    }
+    return this.texts;
+  }
+
+  async batch(password: string, action: string, voice: string, origin: string): Promise<Job | { error: string } | { none: true }> {
+    this.misses = this.misses.filter((t) => Date.now() - t < 600_000);
+    if (this.misses.length >= 10) return { error: 'Příliš mnoho pokusů. Zkus to za deset minut.' };
+    if (!(await same(password, this.env.ADMIN_PASSWORD ?? ''))) { this.misses.push(Date.now()); return { error: 'Heslo nesedí.' }; }
+    let j = this.load();
+    if (action === 'start') {
+      if (!AZURE_VOICES.some((v) => v.id === voice)) return { error: 'Dopředu se dá namluvit jen hlas z Azure.' };
+      if (!this.env.AZURE_SPEECH_KEY) return { error: 'V Cloudflare chybí klíč AZURE_SPEECH_KEY.' };
+      this.texts = null;
+      const texts = await this.list(origin), sum = texts.reduce((n, t) => n + t.length, 0), left = texts.filter((t) => !this.has(this.id(voice, t)));
+      const leftChars = left.reduce((n, t) => n + t.length, 0);
+      const resume = j && j.voice === voice && j.chars === sum ? j : null;
+      // Napoprvé jen vzorek: teprve po něm je vidět skutečná rychlost a že zvuk sedí.
+      j = { voice, origin, on: true, at: 0, total: texts.length, chars: sum, done: texts.length - left.length, doneChars: sum - leftChars, bought: resume?.bought ?? 0, boughtChars: resume?.boughtChars ?? 0, ms: resume?.ms ?? 0, stopAt: resume && resume.bought >= SAMPLE ? 0 : SAMPLE, day: resume?.day ?? '', today: resume?.today ?? 0, bad: 0, note: '', price: price(voice) };
+      this.save(j);
+      await this.ctx.storage.setAlarm(Date.now() + 50);
+    } else if (action === 'stop' && j) {
+      j.on = false; j.note = 'Pozastaveno.'; this.save(j);
+    }
+    if (!j) return { none: true };
+    // Pojistka: kdyby se budík po výpadku ztratil, otevření panelu práci zase rozjede.
+    if (j.on && !(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 50);
+    return j;
+  }
+
+  async alarm() {
+    const j = this.load();
+    if (!j?.on) return;
+    const stop = (note: string) => { const now = this.load(); if (now) { now.on = false; now.note = note; this.save(now); } };
+    const day = new Date().toISOString().slice(0, 10);
+    if (j.day !== day) { j.day = day; j.today = 0; }
+    // Bezplatný Cloudflare dovolí 100 000 zápisů denně a po vyčerpání by nešly ani místnosti. Proto velká rezerva.
+    if (j.today >= CLIPS_PER_DAY) { j.note = 'Dnešní díl je hotový, pokračuje se samo po půlnoci.'; this.save(j); await this.ctx.storage.setAlarm(Date.parse(`${day}T00:00:00Z`) + 86_400_000 + 120_000); return; }
+    if (this.ctx.storage.sql.databaseSize > 900_000_000) return stop('Úložiště na Cloudflare je skoro plné, dál se nenahrává.');
+    let texts: string[];
+    try { texts = await this.list(j.origin); } catch { return stop('Nepodařilo se načíst otázky.'); }
+
+    const todo: string[] = [], quota = Math.min(PER_ALARM, j.stopAt ? j.stopAt - j.bought : PER_ALARM);
+    let at = j.at;
+    while (at < texts.length && todo.length < quota) { const t = texts[at++]!; if (!this.has(this.id(j.voice, t))) todo.push(t); }
+    const t0 = Date.now(), name = j.voice.slice(3);
+    let made = 0, chars = 0, bad = 0, status = 0;
+    const work = [...todo];
+    const one = async () => {
+      for (let t = work.shift(); t !== undefined && status === 0; t = work.shift()) {
+        const res = await this.azure(name, t).catch(() => null);
+        if (res && (res.status === 401 || res.status === 403 || res.status === 429)) { await res.body?.cancel(); status = res.status; return; }
+        const mp3 = res?.ok ? await res.arrayBuffer().catch(() => null) : (await res?.body?.cancel(), null);
+        if (!mp3 || mp3.byteLength < 1000 || mp3.byteLength > 1_900_000) { bad++; continue; }
+        this.ctx.storage.sql.exec('INSERT OR REPLACE INTO clips VALUES (?, ?)', this.id(j.voice, t), mp3);
+        made++; chars += t.length;
+      }
+    };
+    await Promise.all(Array.from({ length: 5 }, one));
+
+    // Mezitím mohl někdo práci zastavit, proto se vypínač čte znovu.
+    j.on = this.load()?.on ?? false;
+    j.bought += made; j.boughtChars += chars; j.today += made; j.done += made; j.doneChars += chars; j.ms += Date.now() - t0;
+    j.bad = made ? 0 : j.bad + 1;
+    // Po odmítnutí se dávka zkusí znovu od začátku; hotové věty se přeskočí zadarmo.
+    if (!status) j.at = at;
+    if (j.on) j.note = '';
+    const end = !status && at >= texts.length;
+    if (status === 401 || status === 403) { j.on = false; j.note = 'Azure odmítl klíč. Buď nesedí klíč či oblast, nebo skončil kredit.'; }
+    else if (end) { j.on = false; j.note = j.done >= j.total ? 'Všechno je namluvené.' : `Hotovo, jen ${j.total - j.done} vět se nepovedlo. Spusť to znovu a doplní se.`; }
+    else if (todo.length && j.bad >= 5) { j.on = false; j.note = status === 429 ? 'Azure hlásí příliš mnoho požadavků. Zkus to později.' : 'Azure opakovaně nevrátil nahrávku. Zkus to později.'; }
+    else if (j.stopAt && j.bought >= j.stopAt) { j.on = false; j.stopAt = 0; j.note = 'Vzorek je hotový. Když zní dobře, pokračuj.'; }
+    this.save(j);
+    if (j.on) await this.ctx.storage.setAlarm(Date.now() + (status === 429 ? 30_000 : 300));
+  }
+
   private eleven(voice: string, text: string) {
     const e = this.env, model = e.ELEVENLABS_MODEL ?? 'eleven_v3', v3 = model.includes('v3');
     // Model v3 poslouchá režijní poznámky v hranatých závorkách; do titulků se nedostanou.
@@ -234,7 +358,7 @@ export class Voice extends DurableObject<Env> {
     const esc = text.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
     // Nové hlasy MAI si tempo a důraz řídí samy, starším pomůže živější tempo.
     const body = voice.includes('MAI-') ? esc : `<prosody rate="+7%" pitch="${text.endsWith('!') ? '+4%' : '+0%'}">${esc}</prosody>`;
-    return fetch(`https://${e.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    return fetch(`${e.AZURE_TEST_URL ?? `https://${e.AZURE_SPEECH_REGION}.tts.speech.microsoft.com`}/cognitiveservices/v1`, {
       method: 'POST',
       headers: { 'Ocp-Apim-Subscription-Key': e.AZURE_SPEECH_KEY!, 'content-type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'user-agent': 'bzum' },
       body: `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="cs-CZ"><voice name="${voice}">${body}</voice></speak>`,

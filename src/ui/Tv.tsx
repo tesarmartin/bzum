@@ -3,6 +3,10 @@ import { useEffect, useSyncExternalStore, useState, type ReactNode } from 'react
 import type { Host } from './host.ts';
 import { FX, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
 import { Avatar } from './Avatar.tsx';
+import { Bots } from './Bots.tsx';
+import { botLevel } from '../game/bots.ts';
+import { MAX_PLAYERS } from '../game/types.ts';
+import { Prerecord } from './Prerecord.tsx';
 import { Contestant, Legs, type Pose } from './Contestant.tsx';
 import { lightFor, Studio } from './Studio.tsx';
 import { Moderator } from './Moderator.tsx';
@@ -88,7 +92,9 @@ function Bug({ host, scene }: { host: Host; scene: Scene }) {
 // ---------- lobby ----------
 function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
   const url = code ? `${location.origin}/${code}` : '';
-  const n = s.players.filter((p) => p.connected).length;
+  const n = s.players.filter((p) => p.connected).length, ready = host.game.canStart();
+  const [bots, setBots] = useState(false);
+  const crew = s.players.flatMap((p) => { const l = botLevel(p.pid); return l ? [{ seat: p.seat, name: p.name, avatar: p.avatar, level: l.name }] : []; });
   return (
     <div className="lobby">
       <h1 className="logo">Bzum!</h1>
@@ -105,14 +111,16 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
         </div>
       ) : <div className="join plain"><p className="site">Demo na jedné obrazovce</p><p>Dole jsou dva mobily. Vyber kostým, klepni na „Do studia“ a spusť hru. Dva soupeře hraje počítač.</p></div>}
       <div className="launch">
-      <button className="go" disabled={n < 2} onClick={() => host.game.start()}>{n < 2 ? 'Čekáme aspoň na 2 hráče' : 'Spustit hru'}</button>
+      <button className="go" disabled={!ready} onClick={() => host.game.start()}>{ready ? 'Spustit hru' : n - crew.length < 1 ? 'Připoj se mobilem' : 'Čekáme na soupeře'}</button>
+      <button className="addbot" aria-expanded={bots} onClick={() => setBots(!bots)}>{crew.length ? `Počítačoví soupeři: ${crew.length}` : 'Přidat počítačového soupeře'}</button>
+      {bots && <div className="sheet botsheet"><h3>Počítačoví soupeři</h3><Bots list={crew} full={s.players.length >= MAX_PLAYERS} onAdd={(l) => host.game.addBot(l)} onRemove={(x) => host.game.kick(x)} /><button aria-pressed onClick={() => setBots(false)}>Hotovo</button></div>}
       <p className="length">{plural(ROUNDS.filter((r) => host.game.counts[r.id] > 0).length, 'kolo', 'kola', 'kol')}, asi {plural(minutes(host.game.counts), 'minuta', 'minuty', 'minut')}</p>
       </div>
       </div>
       <div className="crowd">
         {s.players.map((p) => (
           <button key={p.seat} className={`guest ${p.connected ? '' : 'off'}`} title={`Odebrat hráče ${p.name}`} onClick={() => host.game.kick(p.seat)}>
-            <Avatar kind={p.avatar} face="radost" /><span>{p.name}</span>
+            <Avatar kind={p.avatar} face="radost" /><span>{p.name}</span>{botLevel(p.pid) && <small>{botLevel(p.pid)!.name}</small>}
           </button>
         ))}
         {Array.from({ length: Math.max(0, 4 - s.players.length) }, (_, i) => <div key={`e${i}`} className="guest empty"><i /><span>volno</span></div>)}
@@ -355,7 +363,7 @@ function Desks({ s }: { s: GameState }) {
           {!race && <Legs kind={p.avatar} />}
           <div className="lectern">
             <div className="top"><i className="dome" /></div>
-            <div className="plate"><span>{p.name}</span><b>{p.connected ? (race ? `${p.pos} m` : num(p.score)) : 'odpojen'}</b></div>
+            <div className="plate"><span className={botLevel(p.pid) ? 'isbot' : ''}>{p.name}</span><b>{p.connected ? (race ? `${p.pos} m` : num(p.score)) : 'odpojen'}</b></div>
             <div className="post"><i /></div><div className="foot" />
           </div>
         </div>
@@ -417,7 +425,7 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
   const [, redraw] = useState(0);
   const { voice, game } = host;
   const src = voice.source();
-  const now = src === 'cloud' ? `Mluví studiový hlas: ${voice.voices.find((v) => v.id === voice.voice)?.name ?? 'AI'}.` : src === 'phone' ? `Mluví mobil: ${game.online().find((p) => p.canSpeak)?.name}.` : src === 'browser' ? (czechVoice() ? `Mluví hlas ${czechVoice()!.name}.` : 'Prohlížeč nemá český hlas, čtení může znít cize.') : voice.mode === 'off' ? 'Hlas je vypnutý, běží titulky.' : 'Tady žádný český hlas není. Běží titulky, dokud se nepřipojí mobil, který česky umí.';
+  const now = src === 'cloud' ? `Mluví studiový hlas: ${voice.voices.find((v) => v.id === voice.voice)?.name ?? 'AI'}.` : src === 'phone' ? `Mluví mobil: ${game.online().find((p) => p.canSpeak && !p.remote)?.name}.` : src === 'browser' ? (czechVoice() ? `Mluví hlas ${czechVoice()!.name}.` : 'Prohlížeč nemá český hlas, čtení může znít cize.') : voice.mode === 'off' ? 'Hlas je vypnutý, běží titulky.' : 'Tady žádný český hlas není. Běží titulky, dokud se nepřipojí mobil, který česky umí.';
   return (
     <div className="controls">
       {game.running && s.scene.k !== 'podium' && <button onClick={() => game.pause(!s.paused)}>{s.paused ? 'Pokračovat' : 'Pauza'}</button>}
@@ -433,6 +441,7 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
           <h3>Hlas moderátora</h3><p>{now}</p>
           {MODES.map(([m, label]) => <button key={m} aria-pressed={voice.mode === m} disabled={(m === 'cloud' && !voice.hasCloud) || (m === 'phone' && !voice.hasPhone())} onClick={() => { voice.mode = m; voice.cancel(); void voice.speak('Zkouška mikrofonu. Raz, dva, tři.'); redraw((x) => x + 1); }}>{label}</button>)}
           {voice.voices.length > 1 && src === 'cloud' && <><h3>Kdo moderuje</h3><div className="voices">{voice.voices.map((v) => <button key={v.id} aria-pressed={voice.voice === v.id} onClick={() => { voice.setVoice(v.id); store.set('voice', v.id); void voice.speak('Dobrý večer, dámy a pánové! Vítejte u kvízu. Kdo má dneska rychlejší prsty než ostatní?'); redraw((x) => x + 1); }}>{v.name}</button>)}</div></>}
+          {src === 'cloud' && !demo && !game.running && <Prerecord key={voice.voice} voice={voice.voice} name={voice.voices.find((v) => v.id === voice.voice)?.name.split(',')[0] ?? ''} />}
           <h3>Zvuky a hudba</h3>
           <button aria-pressed={sfx} onClick={() => { setSfxVolume(!sfx); setSfx(!sfx); }}>{sfx ? 'zapnuté' : 'vypnuté'}</button>
           <h3>Pohyb světel ve studiu</h3>

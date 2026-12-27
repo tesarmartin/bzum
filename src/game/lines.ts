@@ -54,7 +54,8 @@ export const L = {
     const v = vocative(n);
     return pick(v ? [`Vítej, ${v}!`, `Ahoj, ${v}! Pojď dál.`, `${v}, tvoje místo je připravené.`] : [`Do studia přichází ${n}!`, `${n} je tady!`]);
   },
-  category: (c: string) => pick([`Téma zní: ${c}!`, `Vyhrává ${c}!`]),
+  categoryAll: (c: string) => [`Téma zní: ${c}!`, `Vyhrává ${c}!`],
+  category: (c: string) => pick(L.categoryAll(c)),
   joker: (n: string, c: string) => `${n} vytahuje zlatého žolíka! Bere si slovo a volí ${c}!`,
   fastest: (n: string) => pick([`Nejrychlejší prst má ${n}!`, `${n} to má v malíku!`, `${n} nedává ostatním šanci!`]),
   buzzes: (n: string) => pick([`${n} má slovo!`, `Bzučí ${n}!`]),

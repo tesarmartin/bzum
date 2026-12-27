@@ -41,7 +41,7 @@ function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () => void }
   return (
     <div className="home lt-main"><Studio crowd={false} /><div className="home-in">
       <h1 className="logo">Bzum!</h1>
-      <p>Kvízová show pro 2 až 12 lidí. Otázky běží na televizi, bzučák má každý ve svém mobilu.</p>
+      <p>Kvízová show pro 1 až 12 lidí, chybějící soupeře zahraje počítač. Otázky běží na televizi, bzučák má každý ve svém mobilu.</p>
       <div className="home-cols">
         <form onSubmit={(e) => { e.preventDefault(); if (/^\d{4}$/.test(code)) { unlockAudio(); location.href = `/${code}`; } }}>
           <h2>Mám mobil</h2>

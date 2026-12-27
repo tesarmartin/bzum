@@ -18,6 +18,8 @@ export interface Player {
   joker: boolean;
   connected: boolean;
   canSpeak: boolean;
+  /** Hraje na dálku: mobil mu ukazuje i to, co je na televizi. */
+  remote?: boolean;
   fxLeft: Fx[];
   stats: { answered: number; correct: number; ms: number; hasty: number; hit: number; sent: number; booms: number };
 }
@@ -85,12 +87,19 @@ export type PhoneScreen =
 
 export interface Target { seat: number; name: string; avatar: number }
 
+/** Dění ve studiu pro hráče na dálku. Nic, co by na televizi ještě nebylo vidět. */
+export interface Stage { scene: Scene; say: string; players: { seat: number; name: string; avatar: number; score: number; pos: number; connected: boolean }[] }
+
 export interface PhoneView {
+  /** Jen pro hráče, který si zapnul hru na dálku. */
+  stage: Stage | null;
   screen: PhoneScreen;
   me: { seat: number; name: string; avatar: number; buzz: number; score: number; pos: number; joker: boolean } | null;
   taken: number[];
   /** Počty otázek v kolech; dostává je jen hráč, který hru řídí, a jen v lobby. */
   counts: Counts | null;
+  /** Počítačoví soupeři; jen pro hráče, který hru řídí, a jen v lobby. */
+  bots: { seat: number; name: string; avatar: number; level: string }[] | null;
   /** První připojený hráč ovládá hru ze svého mobilu. */
   chief: boolean;
   canStart: boolean;
@@ -108,7 +117,7 @@ export type ToPhone =
 
 /** Mobil → TV */
 export type FromPhone =
-  | { t: 'hello'; name?: string; avatar?: number; buzz?: number; canSpeak?: boolean }
+  | { t: 'hello'; name?: string; avatar?: number; buzz?: number; canSpeak?: boolean; remote?: boolean }
   | { t: 'buzz' }
   | { t: 'vote'; cat: number }
   | { t: 'joker'; cat: number }
@@ -121,7 +130,9 @@ export type FromPhone =
   | { t: 'guess'; id: number; value: number }
   | { t: 'counts'; counts: Counts }
   | { t: 'chief'; cmd: 'start' | 'skip' | 'pause' | 'again' }
-  | { t: 'said'; id: number };
+  | { t: 'said'; id: number }
+  /** Řídící hráč přidá soupeře dané úrovně, nebo ho podle místa odebere. */
+  | { t: 'bot'; add?: string; remove?: number };
 
 export const FX: Record<Fx, { name: string; hint: string }> = {
   led: { name: 'Led', hint: 'Rozbij ho pěti klepnutími' },

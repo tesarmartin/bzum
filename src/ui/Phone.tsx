@@ -1,11 +1,13 @@
 // Mobilní ovladač. Ukazuje, co mu televize poslala, a vrací jen klepnutí hráče.
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { LinkStatus, PlayerLink } from '../net/link.ts';
-import { AVATARS, BUZZERS, FX, type Fx, type PhoneScreen, type PhoneView } from '../game/types.ts';
+import { AVATARS, BUZZERS, FX, MAX_PLAYERS, type Fx, type PhoneScreen, type PhoneView } from '../game/types.ts';
 import { points } from '../game/lines.ts';
 import { playBuzz } from '../audio/sounds.ts';
 import { unlockAudio } from '../audio/ctx.ts';
 import { browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
+import { Stage } from './Stage.tsx';
+import { Bots } from './Bots.tsx';
 import { Avatar } from './Avatar.tsx';
 import { Effects } from './effects.tsx';
 import { RoundSettings } from './RoundSettings.tsx';
@@ -20,6 +22,8 @@ export function Phone({ link, initial, onView, demo }: { link: PlayerLink; initi
   const [offset, setOffset] = useState(0);
   const [edit, setEdit] = useState(false);
   const [rounds, setRounds] = useState(false);
+  const [bots, setBots] = useState(false);
+  const [remote, setRemote] = useState(() => (demo ? false : store.get<boolean>('remote') ?? false));
   const [shake, setShake] = useState(0);
   const seen = useRef(onView);
   seen.current = onView;
@@ -36,7 +40,7 @@ export function Phone({ link, initial, onView, demo }: { link: PlayerLink; initi
     if (demo) link.send({ t: 'hello' });
   }, [link]);
   // Po návratu z výpadku připomeň televizi, jestli umíme mluvit česky.
-  useEffect(() => { if (status === 'online' && view?.me && !demo) link.send({ t: 'hello', canSpeak: !!czechVoice() }); }, [status, !!view?.me]);
+  useEffect(() => { if (status === 'online' && view?.me && !demo) link.send({ t: 'hello', canSpeak: !!czechVoice(), remote }); }, [status, !!view?.me]);
 
   const left = useLeft(view?.timer ?? null, view?.paused, offset);
   if (status === 'noroom') return <div className="phone"><Note title="Místnost neexistuje" text="Zkontroluj číslo na televizi." /><a className="btn" href="/">Zadat jiné číslo</a></div>;
@@ -44,14 +48,18 @@ export function Phone({ link, initial, onView, demo }: { link: PlayerLink; initi
   if (!view) return <div className="phone"><Note title={status === 'nohost' ? 'Televize je odpojená' : 'Připojuji…'} text={status === 'nohost' ? 'Čekám, až se vrátí.' : ''} /></div>;
 
   const { screen: s, me } = view;
+  const far = (on: boolean) => { setRemote(on); if (!demo) store.set('remote', on); link.send({ t: 'hello', remote: on }); };
   const joining = s.k === 'join' || (edit && s.k === 'lobby');
+  // Když hráč zrovna nic nemačká, patří displej dění ve studiu.
+  const passive = ['wait', 'result', 'end'].includes(s.k) || (s.k === 'buzzer' && s.locked) || ((s.k === 'guess' || s.k === 'order') && s.done);
   return (
-    <div className={`phone k-${s.k} ${'ok' in s ? (s.ok ? 'good' : 'bad') : ''}`}>
+    <div className={`phone k-${s.k} ${view.stage ? `far ${passive ? 'watching' : ''}` : ''} ${'ok' in s ? (s.ok ? 'good' : 'bad') : ''}`}>
       <div key={shake} className={`phone-in ${shake ? 'shake' : ''}`}>
         {me && !joining && (
           <header>
             <Avatar kind={me.avatar} size={38} /><b>{me.name}</b>
             <span>{points(me.score)}</span>
+            {view.running && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez televize' : 'S televizí'}</button>}
           </header>
         )}
         {status !== 'online' && <p className="lost">{status === 'nohost' ? 'Televize se připojuje…' : 'Obnovuji spojení…'}</p>}
@@ -61,15 +69,18 @@ export function Phone({ link, initial, onView, demo }: { link: PlayerLink; initi
             if (!demo) store.set('me', m);
             first.current = m;
             unlockAudio(); if (!demo) unlockSpeech();
-            link.send({ t: 'hello', ...m, canSpeak: !demo && !!czechVoice() });
+            link.send({ t: 'hello', ...m, canSpeak: !demo && !!czechVoice(), remote });
             // Android načítá seznam hlasů až po chvíli.
             if (!demo) setTimeout(() => { if (czechVoice()) link.send({ t: 'hello', canSpeak: true }); }, 2500);
             setEdit(false);
           }} />
+        ) : bots && view.bots ? (
+          <div className="roundsheet"><h2>Počítačoví soupeři</h2><Bots list={view.bots} full={view.taken.length + 1 >= MAX_PLAYERS} onAdd={(add) => link.send({ t: 'bot', add })} onRemove={(remove) => link.send({ t: 'bot', remove })} /><button className="btn red" onClick={() => setBots(false)}>Hotovo</button></div>
         ) : rounds && view.counts ? (
           <div className="roundsheet"><h2>Počty otázek</h2><RoundSettings counts={view.counts} onChange={(counts) => link.send({ t: 'counts', counts })} /><button className="btn red" onClick={() => setRounds(false)}>Hotovo</button></div>
-        ) : <Screen key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} />}
-        {view.chief && me && !joining && !(rounds && view.counts) && <Chief view={view} link={link} />}
+        ) : <Screen key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} remote={remote} onRemote={far} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} onBots={() => setBots(true)} />}
+        {view.stage && me && !view.paused && !joining && <Stage v={view.stage} me={me.seat} full={passive} />}
+        {view.chief && me && !joining && !((rounds || bots) && view.counts) && <Chief view={view} link={link} />}
       </div>
     </div>
   );
@@ -104,18 +115,20 @@ function Dome({ onPress, label }: { onPress: () => void; label: string }) {
   return <button className="bigdome" onPointerDown={() => { navigator.vibrate?.(40); onPress(); }} aria-label={label}><i /></button>;
 }
 
-function Screen({ s, link, view, onEdit, onRounds }: { s: PhoneScreen; link: PlayerLink; view: PhoneView; onEdit: () => void; onRounds: () => void }) {
+function Screen({ s, link, view, remote, onRemote, onEdit, onRounds, onBots }: { s: PhoneScreen; link: PlayerLink; view: PhoneView; remote: boolean; onRemote: (on: boolean) => void; onEdit: () => void; onRounds: () => void; onBots: () => void }) {
   switch (s.k) {
     case 'join': return null;
     case 'lobby': return (
       <div className="plobby">
         <Dome label="Zabzučet" onPress={() => link.send({ t: 'buzz' })} />
         <p>Zkus si bzučák. Ozve se na televizi.</p>
+        <button className="switch" role="switch" aria-checked={remote} onClick={() => onRemote(!remote)}><span><b>Hraju na dálku</b><small>Otázky, odpovědi i pořadí uvidíš na mobilu.</small></span><i /></button>
         <button className="btn ghost" onClick={onEdit}>Změnit kostým nebo jméno</button>
         {view.counts && <button className="btn ghost" onClick={onRounds}>Nastavit kola</button>}
+        {view.bots && <button className="btn ghost" onClick={onBots}>{view.bots.length ? `Soupeři: ${view.bots.length}` : 'Přidat počítačového soupeře'}</button>}
       </div>
     );
-    case 'wait': return <Note title={s.title} text={s.text} />;
+    case 'wait': return <Note title={s.title} text={view.stage ? (s.text === 'Sleduj televizi.' || ('q' in view.stage.scene && s.text === view.stage.scene.q) || view.stage.scene.k === 'intro' ? '' : s.text.replace('Správná odpověď je na televizi.', 'Správnou odpověď vidíš níž.')) : s.text} />;
     case 'vote': return <Vote s={s} link={link} />;
     case 'answer': return <Answer s={s} link={link} />;
     case 'target': return <div className="targets"><h2>{s.title}</h2><Targets list={s.targets} onPick={(seat) => link.send({ t: 'target', seat })} /></div>;
@@ -243,7 +256,7 @@ function OrderPick({ s, link }: { s: P<'order'>; link: PlayerLink }) {
 function Chief({ view, link }: { view: PhoneView; link: PlayerLink }) {
   const k = view.screen.k;
   const cmd = (c: 'start' | 'skip' | 'pause' | 'again') => () => link.send({ t: 'chief', cmd: c });
-  if (k === 'lobby') return <footer><button className="btn red" disabled={!view.canStart} onClick={cmd('start')}>{view.canStart ? 'Spustit hru' : 'Čekáme na dalšího hráče'}</button></footer>;
+  if (k === 'lobby') return <footer><button className="btn red" disabled={!view.canStart} onClick={cmd('start')}>{view.canStart ? 'Spustit hru' : 'Přidej soupeře nebo počkej na hráče'}</button></footer>;
   if (k === 'end') return <footer><button className="btn red" onClick={cmd('again')}>Hrát znovu</button></footer>;
   if (view.paused) return <footer><button className="btn red" onClick={cmd('pause')}>Pokračovat</button></footer>;
   if (k === 'wait' || k === 'result') return <footer className="two"><button className="btn ghost" onClick={cmd('skip')}>Přeskočit řeč</button><button className="btn ghost" onClick={cmd('pause')}>Pauza</button></footer>;

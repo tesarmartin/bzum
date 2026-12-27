@@ -1,6 +1,6 @@
 # Bzum! Kvízová show
 
-Párty kvíz pro 2 až 12 lidí. Televize nebo notebook ukazuje studio s moderátorem, každý hráč má bzučák ve svém mobilu. Nic se neinstaluje, stačí prohlížeč.
+Párty kvíz pro 1 až 12 lidí, chybějící soupeře zahraje počítač. Televize nebo notebook ukazuje studio s moderátorem, každý hráč má bzučák ve svém mobilu. Nic se neinstaluje, stačí prohlížeč.
 
 ## Nasazení na internet (zdarma, asi 10 minut)
 
@@ -18,6 +18,14 @@ Po každé úpravě stačí znovu `npm run deploy`. Vlastní doménu přidáš v
 1. Na televizi klikni na **Založit novou hru**.
 2. Hráči naskenují QR kód, nebo otevřou adresu a zadají čtyřmístné číslo.
 3. Kdo se připojí první, má na mobilu i tlačítka **Spustit hru**, **Pauza** a **Přeskočit řeč**.
+
+### Počítačoví soupeři
+
+V lobby je na televizi i na mobilu prvního hráče tlačítko **Přidat počítačového soupeře**. Úrovně jde míchat: **Začátečník**, **Pohodář**, **Zkušený** a **Génius**. Stačí jeden člověk a jeden soupeř. O tématu hlasují jen lidé a soupeři nepoužívají žolíka. Když je plno a přijde další člověk, soupeř mu v lobby uvolní místo. Obtížnost se ladí v `src/game/bots.ts`.
+
+### Hra na dálku
+
+Kdo není u televize, zapne si na mobilu **Hraju na dálku** (během hry tlačítkem nahoře). Uvidí otázky, správné odpovědi, hlášky moderátora i pořadí. Zvuk se na mobil nepřenáší. Připojí se adresou hry a číslem místnosti. Stránka televize musí být po celou hru někde otevřená a viditelná, třeba na notebooku: běží v ní celá hra.
 
 Když se televize omylem zavře, otevři adresu znovu a zvol **Pokračovat ve hře**. Rozehrané kolo začne od začátku, body z předchozích kol zůstanou. Mobily se po výpadku připojí samy.
 
@@ -39,7 +47,7 @@ Nejdřív hru nasaď (`npm run deploy`), klíč se ukládá k nasazenému server
 
 1. Přihlas se na https://portal.azure.com. Nový účet chce ověření platební kartou.
 2. Nahoře do hledání napiš **Speech service**, otevři ji a dej **Create**.
-3. Vyplň: *Resource group* nová (třeba `bzum`), *Region* **West Europe**, *Name* cokoli, *Pricing tier* podle tabulky níž. Pak **Review + create** a **Create**.
+3. Vyplň: *Resource group* nová (třeba `bzum`), *Region* **Sweden Central** (West Europe nové zákazníky nemusí přijmout), *Name* cokoli, *Pricing tier* podle tabulky níž. Pak **Review + create** a **Create**.
 4. Klepni na **Go to resource** a vlevo na **Keys and Endpoint**. Zkopíruj **KEY 1**.
 5. Ve složce projektu spusť `npx wrangler secret put AZURE_SPEECH_KEY`, vlož klíč a potvrď Enterem. Při vkládání se nic nezobrazuje.
 6. Na televizi obnov stránku, otevři **Zvuk a hlas** a v části **Kdo moderuje** si hlasy poslechni a vyber.
@@ -51,9 +59,19 @@ Nejdřív hru nasaď (`npm run deploy`), klíč se ukládá k nasazenému server
 
 Jedna hra má zhruba 8 až 10 tisíc znaků, s Grantem tedy vyjde asi na 5 Kč. Opakované věty se berou z paměti a nic nestojí. Grant je zatím ve verzi preview. Zda jde i v tarifu F0, Microsoft výslovně neuvádí; když nejde, hra sama použije Antonína.
 
-Jinou oblast než West Europe zapiš do `AZURE_SPEECH_REGION` ve `wrangler.jsonc` (třeba `swedencentral`) a znovu nasaď. Klíč platí jen pro svou oblast.
+Jinou oblast než Sweden Central zapiš do `AZURE_SPEECH_REGION` ve `wrangler.jsonc` (třeba `francecentral`) a znovu nasaď. Klíč platí jen pro svou oblast.
 
 Hlas mlčí nebo mluví prohlížeč? Zkontroluj, že oblast sedí s klíčem, že je klíč vložený celý (`npx wrangler secret list` ho musí vypsat jménem) a případnou chybu ukáže `npx wrangler tail`.
+
+### Namluvit všechno dopředu
+
+Celá banka se dá nahrát jednou a pak už se platí jen za jména hráčů a nové věty. S Grantem to vyjde asi na 24 až 26 dolarů.
+
+1. V Cloudflare otevři **bzum → Settings → Variables and Secrets** a přidej **Secret** `ADMIN_PASSWORD` s vlastním heslem (aspoň 8 znaků).
+2. Na televizi v lobby otevři **Zvuk a hlas**, vyber moderátora, zadej heslo a dej **Odemknout**.
+3. **Namluvit vzorek** nahraje prvních 100 vět. Poslechni si je ve hře a dej **Pokračovat**.
+
+Nahrává server, stránku můžeš zavřít. Za den nahraje nejvýš 25 000 vět, zbytek sám dokončí po půlnoci světového času. Jiný moderátor znamená nové nahrávání a novou platbu.
 
 ### Studiový hlas přes ElevenLabs
 
@@ -107,13 +125,14 @@ Data o státech, městech a svátcích pocházejí z otevřených zdrojů: world
 | `npm run local` | celá hra na `http://localhost:8787`; mobily ve stejné Wi-Fi použijí IP adresu počítače místo `localhost` |
 | `npm run demo` | zabalí demo do složky `dist-demo` |
 | `npm run otazky` | znovu sestaví banku otázek |
-| `npm test` | odehraje 14 her s boty a zkontroluje pravidla |
+| `npm test` | odehraje desítky her ve zrychleném čase a zkontroluje pravidla, soupeře i hru na dálku |
 
 QR kód obsahuje adresu, kterou má otevřenou televize. Při domácím zkoušení proto i na ní otevři IP adresu, ne `localhost`.
 
 ## Struktura projektu
 
     worker/index.ts        server: místnosti, přeposílání zpráv, hlas s mezipamětí
+    worker/batch.ts        seznam vět pro namluvení dopředu
     src/game/engine.ts     pravidla a průběh celé show
     src/game/rounds.ts     pořadí kol a výchozí počty otázek
     src/game/views.ts      co smí vidět mobil
@@ -121,6 +140,7 @@ QR kód obsahuje adresu, kterou má otevřenou televize. Při domácím zkoušen
     src/game/names.ts      skloňování jmen
     src/game/bank.ts       výběr otázek bez opakování
     src/game/types.ts      datový model
+    src/game/bots.ts       úrovně počítačových soupeřů
     src/net/link.ts        spojení přes internet a uvnitř dema
     src/net/bot.ts         počítačoví soupeři
     src/audio/             zvuky, hudba, hlas

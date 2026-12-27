@@ -1,8 +1,9 @@
 // Převod stavu hry na to, co smí vidět jeden konkrétní mobil.
 import type { Game } from './engine.ts';
 import { points } from './lines.ts';
+import { botLevel } from './bots.ts';
 import { MAX_PLAYERS } from './types.ts';
-import type { PhoneScreen, PhoneView, Player, Target } from './types.ts';
+import type { PhoneScreen, PhoneView, Player, Scene, Stage, Target } from './types.ts';
 
 export function phoneView(g: Game, p: Player | null): PhoneView {
   const s = g.state;
@@ -10,15 +11,30 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
   const timed = ['vote', 'answer', 'target', 'sabotage', 'order', 'buzzer', 'bet', 'guess'].includes(screen.k);
   return {
     screen,
+    stage: p?.remote && g.running ? stageFor(g) : null,
     me: p && { seat: p.seat, name: p.name, avatar: p.avatar, buzz: p.buzz, score: p.score, pos: p.pos, joker: p.joker },
     taken: s.players.filter((x) => x !== p && x.pid !== p?.pid).map((x) => x.avatar),
     chief: !!p && g.chief()?.seat === p.seat,
     canStart: g.canStart(),
     counts: !!p && !g.running && g.chief()?.seat === p.seat ? g.counts : null,
+    bots: !!p && !g.running && g.chief()?.seat === p.seat ? s.players.flatMap((x) => { const l = botLevel(x.pid); return l ? [{ seat: x.seat, name: x.name, avatar: x.avatar, level: l.name }] : []; }) : null,
     running: g.running,
     paused: s.paused,
     timer: timed ? s.timer : null,
   };
+}
+
+/** Televize má v datech i to, co teprve ukáže. Na mobil to smí až ve stejnou chvíli. */
+function stageFor(g: Game): Stage {
+  const { scene: s, say, players } = g.state;
+  let scene: Scene = s;
+  if (s.k === 'question' && !s.reveal && (s.mode === 'sabotage' || (!s.open && !s.answered.length))) scene = { ...s, opts: [] };
+  if (s.k === 'buzzer' && s.phase === 'listen') scene = { ...s, opts: [] };
+  if (s.k === 'podium') {
+    const all = Math.min(3, s.order.length);
+    scene = { ...s, order: s.shown < all ? s.order.map((seat, i) => (i < all && all - 1 - i < s.shown ? seat : 0)) : s.order, awards: s.awards.slice(0, s.awardsShown) };
+  }
+  return { scene, say: say.text, players: players.map(({ seat, name, avatar, score, pos, connected }) => ({ seat, name, avatar, score, pos, connected })) };
 }
 
 /** I hráč bez bodů smí vsadit málo, víc než má ale nikdo. */

@@ -1,0 +1,100 @@
+// Jeden člověk proti počítačovým soupeřům: celé hry ve zrychleném čase. Kontroluje, že hra doběhne a úrovně dávají smysl.
+import { readFileSync } from 'node:fs';
+import { Game } from '../src/game/engine.ts';
+import { LEVELS } from '../src/game/bots.ts';
+import type { BankData } from '../src/game/bank.ts';
+import type { PhoneView } from '../src/game/types.ts';
+import { Bot, BotCrew } from '../src/net/bot.ts';
+import { LocalHub } from '../src/net/link.ts';
+
+const data = JSON.parse(readFileSync('public/otazky.json', 'utf8')) as BankData;
+const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
+const real = setImmediate;
+const flush = async () => { for (let i = 0; i < 5; i++) await new Promise<void>((r) => real(r)); };
+
+// Virtuální hodiny místo skutečných časovačů.
+let now = 0, no = 0;
+const jobs = new Map<number, { at: number; f: () => void }>();
+globalThis.setTimeout = ((f: () => void, ms = 0) => { jobs.set(++no, { at: now + ms, f }); return no; }) as never;
+globalThis.clearTimeout = ((id: number) => { jobs.delete(id); }) as never;
+
+let seenOpen = 0, seenReveal = 0;
+/** Hráč na dálku nesmí dostat možnosti ani řešení dřív než televize. */
+function check(v: PhoneView) {
+  const s = v.stage?.scene;
+  if (JSON.stringify(v).includes('0123456789')) fail('mobil dostal cizí tajný klíč');
+  if (!s) return;
+  if (s.k === 'question') {
+    if (!s.reveal && v.screen.k === 'wait' && !s.open && !s.answered.length && s.opts.length) fail('možnosti před otevřením');
+    if (s.mode === 'sabotage' && !s.reveal && s.opts.length) fail('sabotáž prozradila možnosti');
+    if (s.reveal) { seenReveal++; if (!s.opts.length) fail('po odhalení chybí možnosti'); } else if (s.opts.length) seenOpen++;
+  }
+  if (s.k === 'buzzer' && s.phase === 'listen' && (s.opts.length || s.correct !== null)) fail('bzučáky prozradily možnosti');
+  if ((s.k === 'buzzer' || s.k === 'bomb') && ['listen', 'answer'].includes(s.phase) && s.correct !== null) fail('řešení předem');
+  if (s.k === 'podium' && s.shown === 0 && s.order.slice(0, 3).some((x) => x)) fail('vítěz předem');
+}
+
+const wins: Record<string, number> = {}, right: Record<string, [number, number]> = {};
+for (let g = 0; g < Number(process.env.GAMES ?? 14); g++) {
+  const hub = new LocalHub(), crew = new BotCrew(hub);
+  let snap: any = null;
+  const game = new Game(crew.host, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, { data, onSnapshot: (s) => { snap = s ?? snap; } });
+  crew.attach(game);
+  game.onBot = (l, n, a) => crew.add(l, n, a);
+  const me = hub.phone('clovek-0123456789'), human = new Bot(me, game.peekCorrect, 0.4, 1, 0.6, game.peekOrder);
+  let view: PhoneView | null = null, voted = false;
+  me.onMsg = (m) => { if (m.t === 'view') { view = m.v; if (m.v.screen.k === 'vote') voted = true; human.see(m.v); check(m.v); } };
+  me.send({ t: 'hello', name: 'Martin', avatar: 0, buzz: 1, remote: true });
+  await flush();
+  if (game.state.players[0]!.buzz !== 1) fail('ztratil se zvolený bzučák');
+  if (game.canStart()) fail('samotný člověk nemá mít co spustit');
+  for (const l of LEVELS) me.send({ t: 'bot', add: l.id });
+  me.send({ t: 'bot', add: 'nesmysl' });
+  await flush();
+  if (game.state.players.length !== 5) fail(`čekám 5 hráčů, je jich ${game.state.players.length}`);
+  if (g === 0) { // odebrání, plné studio a přednost člověka
+    const v = view as PhoneView | null;
+    if (v?.bots?.length !== 4 || !v.chief) fail('řídící mobil nevidí soupeře');
+    me.send({ t: 'bot', remove: 1 }); await flush();
+    if (!game.state.players.some((p) => p.name === 'Martin')) fail('jde odebrat člověka');
+    for (let i = 0; i < 12; i++) game.addBot('genius');
+    await flush();
+    if (game.state.players.length !== 12 || new Set(game.state.players.map((p) => p.name)).size !== 12) fail('plné studio nesedí');
+    const late = hub.phone('druhy-0123456789'); late.send({ t: 'hello', name: 'Jana', avatar: 1, buzz: 1 }); await flush();
+    if (game.state.players.length !== 12 || !game.state.players.some((p) => p.name === 'Jana')) fail('člověk nedostal místo');
+    game.kick(game.state.players.find((p) => p.name === 'Jana')!.seat);
+    while (game.state.players.length > 1) game.kick(game.state.players.at(-1)!.seat);
+    for (const l of LEVELS) game.addBot(l.id);
+    await flush();
+  }
+  me.send({ t: 'chief', cmd: 'start' });
+  const start = now;
+  while (game.step < game.show.length) {
+    if (now - start > 3 * 3600_000) fail(`hra se zasekla ve scéně ${game.state.scene.k}`);
+    now += 100;
+    for (const [id, j] of [...jobs]) if (j.at <= now) { jobs.delete(id); j.f(); }
+    game.tick(100);
+    await flush();
+    if (game.state.scene.k === 'podium' && game.state.scene.awardsShown > 0) break;
+  }
+  if (!voted) fail('člověk nehlasoval');
+  for (const p of game.state.players) {
+    const l = p.pid.startsWith('#') ? p.pid.slice(1).split('-')[0]! : 'clovek', r = (right[l] ??= [0, 0]);
+    r[0] += p.stats.correct; r[1] += p.stats.answered;
+  }
+  const best = [...game.state.players].sort((a, b) => b.pos - a.pos || b.score - a.score)[0]!, b = best.pid.startsWith('#') ? best.pid.slice(1).split('-')[0]! : 'clovek';
+  wins[b] = (wins[b] ?? 0) + 1;
+  if (g === 0) { // obnovení televize uprostřed hry vrátí i soupeře
+    const hub2 = new LocalHub(), crew2 = new BotCrew(hub2);
+    const again = new Game(crew2.host, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, { data, snapshot: snap });
+    crew2.attach(again); crew2.revive(snap.players.filter((p: any) => p.connected).map((p: any) => p.pid)); await flush();
+    if (again.online().length !== 4) fail(`po obnovení je připojeno ${again.online().length} soupeřů místo 4`);
+  }
+  game.stop(); jobs.clear();
+}
+const rate = Object.fromEntries(Object.entries(right).map(([k, [c, a]]) => [k, Math.round((c / a) * 100)]));
+console.log('Úspěšnost v procentech:', rate, 'výhry:', wins);
+if (!(rate.zacatecnik! < rate.pohodar! && rate.pohodar! < rate.zkuseny! && rate.zkuseny! < rate.genius!)) fail('úrovně nejsou seřazené podle obtížnosti');
+if (!seenOpen || !seenReveal) fail('hráč na dálku nic neviděl');
+console.log('Soupeři i hra na dálku v pořádku.');
+process.exit(0);
