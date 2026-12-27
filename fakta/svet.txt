@@ -1,0 +1,537 @@
+== pamatky | Památky světa
+@ pamatka|mesto|zeme
+? Kde se [pamatka|nachází|nachází|nacházejí] {pamatka}? > mesto
+? Která z těchto památek se nachází {mesto:v}? > pamatka
+? Ve které zemi [pamatka|je|je|jsou] {pamatka}? > zeme
+? Která z těchto památek je {zeme:v}? > pamatka
+! {pamatka} se [pamatka|nachází|nachází|nacházejí] {zeme:v}. > zeme
+Eiffelova věž|Paříž|Francie
+Louvre|Paříž|Francie
+Vítězný oblouk|Paříž|Francie
+katedrála Notre-Dame|Paříž|Francie
+bazilika Sacré-Coeur|Paříž|Francie
+zámek Versailles|Versailles|Francie
+klášter Mont-Saint-Michel|Normandie|Francie
+most Pont du Gard|okolí Nîmes|Francie
+Koloseum|Řím|Itálie
+fontána di Trevi|Řím|Itálie
+Pantheon|Řím|Itálie
+Forum Romanum|Řím|Itálie
+Šikmá věž|Pisa|Itálie
+most Rialto|Benátky|Itálie
+Dóžecí palác|Benátky|Itálie
+galerie Uffizi|Florencie|Itálie
+most Ponte Vecchio|Florencie|Itálie
+opera La Scala|Milán|Itálie
+antická Arena di Verona|Verona|Itálie
+zničené město pod Vesuvem|Pompeje|Itálie
+Sixtinská kaple|Vatikán|Vatikán
+Big Ben|Londýn|Velká Británie
+Tower Bridge|Londýn|Velká Británie
+Buckinghamský palác|Londýn|Velká Británie
+Westminsterské opatství|Londýn|Velká Británie
+kruh kamenů Stonehenge|Salisburská pláň|Velká Británie
+hrad nad Royal Mile|Edinburgh|Velká Británie
+jezero Loch Ness|Skotská vysočina|Velká Británie
+Sagrada Família|Barcelona|Španělsko
+Park Güell|Barcelona|Španělsko
+muzeum Prado|Madrid|Španělsko
+pevnost Alhambra|Granada|Španělsko
+Guggenheimovo muzeum od Franka Gehryho|Bilbao|Španělsko
+Belémská věž|Lisabon|Portugalsko
+Brandenburská brána|Berlín|Německo
+Checkpoint Charlie|Berlín|Německo
+Říšský sněm|Berlín|Německo
+zámek Neuschwanstein|Bavorsko|Německo
+palác Zwinger|Drážďany|Německo
+chrám s nejvyšší kostelní věží zvaný Münster|Ulm|Německo
+zámek Schönbrunn|Vídeň|Rakousko
+kolo v Prátru|Vídeň|Rakousko
+Mozartův rodný dům|Salcburk|Rakousko
+Atomium|Brusel|Belgie
+Čurající chlapeček|Brusel|Belgie
+Rijksmuseum|Amsterdam|Nizozemsko
+dům Anny Frankové|Amsterdam|Nizozemsko
+socha Malé mořské víly|Kodaň|Dánsko
+muzeum lodi Vasa|Stockholm|Švédsko
+Akropolis|Athény|Řecko
+kláštery na skalách Meteora|Thesálie|Řecko
+palác Knóssos|Kréta|Řecko
+Hagia Sofia|Istanbul|Turecko
+Modrá mešita|Istanbul|Turecko
+Kreml|Moskva|Rusko
+chrám Vasila Blaženého|Moskva|Rusko
+Ermitáž|Petrohrad|Rusko
+hrad Wawel|Krakov|Polsko
+solný důl|Wieliczka|Polsko
+budova parlamentu na břehu Dunaje|Budapešť|Maďarsko
+Rybářská bašta|Budapešť|Maďarsko
+Bratislavský hrad|Bratislava|Slovensko
+Spišský hrad|Spišské Podhradie|Slovensko
+Diokleciánův palác|Split|Chorvatsko
+hradby nad Jadranem|Dubrovník|Chorvatsko
+Plitvická jezera|Lika|Chorvatsko
+Starý most|Mostar|Bosna a Hercegovina
+hrad Bran|Transylvánie|Rumunsko
+pyramidy a Sfinga|Gíza|Egypt
+Údolí králů|Luxor|Egypt
+chrám Abú Simbel|Asuánský kraj|Egypt
+skalní město Petra|Wádí Músá|Jordánsko
+Západní zeď|Jeruzalém|Izrael
+Burdž Chalífa|Dubaj|Spojené arabské emiráty
+Tádž Mahal|Ágra|Indie
+Zakázané město|Peking|Čína
+Terakotová armáda|Si-an|Čína
+chrám Angkor Vat|Siem Reap|Kambodža
+Zlatý pavilon|Kjóto|Japonsko
+věže Petronas|Kuala Lumpur|Malajsie
+chrám Borobudur|Jáva|Indonésie
+Opera s plachtami|Sydney|Austrálie
+Harbour Bridge|Sydney|Austrálie
+Socha Svobody|New York|USA
+Empire State Building|New York|USA
+Central Park|New York|USA
+most Golden Gate|San Francisco|USA
+věznice Alcatraz|San Francisco|USA
+Bílý dům|Washington|USA
+Kapitol|Washington|USA
+nápis Hollywood|Los Angeles|USA
+hlavy prezidentů Mount Rushmore|Jižní Dakota|USA
+Grand Canyon|Arizona|USA
+CN Tower|Toronto|Kanada
+socha Krista Spasitele|Rio de Janeiro|Brazílie
+město Machu Picchu|okolí Cuzka|Peru
+obrazce Nazca|jižní pobřeží|Peru
+pyramida Chichén Itzá|Yucatán|Mexiko
+kamenné sochy moai|Velikonoční ostrov|Chile
+Stolová hora|Kapské Město|Jihoafrická republika
+== hory-reky | Hory, řeky a jezera
+@ reka|usti|km
+? Kam ústí {reka}? > usti
+? Která z těchto řek ústí {usti:do}? > reka
+! Řeka {reka} ústí {usti:do}. > usti
+< Která z těchto řek je nejkratší? > reka km
+> Která z těchto řek je nejdelší? > reka km
+s Seřaď řeky od nejkratší po nejdelší. > reka km
+g Kolik kilometrů přibližně měří řeka {reka}? > km
+Nil|Středozemní moře|6650
+Amazonka|Atlantský oceán|6400
+Dunaj|Černé moře|2850
+Volha|Kaspické moře|3530
+Rýn|Severní moře|1230
+Labe|Severní moře|1094
+Odra|Baltské moře|854
+Visla|Baltské moře|1047
+Seina|kanál La Manche|777
+Loira|Atlantský oceán|1012
+Rhôna|Středozemní moře|812
+Pád|Jaderské moře|652
+Temže|Severní moře|346
+Dněpr|Černé moře|2200
+Don|Azovské moře|1870
+Vltava|Labe|430
+Sáva|Dunaj|990
+Morava|Dunaj|354
+Mississippi|Mexický záliv|3770
+Kongo|Atlantský oceán|4700
+Niger|Guinejský záliv|4180
+Ganga|Bengálský záliv|2525
+Indus|Arabské moře|3180
+Mekong|Jihočínské moře|4350
+Jang-c'-ťiang|Východočínské moře|6300
+Zambezi|Indický oceán|2570
+Murray|Indický oceán|2508
+Orinoko|Atlantský oceán|2140
+Jordán|Mrtvé moře|251
+Ohře|Labe|316
+Berounka|Vltava|139
+Sázava|Vltava|225
+Lužnice|Vltava|208
+Otava|Vltava|112
+Dyje|Morava|306
+Svratka|Dyje|168
+Bečva|Morava|120
+Svitava|Svratka|98
+Jizera|Labe|164
+Opava|Odra|131
+Ostravice|Odra|65
+@ hora|kde|metry
+? Kde leží {hora}? > kde
+? Která z těchto hor leží {kde}? > hora
+! {hora} leží {kde}. > kde
+< Která z těchto hor je nejnižší? > hora metry
+> Která z těchto hor je nejvyšší? > hora metry
+s Seřaď hory od nejnižší po nejvyšší. > hora metry
+g Kolik metrů nad mořem přibližně měří {hora}? > metry
+Mount Everest|na hranici Nepálu a Číny|8849
+K2|na hranici Pákistánu a Číny|8611
+Kančendženga|na hranici Nepálu a Indie|8586
+Kilimandžáro|v Tanzanii|5895
+Elbrus|v Rusku|5642
+Mont Blanc|na hranici Francie a Itálie|4806
+Matterhorn|na hranici Švýcarska a Itálie|4478
+Grossglockner|v Rakousku|3798
+Aconcagua|v Argentině|6961
+Denali|na Aljašce|6190
+Olymp|v Řecku|2918
+Etna|na Sicílii|3350
+Vesuv|u Neapole|1281
+Fudži|v Japonsku|3776
+Ararat|v Turecku|5137
+Triglav|ve Slovinsku|2864
+Zugspitze|v Německu|2962
+Rysy|na hranici Slovenska a Polska|2500
+Gerlachovský štít|na Slovensku|2655
+Ben Nevis|ve Skotsku|1345
+Sněžka|v Krkonoších|1603
+Praděd|v Hrubém Jeseníku|1491
+Lysá hora|v Moravskoslezských Beskydech|1323
+Radhošť|v Beskydech|1129
+Plechý|na Šumavě|1378
+Klínovec|v Krušných horách|1244
+Ještěd|v Ještědsko-kozákovském hřbetu|1012
+Velká Deštná|v Orlických horách|1115
+Králický Sněžník|na severu Moravy u polských hranic|1424
+Kleť|v Blanském lese|1084
+Velká Javořina|v Bílých Karpatech|970
+Milešovka|v Českém středohoří|837
+Děvín|na Pálavě|549
+Říp|u Roudnice nad Labem|456
+Blaník|u Vlašimi|638
+Tok|v Brdech|865
+Javořice|na Vysočině|837
+@ jezero|stat
+? Kde leží jezero {jezero}? > stat
+? Které z těchto jezer leží {stat}? > jezero
+! Jezero {jezero} leží {stat}. > stat
+Bajkal|v Rusku
+Ladožské jezero|v Rusku
+Balaton|v Maďarsku
+Lago di Garda|v Itálii
+Lago di Como|v Itálii
+Bodamské jezero|na pomezí Německa, Rakouska a Švýcarska
+Ženevské jezero|na hranici Švýcarska a Francie
+Titicaca|na hranici Peru a Bolívie
+Viktoriino jezero|ve východní Africe
+Čadské jezero|ve střední Africe
+Hořejší jezero|na hranici USA a Kanady
+Velké Solné jezero|v Utahu
+Loch Ness|ve Skotsku
+Bledské jezero|ve Slovinsku
+Štrbské pleso|na Slovensku
+Ochridské jezero|na hranici Albánie a Severní Makedonie
+Černé jezero|na Šumavě
+Máchovo jezero|v severních Čechách
+Vänern|ve Švédsku
+Saimaa|ve Finsku
+== hrady | České hrady, zámky a památky
+@ pamatka|kraj
+? Ve kterém kraji leží {pamatka}? > kraj
+? Která z těchto památek leží {kraj:v}? > pamatka
+! {pamatka} leží {kraj:v}. > kraj
+hrad Karlštejn|Středočeský
+hrad Křivoklát|Středočeský
+hrad Točník|Středočeský
+zámek Konopiště|Středočeský
+hrad Český Šternberk|Středočeský
+kostnice v Sedlci|Středočeský
+chrám svaté Barbory v Kutné Hoře|Středočeský
+hrad Kokořín|Středočeský
+zámek Mělník|Středočeský
+zámek Průhonice|Středočeský
+zámek Loučeň|Středočeský
+hrad Okoř|Středočeský
+zámek Hluboká nad Vltavou|Jihočeský
+zámek Český Krumlov|Jihočeský
+hrad Zvíkov|Jihočeský
+zámek Orlík|Jihočeský
+zámek Jindřichův Hradec|Jihočeský
+zámek Třeboň|Jihočeský
+hrad Rožmberk|Jihočeský
+zámek Blatná|Jihočeský
+selské baroko v Holašovicích|Jihočeský
+zámek Červená Lhota|Jihočeský
+hrad Landštejn|Jihočeský
+klášter Zlatá Koruna|Jihočeský
+hrad Rabí|Plzeňský
+hrad Kašperk|Plzeňský
+zámek Kozel|Plzeňský
+hrad Švihov|Plzeňský
+klášter Plasy|Plzeňský
+klášter Kladruby|Plzeňský
+hrad Velhartice|Plzeňský
+hrad Loket|Karlovarský
+zámek Bečov nad Teplou|Karlovarský
+Chebský hrad|Karlovarský
+klášter Teplá|Karlovarský
+zámek Kynžvart|Karlovarský
+Vřídelní kolonáda|Karlovarský
+hrad Střekov|Ústecký
+zámek Děčín|Ústecký
+zámek Ploskovice|Ústecký
+Pravčická brána|Ústecký
+rotunda na Řípu|Ústecký
+hrad Házmburk|Ústecký
+pevnost Terezín|Ústecký
+zámek Libochovice|Ústecký
+hrad Trosky|Liberecký
+hrad Bezděz|Liberecký
+zámek Sychrov|Liberecký
+zámek Lemberk|Liberecký
+zámek Zákupy|Liberecký
+hrad a zámek Frýdlant|Liberecký
+zámek Hrubý Rohozec|Liberecký
+vysílač Ještěd|Liberecký
+hospitál Kuks|Královéhradecký
+Babiččino údolí|Královéhradecký
+zámek Ratibořice|Královéhradecký
+Prachovské skály|Královéhradecký
+Adršpašské skály|Královéhradecký
+zámek Opočno|Královéhradecký
+zámek Častolovice|Královéhradecký
+pevnost Josefov|Královéhradecký
+klášter Broumov|Královéhradecký
+zámek Litomyšl|Pardubický
+hrad Kunětická hora|Pardubický
+hřebčín Kladruby nad Labem|Pardubický
+hrad Svojanov|Pardubický
+skanzen Veselý Kopec|Pardubický
+zámek Slatiňany|Pardubický
+hrad Lipnice nad Sázavou|Vysočina
+kostel na Zelené hoře|Vysočina
+zámek Telč|Vysočina
+bazilika svatého Prokopa v Třebíči|Vysočina
+zámek Jaroměřice nad Rokytnou|Vysočina
+zámek Náměšť nad Oslavou|Vysočina
+hrad Roštejn|Vysočina
+hrad Ledeč nad Sázavou|Vysočina
+hrad Pernštejn|Jihomoravský
+hrad Špilberk|Jihomoravský
+hrad Veveří|Jihomoravský
+zámek Lednice|Jihomoravský
+zámek Valtice|Jihomoravský
+zámek Mikulov|Jihomoravský
+propast Macocha|Jihomoravský
+vila Tugendhat|Jihomoravský
+zámek Vranov nad Dyjí|Jihomoravský
+hrad Bítov|Jihomoravský
+Mohyla míru|Jihomoravský
+zámek Slavkov|Jihomoravský
+hrad Bouzov|Olomoucký
+hrad Šternberk|Olomoucký
+sloup Nejsvětější Trojice v Olomouci|Olomoucký
+hrad Helfštýn|Olomoucký
+zámek Velké Losiny|Olomoucký
+Javoříčské jeskyně|Olomoucký
+zámek Buchlovice|Zlínský
+hrad Buchlov|Zlínský
+zámek Kroměříž|Zlínský
+bazilika na Velehradě|Zlínský
+Valašské muzeum v Rožnově|Zlínský
+hrad Hukvaldy|Moravskoslezský
+zámek Hradec nad Moravicí|Moravskoslezský
+Dolní oblast Vítkovice|Moravskoslezský
+hrad Starý Jičín|Moravskoslezský
+hrad Sovinec|Moravskoslezský
+zámek Raduň|Moravskoslezský
+== svetova-mesta | Města světa
+@ mesto|stat
+? Ve které zemi leží město {mesto}? > stat
+? Které z těchto měst leží {stat:v}? > mesto
+! Město {mesto} leží {stat:v}. > stat
+Hamburk|Německo
+Mnichov|Německo
+Kolín nad Rýnem|Německo
+Lipsko|Německo
+Drážďany|Německo
+Stuttgart|Německo
+Norimberk|Německo
+Frankfurt nad Mohanem|Německo
+Brémy|Německo
+Dortmund|Německo
+Salcburk|Rakousko
+Linec|Rakousko
+Štýrský Hradec|Rakousko
+Innsbruck|Rakousko
+Klagenfurt|Rakousko
+Curych|Švýcarsko
+Ženeva|Švýcarsko
+Basilej|Švýcarsko
+Lausanne|Švýcarsko
+Marseille|Francie
+Lyon|Francie
+Nice|Francie
+Bordeaux|Francie
+Toulouse|Francie
+Štrasburk|Francie
+Cannes|Francie
+Milán|Itálie
+Neapol|Itálie
+Turín|Itálie
+Benátky|Itálie
+Florencie|Itálie
+Bologna|Itálie
+Palermo|Itálie
+Terst|Itálie
+Janov|Itálie
+Verona|Itálie
+Barcelona|Španělsko
+Sevilla|Španělsko
+Valencie|Španělsko
+Malaga|Španělsko
+Bilbao|Španělsko
+Zaragoza|Španělsko
+Porto|Portugalsko
+Faro|Portugalsko
+Manchester|Velká Británie
+Liverpool|Velká Británie
+Birmingham|Velká Británie
+Glasgow|Velká Británie
+Edinburgh|Velká Británie
+Cardiff|Velká Británie
+Bristol|Velká Británie
+Cork|Irsko
+Galway|Irsko
+Rotterdam|Nizozemsko
+Haag|Nizozemsko
+Eindhoven|Nizozemsko
+Utrecht|Nizozemsko
+Antverpy|Belgie
+Bruggy|Belgie
+Gent|Belgie
+Göteborg|Švédsko
+Malmö|Švédsko
+Uppsala|Švédsko
+Bergen|Norsko
+Trondheim|Norsko
+Tromsø|Norsko
+Aarhus|Dánsko
+Odense|Dánsko
+Turku|Finsko
+Tampere|Finsko
+Rovaniemi|Finsko
+Krakov|Polsko
+Vratislav|Polsko
+Gdaňsk|Polsko
+Poznaň|Polsko
+Lodž|Polsko
+Katovice|Polsko
+Košice|Slovensko
+Žilina|Slovensko
+Banská Bystrica|Slovensko
+Nitra|Slovensko
+Poprad|Slovensko
+Trenčín|Slovensko
+Prešov|Slovensko
+Debrecín|Maďarsko
+Segedín|Maďarsko
+Pécs|Maďarsko
+Split|Chorvatsko
+Dubrovník|Chorvatsko
+Zadar|Chorvatsko
+Pula|Chorvatsko
+Rijeka|Chorvatsko
+Maribor|Slovinsko
+Koper|Slovinsko
+Novi Sad|Srbsko
+Niš|Srbsko
+Mostar|Bosna a Hercegovina
+Banja Luka|Bosna a Hercegovina
+Kluž|Rumunsko
+Temešvár|Rumunsko
+Konstanca|Rumunsko
+Varna|Bulharsko
+Burgas|Bulharsko
+Plovdiv|Bulharsko
+Soluň|Řecko
+Patra|Řecko
+Istanbul|Turecko
+Izmir|Turecko
+Antalya|Turecko
+Oděsa|Ukrajina
+Lvov|Ukrajina
+Charkov|Ukrajina
+Petrohrad|Rusko
+Kazaň|Rusko
+Vladivostok|Rusko
+Novosibirsk|Rusko
+Volgograd|Rusko
+New York|USA
+Los Angeles|USA
+Chicago|USA
+Houston|USA
+Miami|USA
+San Francisco|USA
+Las Vegas|USA
+Seattle|USA
+Boston|USA
+Dallas|USA
+Detroit|USA
+Atlanta|USA
+Filadelfie|USA
+Nashville|USA
+Toronto|Kanada
+Vancouver|Kanada
+Montreal|Kanada
+Calgary|Kanada
+Québec|Kanada
+Cancún|Mexiko
+Acapulco|Mexiko
+Tijuana|Mexiko
+Guadalajara|Mexiko
+Rio de Janeiro|Brazílie
+São Paulo|Brazílie
+Salvador|Brazílie
+Mendoza|Argentina
+Rosario|Argentina
+Valparaíso|Chile
+Medellín|Kolumbie
+Cartagena de Indias|Kolumbie
+Guayaquil|Ekvádor
+Cuzco|Peru
+Maracaibo|Venezuela
+Casablanca|Maroko
+Marrákeš|Maroko
+Fez|Maroko
+Alexandrie|Egypt
+Hurghada|Egypt
+Luxor|Egypt
+Kapské Město|Jihoafrická republika
+Johannesburg|Jihoafrická republika
+Durban|Jihoafrická republika
+Lagos|Nigérie
+Mombasa|Keňa
+Dubaj|Spojené arabské emiráty
+Mekka|Saúdská Arábie
+Medina|Saúdská Arábie
+Tel Aviv|Izrael
+Haifa|Izrael
+Isfahán|Írán
+Karáčí|Pákistán
+Láhaur|Pákistán
+Bombaj|Indie
+Kalkata|Indie
+Bangalúr|Indie
+Ágra|Indie
+Šanghaj|Čína
+Hongkong|Čína
+Wu-chan|Čína
+Šen-čen|Čína
+Ósaka|Japonsko
+Kjóto|Japonsko
+Hirošima|Japonsko
+Nagasaki|Japonsko
+Sapporo|Japonsko
+Pusan|Jižní Korea
+Ho Či Minovo Město|Vietnam
+Da Nang|Vietnam
+Phuket|Thajsko
+Chiang Mai|Thajsko
+Surabaya|Indonésie
+Sydney|Austrálie
+Melbourne|Austrálie
+Perth|Austrálie
+Brisbane|Austrálie
+Adelaide|Austrálie
+Auckland|Nový Zéland
+Christchurch|Nový Zéland

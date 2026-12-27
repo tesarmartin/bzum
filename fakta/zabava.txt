@@ -1,0 +1,1218 @@
+== olympiada | Olympijské hry
+@ mesto|typ|rok
+? Které město hostilo {typ} olympijské hry v roce {rok}? > mesto
+! V roce {rok} hostilo {typ} olympijské hry město {mesto}. > mesto
+y Ve kterém roce hostilo {typ} olympijské hry město {mesto}? > rok
+< Které z těchto měst hostilo olympijské hry nejdřív? > mesto rok
+s Seřaď olympijská města podle toho, kdy hostila hry. > mesto rok
+Saint Louis|letní|1904
+Antverpy|letní|1920
+Amsterdam|letní|1928
+Berlín|letní|1936
+Helsinky|letní|1952
+Řím|letní|1960
+Mexiko|letní|1968
+Mnichov|letní|1972
+Montreal|letní|1976
+Moskva|letní|1980
+Soul|letní|1988
+Barcelona|letní|1992
+Atlanta|letní|1996
+Sydney|letní|2000
+Rio de Janeiro|letní|2016
+Chamonix|zimní|1924
+Oslo|zimní|1952
+Squaw Valley|zimní|1960
+Grenoble|zimní|1968
+Sapporo|zimní|1972
+Sarajevo|zimní|1984
+Calgary|zimní|1988
+Albertville|zimní|1992
+Lillehammer|zimní|1994
+Nagano|zimní|1998
+Salt Lake City|zimní|2002
+Turín|zimní|2006
+Vancouver|zimní|2010
+Soči|zimní|2014
+Pchjongčchang|zimní|2018
+@ mesto|typ|rok
+? Které město hostilo {typ} olympijské hry v roce {rok}? > mesto
+! V roce {rok} hostilo {typ} olympijské hry město {mesto}. > mesto
+Athény|letní|1896
+Paříž|letní|1900
+Londýn|letní|1908
+Stockholm|letní|1912
+Melbourne|letní|1956
+Tokio|letní|1964
+Los Angeles|letní|1984
+Peking|letní|2008
+Cortina d'Ampezzo|zimní|1956
+Lake Placid|zimní|1980
+@ kdo|disciplina
+? Ve kterém sportu získal[kdo||a|i] olympijskou medaili {kdo}? > disciplina
+? Kdo z nich získal olympijskou medaili {disciplina:v}? > kdo
+! {kdo} získal[kdo||a|i] olympijskou medaili {disciplina:v}. > disciplina
+Emil Zátopek|běh na dlouhé tratě
+Dana Zátopková|hod oštěpem
+Jan Železný|hod oštěpem
+Barbora Špotáková|hod oštěpem
+Vítězslav Veselý|hod oštěpem
+Věra Čáslavská|sportovní gymnastika
+Martin Doktor|rychlostní kanoistika
+Štěpánka Hilgertová|vodní slalom
+Lukáš Pollert|vodní slalom
+Jiří Prskavec|vodní slalom
+Roman Šebrle|desetiboj
+Tomáš Dvořák|desetiboj
+Robert Změlík|desetiboj
+Aleš Valenta|akrobatické lyžování
+Martina Sáblíková|rychlobruslení
+Kateřina Neumannová|běh na lyžích
+Lukáš Bauer|běh na lyžích
+Eva Samková|snowboardcross
+Ondřej Moravec|biatlon
+Gabriela Koukalová|biatlon
+Lukáš Krpálek|judo
+David Kostelecký|sportovní střelba
+Kateřina Emmons|sportovní střelba
+Miroslava Knapková|veslování na skifu
+Ondřej Synek|veslování na skifu
+Jaroslav Kulhavý|horská kola
+Jiří Raška|skoky na lyžích
+Jarmila Kratochvílová|běh na 400 a 800 metrů
+Ludvík Daněk|hod diskem
+Usain Bolt|sprint
+Carl Lewis|sprint a skok do dálky
+Michael Phelps|plavání
+Nadia Comăneciová|sportovní gymnastika
+Simone Bilesová|sportovní gymnastika
+Ole Einar Bjørndalen|biatlon
+Bjørn Dæhlie|běh na lyžích
+Alberto Tomba|alpské lyžování
+Lindsey Vonnová|alpské lyžování
+Shaun White|snowboardová U-rampa
+Katarina Wittová|krasobruslení
+== sportovci | Slavní sportovci
+@ kdo|sport|zeme
+? Ve kterém sportu se proslavil[kdo||a|i] {kdo}? > sport
+? Odkud pochází {kdo}? > zeme
+? Kdo z nich se proslavil {sport:v}? > kdo
+! {kdo} se proslavil[kdo||a|i] {sport:v}. > sport
+? Kdo z nich pochází {zeme:z}? > kdo
+Jaromír Jágr|hokej|Česko
+Dominik Hašek|hokej|Česko
+David Pastrňák|hokej|Česko
+Robert Reichel|hokej|Česko
+Martin Straka|hokej|Česko
+Patrik Eliáš|hokej|Česko
+Václav Nedomanský|hokej|Česko
+Jiří Holeček|hokej|Česko
+Wayne Gretzky|hokej|Kanada
+Mario Lemieux|hokej|Kanada
+Sidney Crosby|hokej|Kanada
+Connor McDavid|hokej|Kanada
+Bobby Orr|hokej|Kanada
+Gordie Howe|hokej|Kanada
+Alexandr Ovečkin|hokej|Rusko
+Jevgenij Malkin|hokej|Rusko
+Vladislav Treťjak|hokej|Rusko
+Teemu Selänne|hokej|Finsko
+Jari Kurri|hokej|Finsko
+Nicklas Lidström|hokej|Švédsko
+Peter Forsberg|hokej|Švédsko
+Mats Sundin|hokej|Švédsko
+Zdeno Chára|hokej|Slovensko
+Peter Šťastný|hokej|Slovensko
+Marián Hossa|hokej|Slovensko
+Leon Draisaitl|hokej|Německo
+Anže Kopitar|hokej|Slovinsko
+Pavel Nedvěd|fotbal|Česko
+Petr Čech|fotbal|Česko
+Tomáš Rosický|fotbal|Česko
+Jan Koller|fotbal|Česko
+Karel Poborský|fotbal|Česko
+Antonín Panenka|fotbal|Česko
+Josef Masopust|fotbal|Česko
+Patrik Schick|fotbal|Česko
+Tomáš Souček|fotbal|Česko
+Pelé|fotbal|Brazílie
+Ronaldinho|fotbal|Brazílie
+Neymar|fotbal|Brazílie
+Roberto Carlos|fotbal|Brazílie
+Diego Maradona|fotbal|Argentina
+Lionel Messi|fotbal|Argentina
+Cristiano Ronaldo|fotbal|Portugalsko
+Luís Figo|fotbal|Portugalsko
+Eusébio|fotbal|Portugalsko
+Zinédine Zidane|fotbal|Francie
+Kylian Mbappé|fotbal|Francie
+Thierry Henry|fotbal|Francie
+Michel Platini|fotbal|Francie
+David Beckham|fotbal|Anglie
+Wayne Rooney|fotbal|Anglie
+Harry Kane|fotbal|Anglie
+Franz Beckenbauer|fotbal|Německo
+Gerd Müller|fotbal|Německo
+Manuel Neuer|fotbal|Německo
+Oliver Kahn|fotbal|Německo
+Johan Cruijff|fotbal|Nizozemsko
+Marco van Basten|fotbal|Nizozemsko
+Virgil van Dijk|fotbal|Nizozemsko
+Andrés Iniesta|fotbal|Španělsko
+Iker Casillas|fotbal|Španělsko
+Sergio Ramos|fotbal|Španělsko
+Gianluigi Buffon|fotbal|Itálie
+Paolo Maldini|fotbal|Itálie
+Francesco Totti|fotbal|Itálie
+Luka Modrić|fotbal|Chorvatsko
+Davor Šuker|fotbal|Chorvatsko
+Robert Lewandowski|fotbal|Polsko
+Erling Haaland|fotbal|Norsko
+Zlatan Ibrahimović|fotbal|Švédsko
+Gareth Bale|fotbal|Wales
+Marek Hamšík|fotbal|Slovensko
+Mohamed Salah|fotbal|Egypt
+Didier Drogba|fotbal|Pobřeží slonoviny
+Samuel Eto'o|fotbal|Kamerun
+Ivan Lendl|tenis|Česko
+Petra Kvitová|tenis|Česko
+Karolína Plíšková|tenis|Česko
+Tomáš Berdych|tenis|Česko
+Radek Štěpánek|tenis|Česko
+Jana Novotná|tenis|Česko
+Hana Mandlíková|tenis|Česko
+Jan Kodeš|tenis|Česko
+Markéta Vondroušová|tenis|Česko
+Barbora Krejčíková|tenis|Česko
+Roger Federer|tenis|Švýcarsko
+Martina Hingisová|tenis|Švýcarsko
+Rafael Nadal|tenis|Španělsko
+Carlos Alcaraz|tenis|Španělsko
+Novak Djoković|tenis|Srbsko
+Andy Murray|tenis|Skotsko
+Boris Becker|tenis|Německo
+Steffi Grafová|tenis|Německo
+Björn Borg|tenis|Švédsko
+Stefan Edberg|tenis|Švédsko
+Pete Sampras|tenis|USA
+Andre Agassi|tenis|USA
+John McEnroe|tenis|USA
+Serena Williamsová|tenis|USA
+Iga Świąteková|tenis|Polsko
+Maria Šarapovová|tenis|Rusko
+Jannik Sinner|tenis|Itálie
+Michael Jordan|basketbal|USA
+LeBron James|basketbal|USA
+Kobe Bryant|basketbal|USA
+Shaquille O'Neal|basketbal|USA
+Magic Johnson|basketbal|USA
+Stephen Curry|basketbal|USA
+Jiří Zídek|basketbal|Česko
+Tomáš Satoranský|basketbal|Česko
+Luka Dončić|basketbal|Slovinsko
+Nikola Jokić|basketbal|Srbsko
+Giannis Antetokounmpo|basketbal|Řecko
+Dirk Nowitzki|basketbal|Německo
+Michael Schumacher|formule 1|Německo
+Sebastian Vettel|formule 1|Německo
+Nico Rosberg|formule 1|Německo
+Lewis Hamilton|formule 1|Anglie
+Lando Norris|formule 1|Anglie
+Ayrton Senna|formule 1|Brazílie
+Niki Lauda|formule 1|Rakousko
+Alain Prost|formule 1|Francie
+Fernando Alonso|formule 1|Španělsko
+Max Verstappen|formule 1|Nizozemsko
+Kimi Räikkönen|formule 1|Finsko
+Charles Leclerc|formule 1|Monako
+Valentino Rossi|motocykly|Itálie
+Marc Márquez|motocykly|Španělsko
+Karel Abraham|motocykly|Česko
+Sébastien Loeb|rallye|Francie
+Sébastien Ogier|rallye|Francie
+Karel Loprais|Rallye Dakar|Česko
+Josef Macháček|Rallye Dakar|Česko
+Muhammad Ali|box|USA
+Mike Tyson|box|USA
+Joe Frazier|box|USA
+Floyd Mayweather|box|USA
+Bratři Kličkové|box|Ukrajina
+Jiří Procházka|MMA|Česko
+Conor McGregor|MMA|Irsko
+Tiger Woods|golf|USA
+Usain Bolt|atletika|Jamajka
+Carl Lewis|atletika|USA
+Emil Zátopek|atletika|Česko
+Jan Železný|atletika|Česko
+Roman Šebrle|atletika|Česko
+Barbora Špotáková|atletika|Česko
+Jarmila Kratochvílová|atletika|Česko
+Armand Duplantis|atletika|Švédsko
+Sergej Bubka|atletika|Ukrajina
+Haile Gebrselassie|atletika|Etiopie
+Eliud Kipchoge|atletika|Keňa
+Michael Phelps|plavání|USA
+Mark Spitz|plavání|USA
+Ian Thorpe|plavání|Austrálie
+Lance Armstrong|cyklistika|USA
+Eddy Merckx|cyklistika|Belgie
+Miguel Induráin|cyklistika|Španělsko
+Tadej Pogačar|cyklistika|Slovinsko
+Chris Froome|cyklistika|Anglie
+Roman Kreuziger|cyklistika|Česko
+Jozef Pribilinec|chůze|Slovensko
+Peter Sagan|cyklistika|Slovensko
+Ester Ledecká|snowboarding a lyžování|Česko
+Tony Hawk|skateboarding|USA
+Martina Sáblíková|rychlobruslení|Česko
+Magnus Carlsen|šachy|Norsko
+Bobby Fischer|šachy|USA
+David Navara|šachy|Česko
+Marcel Hirscher|alpské lyžování|Rakousko
+Hermann Maier|alpské lyžování|Rakousko
+Mikaela Shiffrinová|alpské lyžování|USA
+Petra Vlhová|alpské lyžování|Slovensko
+Šárka Strachová|alpské lyžování|Česko
+Adam Małysz|skoky na lyžích|Polsko
+Jakub Janda|skoky na lyžích|Česko
+Matti Nykänen|skoky na lyžích|Finsko
+Martin Fourcade|biatlon|Francie
+Johannes Thingnes Bø|biatlon|Norsko
+Markéta Davidová|biatlon|Česko
+Michal Krčmář|biatlon|Česko
+Ole Einar Bjørndalen|biatlon|Norsko
+Anastasija Kuzminová|biatlon|Slovensko
+Jonah Lomu|ragby|Nový Zéland
+Babe Ruth|baseball|USA
+Tom Brady|americký fotbal|USA
+Hafthór Björnsson|silácké soutěže|Island
+Adam Ondra|sportovní lezení|Česko
+Jan Ove Waldner|stolní tenis|Švédsko
+Filip Jícha|házená|Česko
+Jakub Vadlejch|atletika|Česko
+== fotbal-hokej | Fotbal a hokej
+@ tym|mesto
+? Ve kterém městě sídlí tým NHL {tym}? > mesto
+? Který tým NHL hraje {mesto:v}? > tym
+! Tým NHL {tym} hraje {mesto:v}. > mesto
+Bruins|Boston
+Rangers|New York
+Penguins|Pittsburgh
+Flyers|Filadelfie
+Capitals|Washington
+Maple Leafs|Toronto
+Canadiens|Montreal
+Senators|Ottawa
+Sabres|Buffalo
+Red Wings|Detroit
+Blackhawks|Chicago
+Blues|Saint Louis
+Predators|Nashville
+Stars|Dallas
+Oilers|Edmonton
+Flames|Calgary
+Canucks|Vancouver
+Jets|Winnipeg
+Kings|Los Angeles
+Ducks|Anaheim
+Sharks|San José
+Golden Knights|Las Vegas
+Kraken|Seattle
+Blue Jackets|Columbus
+Lightning|Tampa
+@ klub|zeme
+? Ze které země je fotbalový klub {klub}? > zeme
+? Který z těchto fotbalových klubů pochází {zeme:z}? > klub
+! Fotbalový klub {klub} pochází {zeme:z}. > zeme
+Real Madrid|Španělsko
+FC Barcelona|Španělsko
+Atlético Madrid|Španělsko
+Villarreal|Španělsko
+Manchester United|Anglie
+Liverpool FC|Anglie
+Arsenal|Anglie
+Chelsea|Anglie
+Tottenham Hotspur|Anglie
+Everton|Anglie
+West Ham United|Anglie
+Aston Villa|Anglie
+Bayern Mnichov|Německo
+Borussia Dortmund|Německo
+Bayer Leverkusen|Německo
+Schalke 04|Německo
+Werder Brémy|Německo
+Juventus Turín|Itálie
+AC Milán|Itálie
+Inter Milán|Itálie
+AS Řím|Itálie
+Lazio Řím|Itálie
+SSC Neapol|Itálie
+Atalanta Bergamo|Itálie
+Paris Saint-Germain|Francie
+Olympique Marseille|Francie
+Olympique Lyon|Francie
+Ajax Amsterdam|Nizozemsko
+PSV Eindhoven|Nizozemsko
+Feyenoord Rotterdam|Nizozemsko
+Benfica Lisabon|Portugalsko
+FC Porto|Portugalsko
+Sporting Lisabon|Portugalsko
+Celtic Glasgow|Skotsko
+Rangers Glasgow|Skotsko
+Anderlecht Brusel|Belgie
+Club Bruggy|Belgie
+Galatasaray|Turecko
+Fenerbahçe|Turecko
+Beşiktaş|Turecko
+Olympiakos Pireus|Řecko
+Panathinaikos|Řecko
+Šachtar Doněck|Ukrajina
+Dynamo Kyjev|Ukrajina
+Spartak Moskva|Rusko
+Zenit Petrohrad|Rusko
+Crvena zvezda Bělehrad|Srbsko
+Dinamo Záhřeb|Chorvatsko
+Hajduk Split|Chorvatsko
+Red Bull Salcburk|Rakousko
+Rapid Vídeň|Rakousko
+FC Basilej|Švýcarsko
+Slovan Bratislava|Slovensko
+Legia Varšava|Polsko
+Ferencváros|Maďarsko
+FC Kodaň|Dánsko
+Sparta|Česko
+Slavia|Česko
+Boca Juniors|Argentina
+River Plate|Argentina
+Flamengo|Brazílie
+Santos|Brazílie
+@ rok|vitez
+? Kdo vyhrál mistrovství světa ve fotbale v roce {rok}? > vitez
+? Ve kterém z těchto let vyhráli fotbalové mistrovství světa hráči {vitez:z}? > rok
+! Fotbalové mistrovství světa v roce {rok} vyhráli hráči {vitez:z}. > vitez
+1930|Uruguay
+1934|Itálie
+1938|Itálie
+1950|Uruguay
+1954|Západní Německo
+1958|Brazílie
+1962|Brazílie
+1966|Anglie
+1970|Brazílie
+1974|Západní Německo
+1978|Argentina
+1982|Itálie
+1986|Argentina
+1990|Západní Německo
+1994|Brazílie
+1998|Francie
+2002|Brazílie
+2006|Itálie
+2010|Španělsko
+2014|Německo
+2018|Francie
+2022|Argentina
+@ ceskyklub|mesto
+? Odkud je hokejový klub {ceskyklub}? > mesto
+? Který hokejový klub je {mesto:z}? > ceskyklub
+! Hokejový klub {ceskyklub} je {mesto:z}. > mesto
+Kometa|Brno
+Oceláři|Třinec
+Bílí Tygři|Liberec
+Mountfield|Hradec Králové
+Dynamo|Pardubice
+Energie|Karlovy Vary
+Vítkovice Ridera|Ostrava
+Škoda|Plzeň
+Verva|Litvínov
+Motor|České Budějovice
+Rytíři|Kladno
+Dukla|Jihlava
+Berani|Zlín
+Piráti|Chomutov
+== jidlo | Jídla světa
+@ jidlo|zeme
+? Která země je domovem jídla {jidlo}? > zeme
+? Které z těchto jídel pochází {zeme:z}? > jidlo
+! Jídlo {jidlo} pochází {zeme:z}. > zeme
+pizza|Itálie
+lasagne|Itálie
+risotto|Itálie
+carpaccio|Itálie
+tiramisu|Itálie
+panna cotta|Itálie
+minestrone|Itálie
+focaccia|Itálie
+gnocchi|Itálie
+ravioli|Itálie
+bruschetta|Itálie
+saltimbocca|Itálie
+paella|Španělsko
+gazpacho|Španělsko
+tapas|Španělsko
+tortilla z brambor a vajec|Španělsko
+churros|Španělsko
+croissant|Francie
+ratatouille|Francie
+bouillabaisse|Francie
+quiche lorraine|Francie
+crème brûlée|Francie
+boeuf bourguignon|Francie
+foie gras|Francie
+makronky|Francie
+palačinky crêpes|Francie
+gyros|Řecko
+souvlaki|Řecko
+musaka|Řecko
+tzatziki|Řecko
+sushi|Japonsko
+ramen|Japonsko
+tempura|Japonsko
+sašimi|Japonsko
+polévka miso|Japonsko
+takojaki|Japonsko
+kimči|Jižní Korea
+bibimbap|Jižní Korea
+bulgogi|Jižní Korea
+pho|Vietnam
+bún chả|Vietnam
+bánh mì|Vietnam
+pad thai|Thajsko
+tom yum|Thajsko
+kachna po pekingsku|Čína
+dim sum|Čína
+kuře kung pao|Čína
+masala dosa|Indie
+kuře tikka masala|Indie
+naan|Indie
+samosa|Indie
+nasi goreng|Indonésie
+satay|Indonésie
+tacos|Mexiko
+burrito|Mexiko
+guacamole|Mexiko
+enchilada|Mexiko
+quesadilla|Mexiko
+mole poblano|Mexiko
+ceviche|Peru
+feijoada|Brazílie
+empanadas|Argentina
+omáčka chimichurri|Argentina
+poutine|Kanada
+hot dog v housce|USA
+krůta na Den díkůvzdání|USA
+cheesecake z New Yorku|USA
+fish and chips|Velká Británie
+haggis|Velká Británie
+Yorkshirský pudink|Velká Británie
+pastýřský koláč|Velká Británie
+guláš|Maďarsko
+langoš|Maďarsko
+halászlé|Maďarsko
+lečo|Maďarsko
+vídeňský řízek|Rakousko
+Sachrův dort|Rakousko
+Mozartovy koule|Rakousko
+císařský trhanec|Rakousko
+currywurst|Německo
+bílé klobásy weisswurst|Německo
+sauerbraten|Německo
+štola z Drážďan|Německo
+bryndzové halušky|Slovensko
+žinčica|Slovensko
+bigos|Polsko
+pierogi|Polsko
+žurek|Polsko
+boršč|Ukrajina
+kotleta po kyjevsku|Ukrajina
+bliny|Rusko
+pelmeně|Rusko
+boeuf Stroganoff|Rusko
+soljanka|Rusko
+chačapuri|Gruzie
+chinkali|Gruzie
+fondue|Švýcarsko
+raclette|Švýcarsko
+rösti|Švýcarsko
+kuřecí waterzooi|Belgie
+vafle z Lutychu|Belgie
+smørrebrød|Dánsko
+masové kuličky köttbullar|Švédsko
+kvašený sleď surströmming|Švédsko
+lutefisk|Norsko
+kebab döner|Turecko
+baklava|Turecko
+lahmacun|Turecko
+rahat lokum|Turecko
+kuskus|Maroko
+tajine|Maroko
+injera|Etiopie
+biltong|Jihoafrická republika
+ćevapčići|Bosna a Hercegovina
+ajvar|Severní Makedonie
+pljeskavica|Srbsko
+peka|Chorvatsko
+šopský salát|Bulharsko
+mamaliga|Rumunsko
+pavlova|Nový Zéland
+Vegemite|Austrálie
+pastéis de nata|Portugalsko
+bacalhau|Portugalsko
+stroopwafel|Nizozemsko
+svíčková na smetaně|Česko
+vepřo knedlo zelo|Česko
+kulajda|Česko
+smažený sýr|Česko
+koláče chodské|Česko
+halloumi|Kypr
+@ jidlo|zaklad
+? Z čeho se [jidlo|dělá|dělá|dělají] {jidlo}? > zaklad:z
+? Co se dělá {zaklad:z}? > jidlo
+! {jidlo} se [jidlo|dělá|dělá|dělají] {zaklad:z}. > zaklad
+hummus|cizrna
+tofu|sójové boby
+guacamole|avokádo
+marcipán|mandle
+nutella|lískové ořechy
+polenta|kukuřice
+sušené švestky|švestky
+kaviár|jikry jesetera
+pesto alla genovese|bazalka
+tzatziki|jogurt a okurka
+tahini|sezam
+saké|rýže
+kečup|rajčata
+kapary|poupata keře
+bulgur|pšenice
+kysané zelí|zelí
+čokoláda|kakaové boby
+wasabi|japonský křen
+popcorn|zrna kukuřice
+škvarky|vepřové sádlo
+želatina|kosti a kůže zvířat
+hranolky|brambory
+rozinky|hrozny
+kopra|kokosový ořech
+bramborák|strouhané brambory
+@ syr|zeme
+? Odkud pochází sýr {syr}? > zeme
+? Který z těchto sýrů pochází {zeme:z}? > syr
+! Sýr {syr} pochází {zeme:z}. > zeme
+parmazán|Itálie
+mozzarella|Itálie
+gorgonzola|Itálie
+mascarpone|Itálie
+pecorino|Itálie
+ricotta|Itálie
+camembert|Francie
+brie|Francie
+roquefort|Francie
+comté|Francie
+eidam|Nizozemsko
+gouda|Nizozemsko
+maasdam|Nizozemsko
+ementál|Švýcarsko
+gruyère|Švýcarsko
+tête de moine|Švýcarsko
+čedar|Anglie
+stilton|Anglie
+feta|Řecko
+manchego|Španělsko
+halloumi|Kypr
+bryndza|Slovensko
+oštiepok|Slovensko
+olomoucké tvarůžky|Česko
+niva|Česko
+oscypek|Polsko
+== napoje | Nápoje
+@ napoj|zaklad
+? Z čeho se vyrábí {napoj}? > zaklad:z
+? Který z těchto nápojů se vyrábí {zaklad:z}? > napoj
+! {napoj} se vyrábí {zaklad:z}. > zaklad
+rum|cukrová třtina
+tequila|agáve
+saké|rýže
+slivovice|švestky
+kalvádos|jablka
+koňak|bílé víno
+medovina|med
+cider|jablka
+hruškovice|hrušky
+meruňkovice|meruňky
+sangria|červené víno a ovoce
+sladová whisky|ječný slad
+borovička|jalovec
+kirsch|třešně
+grappa|matoliny z hroznů
+kvas|chléb a obilí
+bourbon|kukuřice
+cachaça|cukrová třtina
+@ koktejl|alkohol
+? Jaký alkohol je základem koktejlu {koktejl}? > alkohol
+? U kterého z těchto koktejlů je základem {alkohol}? > koktejl
+! Základem koktejlu {koktejl} je {alkohol}. > alkohol
+mojito|rum
+daiquiri|rum
+piña colada|rum
+Cuba libre|rum
+mai tai|rum
+margarita|tequila
+tequila sunrise|tequila
+bloody Mary|vodka
+cosmopolitan|vodka
+moscow mule|vodka
+sex on the beach|vodka
+white russian|vodka
+old fashioned|whiskey
+manhattan|whiskey
+whiskey sour|whiskey
+irish coffee|whiskey
+gin fizz|gin
+negroni|gin
+Tom Collins|gin
+singapore sling|gin
+mimosa|šumivé víno
+aperol spritz|šumivé víno
+bellini|šumivé víno
+caipirinha|cachaça
+pisco sour|pisco
+@ pivo|puvod
+? Kde se vaří pivo {pivo}? > puvod:v
+? Které z těchto piv se vaří {puvod:v}? > pivo
+! Pivo {pivo} se vaří {puvod:v}. > puvod
+Pilsner Urquell|Plzeň
+Gambrinus|Plzeň
+Staropramen|Praha
+Budvar|České Budějovice
+Samson|České Budějovice
+Bernard|Humpolec
+Velkopopovický Kozel|Velké Popovice
+Krušovice|Krušovice
+Svijany|Svijany
+Radegast|Nošovice
+Starobrno|Brno
+Holba|Hanušovice
+Zubr|Přerov
+Litovel|Litovel
+Rohozec|Malý Rohozec
+Primátor|Náchod
+Polička|Polička
+Rebel|Havlíčkův Brod
+Ježek|Jihlava
+Dalešice|Dalešice
+Březňák|Velké Březno
+Hostan|Znojmo
+Regent|Třeboň
+Eggenberg|Český Krumlov
+Pernštejn|Pardubice
+Krakonoš|Trutnov
+Konrád|Vratislavice nad Nisou
+Ferdinand|Benešov
+Klášter|Klášter Hradiště nad Jizerou
+Heineken|Nizozemsko
+Guinness|Irsko
+Corona|Mexiko
+Carlsberg|Dánsko
+Stella Artois|Belgie
+Zlatý Bažant|Slovensko
+Budweiser z Missouri|USA
+Foster's|Austrálie
+Peroni|Itálie
+Tyskie|Polsko
+Paulaner|Mnichov
+Beck's|Brémy
+San Miguel|Filipíny a Španělsko
+@ kava|popis
+? Co je {kava}? > popis
+? Jak se jmenuje {popis}? > kava
+! {kava} je {popis}. > popis
+espresso|malá silná káva připravená pod tlakem
+ristretto|ještě kratší espresso
+lungo|espresso s větším množstvím vody
+cappuccino|espresso s mlékem a mléčnou pěnou
+latte macchiato|vrstvené mléko s přilitým espressem
+caffè americano|espresso zalité horkou vodou
+espresso macchiato|espresso s kapkou mléčné pěny
+affogato|zmrzlina zalitá espressem
+turecká káva|mletá káva svařená nebo zalitá i se sedlinou
+vídeňská káva|káva se šlehačkou
+frappé|řecká ledová káva s pěnou
+matcha|prášek ze zeleného čaje
+rooibos|jihoafrický čaj z červeného keře
+earl grey|černý čaj s bergamotem
+yerba maté|jihoamerický čaj pitý kovovým brčkem
+kakao|nápoj z prášku kakaových bobů
+== auta | Auta
+@ model|znacka
+? Která automobilka vyrábí nebo vyráběla model {model}? > znacka
+? Který z těchto modelů patří automobilce {znacka}? > model
+! Model {model} patří automobilce {znacka}. > znacka
+Octavia|Škoda
+Fabia|Škoda
+Superb|Škoda
+Kodiaq|Škoda
+Karoq|Škoda
+Kamiq|Škoda
+Rapid|Škoda
+Felicia|Škoda
+Favorit|Škoda
+Enyaq|Škoda
+Elroq|Škoda
+Yeti|Škoda
+Roomster|Škoda
+Golf|Volkswagen
+Passat|Volkswagen
+Polo|Volkswagen
+Tiguan|Volkswagen
+Touareg|Volkswagen
+Touran|Volkswagen
+Arteon|Volkswagen
+Brouk|Volkswagen
+Scirocco|Volkswagen
+Up!|Volkswagen
+Focus|Ford
+Fiesta|Ford
+Mondeo|Ford
+Mustang|Ford
+Kuga|Ford
+Escort|Ford
+Galaxy|Ford
+Puma|Ford
+Astra|Opel
+Corsa|Opel
+Insignia|Opel
+Vectra|Opel
+Zafira|Opel
+Mokka|Opel
+Kadett|Opel
+Clio|Renault
+Mégane|Renault
+Scénic|Renault
+Twingo|Renault
+Laguna|Renault
+Espace|Renault
+Captur|Renault
+Kadjar|Renault
+Zoe|Renault
+Duster|Dacia
+Logan|Dacia
+Sandero|Dacia
+Spring|Dacia
+Berlingo|Citroën
+Xsara Picasso|Citroën
+2CV, zvaný Kachna|Citroën
+C4 Cactus|Citroën
+Partner|Peugeot
+206|Peugeot
+308|Peugeot
+3008|Peugeot
+Punto|Fiat
+Panda|Fiat
+Bravo|Fiat
+Tipo|Fiat
+Multipla|Fiat
+Doblò|Fiat
+Giulia|Alfa Romeo
+Giulietta|Alfa Romeo
+Stelvio|Alfa Romeo
+Testarossa|Ferrari
+Enzo|Ferrari
+F40|Ferrari
+LaFerrari|Ferrari
+Diablo|Lamborghini
+Gallardo|Lamborghini
+Murciélago|Lamborghini
+Countach|Lamborghini
+Urus|Lamborghini
+Aventador|Lamborghini
+Ghibli|Maserati
+Quattroporte|Maserati
+Zonda|Pagani
+Huayra|Pagani
+Veyron|Bugatti
+Chiron|Bugatti
+911|Porsche
+Cayenne|Porsche
+Panamera|Porsche
+Boxster|Porsche
+Taycan|Porsche
+Macan|Porsche
+Quattro|Audi
+A4|Audi
+Q7|Audi
+R8|Audi
+e-tron|Audi
+i3|BMW
+X5|BMW
+řada 3|BMW
+Z4|BMW
+třída G|Mercedes-Benz
+třída S|Mercedes-Benz
+Sprinter|Mercedes-Benz
+Corolla|Toyota
+Yaris|Toyota
+Prius|Toyota
+Avensis|Toyota
+RAV4|Toyota
+Auris|Toyota
+Hilux|Toyota
+Land Cruiser|Toyota
+Supra|Toyota
+Civic|Honda
+Accord|Honda
+Jazz|Honda
+CR-V|Honda
+Micra|Nissan
+Qashqai|Nissan
+Juke|Nissan
+Leaf|Nissan
+X-Trail|Nissan
+Patrol|Nissan
+MX-5|Mazda
+CX-5|Mazda
+RX-8|Mazda
+Swift|Suzuki
+Vitara|Suzuki
+Jimny|Suzuki
+Lancer|Mitsubishi
+Pajero|Mitsubishi
+Outlander|Mitsubishi
+Impreza|Subaru
+Forester|Subaru
+Outback|Subaru
+i30|Hyundai
+Tucson|Hyundai
+Santa Fe|Hyundai
+Kona|Hyundai
+Ioniq|Hyundai
+Ceed|Kia
+Sportage|Kia
+Sorento|Kia
+Picanto|Kia
+Rio|Kia
+Stinger|Kia
+Model S|Tesla
+Model Y|Tesla
+Cybertruck|Tesla
+Corvette|Chevrolet
+Camaro|Chevrolet
+Spark|Chevrolet
+Cruze|Chevrolet
+Wrangler|Jeep
+Grand Cherokee|Jeep
+Renegade|Jeep
+Viper|Dodge
+Charger|Dodge
+Challenger|Dodge
+Escalade|Cadillac
+Defender|Land Rover
+Discovery|Land Rover
+Freelander|Land Rover
+XK120|Jaguar
+E-Type|Jaguar
+Phantom|Rolls-Royce
+Ghost|Rolls-Royce
+Continental GT|Bentley
+DB5 Jamese Bonda|Aston Martin
+Vantage|Aston Martin
+Cooper S|Mini
+XC90|Volvo
+V60|Volvo
+XC60|Volvo
+Niva|Lada
+Žiguli 2101|Lada
+Ibiza|Seat
+León|Seat
+Alhambra|Seat
+Ateca|Seat
+Trabant 601|Sachsenring
+Tatraplan|Tatra
+T 815|Tatra
+613|Tatra
+MB 1000|Škoda
+Delta Integrale|Lancia
+Stratos|Lancia
+Fortwo|Smart
+Elise|Lotus
+P1|McLaren
+@ znacka|zeme
+? Ze které země pochází značka {znacka}? > zeme
+? Která z těchto automobilových značek pochází {zeme:z}? > znacka
+! Automobilová značka {znacka} pochází {zeme:z}. > zeme
+Škoda|Česko
+Tatra|Česko
+Praga|Česko
+Volkswagen|Německo
+BMW|Německo
+Mercedes-Benz|Německo
+Audi|Německo
+Porsche|Německo
+Opel|Německo
+Trabant|Německo
+Renault|Francie
+Peugeot|Francie
+Citroën|Francie
+Bugatti|Francie
+Alpine|Francie
+Fiat|Itálie
+Ferrari|Itálie
+Lamborghini|Itálie
+Maserati|Itálie
+Alfa Romeo|Itálie
+Lancia|Itálie
+Pagani|Itálie
+Rolls-Royce|Velká Británie
+Bentley|Velká Británie
+Jaguar|Velká Británie
+Land Rover|Velká Británie
+Aston Martin|Velká Británie
+McLaren|Velká Británie
+Lotus|Velká Británie
+Volvo|Švédsko
+Saab|Švédsko
+Koenigsegg|Švédsko
+Seat|Španělsko
+Cupra|Španělsko
+Dacia|Rumunsko
+Toyota|Japonsko
+Honda|Japonsko
+Nissan|Japonsko
+Mazda|Japonsko
+Suzuki|Japonsko
+Mitsubishi|Japonsko
+Subaru|Japonsko
+Lexus|Japonsko
+Hyundai|Jižní Korea
+Kia|Jižní Korea
+Ford|USA
+Chevrolet|USA
+Dodge|USA
+Jeep|USA
+Tesla|USA
+Cadillac|USA
+Chrysler|USA
+Lada|Rusko
+Volha|Rusko
+BYD|Čína
+Geely|Čína
+Tata|Indie
+Zastava|Srbsko
+Rimac|Chorvatsko
+== firmy | Firmy a značky
+@ firma|zeme|obor
+? Ze které země pochází firma {firma}? > zeme
+? Co hlavně nabízí firma {firma}? > obor:a
+? Která z těchto firem pochází {zeme:z}? > firma
+! Firma {firma} pochází {zeme:z}. > zeme
+? Která z těchto firem nabízí hlavně {obor:a}? > firma
+Apple|USA|telefony a počítače
+Microsoft|USA|software
+Google|USA|internetové vyhledávání
+Amazon|USA|internetový obchod
+Coca-Cola|USA|nealkoholické nápoje
+McDonald's|USA|rychlé občerstvení
+KFC|USA|rychlé občerstvení
+Starbucks|USA|kavárny
+Nike|USA|sportovní boty a oblečení
+Levi's|USA|džíny
+Boeing|USA|letadla
+Intel|USA|procesory
+Netflix|USA|streamování filmů
+Visa|USA|platební karty
+Harley-Davidson|USA|motocykly
+Gillette|USA|holicí potřeby
+Zippo|USA|zapalovače
+Heinz|USA|kečup
+Wrigley|USA|žvýkačky
+Mattel|USA|hračky
+Samsung|Jižní Korea|telefony a televize
+LG|Jižní Korea|domácí spotřebiče
+Sony|Japonsko|herní konzole a elektronika
+Nintendo|Japonsko|videohry
+Canon|Japonsko|fotoaparáty
+Nikon|Japonsko|fotoaparáty
+Yamaha|Japonsko|hudební nástroje a motocykly
+Kawasaki|Japonsko|motocykly
+Casio|Japonsko|kalkulačky a hodinky
+Makita|Japonsko|elektrické nářadí
+Huawei|Čína|telefony a sítě
+Xiaomi|Čína|telefony a sítě
+Lenovo|Čína|počítače
+Adidas|Německo|sportovní boty a oblečení
+Puma|Německo|sportovní boty a oblečení
+Bosch|Německo|nářadí a spotřebiče
+Siemens|Německo|průmyslová technika
+Lidl|Německo|supermarkety
+Haribo|Německo|gumoví medvídci
+Nivea|Německo|kosmetika
+Bayer|Německo|léky
+SAP|Německo|podnikový software
+Stihl|Německo|motorové pily
+Hugo Boss|Německo|oblečení
+Red Bull|Rakousko|energetické nápoje
+Swarovski|Rakousko|broušený křišťál
+Glock|Rakousko|pistole
+Manner|Rakousko|oplatky
+Nestlé|Švýcarsko|potraviny
+Rolex|Švýcarsko|luxusní hodinky
+Swatch|Švýcarsko|hodinky
+Victorinox|Švýcarsko|kapesní nože
+Lindt|Švýcarsko|čokoláda
+Toblerone|Švýcarsko|čokoláda
+Ikea|Švédsko|nábytek
+H&M|Švédsko|oblečení
+Ericsson|Švédsko|telekomunikace
+Spotify|Švédsko|streamování hudby
+Husqvarna|Švédsko|motorové pily
+Electrolux|Švédsko|domácí spotřebiče
+Lego|Dánsko|stavebnice
+Pandora|Dánsko|šperky
+Bang & Olufsen|Dánsko|luxusní audiotechnika
+Nokia|Finsko|telekomunikace
+Fiskars|Finsko|nůžky a sekery
+Philips|Nizozemsko|spotřebiče a zdravotnická technika
+Shell|Velká Británie|ropa a čerpací stanice
+Tesco|Velká Británie|supermarkety
+Dyson|Velká Británie|vysavače
+Burberry|Velká Británie|luxusní móda
+Louis Vuitton|Francie|luxusní móda
+Chanel|Francie|luxusní móda
+L'Oréal|Francie|kosmetika
+Michelin|Francie|pneumatiky
+Danone|Francie|jogurty
+Bic|Francie|propisky a zapalovače
+Decathlon|Francie|sportovní obchody
+Carrefour|Francie|supermarkety
+Lacoste|Francie|oblečení
+Gucci|Itálie|luxusní móda
+Prada|Itálie|luxusní móda
+Pirelli|Itálie|pneumatiky
+Barilla|Itálie|těstoviny
+Ferrero|Itálie|cukrovinky
+Lavazza|Itálie|káva
+Vespa|Itálie|skútry
+Ducati|Itálie|motocykly
+Zara|Španělsko|oblečení
+Chupa Chups|Španělsko|lízátka
+Ryanair|Irsko|nízkonákladové lety
+Škoda Auto|Česko|automobily
+Baťa|Česko|boty
+Koh-i-noor|Česko|tužky a pastelky
+Moser|Česko|sklo
+Petrof|Česko|klavíry
+Zetor|Česko|traktory
+Jawa|Česko|motocykly
+Avast|Česko|antivirový software
+Kofola|Česko|nealkoholické nápoje
+Česká zbrojovka|Česko|pistole
+Tescoma|Česko|kuchyňské potřeby
+Alza|Česko|internetový obchod
+Linet|Česko|nemocniční postele
+Prim|Česko|hodinky
+Botas|Česko|sportovní boty a oblečení
+Tonak|Česko|klobouky
+Student Agency|Česko|žluté autobusy
+Eset|Slovensko|antivirový software
+Reserved|Polsko|oblečení
+Rimac|Chorvatsko|elektrické supersporty
+Podravka|Chorvatsko|potraviny
+Gazprom|Rusko|zemní plyn
+Aerolinie Emirates|Spojené arabské emiráty|letecká doprava
+== videohry | Počítačové hry
+@ hra|studio|rok
+? Které studio vytvořilo hru {hra}? > studio
+? Která z těchto her pochází od studia {studio}? > hra
+! Hru {hra} vytvořilo studio {studio}. > studio
+y Ve kterém roce poprvé vyšla hra {hra}? > rok
+< Která z těchto her vyšla jako první? > hra rok
+> Která z těchto her vyšla jako poslední? > hra rok
+s Seřaď hry od nejstarší po nejnovější. > hra rok
+Mafia|Illusion Softworks|2002
+Hidden and Dangerous|Illusion Softworks|1999
+Vietcong|Pterodon a Illusion Softworks|2003
+Operace Flashpoint|Bohemia Interactive|2001
+Arma|Bohemia Interactive|2006
+DayZ|Bohemia Interactive|2018
+Kingdom Come: Deliverance|Warhorse Studios|2018
+Kingdom Come: Deliverance 2|Warhorse Studios|2025
+Machinarium|Amanita Design|2009
+Samorost|Amanita Design|2003
+Beat Saber|Beat Games|2018
+Factorio|Wube Software|2020
+Euro Truck Simulator 2|SCS Software|2012
+Polda|Zima Software|1998
+Space Engineers|Keen Software House|2019
+Zaklínač 3: Divoký hon|CD Projekt Red|2015
+Zaklínač|CD Projekt Red|2007
+Cyberpunk 2077|CD Projekt Red|2020
+Grand Theft Auto III|Rockstar Games|2001
+Grand Theft Auto V|Rockstar Games|2013
+Red Dead Redemption 2|Rockstar Games|2018
+Minecraft|Mojang|2011
+Doom|id Software|1993
+Quake|id Software|1996
+Wolfenstein 3D|id Software|1992
+Half-Life|Valve|1998
+Portal|Valve|2007
+Dota 2|Valve|2013
+Warcraft III|Blizzard|2002
+World of Warcraft|Blizzard|2004
+Diablo II|Blizzard|2000
+Diablo|Blizzard|1996
+StarCraft|Blizzard|1998
+Overwatch|Blizzard|2016
+Fortnite|Epic Games|2017
+Unreal|Epic Games|1998
+League of Legends|Riot Games|2009
+Valorant|Riot Games|2020
+The Sims|Maxis|2000
+SimCity|Maxis|1989
+Civilization|MicroProse|1991
+Heroes of Might and Magic III|New World Computing|1999
+Age of Empires|Ensemble Studios|1997
+Age of Empires II|Ensemble Studios|1999
+Command and Conquer|Westwood Studios|1995
+Dune II|Westwood Studios|1992
+Tomb Raider|Core Design|1996
+Assassin's Creed|Ubisoft|2007
+Far Cry|Crytek|2004
+Crysis|Crytek|2007
+Baldur's Gate|BioWare|1998
+Baldur's Gate 3|Larian Studios|2023
+Mass Effect|BioWare|2007
+Skyrim|Bethesda|2011
+Oblivion|Bethesda|2006
+Super Mario Bros.|Nintendo|1985
+Donkey Kong|Nintendo|1981
+Zelda: Breath of the Wild|Nintendo|2017
+Pokémon Red a Blue|Game Freak|1996
+Pac-Man|Namco|1980
+Tekken|Namco|1994
+Space Invaders|Taito|1978
+Pong|Atari|1972
+Sonic the Hedgehog|Sega|1991
+Street Fighter II|Capcom|1991
+Resident Evil|Capcom|1996
+Metal Gear Solid|Konami|1998
+Silent Hill|Konami|1999
+Final Fantasy VII|Square|1997
+God of War|Santa Monica Studio|2005
+Uncharted|Naughty Dog|2007
+The Last of Us|Naughty Dog|2013
+Crash Bandicoot|Naughty Dog|1996
+Gran Turismo|Polyphony Digital|1997
+Angry Birds|Rovio|2009
+Max Payne|Remedy|2001
+Candy Crush Saga|King|2012
+Among Us|Innersloth|2018
+Stardew Valley|ConcernedApe|2016
+Cuphead|Studio MDHR|2017
+Dark Souls|FromSoftware|2011
+Elden Ring|FromSoftware|2022
+Worms|Team17|1995
+Prince of Persia|Brøderbund|1989
+Myst|Cyan|1993
+Buzz! The Music Quiz|Relentless Software|2005
+Guitar Hero|Harmonix|2005
+Plants vs. Zombies|PopCap|2009
+Rocket League|Psyonix|2015

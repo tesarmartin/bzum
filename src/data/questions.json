@@ -1,0 +1,1558 @@
+{
+ "categories": [
+  {
+   "id": "film",
+   "name": "Filmy a seriály",
+   "demo": true,
+   "questions": [
+    [
+     "Kdo režíroval film Pelíšky?",
+     "Jan Hřebejk",
+     "Jan Svěrák",
+     "Zdeněk Troška",
+     "Jiří Menzel"
+    ],
+    [
+     "Která kouzelnická kolej je domovem Harryho Pottera?",
+     "Nebelvír",
+     "Zmijozel",
+     "Havraspár",
+     "Mrzimor"
+    ],
+    [
+     "Jak se jmenuje loď kapitána Jacka Sparrowa?",
+     "Černá perla",
+     "Bludný Holanďan",
+     "Pomsta královny Anny",
+     "Interceptor"
+    ],
+    [
+     "Jak se jmenuje hospodský v seriálu Simpsonovi?",
+     "Vočko",
+     "Barney",
+     "Lenny",
+     "Apu"
+    ],
+    [
+     "Kdo hrál Popelku ve filmu Tři oříšky pro Popelku?",
+     "Libuše Šafránková",
+     "Jana Brejchová",
+     "Iva Janžurová",
+     "Magda Vášáryová"
+    ],
+    [
+     "Který český film získal v roce 1997 Oscara?",
+     "Kolja",
+     "Obecná škola",
+     "Želary",
+     "Musíme si pomáhat"
+    ],
+    [
+     "Kolik prstenů moci dostali v Pánovi prstenů lidé?",
+     "Devět",
+     "Tři",
+     "Sedm",
+     "Jeden"
+    ],
+    [
+     "Kdo natočil film Jurský park?",
+     "Steven Spielberg",
+     "James Cameron",
+     "George Lucas",
+     "Ridley Scott"
+    ],
+    [
+     "Z jaké planety pochází Superman?",
+     "Krypton",
+     "Vulkán",
+     "Tatooine",
+     "Pandora"
+    ],
+    [
+     "Kdo hrál doktora Štrosmajera v Nemocnici na kraji města?",
+     "Miloš Kopecký",
+     "Ladislav Chudík",
+     "Josef Abrhám",
+     "Vladimír Menšík"
+    ],
+    [
+     "Který herec hrál Forresta Gumpa?",
+     "Tom Hanks",
+     "Tom Cruise",
+     "Kevin Costner",
+     "Robin Williams"
+    ],
+    [
+     "Jakou barvu má pilulka, kterou si Neo vezme v Matrixu?",
+     "Červenou",
+     "Modrou",
+     "Zelenou",
+     "Bílou"
+    ],
+    [
+     "Kdo složil hudbu ke Hvězdným válkám?",
+     "John Williams",
+     "Hans Zimmer",
+     "Ennio Morricone",
+     "Danny Elfman"
+    ],
+    [
+     "Jak se jmenuje sněhulák z Ledového království?",
+     "Olaf",
+     "Sven",
+     "Kristoff",
+     "Hans"
+    ],
+    [
+     "Kdo vymyslel postavičku Krtečka?",
+     "Zdeněk Miler",
+     "Adolf Born",
+     "Josef Lada",
+     "Ondřej Sekora"
+    ]
+   ]
+  },
+  {
+   "id": "zemepis",
+   "name": "Zeměpis",
+   "demo": true,
+   "questions": [
+    [
+     "Jaké je hlavní město Austrálie?",
+     "Canberra",
+     "Sydney",
+     "Melbourne",
+     "Perth"
+    ],
+    [
+     "Která řeka je v Česku nejdelší?",
+     "Vltava",
+     "Labe",
+     "Morava",
+     "Ohře"
+    ],
+    [
+     "Ve kterém pohoří leží Praděd?",
+     "Jeseníky",
+     "Krkonoše",
+     "Beskydy",
+     "Šumava"
+    ],
+    [
+     "Které jezero je nejhlubší na světě?",
+     "Bajkal",
+     "Tanganika",
+     "Viktoriino jezero",
+     "Ženevské jezero"
+    ],
+    [
+     "Které město leží na dvou kontinentech?",
+     "Istanbul",
+     "Athény",
+     "Káhira",
+     "Moskva"
+    ],
+    [
+     "Jaká je nejvyšší hora Afriky?",
+     "Kilimandžáro",
+     "Mount Kenya",
+     "Atlas",
+     "Stolová hora"
+    ],
+    [
+     "S kolika státy sousedí Česko?",
+     "Se čtyřmi",
+     "Se třemi",
+     "S pěti",
+     "Se šesti"
+    ],
+    [
+     "Ve které zemi leží Machu Picchu?",
+     "Peru",
+     "Bolívie",
+     "Mexiko",
+     "Chile"
+    ],
+    [
+     "Které moře leží mezi Itálií a Chorvatskem?",
+     "Jaderské",
+     "Egejské",
+     "Tyrhénské",
+     "Jónské"
+    ],
+    [
+     "Jaké je hlavní město Kanady?",
+     "Ottawa",
+     "Toronto",
+     "Montreal",
+     "Vancouver"
+    ],
+    [
+     "Který ostrov je největší na světě?",
+     "Grónsko",
+     "Madagaskar",
+     "Borneo",
+     "Nová Guinea"
+    ],
+    [
+     "Který stát má největší rozlohu?",
+     "Rusko",
+     "Kanada",
+     "Čína",
+     "Spojené státy"
+    ],
+    [
+     "Jaké je hlavní město Islandu?",
+     "Reykjavík",
+     "Oslo",
+     "Tórshavn",
+     "Nuuk"
+    ],
+    [
+     "Která řeka protéká Brnem?",
+     "Svratka",
+     "Dyje",
+     "Jihlava",
+     "Morava"
+    ],
+    [
+     "Ve kterém městě stojí Sagrada Família?",
+     "Barcelona",
+     "Madrid",
+     "Lisabon",
+     "Řím"
+    ]
+   ]
+  },
+  {
+   "id": "priroda",
+   "name": "Příroda a zvířata",
+   "demo": true,
+   "questions": [
+    [
+     "Kolik srdcí má chobotnice?",
+     "Tři",
+     "Jedno",
+     "Dvě",
+     "Osm"
+    ],
+    [
+     "Který jehličnan na zimu opadává?",
+     "Modřín",
+     "Smrk",
+     "Jedle",
+     "Borovice"
+    ],
+    [
+     "Které zvíře je na souši nejrychlejší?",
+     "Gepard",
+     "Lev",
+     "Antilopa",
+     "Chrt"
+    ],
+    [
+     "Čím se živí koala?",
+     "Listy eukalyptu",
+     "Bambusem",
+     "Mravenci",
+     "Banány"
+    ],
+    [
+     "Který savec umí doopravdy létat?",
+     "Netopýr",
+     "Poletucha",
+     "Vakoveverka",
+     "Plch"
+    ],
+    [
+     "Kolik nohou má pavouk?",
+     "Osm",
+     "Šest",
+     "Deset",
+     "Dvanáct"
+    ],
+    [
+     "Jak se říká samci ovce?",
+     "Beran",
+     "Kozel",
+     "Jehně",
+     "Býk"
+    ],
+    [
+     "Který živočich je největší na světě?",
+     "Plejtvák obrovský",
+     "Slon africký",
+     "Vorvaň",
+     "Žralok obrovský"
+    ],
+    [
+     "Který pták snáší největší vejce?",
+     "Pštros",
+     "Emu",
+     "Albatros",
+     "Labuť"
+    ],
+    [
+     "Která kočkovitá šelma žije v českých lesích?",
+     "Rys",
+     "Puma",
+     "Levhart",
+     "Karakal"
+    ],
+    [
+     "Jak se nazývá stadium mezi housenkou a motýlem?",
+     "Kukla",
+     "Larva",
+     "Nymfa",
+     "Vajíčko"
+    ],
+    [
+     "Jak dlouho je slonice březí?",
+     "Asi 22 měsíců",
+     "Asi 9 měsíců",
+     "Asi 12 měsíců",
+     "Asi 36 měsíců"
+    ],
+    [
+     "Kde žijí tučňáci císařští?",
+     "V Antarktidě",
+     "V Arktidě",
+     "V Grónsku",
+     "Na Aljašce"
+    ],
+    [
+     "Kolik zubů má dospělý člověk i se zuby moudrosti?",
+     "32",
+     "28",
+     "30",
+     "36"
+    ],
+    [
+     "Který plyn rostliny při fotosyntéze pohlcují?",
+     "Oxid uhličitý",
+     "Kyslík",
+     "Dusík",
+     "Helium"
+    ]
+   ]
+  },
+  {
+   "id": "jidlo",
+   "name": "Jídlo a pití",
+   "demo": true,
+   "questions": [
+    [
+     "Ve kterém městě se vyrábějí pravé olomoucké tvarůžky?",
+     "Loštice",
+     "Olomouc",
+     "Prostějov",
+     "Šternberk"
+    ],
+    [
+     "Co dodává pivu hořkost?",
+     "Chmel",
+     "Slad",
+     "Kvasnice",
+     "Voda"
+    ],
+    [
+     "Které koření je na světě nejdražší?",
+     "Šafrán",
+     "Vanilka",
+     "Kardamom",
+     "Skořice"
+    ],
+    [
+     "Z čeho se dělá hummus?",
+     "Z cizrny",
+     "Z čočky",
+     "Z fazolí",
+     "Z hrachu"
+    ],
+    [
+     "Jaký alkohol patří do mojita?",
+     "Rum",
+     "Vodka",
+     "Gin",
+     "Tequila"
+    ],
+    [
+     "Z čeho se vyrábí tofu?",
+     "Ze sóji",
+     "Z rýže",
+     "Z mléka",
+     "Z pšenice"
+    ],
+    [
+     "Co je hlavní surovinou guacamole?",
+     "Avokádo",
+     "Okurka",
+     "Hrášek",
+     "Brokolice"
+    ],
+    [
+     "Z jaké obiloviny jsou kroupy?",
+     "Z ječmene",
+     "Z ovsa",
+     "Z žita",
+     "Z pohanky"
+    ],
+    [
+     "Jak se říká těstovinám ve tvaru motýlků?",
+     "Farfalle",
+     "Penne",
+     "Fusilli",
+     "Rigatoni"
+    ],
+    [
+     "Co tvoří základ svíčkové omáčky?",
+     "Kořenová zelenina",
+     "Rajčata",
+     "Houby",
+     "Kopr"
+    ],
+    [
+     "Z jakého mléka je pravá mozzarella di bufala?",
+     "Z buvolího",
+     "Z kravského",
+     "Z ovčího",
+     "Z kozího"
+    ],
+    [
+     "Z jakých ořechů se vyrábí marcipán?",
+     "Z mandlí",
+     "Z lískových ořechů",
+     "Z vlašských ořechů",
+     "Z pistácií"
+    ],
+    [
+     "Z jakého ovoce jsou rozinky?",
+     "Z hroznového vína",
+     "Ze švestek",
+     "Z borůvek",
+     "Z rybízu"
+    ],
+    [
+     "Ze které země pochází sushi?",
+     "Z Japonska",
+     "Z Číny",
+     "Z Thajska",
+     "Z Vietnamu"
+    ],
+    [
+     "Ze které země pochází polévka gazpacho?",
+     "Ze Španělska",
+     "Z Itálie",
+     "Z Řecka",
+     "Z Portugalska"
+    ]
+   ]
+  },
+  {
+   "id": "hudba",
+   "name": "Hudba",
+   "questions": [
+    [
+     "Kolik strun má klasická kytara?",
+     "Šest",
+     "Čtyři",
+     "Pět",
+     "Osm"
+    ],
+    [
+     "Kdo složil operu Prodaná nevěsta?",
+     "Bedřich Smetana",
+     "Antonín Dvořák",
+     "Leoš Janáček",
+     "Bohuslav Martinů"
+    ],
+    [
+     "Kdo složil Novosvětskou symfonii?",
+     "Antonín Dvořák",
+     "Bedřich Smetana",
+     "Josef Suk",
+     "Gustav Mahler"
+    ],
+    [
+     "Kdo byl zpěvákem skupiny Queen?",
+     "Freddie Mercury",
+     "David Bowie",
+     "Mick Jagger",
+     "Elton John"
+    ],
+    [
+     "Ze kterého města pocházejí Beatles?",
+     "Z Liverpoolu",
+     "Z Londýna",
+     "Z Manchesteru",
+     "Z Birminghamu"
+    ],
+    [
+     "Která kapela nahrála album The Dark Side of the Moon?",
+     "Pink Floyd",
+     "Led Zeppelin",
+     "Deep Purple",
+     "Genesis"
+    ],
+    [
+     "Kolik kláves má běžný klavír?",
+     "88",
+     "72",
+     "96",
+     "64"
+    ],
+    [
+     "Kdo zpívá písničku Rolling in the Deep?",
+     "Adele",
+     "Amy Winehouse",
+     "Duffy",
+     "Beyoncé"
+    ],
+    [
+     "Které české legendě se přezdívalo božský Kája?",
+     "Karlu Gottovi",
+     "Karlu Zichovi",
+     "Karlu Krylovi",
+     "Karlu Černochovi"
+    ],
+    [
+     "Která skupina vyhrála Eurovizi s písní Waterloo?",
+     "ABBA",
+     "Roxette",
+     "Boney M.",
+     "Europe"
+    ],
+    [
+     "Na jaký nástroj proslul Louis Armstrong?",
+     "Na trubku",
+     "Na saxofon",
+     "Na pozoun",
+     "Na klarinet"
+    ],
+    [
+     "Který nástroj má pedály a obvykle 47 strun?",
+     "Harfa",
+     "Cimbál",
+     "Kontrabas",
+     "Citera"
+    ],
+    [
+     "Kolik půltónů má oktáva?",
+     "Dvanáct",
+     "Osm",
+     "Sedm",
+     "Deset"
+    ],
+    [
+     "Kdo složil Čtvero ročních dob?",
+     "Antonio Vivaldi",
+     "Johann Sebastian Bach",
+     "Wolfgang Amadeus Mozart",
+     "Georg Friedrich Händel"
+    ],
+    [
+     "Kdo proslavil písničku Jožin z bažin?",
+     "Ivan Mládek",
+     "Jaromír Nohavica",
+     "Michal Tučný",
+     "Petr Janda"
+    ]
+   ]
+  },
+  {
+   "id": "sport",
+   "name": "Sport",
+   "questions": [
+    [
+     "Kolik hráčů jednoho týmu je v hokeji na ledě i s brankářem?",
+     "Šest",
+     "Pět",
+     "Sedm",
+     "Osm"
+    ],
+    [
+     "Ve kterém městě vyhráli čeští hokejisté olympijské zlato v roce 1998?",
+     "V Naganu",
+     "V Salt Lake City",
+     "V Lillehammeru",
+     "V Turíně"
+    ],
+    [
+     "Kolik kruhů má olympijský symbol?",
+     "Pět",
+     "Čtyři",
+     "Šest",
+     "Sedm"
+    ],
+    [
+     "Kdo získal tři olympijská zlata v hodu oštěpem mužů?",
+     "Jan Železný",
+     "Vítězslav Veselý",
+     "Roman Šebrle",
+     "Tomáš Dvořák"
+    ],
+    [
+     "Kolik kilometrů měří přibližně maraton?",
+     "42",
+     "38",
+     "45",
+     "50"
+    ],
+    [
+     "Ve kterém sportu kromě snowboardingu vyhrála olympiádu Ester Ledecká?",
+     "V alpském lyžování",
+     "V biatlonu",
+     "V rychlobruslení",
+     "V běhu na lyžích"
+    ],
+    [
+     "Kolik hráčů jednoho týmu je na hřišti v basketbalu?",
+     "Pět",
+     "Šest",
+     "Sedm",
+     "Čtyři"
+    ],
+    [
+     "Který atlet měl přezdívku česká lokomotiva?",
+     "Emil Zátopek",
+     "Jan Železný",
+     "Ludvík Daněk",
+     "Imrich Bugár"
+    ],
+    [
+     "Který sport se hraje ve Wimbledonu?",
+     "Tenis",
+     "Golf",
+     "Ragby",
+     "Kriket"
+    ],
+    [
+     "Která země vyhrála první mistrovství světa ve fotbale v roce 1930?",
+     "Uruguay",
+     "Brazílie",
+     "Argentina",
+     "Itálie"
+    ],
+    [
+     "Kolik jamek má standardní golfové hřiště?",
+     "18",
+     "12",
+     "16",
+     "20"
+    ],
+    [
+     "Jak se jmenuje nejslavnější překážka Velké pardubické?",
+     "Taxisův příkop",
+     "Irská lavice",
+     "Hadí příkop",
+     "Velký vodní příkop"
+    ],
+    [
+     "O jakou trofej se hraje v NHL?",
+     "O Stanleyův pohár",
+     "O Gagarinův pohár",
+     "O Spenglerův pohár",
+     "O Davisův pohár"
+    ],
+    [
+     "Ve kterém sportu zářila Věra Čáslavská?",
+     "Ve sportovní gymnastice",
+     "V krasobruslení",
+     "V tenise",
+     "V plavání"
+    ],
+    [
+     "Která šachová figura se pohybuje do tvaru písmene L?",
+     "Jezdec",
+     "Střelec",
+     "Věž",
+     "Dáma"
+    ]
+   ]
+  },
+  {
+   "id": "veda",
+   "name": "Věda a technika",
+   "questions": [
+    [
+     "Jakou chemickou značku má zlato?",
+     "Au",
+     "Ag",
+     "Zl",
+     "Go"
+    ],
+    [
+     "Která planeta je nejblíž Slunci?",
+     "Merkur",
+     "Venuše",
+     "Mars",
+     "Země"
+    ],
+    [
+     "Kolik bitů má jeden bajt?",
+     "Osm",
+     "Čtyři",
+     "Deset",
+     "Šestnáct"
+    ],
+    [
+     "Kdo vynalezl měkké kontaktní čočky?",
+     "Otto Wichterle",
+     "Jaroslav Heyrovský",
+     "František Křižík",
+     "Antonín Holý"
+    ],
+    [
+     "Která planeta sluneční soustavy je největší?",
+     "Jupiter",
+     "Saturn",
+     "Uran",
+     "Neptun"
+    ],
+    [
+     "Kdo formuloval teorii relativity?",
+     "Albert Einstein",
+     "Isaac Newton",
+     "Niels Bohr",
+     "Nikola Tesla"
+    ],
+    [
+     "V jaké jednotce se měří elektrický odpor?",
+     "V ohmech",
+     "Ve voltech",
+     "V ampérech",
+     "Ve wattech"
+    ],
+    [
+     "Kterého plynu je ve vzduchu nejvíc?",
+     "Dusíku",
+     "Kyslíku",
+     "Argonu",
+     "Oxidu uhličitého"
+    ],
+    [
+     "Kdo první stanul na Měsíci?",
+     "Neil Armstrong",
+     "Buzz Aldrin",
+     "Jurij Gagarin",
+     "Michael Collins"
+    ],
+    [
+     "Ve které hře se poprvé objevilo slovo robot?",
+     "R.U.R.",
+     "Bílá nemoc",
+     "Matka",
+     "Věc Makropulos"
+    ],
+    [
+     "Kdo založil Microsoft společně s Paulem Allenem?",
+     "Bill Gates",
+     "Steve Jobs",
+     "Elon Musk",
+     "Larry Page"
+    ],
+    [
+     "Jak dlouho letí světlo ze Slunce na Zemi?",
+     "Asi 8 minut",
+     "Asi 8 sekund",
+     "Asi hodinu",
+     "Asi den"
+    ],
+    [
+     "Který orgán vyrábí inzulin?",
+     "Slinivka",
+     "Játra",
+     "Ledviny",
+     "Žaludek"
+    ],
+    [
+     "Který kov je při pokojové teplotě tekutý?",
+     "Rtuť",
+     "Olovo",
+     "Cín",
+     "Hliník"
+    ],
+    [
+     "Kolik stupňů má součet úhlů v trojúhelníku?",
+     "180",
+     "90",
+     "270",
+     "360"
+    ]
+   ]
+  },
+  {
+   "id": "historie",
+   "name": "Historie",
+   "questions": [
+    [
+     "Ve kterém roce vzniklo Československo?",
+     "1918",
+     "1914",
+     "1920",
+     "1938"
+    ],
+    [
+     "Kdo byl prvním československým prezidentem?",
+     "Tomáš Garrigue Masaryk",
+     "Edvard Beneš",
+     "Emil Hácha",
+     "Klement Gottwald"
+    ],
+    [
+     "Kdo založil pražskou univerzitu?",
+     "Karel Čtvrtý",
+     "Václav Čtvrtý",
+     "Rudolf Druhý",
+     "Přemysl Otakar Druhý"
+    ],
+    [
+     "Ve kterém měsíci začala sametová revoluce?",
+     "V listopadu",
+     "V říjnu",
+     "V prosinci",
+     "V srpnu"
+    ],
+    [
+     "Ve kterém roce padla Berlínská zeď?",
+     "1989",
+     "1991",
+     "1985",
+     "1968"
+    ],
+    [
+     "Kdo doplul v roce 1492 do Ameriky?",
+     "Kryštof Kolumbus",
+     "Fernão de Magalhães",
+     "Vasco da Gama",
+     "James Cook"
+    ],
+    [
+     "Ve kterém roce se odehrála bitva na Bílé hoře?",
+     "1620",
+     "1415",
+     "1648",
+     "1526"
+    ],
+    [
+     "Ve kterém roce se potopil Titanic?",
+     "1912",
+     "1905",
+     "1918",
+     "1923"
+    ],
+    [
+     "Ve kterém městě byl upálen Jan Hus?",
+     "V Kostnici",
+     "V Praze",
+     "V Římě",
+     "V Norimberku"
+    ],
+    [
+     "Kdo prohrál bitvu u Waterloo?",
+     "Napoleon",
+     "Wellington",
+     "Caesar",
+     "Hannibal"
+    ],
+    [
+     "Ve kterém roce vstoupilo Česko do Evropské unie?",
+     "2004",
+     "1999",
+     "2002",
+     "2007"
+    ],
+    [
+     "Jak se přezdívalo manželce císaře Františka Josefa?",
+     "Sissi",
+     "Lola",
+     "Mitzi",
+     "Resi"
+    ],
+    [
+     "Pro kterého faraona vznikla největší pyramida v Gíze?",
+     "Pro Cheopse",
+     "Pro Tutanchamona",
+     "Pro Ramsese Druhého",
+     "Pro Kleopatru"
+    ],
+    [
+     "Který český král padl v bitvě u Kresčaku?",
+     "Jan Lucemburský",
+     "Jiří z Poděbrad",
+     "Karel Čtvrtý",
+     "Ludvík Jagellonský"
+    ],
+    [
+     "Která země darovala Americe Sochu Svobody?",
+     "Francie",
+     "Velká Británie",
+     "Itálie",
+     "Španělsko"
+    ]
+   ]
+  }
+ ],
+ "orders": [
+  {
+   "q": "Seřaď filmy od nejstaršího po nejnovější.",
+   "items": [
+    [
+     "Hvězdné války",
+     "1977"
+    ],
+    [
+     "Jurský park",
+     "1993"
+    ],
+    [
+     "Matrix",
+     "1999"
+    ],
+    [
+     "Avatar",
+     "2009"
+    ]
+   ],
+   "t": "Všehochuť"
+  },
+  {
+   "q": "Seřaď zvířata od nejlehčího po nejtěžší.",
+   "items": [
+    [
+     "Veverka",
+     "asi 300 g"
+    ],
+    [
+     "Liška",
+     "asi 6 kg"
+    ],
+    [
+     "Vlk",
+     "asi 40 kg"
+    ],
+    [
+     "Medvěd hnědý",
+     "přes 100 kg"
+    ]
+   ],
+   "t": "Všehochuť"
+  },
+  {
+   "q": "Seřaď planety od nejbližší Slunci po nejvzdálenější.",
+   "items": [
+    [
+     "Venuše",
+     "2."
+    ],
+    [
+     "Země",
+     "3."
+    ],
+    [
+     "Mars",
+     "4."
+    ],
+    [
+     "Jupiter",
+     "5."
+    ]
+   ],
+   "t": "Všehochuť"
+  },
+  {
+   "q": "Seřaď české filmy od nejstaršího po nejnovější.",
+   "items": [
+    [
+     "Kristián",
+     "1939"
+    ],
+    [
+     "Vesničko má středisková",
+     "1985"
+    ],
+    [
+     "Kolja",
+     "1996"
+    ],
+    [
+     "Pelíšky",
+     "1999"
+    ]
+   ],
+   "t": "Všehochuť"
+  },
+  {
+   "q": "Seřaď vynálezy od nejstaršího po nejnovější.",
+   "items": [
+    [
+     "Knihtisk",
+     "15. století"
+    ],
+    [
+     "Parní lokomotiva",
+     "1804"
+    ],
+    [
+     "Telefon",
+     "1876"
+    ],
+    [
+     "Televize",
+     "20. léta"
+    ]
+   ],
+   "t": "Všehochuť"
+  },
+  {
+   "q": "Seřaď hory od nejnižší po nejvyšší.",
+   "items": [
+    [
+     "Sněžka",
+     "1 603 m"
+    ],
+    [
+     "Gerlachovský štít",
+     "asi 2 655 m"
+    ],
+    [
+     "Mont Blanc",
+     "asi 4 800 m"
+    ],
+    [
+     "Mount Everest",
+     "asi 8 849 m"
+    ]
+   ],
+   "t": "Všehochuť"
+  },
+  {
+   "q": "Seřaď státy od nejmenšího po největší.",
+   "items": [
+    [
+     "Vatikán",
+     "0,5 km²"
+    ],
+    [
+     "Lucembursko",
+     "asi 2 600 km²"
+    ],
+    [
+     "Slovensko",
+     "asi 49 000 km²"
+    ],
+    [
+     "Polsko",
+     "asi 313 000 km²"
+    ]
+   ],
+   "t": "Všehochuť"
+  },
+  {
+   "q": "Seřaď události od nejstarší po nejnovější.",
+   "items": [
+    [
+     "Založení Karlovy univerzity",
+     "1348"
+    ],
+    [
+     "Upálení Jana Husa",
+     "1415"
+    ],
+    [
+     "Bitva na Bílé hoře",
+     "1620"
+    ],
+    [
+     "Vznik Československa",
+     "1918"
+    ]
+   ],
+   "t": "Všehochuť"
+  },
+  {
+   "q": "Seřaď řeky od nejkratší po nejdelší.",
+   "items": [
+    [
+     "Vltava",
+     "430 km"
+    ],
+    [
+     "Labe",
+     "asi 1 100 km"
+    ],
+    [
+     "Dunaj",
+     "asi 2 850 km"
+    ],
+    [
+     "Nil",
+     "asi 6 650 km"
+    ]
+   ],
+   "t": "Všehochuť"
+  },
+  {
+   "q": "Seřaď závody od nejkratšího po nejdelší.",
+   "items": [
+    [
+     "Jedno kolo na stadionu",
+     "400 m"
+    ],
+    [
+     "Běh na míli",
+     "1 609 m"
+    ],
+    [
+     "Půlmaraton",
+     "21 km"
+    ],
+    [
+     "Maraton",
+     "42 km"
+    ]
+   ],
+   "t": "Všehochuť"
+  },
+  {
+   "t": "Česká města",
+   "q": "Seřaď česká města podle počtu obyvatel od největšího.",
+   "items": [
+    [
+     "Praha",
+     "asi 1,4 milionu"
+    ],
+    [
+     "Brno",
+     "asi 400 tisíc"
+    ],
+    [
+     "Ostrava",
+     "asi 285 tisíc"
+    ],
+    [
+     "Plzeň",
+     "asi 185 tisíc"
+    ]
+   ]
+  },
+  {
+   "t": "České řeky",
+   "q": "Seřaď řeky podle délky na území Česka od nejdelší.",
+   "items": [
+    [
+     "Vltava",
+     "430 km"
+    ],
+    [
+     "Labe",
+     "asi 370 km"
+    ],
+    [
+     "Morava",
+     "asi 270 km"
+    ],
+    [
+     "Dyje",
+     "asi 200 km"
+    ]
+   ]
+  },
+  {
+   "t": "České hory",
+   "q": "Seřaď tyto české vrcholy od nejvyššího po nejnižší.",
+   "items": [
+    [
+     "Sněžka",
+     "1603 m"
+    ],
+    [
+     "Praděd",
+     "1491 m"
+    ],
+    [
+     "Lysá hora",
+     "1323 m"
+    ],
+    [
+     "Klínovec",
+     "1244 m"
+    ]
+   ]
+  },
+  {
+   "t": "České filmy",
+   "q": "Seřaď české filmy od nejstaršího po nejnovější.",
+   "items": [
+    [
+     "Pyšná princezna",
+     "1952"
+    ],
+    [
+     "Limonádový Joe",
+     "1964"
+    ],
+    [
+     "Marečku, podejte mi pero!",
+     "1976"
+    ],
+    [
+     "Pelíšky",
+     "1999"
+    ]
+   ]
+  },
+  {
+   "t": "Čeští prezidenti",
+   "q": "Seřaď prezidenty podle toho, kdy poprvé nastoupili do úřadu.",
+   "items": [
+    [
+     "Tomáš Garrigue Masaryk",
+     "1918"
+    ],
+    [
+     "Edvard Beneš",
+     "1935"
+    ],
+    [
+     "Václav Havel",
+     "1989"
+    ],
+    [
+     "Václav Klaus",
+     "2003"
+    ]
+   ]
+  },
+  {
+   "t": "Světové hory",
+   "q": "Seřaď tyto světové vrcholy od nejvyššího po nejnižší.",
+   "items": [
+    [
+     "Mount Everest",
+     "8849 m"
+    ],
+    [
+     "K2",
+     "8611 m"
+    ],
+    [
+     "Kilimandžáro",
+     "5895 m"
+    ],
+    [
+     "Mont Blanc",
+     "4808 m"
+    ]
+   ]
+  },
+  {
+   "t": "Planety",
+   "q": "Seřaď tyto planety od nejbližší ke Slunci po nejvzdálenější.",
+   "items": [
+    [
+     "Merkur",
+     "1."
+    ],
+    [
+     "Země",
+     "3."
+    ],
+    [
+     "Jupiter",
+     "5."
+    ],
+    [
+     "Neptun",
+     "8."
+    ]
+   ]
+  },
+  {
+   "t": "Zvířata rychlost",
+   "q": "Seřaď tvory od nejrychlejšího po nejpomalejšího na souši.",
+   "items": [
+    [
+     "Gepard",
+     "asi 110 km/h"
+    ],
+    [
+     "Kůň",
+     "asi 70 km/h"
+    ],
+    [
+     "Člověk",
+     "asi 40 km/h"
+    ],
+    [
+     "Hlemýžď",
+     "pár metrů za hodinu"
+    ]
+   ]
+  },
+  {
+   "t": "Pivo stupně",
+   "q": "Seřaď česká piva od nejslabšího po nejsilnější.",
+   "items": [
+    [
+     "Výčepní desítka",
+     "10 stupňů"
+    ],
+    [
+     "Jedenáctka",
+     "11 stupňů"
+    ],
+    [
+     "Dvanáctka",
+     "12 stupňů"
+    ],
+    [
+     "Speciál šestnáctka",
+     "16 stupňů"
+    ]
+   ]
+  },
+  {
+   "t": "České dějiny",
+   "q": "Seřaď tyto události českých dějin od nejstarší po nejnovější.",
+   "items": [
+    [
+     "Upálení Jana Husa",
+     "1415"
+    ],
+    [
+     "Bitva na Bílé hoře",
+     "1620"
+    ],
+    [
+     "Vznik Československa",
+     "1918"
+    ],
+    [
+     "Sametová revoluce",
+     "1989"
+    ]
+   ]
+  },
+  {
+   "t": "Vynálezy",
+   "q": "Seřaď tyto vynálezy od nejstaršího po nejnovější.",
+   "items": [
+    [
+     "Knihtisk",
+     "15. století"
+    ],
+    [
+     "Parní lokomotiva",
+     "1804"
+    ],
+    [
+     "Telefon",
+     "1876"
+    ],
+    [
+     "První iPhone",
+     "2007"
+    ]
+   ]
+  },
+  {
+   "t": "Státy rozloha",
+   "q": "Seřaď tyto státy od největšího po nejmenší podle rozlohy.",
+   "items": [
+    [
+     "Rusko",
+     "17 milionů km²"
+    ],
+    [
+     "USA",
+     "přes 9 milionů km²"
+    ],
+    [
+     "Německo",
+     "357 tisíc km²"
+    ],
+    [
+     "Česko",
+     "79 tisíc km²"
+    ]
+   ]
+  },
+  {
+   "t": "Harry Potter",
+   "q": "Seřaď díly Harryho Pottera, jak jdou za sebou.",
+   "items": [
+    [
+     "Kámen mudrců",
+     "1. díl"
+    ],
+    [
+     "Tajemná komnata",
+     "2. díl"
+    ],
+    [
+     "Vězeň z Azkabanu",
+     "3. díl"
+    ],
+    [
+     "Ohnivý pohár",
+     "4. díl"
+    ]
+   ]
+  },
+  {
+   "t": "Alkohol procenta",
+   "q": "Seřaď tyto nápoje od nejnižšího po nejvyšší obsah alkoholu.",
+   "items": [
+    [
+     "Pivo desítka",
+     "asi 4 %"
+    ],
+    [
+     "Víno",
+     "asi 12 %"
+    ],
+    [
+     "Becherovka",
+     "38 %"
+    ],
+    [
+     "Slivovice",
+     "asi 50 %"
+    ]
+   ]
+  },
+  {
+   "t": "Lidský život",
+   "q": "Seřaď životní události podle věku od nejnižšího.",
+   "items": [
+    [
+     "Nástup do první třídy",
+     "v šesti letech"
+    ],
+    [
+     "Řidičák na auto",
+     "v osmnácti"
+    ],
+    [
+     "Legální nákup piva v USA",
+     "v jednadvaceti"
+    ],
+    [
+     "Odchod do starobního důchodu",
+     "po šedesátce"
+    ]
+   ]
+  },
+  {
+   "t": "Velikost zvířat",
+   "q": "Seřaď tato zvířata od nejtěžšího po nejlehčí.",
+   "items": [
+    [
+     "Plejtvák obrovský",
+     "přes 100 tun"
+    ],
+    [
+     "Slon africký",
+     "asi 6 tun"
+    ],
+    [
+     "Lední medvěd",
+     "asi 450 kg"
+    ],
+    [
+     "Veverka obecná",
+     "asi 300 g"
+    ]
+   ]
+  },
+  {
+   "t": "Světové války",
+   "q": "Seřaď tyto události dvacátého století od nejstarší po nejnovější.",
+   "items": [
+    [
+     "Potopení Titaniku",
+     "1912"
+    ],
+    [
+     "Začátek druhé světové války",
+     "1939"
+    ],
+    [
+     "Přistání na Měsíci",
+     "1969"
+    ],
+    [
+     "Pád Berlínské zdi",
+     "1989"
+    ]
+   ]
+  },
+  {
+   "t": "Časové jednotky",
+   "q": "Seřaď tyto časové úseky od nejkratšího po nejdelší.",
+   "items": [
+    [
+     "Čtvrtletí",
+     "3 měsíce"
+    ],
+    [
+     "Přestupný rok",
+     "366 dní"
+    ],
+    [
+     "Olympijský cyklus",
+     "4 roky"
+    ],
+    [
+     "Desetiletí",
+     "10 let"
+    ]
+   ]
+  },
+  {
+   "t": "Doprava rychlost",
+   "q": "Seřaď tyto dopravní prostředky od nejpomalejšího po nejrychlejší.",
+   "items": [
+    [
+     "Jízdní kolo",
+     "asi 20 km/h"
+    ],
+    [
+     "Auto na dálnici",
+     "130 km/h"
+    ],
+    [
+     "Rychlovlak TGV",
+     "320 km/h"
+    ],
+    [
+     "Dopravní letadlo",
+     "asi 900 km/h"
+    ]
+   ]
+  },
+  {
+   "t": "České bankovky",
+   "q": "Seřaď osobnosti z českých bankovek od nejnižší hodnoty po nejvyšší.",
+   "items": [
+    [
+     "Božena Němcová",
+     "500 korun"
+    ],
+    [
+     "František Palacký",
+     "1000 korun"
+    ],
+    [
+     "Ema Destinnová",
+     "2000 korun"
+    ],
+    [
+     "Tomáš Garrigue Masaryk",
+     "5000 korun"
+    ]
+   ]
+  }
+ ]
+}

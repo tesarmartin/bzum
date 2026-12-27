@@ -1,0 +1,251 @@
+// Mobilní ovladač. Ukazuje, co mu televize poslala, a vrací jen klepnutí hráče.
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import type { LinkStatus, PlayerLink } from '../net/link.ts';
+import { AVATARS, BUZZERS, FX, type Fx, type PhoneScreen, type PhoneView } from '../game/types.ts';
+import { points } from '../game/lines.ts';
+import { playBuzz } from '../audio/sounds.ts';
+import { unlockAudio } from '../audio/ctx.ts';
+import { browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
+import { Avatar } from './Avatar.tsx';
+import { Effects } from './effects.tsx';
+import { RoundSettings } from './RoundSettings.tsx';
+import { FxIcon, LETTERS, store, useLeft } from './common.tsx';
+
+export interface Me { name: string; avatar: number; buzz: number }
+type P<K extends PhoneScreen['k']> = Extract<PhoneScreen, { k: K }>;
+
+export function Phone({ link, initial, onView, demo }: { link: PlayerLink; initial?: Me; onView?: (v: PhoneView) => void; demo?: boolean }) {
+  const [view, setView] = useState<PhoneView | null>(null);
+  const [status, setStatus] = useState<LinkStatus>(demo ? 'online' : 'connecting');
+  const [offset, setOffset] = useState(0);
+  const [edit, setEdit] = useState(false);
+  const [rounds, setRounds] = useState(false);
+  const [shake, setShake] = useState(0);
+  const seen = useRef(onView);
+  seen.current = onView;
+  const first = useRef<Me>(initial ?? store.get<Me>('me') ?? { name: '', avatar: Math.floor(Math.random() * AVATARS.length), buzz: 0 });
+
+  useEffect(() => {
+    link.onStatus = setStatus;
+    link.onMsg = (m) => {
+      if (m.t === 'view') { setView(m.v); setOffset(Date.now() - m.now); seen.current?.(m.v); }
+      if (m.t === 'vibe') { if (!demo) navigator.vibrate?.(m.p); if (Math.max(...m.p) >= 200) setShake((x) => x + 1); }
+      if (m.t === 'say') void browserSpeak(m.text).then(() => link.send({ t: 'said', id: m.id }));
+      if (m.t === 'hush') browserHush();
+    };
+    if (demo) link.send({ t: 'hello' });
+  }, [link]);
+  // Po návratu z výpadku připomeň televizi, jestli umíme mluvit česky.
+  useEffect(() => { if (status === 'online' && view?.me && !demo) link.send({ t: 'hello', canSpeak: !!czechVoice() }); }, [status, !!view?.me]);
+
+  const left = useLeft(view?.timer ?? null, view?.paused, offset);
+  if (status === 'noroom') return <div className="phone"><Note title="Místnost neexistuje" text="Zkontroluj číslo na televizi." /><a className="btn" href="/">Zadat jiné číslo</a></div>;
+  if (status === 'replaced') return <div className="phone"><Note title="Hraješ v jiném okně" text="Ovladač je otevřený na druhé záložce." /><button className="btn" onClick={() => location.reload()}>Hrát tady</button></div>;
+  if (!view) return <div className="phone"><Note title={status === 'nohost' ? 'Televize je odpojená' : 'Připojuji…'} text={status === 'nohost' ? 'Čekám, až se vrátí.' : ''} /></div>;
+
+  const { screen: s, me } = view;
+  const joining = s.k === 'join' || (edit && s.k === 'lobby');
+  return (
+    <div className={`phone k-${s.k} ${'ok' in s ? (s.ok ? 'good' : 'bad') : ''}`}>
+      <div key={shake} className={`phone-in ${shake ? 'shake' : ''}`}>
+        {me && !joining && (
+          <header>
+            <Avatar kind={me.avatar} size={38} /><b>{me.name}</b>
+            <span>{points(me.score)}</span>
+          </header>
+        )}
+        {status !== 'online' && <p className="lost">{status === 'nohost' ? 'Televize se připojuje…' : 'Obnovuji spojení…'}</p>}
+        {left && !view.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}
+        {view.paused ? <Note title="Pauza" text="Hra za chvíli pokračuje." /> : joining ? (
+          <Join me={me ?? first.current} taken={view.taken} full={s.k === 'join' && s.full} known={!!me} demo={demo} onJoin={(m) => {
+            if (!demo) store.set('me', m);
+            first.current = m;
+            unlockAudio(); if (!demo) unlockSpeech();
+            link.send({ t: 'hello', ...m, canSpeak: !demo && !!czechVoice() });
+            // Android načítá seznam hlasů až po chvíli.
+            if (!demo) setTimeout(() => { if (czechVoice()) link.send({ t: 'hello', canSpeak: true }); }, 2500);
+            setEdit(false);
+          }} />
+        ) : rounds && view.counts ? (
+          <div className="roundsheet"><h2>Počty otázek</h2><RoundSettings counts={view.counts} onChange={(counts) => link.send({ t: 'counts', counts })} /><button className="btn red" onClick={() => setRounds(false)}>Hotovo</button></div>
+        ) : <Screen key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} />}
+        {view.chief && me && !joining && !(rounds && view.counts) && <Chief view={view} link={link} />}
+      </div>
+    </div>
+  );
+}
+
+function Note({ title, text }: { title: string; text: string }) { return <div className="note"><h2>{title}</h2><p>{text}</p></div>; }
+
+function Join({ me, taken, full, known, onJoin, demo }: { me: Me; taken: number[]; full: boolean; known: boolean; onJoin: (m: Me) => void; demo?: boolean }) {
+  const [m, setM] = useState<Me>({ name: me.name, avatar: me.avatar, buzz: me.buzz });
+  const free = AVATARS.map((_, i) => i).filter((i) => !taken.includes(i));
+  const avatar = taken.includes(m.avatar) ? (free[0] ?? 0) : m.avatar;
+  if (full) return <Note title="Studio je plné" text="Hrát může nejvýš 12 lidí." />;
+  const move = (d: number) => setM({ ...m, avatar: free[(free.indexOf(avatar) + d + free.length) % free.length]! });
+  const ok = m.name.trim().length > 0;
+  return (
+    <form className="joinform" onSubmit={(e) => { e.preventDefault(); if (ok) onJoin({ ...m, name: m.name.trim(), avatar }); }}>
+      <div className="pickav">
+        <button type="button" aria-label="Předchozí kostým" onClick={() => move(-1)}>‹</button>
+        <div><Avatar kind={avatar} face="radost" /><b>{AVATARS[avatar]}</b></div>
+        <button type="button" aria-label="Další kostým" onClick={() => move(1)}>›</button>
+      </div>
+      <label>Jméno<input value={m.name} maxLength={12} autoComplete="off" enterKeyHint="done" onChange={(e) => setM({ ...m, name: e.target.value })} /></label>
+      <fieldset><legend>Zvuk bzučáku</legend>
+        {BUZZERS.map((b, i) => <button type="button" key={b} aria-pressed={m.buzz === i} onClick={() => { unlockAudio(); playBuzz(i); if (!demo) navigator.vibrate?.(30); setM({ ...m, buzz: i }); }}>{b}</button>)}
+      </fieldset>
+      <button className="btn red" disabled={!ok}>{known ? 'Uložit' : 'Do studia'}</button>
+    </form>
+  );
+}
+
+function Dome({ onPress, label }: { onPress: () => void; label: string }) {
+  return <button className="bigdome" onPointerDown={() => { navigator.vibrate?.(40); onPress(); }} aria-label={label}><i /></button>;
+}
+
+function Screen({ s, link, view, onEdit, onRounds }: { s: PhoneScreen; link: PlayerLink; view: PhoneView; onEdit: () => void; onRounds: () => void }) {
+  switch (s.k) {
+    case 'join': return null;
+    case 'lobby': return (
+      <div className="plobby">
+        <Dome label="Zabzučet" onPress={() => link.send({ t: 'buzz' })} />
+        <p>Zkus si bzučák. Ozve se na televizi.</p>
+        <button className="btn ghost" onClick={onEdit}>Změnit kostým nebo jméno</button>
+        {view.counts && <button className="btn ghost" onClick={onRounds}>Nastavit kola</button>}
+      </div>
+    );
+    case 'wait': return <Note title={s.title} text={s.text} />;
+    case 'vote': return <Vote s={s} link={link} />;
+    case 'answer': return <Answer s={s} link={link} />;
+    case 'target': return <div className="targets"><h2>{s.title}</h2><Targets list={s.targets} onPick={(seat) => link.send({ t: 'target', seat })} /></div>;
+    case 'buzzer': return <Buzz s={s} link={link} />;
+    case 'bet': return <Bet s={s} link={link} />;
+    case 'guess': return <Guess s={s} link={link} />;
+    case 'sabotage': return <SabotagePick s={s} link={link} />;
+    case 'order': return <OrderPick s={s} link={link} />;
+    case 'result': return <div className="result"><h2>{s.title}</h2><p>{s.text}</p></div>;
+    case 'end': return (
+      <div className="result end">
+        {view.me && <Avatar kind={view.me.avatar} face={s.place <= 3 ? 'radost' : 'ok'} />}
+        <h2>{s.place}. místo</h2>{s.awards.map((a) => <p key={a} className="medal">{a}</p>)}
+      </div>
+    );
+  }
+}
+
+function Vote({ s, link }: { s: P<'vote'>; link: PlayerLink }) {
+  const [joker, setJoker] = useState(false);
+  return (
+    <div className="pads">
+      <h2>{joker ? 'Které téma vnutíš?' : 'Vyber téma'}</h2>
+      {s.cats.map((c, i) => <button key={c.id} className={`pad c${i} ${s.picked === i ? 'picked' : ''}`} onClick={() => { navigator.vibrate?.(30); link.send({ t: joker ? 'joker' : 'vote', cat: i }); }}><span>{c.name}</span></button>)}
+      {s.joker && <button className="btn gold" aria-pressed={joker} onClick={() => setJoker(!joker)}>{joker ? 'Schovat žolíka' : 'Použít zlatého žolíka'}</button>}
+    </div>
+  );
+}
+
+function Answer({ s, link }: { s: P<'answer'>; link: PlayerLink }) {
+  const [mine, setMine] = useState<number | null>(null);
+  const t0 = useRef(performance.now());
+  const down = useRef<{ x: number; y: number } | null>(null);
+  const picked = mine ?? s.picked;
+  const dark = s.fx.includes('tma');
+  const send = (i: number) => {
+    if (picked !== null) return;
+    setMine(i);
+    navigator.vibrate?.(45);
+    link.send({ t: 'answer', id: s.id, i, ms: Math.round(performance.now() - t0.current) });
+  };
+  // Ve tmě prst zároveň svítí, takže platí až krátké klepnutí bez tažení.
+  const press = (i: number) => dark
+    ? { onPointerDown: (e: PointerEvent) => { down.current = { x: e.clientX, y: e.clientY }; }, onClick: (e: React.MouseEvent) => { const d = down.current; if (!e.detail || !d || Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) send(i); } }
+    : { onPointerDown: () => send(i), onClick: () => send(i) };
+  return (
+    <div className="pads answer">
+      <h2 className="q">{s.bomb && <b>Držíš bombu! </b>}{s.q}</h2>
+      <Effects fx={picked === null ? s.fx : []}>
+        {s.opts.map((o, i) => <button key={i} className={`pad c${i} ${picked === i ? 'picked' : picked !== null ? 'dim' : ''}`} {...press(i)}><b>{LETTERS[i]}</b><span>{o}</span></button>)}
+      </Effects>
+    </div>
+  );
+}
+
+function Buzz({ s, link }: { s: P<'buzzer'>; link: PlayerLink }) {
+  const t0 = useRef(performance.now());
+  const [sent, setSent] = useState(false);
+  if (s.locked) return <Note title="Tentokrát pauza" text="Špatná odpověď tě z téhle otázky vyřadila." />;
+  return (
+    <div className="plobby">
+      <h2 className="q">{s.q}</h2>
+      <Dome label="Zabzučet" onPress={() => { if (!sent) { setSent(true); link.send({ t: 'press', id: s.id, ms: Math.round(performance.now() - t0.current) }); } }} />
+      <p>{sent ? 'Bzuk!' : 'Víš to? Zabzuč, možnosti uvidíš až potom.'}</p>
+    </div>
+  );
+}
+
+function Bet({ s, link }: { s: P<'bet'>; link: PlayerLink }) {
+  return (
+    <div className="pads">
+      <h2>{s.cat}: kolik vsadíš?</h2>
+      {s.amounts.map((a, i) => <button key={a} className={`pad c${[2, 3, 1, 0][i]}`} onClick={() => { navigator.vibrate?.(30); link.send({ t: 'bet', amount: a }); }}><span>{points(a)}</span></button>)}
+    </div>
+  );
+}
+
+function Guess({ s, link }: { s: P<'guess'>; link: PlayerLink }) {
+  const [v, setV] = useState(() => Math.round((s.min + s.max) / 2 / s.step) * s.step);
+  if (s.done) return <Note title="Odesláno" text="Čeká se na ostatní." />;
+  const year = s.unit === '';
+  const move = (d: number) => setV((x) => Math.max(s.min, Math.min(s.max, x + d)));
+  const big = Math.max(s.step * 10, 1);
+  return (
+    <div className="gpick">
+      <h2 className="q">{s.q}</h2>
+      <output>{year ? v : v.toLocaleString('cs-CZ')}<small>{s.unit}</small></output>
+      <input type="range" aria-label="Tvůj tip" min={s.min} max={s.max} step={s.step} value={v} onChange={(e) => setV(+e.target.value)} />
+      <div className="nudge">{[-big, -s.step, s.step, big].map((d) => <button key={d} onClick={() => move(d)}>{d > 0 ? '+' : '−'}{Math.abs(d).toLocaleString('cs-CZ')}</button>)}</div>
+      <button className="btn red" onClick={() => link.send({ t: 'guess', id: s.id, value: v })}>Odeslat tip</button>
+    </div>
+  );
+}
+
+function Targets({ list, onPick }: { list: { seat: number; name: string; avatar: number }[]; onPick: (seat: number) => void }) {
+  return <div className={`tgrid ${list.length > 6 ? 'many' : ''}`}>{list.map((t) => <button key={t.seat} onClick={() => { navigator.vibrate?.(30); onPick(t.seat); }}><Avatar kind={t.avatar} /><span>{t.name}</span></button>)}</div>;
+}
+
+function SabotagePick({ s, link }: { s: P<'sabotage'>; link: PlayerLink }) {
+  const [fx, setFx] = useState<Fx | null>(null);
+  if (fx) return <div className="targets"><h2>{FX[fx].name}: pro koho?</h2><Targets list={s.targets} onPick={(seat) => link.send({ t: 'sabotage', fx, seat })} /><button className="btn ghost" onClick={() => setFx(null)}>Zpět</button></div>;
+  return (
+    <div className="targets">
+      <h2>Čím někomu zavaříš?</h2>
+      <div className="fxpick">{(Object.keys(FX) as Fx[]).map((f) => <button key={f} disabled={!s.fx.includes(f)} onClick={() => setFx(f)}><FxIcon fx={f} size={56} /><span>{FX[f].name}</span></button>)}</div>
+      <button className="btn ghost" onClick={() => link.send({ t: 'sabotage', fx: null, seat: 0 })}>Tentokrát nikomu</button>
+    </div>
+  );
+}
+
+function OrderPick({ s, link }: { s: P<'order'>; link: PlayerLink }) {
+  const [order, setOrder] = useState<number[]>([]);
+  if (s.done) return <Note title="Odesláno" text="Čeká se na ostatní." />;
+  const tap = (i: number) => { navigator.vibrate?.(25); setOrder(order.includes(i) ? order.filter((x) => x !== i) : [...order, i]); };
+  return (
+    <div className="pads orderpick">
+      <h2 className="q">{s.q}</h2>
+      {s.items.map((t, i) => <button key={t} className={`pad cream ${order.includes(i) ? 'picked' : ''}`} onClick={() => tap(i)}><b>{order.includes(i) ? order.indexOf(i) + 1 : ''}</b><span>{t}</span></button>)}
+      <button className="btn red" disabled={order.length < 4} onClick={() => link.send({ t: 'order', id: s.id, order })}>{order.length < 4 ? 'Klepej ve správném pořadí' : 'Odeslat'}</button>
+    </div>
+  );
+}
+
+/** První hráč má na mobilu i řízení hry, takže na televizi není potřeba myš. */
+function Chief({ view, link }: { view: PhoneView; link: PlayerLink }) {
+  const k = view.screen.k;
+  const cmd = (c: 'start' | 'skip' | 'pause' | 'again') => () => link.send({ t: 'chief', cmd: c });
+  if (k === 'lobby') return <footer><button className="btn red" disabled={!view.canStart} onClick={cmd('start')}>{view.canStart ? 'Spustit hru' : 'Čekáme na dalšího hráče'}</button></footer>;
+  if (k === 'end') return <footer><button className="btn red" onClick={cmd('again')}>Hrát znovu</button></footer>;
+  if (view.paused) return <footer><button className="btn red" onClick={cmd('pause')}>Pokračovat</button></footer>;
+  if (k === 'wait' || k === 'result') return <footer className="two"><button className="btn ghost" onClick={cmd('skip')}>Přeskočit řeč</button><button className="btn ghost" onClick={cmd('pause')}>Pauza</button></footer>;
+  return null;
+}

@@ -1,0 +1,3710 @@
+== hlavni-mesta | Hlavní města
+@ stat|mesto|svetadil
+? Jaké je hlavní město státu {stat}? > mesto ~svetadil
+? Kterému státu patří hlavní město {mesto}? > stat ~svetadil
+? Které z těchto hlavních měst leží {svetadil:v}? > mesto
+! Hlavním městem státu {stat} je {mesto}. > mesto ~svetadil
+Afghánistán|Kábul|Asie
+Angola|Luanda|Afrika
+Albánie|Tirana|Evropa
+Andorra|Andorra la Vella|Evropa
+Spojené arabské emiráty|Abú Zabí|Asie
+Argentina|Buenos Aires|Jižní Amerika
+Arménie|Jerevan|-
+Antigua a Barbuda|Saint John's|Severní a Střední Amerika
+Austrálie|Canberra|Austrálie a Oceánie
+Rakousko|Vídeň|Evropa
+Ázerbájdžán|Baku|-
+Belgie|Brusel|Evropa
+Benin|Porto-Novo|Afrika
+Burkina Faso|Ouagadougou|Afrika
+Bangladéš|Dháka|Asie
+Bulharsko|Sofie|Evropa
+Bahrajn|Manáma|Asie
+Bahamy|Nassau|Severní a Střední Amerika
+Bosna a Hercegovina|Sarajevo|Evropa
+Bělorusko|Minsk|Evropa
+Belize|Belmopan|Severní a Střední Amerika
+Brazílie|Brasília|Jižní Amerika
+Barbados|Bridgetown|Severní a Střední Amerika
+Brunej|Bandar Seri Begawan|Asie
+Bhútán|Thimbú|Asie
+Botswana|Gaborone|Afrika
+Středoafrická republika|Bangui|Afrika
+Kanada|Ottawa|Severní a Střední Amerika
+Švýcarsko|Bern|Evropa
+Chile|Santiago de Chile|Jižní Amerika
+Čína|Peking|Asie
+Kamerun|Yaoundé|Afrika
+Demokratická republika Kongo|Kinshasa|Afrika
+Republika Kongo|Brazzaville|Afrika
+Kolumbie|Bogotá|Jižní Amerika
+Komory|Moroni|Afrika
+Kapverdy|Praia|Afrika
+Kostarika|San José|Severní a Střední Amerika
+Kuba|Havana|Severní a Střední Amerika
+Kypr|Nikósie|-
+Česko|Praha|Evropa
+Německo|Berlín|Evropa
+Džibutsko|Džibuti|Afrika
+Dominika|Roseau|Severní a Střední Amerika
+Dánsko|Kodaň|Evropa
+Dominikánská republika|Santo Domingo|Severní a Střední Amerika
+Alžírsko|Alžír|Afrika
+Ekvádor|Quito|Jižní Amerika
+Egypt|Káhira|-
+Eritrea|Asmara|Afrika
+Španělsko|Madrid|Evropa
+Estonsko|Tallinn|Evropa
+Etiopie|Addis Abeba|Afrika
+Finsko|Helsinky|Evropa
+Fidži|Suva|Austrálie a Oceánie
+Francie|Paříž|Evropa
+Mikronésie|Palikir|Austrálie a Oceánie
+Gabon|Libreville|Afrika
+Velká Británie|Londýn|Evropa
+Gruzie|Tbilisi|-
+Ghana|Akkra|Afrika
+Guinea|Konakry|Afrika
+Gambie|Banjul|Afrika
+Guinea-Bissau|Bissau|Afrika
+Rovníková Guinea|Malabo|Afrika
+Řecko|Athény|Evropa
+Grenada|Saint George's|Severní a Střední Amerika
+Guatemala|Ciudad de Guatemala|Severní a Střední Amerika
+Guyana|Georgetown|Jižní Amerika
+Honduras|Tegucigalpa|Severní a Střední Amerika
+Chorvatsko|Záhřeb|Evropa
+Haiti|Port-au-Prince|Severní a Střední Amerika
+Maďarsko|Budapešť|Evropa
+Indonésie|Jakarta|-
+Indie|Nové Dillí|Asie
+Irsko|Dublin|Evropa
+Írán|Teherán|Asie
+Irák|Bagdád|Asie
+Island|Reykjavík|Evropa
+Itálie|Řím|Evropa
+Jamajka|Kingston|Severní a Střední Amerika
+Jordánsko|Ammán|Asie
+Japonsko|Tokio|Asie
+Kazachstán|Astana|-
+Keňa|Nairobi|Afrika
+Kyrgyzstán|Biškek|Asie
+Kambodža|Phnompenh|Asie
+Kiribati|Jižní Tarawa|Austrálie a Oceánie
+Svatý Kryštof a Nevis|Basseterre|Severní a Střední Amerika
+Jižní Korea|Soul|Asie
+Laos|Vientiane|Asie
+Libanon|Bejrút|Asie
+Libérie|Monrovia|Afrika
+Libye|Tripolis|Afrika
+Svatá Lucie|Castries|Severní a Střední Amerika
+Lichtenštejnsko|Vaduz|Evropa
+Lesotho|Maseru|Afrika
+Litva|Vilnius|Evropa
+Lucembursko|Lucemburk|Evropa
+Lotyšsko|Riga|Evropa
+Maroko|Rabat|Afrika
+Moldavsko|Kišiněv|Evropa
+Madagaskar|Antananarivo|Afrika
+Maledivy|Male|Asie
+Severní Makedonie|Skopje|Evropa
+Mali|Bamako|Afrika
+Malta|Valletta|Evropa
+Myanmar|Neipyijto|Asie
+Černá Hora|Podgorica|Evropa
+Mongolsko|Ulánbátar|Asie
+Mosambik|Maputo|Afrika
+Mauritánie|Nuakšott|Afrika
+Mauricius|Port Louis|Afrika
+Malawi|Lilongwe|Afrika
+Malajsie|Kuala Lumpur|Asie
+Namibie|Windhoek|Afrika
+Niger|Niamey|Afrika
+Nigérie|Abuja|Afrika
+Nikaragua|Managua|Severní a Střední Amerika
+Nizozemsko|Amsterdam|Evropa
+Norsko|Oslo|Evropa
+Nepál|Káthmándú|Asie
+Nový Zéland|Wellington|Austrálie a Oceánie
+Omán|Maskat|Asie
+Pákistán|Islámábád|Asie
+Peru|Lima|Jižní Amerika
+Filipíny|Manila|Asie
+Papua-Nová Guinea|Port Moresby|Austrálie a Oceánie
+Polsko|Varšava|Evropa
+Severní Korea|Pchjongjang|Asie
+Portugalsko|Lisabon|Evropa
+Paraguay|Asunción|Jižní Amerika
+Katar|Dauhá|Asie
+Rumunsko|Bukurešť|Evropa
+Rusko|Moskva|-
+Rwanda|Kigali|Afrika
+Saúdská Arábie|Rijád|Asie
+Súdán|Chartúm|Afrika
+Senegal|Dakar|Afrika
+Šalamounovy ostrovy|Honiara|Austrálie a Oceánie
+Sierra Leone|Freetown|Afrika
+Salvador|San Salvador|Severní a Střední Amerika
+Somálsko|Mogadišo|Afrika
+Srbsko|Bělehrad|Evropa
+Jižní Súdán|Džuba|Afrika
+Svatý Tomáš a Princův ostrov|Svatý Tomáš|Afrika
+Surinam|Paramaribo|Jižní Amerika
+Slovensko|Bratislava|Evropa
+Slovinsko|Lublaň|Evropa
+Švédsko|Stockholm|Evropa
+Seychely|Victoria|Afrika
+Sýrie|Damašek|Asie
+Čad|N'Djamena|Afrika
+Togo|Lomé|Afrika
+Thajsko|Bangkok|Asie
+Tádžikistán|Dušanbe|Asie
+Turkmenistán|Ašchabad|Asie
+Východní Timor|Dili|-
+Tonga|Nuku'alofa|Austrálie a Oceánie
+Trinidad a Tobago|Port of Spain|Severní a Střední Amerika
+Tunisko|Tunis|Afrika
+Turecko|Ankara|-
+Tuvalu|Funafuti|Austrálie a Oceánie
+Tanzanie|Dodoma|Afrika
+Uganda|Kampala|Afrika
+Ukrajina|Kyjev|Evropa
+Uruguay|Montevideo|Jižní Amerika
+Spojené státy|Washington|Severní a Střední Amerika
+Uzbekistán|Taškent|Asie
+Svatý Vincenc a Grenadiny|Kingstown|Severní a Střední Amerika
+Venezuela|Caracas|Jižní Amerika
+Vietnam|Hanoj|Asie
+Vanuatu|Port Vila|Austrálie a Oceánie
+Samoa|Apia|Austrálie a Oceánie
+Jemen|Sana|Asie
+Zambie|Lusaka|Afrika
+Zimbabwe|Harare|Afrika
+== staty | Státy a světadíly
+@ stat|svetadil
+? Na kterém světadílu leží {stat}? > svetadil
+? Který z těchto států leží {svetadil:v}? > stat
+! {stat} leží {svetadil:v}. > svetadil
+Afghánistán|Asie
+Angola|Afrika
+Albánie|Evropa
+Andorra|Evropa
+Spojené arabské emiráty|Asie
+Argentina|Jižní Amerika
+Antigua a Barbuda|Severní a Střední Amerika
+Austrálie|Austrálie a Oceánie
+Rakousko|Evropa
+Belgie|Evropa
+Benin|Afrika
+Burkina Faso|Afrika
+Bangladéš|Asie
+Bulharsko|Evropa
+Bahrajn|Asie
+Bahamy|Severní a Střední Amerika
+Bosna a Hercegovina|Evropa
+Bělorusko|Evropa
+Belize|Severní a Střední Amerika
+Brazílie|Jižní Amerika
+Barbados|Severní a Střední Amerika
+Brunej|Asie
+Bhútán|Asie
+Botswana|Afrika
+Středoafrická republika|Afrika
+Kanada|Severní a Střední Amerika
+Švýcarsko|Evropa
+Chile|Jižní Amerika
+Čína|Asie
+Kamerun|Afrika
+Demokratická republika Kongo|Afrika
+Republika Kongo|Afrika
+Kolumbie|Jižní Amerika
+Komory|Afrika
+Kapverdy|Afrika
+Kostarika|Severní a Střední Amerika
+Kuba|Severní a Střední Amerika
+Česko|Evropa
+Německo|Evropa
+Džibutsko|Afrika
+Dominika|Severní a Střední Amerika
+Dánsko|Evropa
+Dominikánská republika|Severní a Střední Amerika
+Alžírsko|Afrika
+Ekvádor|Jižní Amerika
+Eritrea|Afrika
+Španělsko|Evropa
+Estonsko|Evropa
+Etiopie|Afrika
+Finsko|Evropa
+Fidži|Austrálie a Oceánie
+Francie|Evropa
+Mikronésie|Austrálie a Oceánie
+Gabon|Afrika
+Velká Británie|Evropa
+Ghana|Afrika
+Guinea|Afrika
+Gambie|Afrika
+Guinea-Bissau|Afrika
+Rovníková Guinea|Afrika
+Řecko|Evropa
+Grenada|Severní a Střední Amerika
+Guatemala|Severní a Střední Amerika
+Guyana|Jižní Amerika
+Honduras|Severní a Střední Amerika
+Chorvatsko|Evropa
+Haiti|Severní a Střední Amerika
+Maďarsko|Evropa
+Indie|Asie
+Irsko|Evropa
+Írán|Asie
+Irák|Asie
+Island|Evropa
+Itálie|Evropa
+Jamajka|Severní a Střední Amerika
+Jordánsko|Asie
+Japonsko|Asie
+Keňa|Afrika
+Kyrgyzstán|Asie
+Kambodža|Asie
+Kiribati|Austrálie a Oceánie
+Svatý Kryštof a Nevis|Severní a Střední Amerika
+Jižní Korea|Asie
+Kuvajt|Asie
+Laos|Asie
+Libanon|Asie
+Libérie|Afrika
+Libye|Afrika
+Svatá Lucie|Severní a Střední Amerika
+Lichtenštejnsko|Evropa
+Lesotho|Afrika
+Litva|Evropa
+Lucembursko|Evropa
+Lotyšsko|Evropa
+Maroko|Afrika
+Monako|Evropa
+Moldavsko|Evropa
+Madagaskar|Afrika
+Maledivy|Asie
+Mexiko|Severní a Střední Amerika
+Severní Makedonie|Evropa
+Mali|Afrika
+Malta|Evropa
+Myanmar|Asie
+Černá Hora|Evropa
+Mongolsko|Asie
+Mosambik|Afrika
+Mauritánie|Afrika
+Mauricius|Afrika
+Malawi|Afrika
+Malajsie|Asie
+Namibie|Afrika
+Niger|Afrika
+Nigérie|Afrika
+Nikaragua|Severní a Střední Amerika
+Nizozemsko|Evropa
+Norsko|Evropa
+Nepál|Asie
+Nový Zéland|Austrálie a Oceánie
+Omán|Asie
+Pákistán|Asie
+Panama|Severní a Střední Amerika
+Peru|Jižní Amerika
+Filipíny|Asie
+Papua-Nová Guinea|Austrálie a Oceánie
+Polsko|Evropa
+Severní Korea|Asie
+Portugalsko|Evropa
+Paraguay|Jižní Amerika
+Katar|Asie
+Rumunsko|Evropa
+Rwanda|Afrika
+Saúdská Arábie|Asie
+Súdán|Afrika
+Senegal|Afrika
+Šalamounovy ostrovy|Austrálie a Oceánie
+Sierra Leone|Afrika
+Salvador|Severní a Střední Amerika
+San Marino|Evropa
+Somálsko|Afrika
+Srbsko|Evropa
+Jižní Súdán|Afrika
+Svatý Tomáš a Princův ostrov|Afrika
+Surinam|Jižní Amerika
+Slovensko|Evropa
+Slovinsko|Evropa
+Švédsko|Evropa
+Seychely|Afrika
+Sýrie|Asie
+Čad|Afrika
+Togo|Afrika
+Thajsko|Asie
+Tádžikistán|Asie
+Turkmenistán|Asie
+Tonga|Austrálie a Oceánie
+Trinidad a Tobago|Severní a Střední Amerika
+Tunisko|Afrika
+Tuvalu|Austrálie a Oceánie
+Tanzanie|Afrika
+Uganda|Afrika
+Ukrajina|Evropa
+Uruguay|Jižní Amerika
+Spojené státy|Severní a Střední Amerika
+Uzbekistán|Asie
+Svatý Vincenc a Grenadiny|Severní a Střední Amerika
+Venezuela|Jižní Amerika
+Vietnam|Asie
+Vanuatu|Austrálie a Oceánie
+Samoa|Austrálie a Oceánie
+Jemen|Asie
+Zambie|Afrika
+Zimbabwe|Afrika
+@ stat|more
+? Který z těchto států {more}? > stat
+! Stát {stat} {more}. > more
+Afghánistán|nemá přístup k moři
+Angola|má přístup k moři
+Albánie|má přístup k moři
+Andorra|nemá přístup k moři
+Spojené arabské emiráty|má přístup k moři
+Argentina|má přístup k moři
+Arménie|nemá přístup k moři
+Antigua a Barbuda|má přístup k moři
+Austrálie|má přístup k moři
+Rakousko|nemá přístup k moři
+Belgie|má přístup k moři
+Benin|má přístup k moři
+Burkina Faso|nemá přístup k moři
+Bangladéš|má přístup k moři
+Bulharsko|má přístup k moři
+Bahrajn|má přístup k moři
+Bahamy|má přístup k moři
+Bosna a Hercegovina|má přístup k moři
+Bělorusko|nemá přístup k moři
+Belize|má přístup k moři
+Brazílie|má přístup k moři
+Barbados|má přístup k moři
+Brunej|má přístup k moři
+Bhútán|nemá přístup k moři
+Botswana|nemá přístup k moři
+Středoafrická republika|nemá přístup k moři
+Kanada|má přístup k moři
+Švýcarsko|nemá přístup k moři
+Chile|má přístup k moři
+Čína|má přístup k moři
+Kamerun|má přístup k moři
+Demokratická republika Kongo|má přístup k moři
+Republika Kongo|má přístup k moři
+Kolumbie|má přístup k moři
+Komory|má přístup k moři
+Kapverdy|má přístup k moři
+Kostarika|má přístup k moři
+Kuba|má přístup k moři
+Kypr|má přístup k moři
+Česko|nemá přístup k moři
+Německo|má přístup k moři
+Džibutsko|má přístup k moři
+Dominika|má přístup k moři
+Dánsko|má přístup k moři
+Dominikánská republika|má přístup k moři
+Alžírsko|má přístup k moři
+Ekvádor|má přístup k moři
+Egypt|má přístup k moři
+Eritrea|má přístup k moři
+Španělsko|má přístup k moři
+Estonsko|má přístup k moři
+Etiopie|nemá přístup k moři
+Finsko|má přístup k moři
+Fidži|má přístup k moři
+Francie|má přístup k moři
+Mikronésie|má přístup k moři
+Gabon|má přístup k moři
+Velká Británie|má přístup k moři
+Gruzie|má přístup k moři
+Ghana|má přístup k moři
+Guinea|má přístup k moři
+Gambie|má přístup k moři
+Guinea-Bissau|má přístup k moři
+Rovníková Guinea|má přístup k moři
+Řecko|má přístup k moři
+Grenada|má přístup k moři
+Guatemala|má přístup k moři
+Guyana|má přístup k moři
+Honduras|má přístup k moři
+Chorvatsko|má přístup k moři
+Haiti|má přístup k moři
+Maďarsko|nemá přístup k moři
+Indonésie|má přístup k moři
+Indie|má přístup k moři
+Irsko|má přístup k moři
+Írán|má přístup k moři
+Irák|má přístup k moři
+Island|má přístup k moři
+Itálie|má přístup k moři
+Jamajka|má přístup k moři
+Jordánsko|má přístup k moři
+Japonsko|má přístup k moři
+Keňa|má přístup k moři
+Kyrgyzstán|nemá přístup k moři
+Kambodža|má přístup k moři
+Kiribati|má přístup k moři
+Svatý Kryštof a Nevis|má přístup k moři
+Jižní Korea|má přístup k moři
+Kuvajt|má přístup k moři
+Laos|nemá přístup k moři
+Libanon|má přístup k moři
+Libérie|má přístup k moři
+Libye|má přístup k moři
+Svatá Lucie|má přístup k moři
+Lichtenštejnsko|nemá přístup k moři
+Lesotho|nemá přístup k moři
+Litva|má přístup k moři
+Lucembursko|nemá přístup k moři
+Lotyšsko|má přístup k moři
+Maroko|má přístup k moři
+Monako|má přístup k moři
+Moldavsko|nemá přístup k moři
+Madagaskar|má přístup k moři
+Maledivy|má přístup k moři
+Mexiko|má přístup k moři
+Severní Makedonie|nemá přístup k moři
+Mali|nemá přístup k moři
+Malta|má přístup k moři
+Myanmar|má přístup k moři
+Černá Hora|má přístup k moři
+Mongolsko|nemá přístup k moři
+Mosambik|má přístup k moři
+Mauritánie|má přístup k moři
+Mauricius|má přístup k moři
+Malawi|nemá přístup k moři
+Malajsie|má přístup k moři
+Namibie|má přístup k moři
+Niger|nemá přístup k moři
+Nigérie|má přístup k moři
+Nikaragua|má přístup k moři
+Nizozemsko|má přístup k moři
+Norsko|má přístup k moři
+Nepál|nemá přístup k moři
+Nový Zéland|má přístup k moři
+Omán|má přístup k moři
+Pákistán|má přístup k moři
+Panama|má přístup k moři
+Peru|má přístup k moři
+Filipíny|má přístup k moři
+Papua-Nová Guinea|má přístup k moři
+Polsko|má přístup k moři
+Severní Korea|má přístup k moři
+Portugalsko|má přístup k moři
+Paraguay|nemá přístup k moři
+Katar|má přístup k moři
+Rumunsko|má přístup k moři
+Rusko|má přístup k moři
+Rwanda|nemá přístup k moři
+Saúdská Arábie|má přístup k moři
+Súdán|má přístup k moři
+Senegal|má přístup k moři
+Šalamounovy ostrovy|má přístup k moři
+Sierra Leone|má přístup k moři
+Salvador|má přístup k moři
+San Marino|nemá přístup k moři
+Somálsko|má přístup k moři
+Srbsko|nemá přístup k moři
+Jižní Súdán|nemá přístup k moři
+Svatý Tomáš a Princův ostrov|má přístup k moři
+Surinam|má přístup k moři
+Slovensko|nemá přístup k moři
+Slovinsko|má přístup k moři
+Švédsko|má přístup k moři
+Seychely|má přístup k moři
+Sýrie|má přístup k moři
+Čad|nemá přístup k moři
+Togo|má přístup k moři
+Thajsko|má přístup k moři
+Tádžikistán|nemá přístup k moři
+Východní Timor|má přístup k moři
+Tonga|má přístup k moři
+Trinidad a Tobago|má přístup k moři
+Tunisko|má přístup k moři
+Turecko|má přístup k moři
+Tuvalu|má přístup k moři
+Tanzanie|má přístup k moři
+Uganda|nemá přístup k moři
+Ukrajina|má přístup k moři
+Uruguay|má přístup k moři
+Spojené státy|má přístup k moři
+Svatý Vincenc a Grenadiny|má přístup k moři
+Venezuela|má přístup k moři
+Vietnam|má přístup k moři
+Vanuatu|má přístup k moři
+Samoa|má přístup k moři
+Jemen|má přístup k moři
+Zambie|nemá přístup k moři
+Zimbabwe|nemá přístup k moři
+== rozloha | Největší a nejlidnatější státy
+@ stat|km2
+> Který z těchto států má největší rozlohu? > stat km2 1.35 1
+< Který z těchto států má nejmenší rozlohu? > stat km2 1.35 1
+s Seřaď státy od nejmenšího po největší. > stat km2
+Afghánistán|652230
+Angola|1246700
+Albánie|28748
+Andorra|468
+Spojené arabské emiráty|83600
+Argentina|2780400
+Arménie|29743
+Antigua a Barbuda|442
+Austrálie|7692024
+Rakousko|83871
+Ázerbájdžán|86600
+Belgie|30528
+Benin|112622
+Burkina Faso|272967
+Bangladéš|147570
+Bulharsko|110879
+Bahrajn|765
+Bahamy|13943
+Bosna a Hercegovina|51209
+Bělorusko|207600
+Belize|22966
+Brazílie|8515767
+Barbados|430
+Brunej|5765
+Bhútán|38394
+Botswana|582000
+Středoafrická republika|622984
+Kanada|9984670
+Švýcarsko|41284
+Chile|756102
+Čína|9706961
+Kamerun|475442
+Demokratická republika Kongo|2344858
+Republika Kongo|342000
+Kolumbie|1141748
+Komory|1862
+Kapverdy|4033
+Kostarika|51100
+Kuba|109884
+Kypr|9251
+Česko|78865
+Německo|357114
+Džibutsko|23200
+Dominika|751
+Dánsko|43094
+Dominikánská republika|48671
+Alžírsko|2381741
+Ekvádor|276841
+Egypt|1002450
+Eritrea|117600
+Španělsko|505992
+Estonsko|45227
+Etiopie|1104300
+Finsko|338424
+Fidži|18272
+Francie|551695
+Mikronésie|702
+Gabon|267668
+Velká Británie|242900
+Gruzie|69700
+Ghana|238533
+Guinea|245857
+Gambie|10689
+Guinea-Bissau|36125
+Rovníková Guinea|28051
+Řecko|131990
+Grenada|344
+Guatemala|108889
+Guyana|214969
+Honduras|112492
+Chorvatsko|56594
+Haiti|27750
+Maďarsko|93028
+Indonésie|1904569
+Indie|3287590
+Irsko|70273
+Írán|1648195
+Irák|438317
+Island|103000
+Itálie|301336
+Jamajka|10991
+Jordánsko|89342
+Japonsko|377930
+Kazachstán|2724900
+Keňa|580367
+Kyrgyzstán|199951
+Kambodža|181035
+Kiribati|811
+Svatý Kryštof a Nevis|261
+Jižní Korea|100210
+Kuvajt|17818
+Laos|236800
+Libanon|10452
+Libérie|111369
+Libye|1759540
+Svatá Lucie|616
+Lichtenštejnsko|160
+Lesotho|30355
+Litva|65300
+Lucembursko|2586
+Lotyšsko|64559
+Maroko|446550
+Monako|2.02
+Moldavsko|33846
+Madagaskar|587041
+Maledivy|300
+Mexiko|1964375
+Severní Makedonie|25713
+Mali|1240192
+Malta|316
+Myanmar|676578
+Černá Hora|13812
+Mongolsko|1564110
+Mosambik|801590
+Mauritánie|1030700
+Mauricius|2040
+Malawi|118484
+Malajsie|330803
+Namibie|825615
+Niger|1267000
+Nigérie|923768
+Nikaragua|130373
+Nizozemsko|41850
+Norsko|323802
+Nepál|147181
+Nový Zéland|270467
+Omán|309500
+Pákistán|881912
+Panama|75417
+Peru|1285216
+Filipíny|342353
+Papua-Nová Guinea|462840
+Polsko|312679
+Severní Korea|120538
+Portugalsko|92090
+Paraguay|406752
+Katar|11586
+Rumunsko|238391
+Rusko|17098242
+Rwanda|26338
+Saúdská Arábie|2149690
+Súdán|1886068
+Senegal|196722
+Šalamounovy ostrovy|28896
+Sierra Leone|71740
+Salvador|21041
+San Marino|61
+Somálsko|637657
+Srbsko|88361
+Jižní Súdán|619745
+Svatý Tomáš a Princův ostrov|964
+Surinam|163820
+Slovensko|49037
+Slovinsko|20273
+Švédsko|450295
+Seychely|452
+Sýrie|185180
+Čad|1284000
+Togo|56785
+Thajsko|513120
+Tádžikistán|143100
+Turkmenistán|488100
+Východní Timor|14874
+Tonga|747
+Trinidad a Tobago|5130
+Tunisko|163610
+Turecko|783562
+Tuvalu|26
+Tanzanie|945087
+Uganda|241550
+Ukrajina|603500
+Uruguay|181034
+Spojené státy|9372610
+Uzbekistán|447400
+Svatý Vincenc a Grenadiny|389
+Venezuela|916445
+Vietnam|331212
+Vanuatu|12189
+Samoa|2842
+Jemen|527968
+Zambie|752612
+Zimbabwe|390757
+@ stat|lidi
+> Který z těchto států má nejvíc obyvatel? > stat lidi 1.4 1
+< Který z těchto států má nejméně obyvatel? > stat lidi 1.4 1
+s Seřaď státy podle počtu obyvatel od nejmenšího. > stat lidi
+Afghánistán|37172386
+Angola|30809762
+Albánie|2866376
+Andorra|77006
+Spojené arabské emiráty|9630959
+Argentina|44494502
+Arménie|3090500
+Antigua a Barbuda|96286
+Austrálie|24992369
+Rakousko|8847037
+Ázerbájdžán|10224900
+Belgie|11422068
+Benin|11485048
+Burkina Faso|19751535
+Bangladéš|161356039
+Bulharsko|7000039
+Bahrajn|1569439
+Bahamy|385640
+Bosna a Hercegovina|3323929
+Bělorusko|9485386
+Belize|383071
+Brazílie|209469333
+Barbados|286641
+Brunej|428962
+Bhútán|754394
+Botswana|2254126
+Středoafrická republika|4666377
+Kanada|37058856
+Švýcarsko|8516543
+Chile|18729160
+Čína|1411778724
+Kamerun|25216237
+Demokratická republika Kongo|84068091
+Republika Kongo|5244363
+Kolumbie|49648685
+Komory|832322
+Kapverdy|543767
+Kostarika|4999441
+Kuba|11338138
+Kypr|1189265
+Česko|10625695
+Německo|82927922
+Džibutsko|958920
+Dominika|71625
+Dánsko|5797446
+Dominikánská republika|10627165
+Alžírsko|42228429
+Ekvádor|17084357
+Egypt|98423595
+Eritrea|6209262
+Španělsko|46723749
+Estonsko|1320884
+Etiopie|109224559
+Finsko|5518050
+Fidži|883483
+Francie|66987244
+Mikronésie|112640
+Gabon|2119275
+Velká Británie|66488991
+Gruzie|3704500
+Ghana|29767108
+Guinea|12414318
+Gambie|2280102
+Guinea-Bissau|1874309
+Rovníková Guinea|1308974
+Řecko|10727668
+Grenada|111454
+Guatemala|17247807
+Guyana|779004
+Honduras|9587522
+Chorvatsko|3871833
+Haiti|11123176
+Maďarsko|9768785
+Indonésie|267663435
+Indie|1352617328
+Irsko|4853506
+Írán|81800269
+Irák|38433600
+Island|353574
+Itálie|60431283
+Jamajka|2934855
+Jordánsko|9956011
+Japonsko|126529100
+Kazachstán|18276499
+Keňa|51393010
+Kyrgyzstán|6315800
+Kambodža|16249798
+Kiribati|115847
+Svatý Kryštof a Nevis|52441
+Jižní Korea|51635256
+Kuvajt|4137309
+Laos|7061507
+Libanon|6848925
+Libérie|4818977
+Libye|6678567
+Svatá Lucie|181889
+Lichtenštejnsko|37910
+Lesotho|2108132
+Litva|2789533
+Lucembursko|607728
+Lotyšsko|1926542
+Maroko|36029138
+Monako|38682
+Moldavsko|3545883
+Madagaskar|26262368
+Maledivy|515696
+Mexiko|126190788
+Severní Makedonie|2082958
+Mali|19077690
+Malta|483530
+Myanmar|53708395
+Černá Hora|622345
+Mongolsko|3170208
+Mosambik|29495962
+Mauritánie|4403319
+Mauricius|1265303
+Malawi|17563749
+Malajsie|31528585
+Namibie|2448255
+Niger|22442948
+Nigérie|195874740
+Nikaragua|6465513
+Nizozemsko|17231017
+Norsko|5314336
+Nepál|28087871
+Nový Zéland|4885500
+Omán|4829483
+Pákistán|212215030
+Panama|4176873
+Peru|31989256
+Filipíny|106651922
+Papua-Nová Guinea|8606316
+Polsko|37978548
+Severní Korea|25549819
+Portugalsko|10281762
+Paraguay|6956071
+Katar|2781677
+Rumunsko|19473936
+Rusko|144478050
+Rwanda|12301939
+Saúdská Arábie|33699947
+Súdán|41801533
+Senegal|15854360
+Šalamounovy ostrovy|652858
+Sierra Leone|7650154
+Salvador|6420744
+San Marino|33785
+Somálsko|15008154
+Srbsko|6982084
+Jižní Súdán|8260490
+Svatý Tomáš a Princův ostrov|197700
+Surinam|575991
+Slovensko|5447011
+Slovinsko|2067372
+Švédsko|10183175
+Seychely|96762
+Sýrie|16906283
+Čad|15477751
+Togo|7889094
+Thajsko|69428524
+Tádžikistán|9100837
+Turkmenistán|5850908
+Východní Timor|1267972
+Tonga|103197
+Trinidad a Tobago|1389858
+Tunisko|11565204
+Turecko|82319724
+Tuvalu|11508
+Tanzanie|56318348
+Uganda|42723139
+Ukrajina|40000000
+Uruguay|3449299
+Spojené státy|327167434
+Uzbekistán|32955400
+Svatý Vincenc a Grenadiny|110211
+Venezuela|28870195
+Vietnam|95540395
+Vanuatu|292680
+Samoa|196130
+Jemen|28498687
+Zambie|17351822
+Zimbabwe|16868409
+== sousede | Sousedé a hranice
+@ stat|soused|svet
+? Se kterým z těchto států sousedí {stat}? > soused ~svet
+! {stat} sousedí se státem {soused}. > soused ~svet
+Afghánistán|Írán|Asie
+Afghánistán|Pákistán|Asie
+Afghánistán|Turkmenistán|Asie
+Afghánistán|Uzbekistán|Asie
+Afghánistán|Tádžikistán|Asie
+Afghánistán|Čína|Asie
+Angola|Republika Kongo|Afrika
+Angola|Demokratická republika Kongo|Afrika
+Angola|Zambie|Afrika
+Angola|Namibie|Afrika
+Albánie|Černá Hora|Evropa
+Albánie|Řecko|Evropa
+Albánie|Severní Makedonie|Evropa
+Andorra|Francie|Evropa
+Andorra|Španělsko|Evropa
+Spojené arabské emiráty|Omán|Asie
+Spojené arabské emiráty|Saúdská Arábie|Asie
+Argentina|Brazílie|Jižní Amerika
+Argentina|Chile|Jižní Amerika
+Argentina|Paraguay|Jižní Amerika
+Argentina|Uruguay|Jižní Amerika
+Arménie|Ázerbájdžán|Asie
+Arménie|Gruzie|Asie
+Arménie|Írán|Asie
+Arménie|Turecko|Asie
+Rakousko|Česko|Evropa
+Rakousko|Německo|Evropa
+Rakousko|Maďarsko|Evropa
+Rakousko|Itálie|Evropa
+Rakousko|Lichtenštejnsko|Evropa
+Rakousko|Slovensko|Evropa
+Rakousko|Slovinsko|Evropa
+Rakousko|Švýcarsko|Evropa
+Ázerbájdžán|Arménie|Asie
+Ázerbájdžán|Gruzie|Asie
+Ázerbájdžán|Írán|Asie
+Ázerbájdžán|Rusko|Evropa
+Ázerbájdžán|Turecko|Asie
+Belgie|Francie|Evropa
+Belgie|Německo|Evropa
+Belgie|Lucembursko|Evropa
+Belgie|Nizozemsko|Evropa
+Benin|Burkina Faso|Afrika
+Benin|Niger|Afrika
+Benin|Nigérie|Afrika
+Benin|Togo|Afrika
+Burkina Faso|Benin|Afrika
+Burkina Faso|Ghana|Afrika
+Burkina Faso|Mali|Afrika
+Burkina Faso|Niger|Afrika
+Burkina Faso|Togo|Afrika
+Bangladéš|Myanmar|Asie
+Bangladéš|Indie|Asie
+Bulharsko|Řecko|Evropa
+Bulharsko|Severní Makedonie|Evropa
+Bulharsko|Rumunsko|Evropa
+Bulharsko|Srbsko|Evropa
+Bulharsko|Turecko|Asie
+Bosna a Hercegovina|Chorvatsko|Evropa
+Bosna a Hercegovina|Černá Hora|Evropa
+Bosna a Hercegovina|Srbsko|Evropa
+Bělorusko|Lotyšsko|Evropa
+Bělorusko|Litva|Evropa
+Bělorusko|Polsko|Evropa
+Bělorusko|Rusko|Evropa
+Bělorusko|Ukrajina|Evropa
+Belize|Guatemala|Severní a Střední Amerika
+Belize|Mexiko|Severní a Střední Amerika
+Brazílie|Argentina|Jižní Amerika
+Brazílie|Kolumbie|Jižní Amerika
+Brazílie|Guyana|Jižní Amerika
+Brazílie|Paraguay|Jižní Amerika
+Brazílie|Peru|Jižní Amerika
+Brazílie|Surinam|Jižní Amerika
+Brazílie|Uruguay|Jižní Amerika
+Brazílie|Venezuela|Jižní Amerika
+Brunej|Malajsie|Asie
+Bhútán|Čína|Asie
+Bhútán|Indie|Asie
+Botswana|Namibie|Afrika
+Botswana|Zambie|Afrika
+Botswana|Zimbabwe|Afrika
+Středoafrická republika|Kamerun|Afrika
+Středoafrická republika|Čad|Afrika
+Středoafrická republika|Demokratická republika Kongo|Afrika
+Středoafrická republika|Republika Kongo|Afrika
+Středoafrická republika|Jižní Súdán|Afrika
+Středoafrická republika|Súdán|Afrika
+Kanada|Spojené státy|Severní a Střední Amerika
+Švýcarsko|Rakousko|Evropa
+Švýcarsko|Francie|Evropa
+Švýcarsko|Itálie|Evropa
+Švýcarsko|Lichtenštejnsko|Evropa
+Švýcarsko|Německo|Evropa
+Chile|Argentina|Jižní Amerika
+Chile|Peru|Jižní Amerika
+Čína|Afghánistán|Asie
+Čína|Bhútán|Asie
+Čína|Myanmar|Asie
+Čína|Indie|Asie
+Čína|Kazachstán|Asie
+Čína|Nepál|Asie
+Čína|Severní Korea|Asie
+Čína|Kyrgyzstán|Asie
+Čína|Laos|Asie
+Čína|Mongolsko|Asie
+Čína|Pákistán|Asie
+Čína|Rusko|Evropa
+Čína|Tádžikistán|Asie
+Čína|Vietnam|Asie
+Kamerun|Středoafrická republika|Afrika
+Kamerun|Čad|Afrika
+Kamerun|Republika Kongo|Afrika
+Kamerun|Rovníková Guinea|Afrika
+Kamerun|Gabon|Afrika
+Kamerun|Nigérie|Afrika
+Demokratická republika Kongo|Angola|Afrika
+Demokratická republika Kongo|Středoafrická republika|Afrika
+Demokratická republika Kongo|Republika Kongo|Afrika
+Demokratická republika Kongo|Rwanda|Afrika
+Demokratická republika Kongo|Jižní Súdán|Afrika
+Demokratická republika Kongo|Tanzanie|Afrika
+Demokratická republika Kongo|Uganda|Afrika
+Demokratická republika Kongo|Zambie|Afrika
+Republika Kongo|Angola|Afrika
+Republika Kongo|Kamerun|Afrika
+Republika Kongo|Středoafrická republika|Afrika
+Republika Kongo|Demokratická republika Kongo|Afrika
+Republika Kongo|Gabon|Afrika
+Kolumbie|Brazílie|Jižní Amerika
+Kolumbie|Ekvádor|Jižní Amerika
+Kolumbie|Panama|Severní a Střední Amerika
+Kolumbie|Peru|Jižní Amerika
+Kolumbie|Venezuela|Jižní Amerika
+Kostarika|Nikaragua|Severní a Střední Amerika
+Kostarika|Panama|Severní a Střední Amerika
+Česko|Rakousko|Evropa
+Česko|Německo|Evropa
+Česko|Polsko|Evropa
+Česko|Slovensko|Evropa
+Německo|Rakousko|Evropa
+Německo|Belgie|Evropa
+Německo|Česko|Evropa
+Německo|Dánsko|Evropa
+Německo|Francie|Evropa
+Německo|Lucembursko|Evropa
+Německo|Nizozemsko|Evropa
+Německo|Polsko|Evropa
+Německo|Švýcarsko|Evropa
+Džibutsko|Eritrea|Afrika
+Džibutsko|Etiopie|Afrika
+Džibutsko|Somálsko|Afrika
+Dánsko|Německo|Evropa
+Dominikánská republika|Haiti|Severní a Střední Amerika
+Alžírsko|Tunisko|Afrika
+Alžírsko|Libye|Afrika
+Alžírsko|Niger|Afrika
+Alžírsko|Mauritánie|Afrika
+Alžírsko|Mali|Afrika
+Alžírsko|Maroko|Afrika
+Ekvádor|Kolumbie|Jižní Amerika
+Ekvádor|Peru|Jižní Amerika
+Egypt|Libye|Afrika
+Egypt|Súdán|Afrika
+Eritrea|Džibutsko|Afrika
+Eritrea|Etiopie|Afrika
+Eritrea|Súdán|Afrika
+Španělsko|Andorra|Evropa
+Španělsko|Francie|Evropa
+Španělsko|Portugalsko|Evropa
+Španělsko|Maroko|Afrika
+Estonsko|Lotyšsko|Evropa
+Estonsko|Rusko|Evropa
+Etiopie|Džibutsko|Afrika
+Etiopie|Eritrea|Afrika
+Etiopie|Keňa|Afrika
+Etiopie|Somálsko|Afrika
+Etiopie|Jižní Súdán|Afrika
+Etiopie|Súdán|Afrika
+Finsko|Norsko|Evropa
+Finsko|Švédsko|Evropa
+Finsko|Rusko|Evropa
+Francie|Andorra|Evropa
+Francie|Belgie|Evropa
+Francie|Německo|Evropa
+Francie|Itálie|Evropa
+Francie|Lucembursko|Evropa
+Francie|Monako|Evropa
+Francie|Španělsko|Evropa
+Francie|Švýcarsko|Evropa
+Gabon|Kamerun|Afrika
+Gabon|Republika Kongo|Afrika
+Gabon|Rovníková Guinea|Afrika
+Velká Británie|Irsko|Evropa
+Gruzie|Arménie|Asie
+Gruzie|Ázerbájdžán|Asie
+Gruzie|Rusko|Evropa
+Gruzie|Turecko|Asie
+Ghana|Burkina Faso|Afrika
+Ghana|Togo|Afrika
+Guinea|Guinea-Bissau|Afrika
+Guinea|Libérie|Afrika
+Guinea|Mali|Afrika
+Guinea|Senegal|Afrika
+Guinea|Sierra Leone|Afrika
+Gambie|Senegal|Afrika
+Guinea-Bissau|Guinea|Afrika
+Guinea-Bissau|Senegal|Afrika
+Rovníková Guinea|Kamerun|Afrika
+Rovníková Guinea|Gabon|Afrika
+Řecko|Albánie|Evropa
+Řecko|Bulharsko|Evropa
+Řecko|Turecko|Asie
+Řecko|Severní Makedonie|Evropa
+Guatemala|Belize|Severní a Střední Amerika
+Guatemala|Salvador|Severní a Střední Amerika
+Guatemala|Honduras|Severní a Střední Amerika
+Guatemala|Mexiko|Severní a Střední Amerika
+Guyana|Brazílie|Jižní Amerika
+Guyana|Surinam|Jižní Amerika
+Guyana|Venezuela|Jižní Amerika
+Honduras|Guatemala|Severní a Střední Amerika
+Honduras|Salvador|Severní a Střední Amerika
+Honduras|Nikaragua|Severní a Střední Amerika
+Chorvatsko|Bosna a Hercegovina|Evropa
+Chorvatsko|Maďarsko|Evropa
+Chorvatsko|Černá Hora|Evropa
+Chorvatsko|Srbsko|Evropa
+Chorvatsko|Slovinsko|Evropa
+Haiti|Dominikánská republika|Severní a Střední Amerika
+Maďarsko|Rakousko|Evropa
+Maďarsko|Chorvatsko|Evropa
+Maďarsko|Rumunsko|Evropa
+Maďarsko|Srbsko|Evropa
+Maďarsko|Slovensko|Evropa
+Maďarsko|Slovinsko|Evropa
+Maďarsko|Ukrajina|Evropa
+Indonésie|Východní Timor|Asie
+Indonésie|Malajsie|Asie
+Indonésie|Papua-Nová Guinea|Austrálie a Oceánie
+Indie|Bangladéš|Asie
+Indie|Bhútán|Asie
+Indie|Myanmar|Asie
+Indie|Čína|Asie
+Indie|Nepál|Asie
+Indie|Pákistán|Asie
+Irsko|Velká Británie|Evropa
+Írán|Afghánistán|Asie
+Írán|Arménie|Asie
+Írán|Ázerbájdžán|Asie
+Írán|Irák|Asie
+Írán|Pákistán|Asie
+Írán|Turecko|Asie
+Írán|Turkmenistán|Asie
+Irák|Írán|Asie
+Irák|Jordánsko|Asie
+Irák|Kuvajt|Asie
+Irák|Saúdská Arábie|Asie
+Irák|Sýrie|Asie
+Irák|Turecko|Asie
+Itálie|Rakousko|Evropa
+Itálie|Francie|Evropa
+Itálie|San Marino|Evropa
+Itálie|Slovinsko|Evropa
+Itálie|Švýcarsko|Evropa
+Jordánsko|Irák|Asie
+Jordánsko|Saúdská Arábie|Asie
+Jordánsko|Sýrie|Asie
+Kazachstán|Čína|Asie
+Kazachstán|Kyrgyzstán|Asie
+Kazachstán|Rusko|Evropa
+Kazachstán|Turkmenistán|Asie
+Kazachstán|Uzbekistán|Asie
+Keňa|Etiopie|Afrika
+Keňa|Somálsko|Afrika
+Keňa|Jižní Súdán|Afrika
+Keňa|Tanzanie|Afrika
+Keňa|Uganda|Afrika
+Kyrgyzstán|Čína|Asie
+Kyrgyzstán|Kazachstán|Asie
+Kyrgyzstán|Tádžikistán|Asie
+Kyrgyzstán|Uzbekistán|Asie
+Kambodža|Laos|Asie
+Kambodža|Thajsko|Asie
+Kambodža|Vietnam|Asie
+Jižní Korea|Severní Korea|Asie
+Kuvajt|Irák|Asie
+Kuvajt|Saúdská Arábie|Asie
+Laos|Myanmar|Asie
+Laos|Kambodža|Asie
+Laos|Čína|Asie
+Laos|Thajsko|Asie
+Laos|Vietnam|Asie
+Libanon|Sýrie|Asie
+Libérie|Guinea|Afrika
+Libérie|Sierra Leone|Afrika
+Libye|Alžírsko|Afrika
+Libye|Čad|Afrika
+Libye|Egypt|Afrika
+Libye|Niger|Afrika
+Libye|Súdán|Afrika
+Libye|Tunisko|Afrika
+Lichtenštejnsko|Rakousko|Evropa
+Lichtenštejnsko|Švýcarsko|Evropa
+Litva|Bělorusko|Evropa
+Litva|Lotyšsko|Evropa
+Litva|Polsko|Evropa
+Litva|Rusko|Evropa
+Lucembursko|Belgie|Evropa
+Lucembursko|Francie|Evropa
+Lucembursko|Německo|Evropa
+Lotyšsko|Bělorusko|Evropa
+Lotyšsko|Estonsko|Evropa
+Lotyšsko|Litva|Evropa
+Lotyšsko|Rusko|Evropa
+Maroko|Alžírsko|Afrika
+Maroko|Španělsko|Evropa
+Monako|Francie|Evropa
+Moldavsko|Rumunsko|Evropa
+Moldavsko|Ukrajina|Evropa
+Mexiko|Belize|Severní a Střední Amerika
+Mexiko|Guatemala|Severní a Střední Amerika
+Mexiko|Spojené státy|Severní a Střední Amerika
+Severní Makedonie|Albánie|Evropa
+Severní Makedonie|Bulharsko|Evropa
+Severní Makedonie|Řecko|Evropa
+Severní Makedonie|Srbsko|Evropa
+Mali|Alžírsko|Afrika
+Mali|Burkina Faso|Afrika
+Mali|Guinea|Afrika
+Mali|Mauritánie|Afrika
+Mali|Niger|Afrika
+Mali|Senegal|Afrika
+Myanmar|Bangladéš|Asie
+Myanmar|Čína|Asie
+Myanmar|Indie|Asie
+Myanmar|Laos|Asie
+Myanmar|Thajsko|Asie
+Černá Hora|Albánie|Evropa
+Černá Hora|Bosna a Hercegovina|Evropa
+Černá Hora|Chorvatsko|Evropa
+Černá Hora|Srbsko|Evropa
+Mongolsko|Čína|Asie
+Mongolsko|Rusko|Evropa
+Mosambik|Malawi|Afrika
+Mosambik|Tanzanie|Afrika
+Mosambik|Zambie|Afrika
+Mosambik|Zimbabwe|Afrika
+Mauritánie|Alžírsko|Afrika
+Mauritánie|Mali|Afrika
+Mauritánie|Senegal|Afrika
+Malawi|Mosambik|Afrika
+Malawi|Tanzanie|Afrika
+Malawi|Zambie|Afrika
+Malajsie|Brunej|Asie
+Malajsie|Indonésie|Asie
+Malajsie|Thajsko|Asie
+Namibie|Angola|Afrika
+Namibie|Botswana|Afrika
+Namibie|Zambie|Afrika
+Niger|Alžírsko|Afrika
+Niger|Benin|Afrika
+Niger|Burkina Faso|Afrika
+Niger|Čad|Afrika
+Niger|Libye|Afrika
+Niger|Mali|Afrika
+Niger|Nigérie|Afrika
+Nigérie|Benin|Afrika
+Nigérie|Kamerun|Afrika
+Nigérie|Čad|Afrika
+Nigérie|Niger|Afrika
+Nikaragua|Kostarika|Severní a Střední Amerika
+Nikaragua|Honduras|Severní a Střední Amerika
+Nizozemsko|Belgie|Evropa
+Nizozemsko|Německo|Evropa
+Norsko|Finsko|Evropa
+Norsko|Švédsko|Evropa
+Norsko|Rusko|Evropa
+Nepál|Čína|Asie
+Nepál|Indie|Asie
+Omán|Saúdská Arábie|Asie
+Omán|Spojené arabské emiráty|Asie
+Omán|Jemen|Asie
+Pákistán|Afghánistán|Asie
+Pákistán|Čína|Asie
+Pákistán|Indie|Asie
+Pákistán|Írán|Asie
+Panama|Kolumbie|Jižní Amerika
+Panama|Kostarika|Severní a Střední Amerika
+Peru|Brazílie|Jižní Amerika
+Peru|Chile|Jižní Amerika
+Peru|Kolumbie|Jižní Amerika
+Peru|Ekvádor|Jižní Amerika
+Papua-Nová Guinea|Indonésie|Asie
+Polsko|Bělorusko|Evropa
+Polsko|Česko|Evropa
+Polsko|Německo|Evropa
+Polsko|Litva|Evropa
+Polsko|Rusko|Evropa
+Polsko|Slovensko|Evropa
+Polsko|Ukrajina|Evropa
+Severní Korea|Čína|Asie
+Severní Korea|Jižní Korea|Asie
+Severní Korea|Rusko|Evropa
+Portugalsko|Španělsko|Evropa
+Paraguay|Argentina|Jižní Amerika
+Paraguay|Brazílie|Jižní Amerika
+Katar|Saúdská Arábie|Asie
+Rumunsko|Bulharsko|Evropa
+Rumunsko|Maďarsko|Evropa
+Rumunsko|Moldavsko|Evropa
+Rumunsko|Srbsko|Evropa
+Rumunsko|Ukrajina|Evropa
+Rusko|Ázerbájdžán|Asie
+Rusko|Bělorusko|Evropa
+Rusko|Čína|Asie
+Rusko|Estonsko|Evropa
+Rusko|Finsko|Evropa
+Rusko|Gruzie|Asie
+Rusko|Kazachstán|Asie
+Rusko|Severní Korea|Asie
+Rusko|Lotyšsko|Evropa
+Rusko|Litva|Evropa
+Rusko|Mongolsko|Asie
+Rusko|Norsko|Evropa
+Rusko|Polsko|Evropa
+Rusko|Ukrajina|Evropa
+Rwanda|Demokratická republika Kongo|Afrika
+Rwanda|Tanzanie|Afrika
+Rwanda|Uganda|Afrika
+Saúdská Arábie|Irák|Asie
+Saúdská Arábie|Jordánsko|Asie
+Saúdská Arábie|Kuvajt|Asie
+Saúdská Arábie|Omán|Asie
+Saúdská Arábie|Katar|Asie
+Saúdská Arábie|Spojené arabské emiráty|Asie
+Saúdská Arábie|Jemen|Asie
+Súdán|Středoafrická republika|Afrika
+Súdán|Čad|Afrika
+Súdán|Egypt|Afrika
+Súdán|Eritrea|Afrika
+Súdán|Etiopie|Afrika
+Súdán|Libye|Afrika
+Súdán|Jižní Súdán|Afrika
+Senegal|Gambie|Afrika
+Senegal|Guinea|Afrika
+Senegal|Guinea-Bissau|Afrika
+Senegal|Mali|Afrika
+Senegal|Mauritánie|Afrika
+Sierra Leone|Guinea|Afrika
+Sierra Leone|Libérie|Afrika
+Salvador|Guatemala|Severní a Střední Amerika
+Salvador|Honduras|Severní a Střední Amerika
+San Marino|Itálie|Evropa
+Somálsko|Džibutsko|Afrika
+Somálsko|Etiopie|Afrika
+Somálsko|Keňa|Afrika
+Srbsko|Bosna a Hercegovina|Evropa
+Srbsko|Bulharsko|Evropa
+Srbsko|Chorvatsko|Evropa
+Srbsko|Maďarsko|Evropa
+Srbsko|Severní Makedonie|Evropa
+Srbsko|Černá Hora|Evropa
+Srbsko|Rumunsko|Evropa
+Jižní Súdán|Středoafrická republika|Afrika
+Jižní Súdán|Demokratická republika Kongo|Afrika
+Jižní Súdán|Etiopie|Afrika
+Jižní Súdán|Keňa|Afrika
+Jižní Súdán|Súdán|Afrika
+Jižní Súdán|Uganda|Afrika
+Surinam|Brazílie|Jižní Amerika
+Surinam|Guyana|Jižní Amerika
+Slovensko|Rakousko|Evropa
+Slovensko|Česko|Evropa
+Slovensko|Maďarsko|Evropa
+Slovensko|Polsko|Evropa
+Slovensko|Ukrajina|Evropa
+Slovinsko|Rakousko|Evropa
+Slovinsko|Chorvatsko|Evropa
+Slovinsko|Itálie|Evropa
+Slovinsko|Maďarsko|Evropa
+Švédsko|Finsko|Evropa
+Švédsko|Norsko|Evropa
+Sýrie|Irák|Asie
+Sýrie|Jordánsko|Asie
+Sýrie|Libanon|Asie
+Sýrie|Turecko|Asie
+Čad|Kamerun|Afrika
+Čad|Středoafrická republika|Afrika
+Čad|Libye|Afrika
+Čad|Niger|Afrika
+Čad|Nigérie|Afrika
+Čad|Súdán|Afrika
+Togo|Benin|Afrika
+Togo|Burkina Faso|Afrika
+Togo|Ghana|Afrika
+Thajsko|Myanmar|Asie
+Thajsko|Kambodža|Asie
+Thajsko|Laos|Asie
+Thajsko|Malajsie|Asie
+Tádžikistán|Afghánistán|Asie
+Tádžikistán|Čína|Asie
+Tádžikistán|Kyrgyzstán|Asie
+Tádžikistán|Uzbekistán|Asie
+Turkmenistán|Afghánistán|Asie
+Turkmenistán|Írán|Asie
+Turkmenistán|Kazachstán|Asie
+Turkmenistán|Uzbekistán|Asie
+Východní Timor|Indonésie|Asie
+Tunisko|Alžírsko|Afrika
+Tunisko|Libye|Afrika
+Turecko|Arménie|Asie
+Turecko|Ázerbájdžán|Asie
+Turecko|Bulharsko|Evropa
+Turecko|Gruzie|Asie
+Turecko|Řecko|Evropa
+Turecko|Írán|Asie
+Turecko|Irák|Asie
+Turecko|Sýrie|Asie
+Tanzanie|Demokratická republika Kongo|Afrika
+Tanzanie|Keňa|Afrika
+Tanzanie|Malawi|Afrika
+Tanzanie|Mosambik|Afrika
+Tanzanie|Rwanda|Afrika
+Tanzanie|Uganda|Afrika
+Tanzanie|Zambie|Afrika
+Uganda|Demokratická republika Kongo|Afrika
+Uganda|Keňa|Afrika
+Uganda|Rwanda|Afrika
+Uganda|Jižní Súdán|Afrika
+Uganda|Tanzanie|Afrika
+Ukrajina|Bělorusko|Evropa
+Ukrajina|Maďarsko|Evropa
+Ukrajina|Moldavsko|Evropa
+Ukrajina|Polsko|Evropa
+Ukrajina|Rumunsko|Evropa
+Ukrajina|Rusko|Evropa
+Ukrajina|Slovensko|Evropa
+Uruguay|Argentina|Jižní Amerika
+Uruguay|Brazílie|Jižní Amerika
+Spojené státy|Kanada|Severní a Střední Amerika
+Spojené státy|Mexiko|Severní a Střední Amerika
+Uzbekistán|Afghánistán|Asie
+Uzbekistán|Kazachstán|Asie
+Uzbekistán|Kyrgyzstán|Asie
+Uzbekistán|Tádžikistán|Asie
+Uzbekistán|Turkmenistán|Asie
+Venezuela|Brazílie|Jižní Amerika
+Venezuela|Kolumbie|Jižní Amerika
+Venezuela|Guyana|Jižní Amerika
+Vietnam|Kambodža|Asie
+Vietnam|Čína|Asie
+Vietnam|Laos|Asie
+Jemen|Omán|Asie
+Jemen|Saúdská Arábie|Asie
+Zambie|Angola|Afrika
+Zambie|Botswana|Afrika
+Zambie|Demokratická republika Kongo|Afrika
+Zambie|Malawi|Afrika
+Zambie|Mosambik|Afrika
+Zambie|Namibie|Afrika
+Zambie|Tanzanie|Afrika
+Zambie|Zimbabwe|Afrika
+Zimbabwe|Botswana|Afrika
+Zimbabwe|Mosambik|Afrika
+Zimbabwe|Zambie|Afrika
+@ stat|pocet
+y Kolik sousedních států má stát {stat}? > pocet
+Afghánistán|6
+Angola|4
+Andorra|2
+Spojené arabské emiráty|2
+Arménie|4
+Rakousko|8
+Ázerbájdžán|5
+Belgie|4
+Benin|4
+Bangladéš|2
+Bulharsko|5
+Bosna a Hercegovina|3
+Bělorusko|5
+Belize|2
+Bhútán|2
+Středoafrická republika|6
+Švýcarsko|5
+Kamerun|6
+Republika Kongo|5
+Kolumbie|5
+Kostarika|2
+Česko|4
+Německo|9
+Džibutsko|3
+Ekvádor|2
+Eritrea|3
+Estonsko|2
+Etiopie|6
+Finsko|3
+Gabon|3
+Gruzie|4
+Guinea-Bissau|2
+Rovníková Guinea|2
+Řecko|4
+Guatemala|4
+Guyana|3
+Honduras|3
+Chorvatsko|5
+Maďarsko|7
+Indonésie|3
+Indie|6
+Írán|7
+Irák|6
+Kazachstán|5
+Keňa|5
+Kyrgyzstán|4
+Kambodža|3
+Kuvajt|2
+Laos|5
+Libye|6
+Lichtenštejnsko|2
+Litva|4
+Lucembursko|3
+Lotyšsko|4
+Moldavsko|2
+Mexiko|3
+Myanmar|5
+Mongolsko|2
+Malawi|3
+Malajsie|3
+Niger|7
+Nigérie|4
+Nikaragua|2
+Norsko|3
+Nepál|2
+Omán|3
+Pákistán|4
+Panama|2
+Polsko|7
+Severní Korea|3
+Rumunsko|5
+Rusko|14
+Súdán|7
+Senegal|5
+Sierra Leone|2
+Salvador|2
+Somálsko|3
+Jižní Súdán|6
+Slovensko|5
+Slovinsko|4
+Švédsko|2
+Čad|6
+Togo|3
+Thajsko|4
+Tádžikistán|4
+Turkmenistán|4
+Tunisko|2
+Turecko|8
+Uganda|5
+Ukrajina|7
+Uruguay|2
+Spojené státy|2
+Uzbekistán|5
+Venezuela|3
+Vietnam|3
+Jemen|2
+Zambie|8
+== meny | Měny a jazyky
+@ stat|mena
+? Čím se platí ve státě {stat}? > mena
+? Ve kterém z těchto států je měnou {mena}? > stat
+! Ve státě {stat} je měnou {mena}. > mena
+Afghánistán|afghán
+Angola|kwanza
+Albánie|lek
+Andorra|euro
+Spojené arabské emiráty|dirham
+Argentina|peso
+Arménie|dram
+Antigua a Barbuda|východokaribský dolar
+Austrálie|dolar
+Rakousko|euro
+Ázerbájdžán|manat
+Belgie|euro
+Benin|frank CFA
+Burkina Faso|frank CFA
+Bangladéš|taka
+Bulharsko|euro
+Bahrajn|dinár
+Bosna a Hercegovina|konvertibilní marka
+Bělorusko|rubl
+Belize|dolar
+Brazílie|real
+Barbados|dolar
+Botswana|pula
+Středoafrická republika|frank CFA
+Kanada|dolar
+Švýcarsko|švýcarský frank
+Chile|peso
+Čína|jüan
+Kamerun|frank CFA
+Demokratická republika Kongo|frank
+Republika Kongo|frank CFA
+Kolumbie|peso
+Komory|frank
+Kapverdy|escudo
+Kostarika|colón
+Kypr|euro
+Česko|koruna
+Německo|euro
+Džibutsko|frank
+Dominika|východokaribský dolar
+Dánsko|koruna
+Dominikánská republika|peso
+Alžírsko|dinár
+Ekvádor|americký dolar
+Egypt|libra
+Eritrea|nakfa
+Španělsko|euro
+Estonsko|euro
+Etiopie|birr
+Finsko|euro
+Fidži|dolar
+Francie|euro
+Gabon|frank CFA
+Velká Británie|libra
+Gruzie|lari
+Ghana|cedi
+Guinea|frank
+Gambie|dalasi
+Guinea-Bissau|frank CFA
+Rovníková Guinea|frank CFA
+Řecko|euro
+Grenada|východokaribský dolar
+Guatemala|quetzal
+Guyana|dolar
+Honduras|lempira
+Chorvatsko|euro
+Haiti|gourde
+Maďarsko|forint
+Indonésie|rupie
+Indie|rupie
+Irsko|euro
+Írán|rijál
+Irák|dinár
+Island|koruna
+Itálie|euro
+Jamajka|dolar
+Jordánsko|dinár
+Japonsko|jen
+Kazachstán|tenge
+Keňa|šilink
+Kyrgyzstán|som
+Svatý Kryštof a Nevis|východokaribský dolar
+Jižní Korea|won
+Kuvajt|dinár
+Laos|kip
+Libanon|libra
+Libérie|dolar
+Libye|dinár
+Svatá Lucie|východokaribský dolar
+Lichtenštejnsko|švýcarský frank
+Litva|euro
+Lucembursko|euro
+Lotyšsko|euro
+Maroko|dirham
+Monako|euro
+Moldavsko|leu
+Madagaskar|ariary
+Maledivy|rupie
+Mexiko|peso
+Severní Makedonie|denár
+Mali|frank CFA
+Malta|euro
+Myanmar|kyat
+Černá Hora|euro
+Mongolsko|tugrik
+Mosambik|metical
+Mauricius|rupie
+Malawi|kwacha
+Malajsie|ringgit
+Niger|frank CFA
+Nigérie|naira
+Nikaragua|córdoba
+Nizozemsko|euro
+Norsko|koruna
+Nepál|rupie
+Nový Zéland|dolar
+Omán|rijál
+Pákistán|rupie
+Peru|sol
+Filipíny|peso
+Papua-Nová Guinea|kina
+Polsko|zlotý
+Severní Korea|won
+Portugalsko|euro
+Paraguay|guaraní
+Katar|rijál
+Rumunsko|leu
+Rusko|rubl
+Rwanda|frank
+Saúdská Arábie|rijál
+Súdán|libra
+Senegal|frank CFA
+Šalamounovy ostrovy|dolar
+Salvador|americký dolar
+San Marino|euro
+Somálsko|šilink
+Srbsko|dinár
+Jižní Súdán|libra
+Surinam|dolar
+Slovensko|euro
+Slovinsko|euro
+Švédsko|koruna
+Seychely|rupie
+Sýrie|libra
+Čad|frank CFA
+Togo|frank CFA
+Thajsko|baht
+Tádžikistán|somoni
+Turkmenistán|manat
+Východní Timor|americký dolar
+Tonga|paanga
+Trinidad a Tobago|dolar
+Tunisko|dinár
+Turecko|lira
+Tanzanie|šilink
+Uganda|šilink
+Ukrajina|hřivna
+Uruguay|peso
+Spojené státy|americký dolar
+Uzbekistán|sum
+Svatý Vincenc a Grenadiny|východokaribský dolar
+Vietnam|dong
+Vanuatu|vatu
+Samoa|tala
+Jemen|rijál
+Zambie|kwacha
+@ stat|jazyk
+? Který jazyk je úředním jazykem státu {stat}? > jazyk
+? Ve kterém z těchto států je úředním jazykem {jazyk}? > stat
+! Ve státě {stat} je úředním jazykem {jazyk}. > jazyk
+Angola|portugalština
+Albánie|albánština
+Andorra|katalánština
+Spojené arabské emiráty|arabština
+Arménie|arménština
+Antigua a Barbuda|angličtina
+Austrálie|angličtina
+Rakousko|němčina
+Belgie|němčina
+Belgie|francouzština
+Belgie|nizozemština
+Benin|francouzština
+Bangladéš|bengálština
+Bulharsko|bulharština
+Bahrajn|arabština
+Bahamy|angličtina
+Bosna a Hercegovina|bosenština
+Bosna a Hercegovina|chorvatština
+Bosna a Hercegovina|srbština
+Bělorusko|běloruština
+Bělorusko|ruština
+Brazílie|portugalština
+Barbados|angličtina
+Brunej|malajština
+Bhútán|dzongkä
+Botswana|angličtina
+Botswana|setswanština
+Středoafrická republika|francouzština
+Středoafrická republika|sangština
+Kanada|angličtina
+Kanada|francouzština
+Švýcarsko|francouzština
+Švýcarsko|němčina
+Švýcarsko|italština
+Švýcarsko|rétorománština
+Chile|španělština
+Čína|čínština
+Kamerun|angličtina
+Kamerun|francouzština
+Demokratická republika Kongo|francouzština
+Demokratická republika Kongo|konžština
+Demokratická republika Kongo|lingalština
+Demokratická republika Kongo|luba-luluaština
+Demokratická republika Kongo|svahilština
+Republika Kongo|francouzština
+Republika Kongo|konžština
+Republika Kongo|lingalština
+Kolumbie|španělština
+Komory|arabština
+Komory|francouzština
+Kapverdy|portugalština
+Kostarika|španělština
+Kuba|španělština
+Kypr|řečtina
+Kypr|turečtina
+Česko|čeština
+Německo|němčina
+Džibutsko|arabština
+Džibutsko|francouzština
+Dominika|angličtina
+Dánsko|dánština
+Dominikánská republika|španělština
+Alžírsko|arabština
+Ekvádor|španělština
+Egypt|arabština
+Španělsko|španělština
+Estonsko|estonština
+Etiopie|amharština
+Finsko|finština
+Finsko|švédština
+Francie|francouzština
+Mikronésie|angličtina
+Gabon|francouzština
+Velká Británie|angličtina
+Gruzie|gruzínština
+Ghana|angličtina
+Guinea|francouzština
+Gambie|angličtina
+Guinea-Bissau|portugalština
+Řecko|řečtina
+Grenada|angličtina
+Guatemala|španělština
+Guyana|angličtina
+Honduras|španělština
+Chorvatsko|chorvatština
+Haiti|francouzština
+Haiti|haitština
+Maďarsko|maďarština
+Indonésie|indonéština
+Irsko|angličtina
+Irsko|irština
+Írán|perština
+Island|islandština
+Itálie|italština
+Jordánsko|arabština
+Japonsko|japonština
+Kazachstán|kazaština
+Kazachstán|ruština
+Keňa|angličtina
+Keňa|svahilština
+Kyrgyzstán|kyrgyzština
+Kyrgyzstán|ruština
+Kambodža|khmérština
+Kiribati|angličtina
+Kiribati|kiribatština
+Svatý Kryštof a Nevis|angličtina
+Jižní Korea|korejština
+Kuvajt|arabština
+Laos|laoština
+Libérie|angličtina
+Libye|arabština
+Svatá Lucie|angličtina
+Lichtenštejnsko|němčina
+Lesotho|angličtina
+Lesotho|sotština
+Litva|litevština
+Lucembursko|němčina
+Lucembursko|francouzština
+Lucembursko|lucemburština
+Lotyšsko|lotyština
+Maroko|arabština
+Monako|francouzština
+Moldavsko|rumunština
+Madagaskar|francouzština
+Madagaskar|malgaština
+Maledivy|maledivština
+Mexiko|španělština
+Severní Makedonie|makedonština
+Malta|angličtina
+Malta|maltština
+Myanmar|barmština
+Mongolsko|mongolština
+Mosambik|portugalština
+Mauritánie|arabština
+Mauricius|angličtina
+Mauricius|francouzština
+Mauricius|mauricijská kreolština
+Malawi|angličtina
+Malawi|ňandžština
+Nigérie|angličtina
+Nikaragua|španělština
+Nizozemsko|nizozemština
+Norsko|norština
+Nepál|nepálština
+Nový Zéland|angličtina
+Nový Zéland|maorština
+Omán|arabština
+Pákistán|angličtina
+Pákistán|urdština
+Panama|španělština
+Peru|ajmarština
+Peru|kečuánština
+Peru|španělština
+Filipíny|angličtina
+Filipíny|filipínština
+Papua-Nová Guinea|angličtina
+Papua-Nová Guinea|hiri motu
+Papua-Nová Guinea|tok pisin
+Polsko|polština
+Severní Korea|korejština
+Portugalsko|portugalština
+Paraguay|guaranština
+Paraguay|španělština
+Katar|arabština
+Rumunsko|rumunština
+Rusko|ruština
+Rwanda|angličtina
+Rwanda|francouzština
+Rwanda|kiňarwandština
+Saúdská Arábie|arabština
+Súdán|arabština
+Súdán|angličtina
+Senegal|francouzština
+Šalamounovy ostrovy|angličtina
+Sierra Leone|angličtina
+Salvador|španělština
+San Marino|italština
+Somálsko|arabština
+Somálsko|somálština
+Srbsko|srbština
+Jižní Súdán|angličtina
+Svatý Tomáš a Princův ostrov|portugalština
+Surinam|nizozemština
+Slovensko|slovenština
+Slovinsko|slovinština
+Švédsko|švédština
+Seychely|kreolština
+Seychely|angličtina
+Seychely|francouzština
+Sýrie|arabština
+Čad|arabština
+Čad|francouzština
+Togo|francouzština
+Thajsko|thajština
+Tádžikistán|ruština
+Tádžikistán|tádžičtina
+Turkmenistán|ruština
+Turkmenistán|turkmenština
+Východní Timor|portugalština
+Východní Timor|tetumština
+Tonga|angličtina
+Tonga|tongánština
+Trinidad a Tobago|angličtina
+Tunisko|arabština
+Turecko|turečtina
+Tuvalu|angličtina
+Tuvalu|tuvalština
+Tanzanie|angličtina
+Tanzanie|svahilština
+Uganda|angličtina
+Uganda|svahilština
+Ukrajina|ukrajinština
+Uruguay|španělština
+Uzbekistán|ruština
+Uzbekistán|uzbečtina
+Svatý Vincenc a Grenadiny|angličtina
+Venezuela|španělština
+Vietnam|vietnamština
+Vanuatu|bislamština
+Vanuatu|angličtina
+Vanuatu|francouzština
+Samoa|angličtina
+Samoa|samojština
+Jemen|arabština
+Zambie|angličtina
+== domeny | Domény a předvolby
+@ stat|domena
+? Jakou internetovou doménu má stát {stat}? > domena
+? Kterému státu patří internetová doména {domena}? > stat
+Afghánistán|.af
+Angola|.ao
+Albánie|.al
+Andorra|.ad
+Spojené arabské emiráty|.ae
+Argentina|.ar
+Arménie|.am
+Antigua a Barbuda|.ag
+Austrálie|.au
+Rakousko|.at
+Ázerbájdžán|.az
+Belgie|.be
+Benin|.bj
+Burkina Faso|.bf
+Bangladéš|.bd
+Bulharsko|.bg
+Bahrajn|.bh
+Bahamy|.bs
+Bosna a Hercegovina|.ba
+Bělorusko|.by
+Belize|.bz
+Brazílie|.br
+Barbados|.bb
+Brunej|.bn
+Bhútán|.bt
+Botswana|.bw
+Středoafrická republika|.cf
+Kanada|.ca
+Švýcarsko|.ch
+Chile|.cl
+Čína|.cn
+Kamerun|.cm
+Demokratická republika Kongo|.cd
+Republika Kongo|.cg
+Kolumbie|.co
+Komory|.km
+Kapverdy|.cv
+Kostarika|.cr
+Kuba|.cu
+Kypr|.cy
+Česko|.cz
+Německo|.de
+Džibutsko|.dj
+Dominika|.dm
+Dánsko|.dk
+Dominikánská republika|.do
+Alžírsko|.dz
+Ekvádor|.ec
+Egypt|.eg
+Eritrea|.er
+Španělsko|.es
+Estonsko|.ee
+Etiopie|.et
+Finsko|.fi
+Fidži|.fj
+Francie|.fr
+Mikronésie|.fm
+Gabon|.ga
+Velká Británie|.uk
+Gruzie|.ge
+Ghana|.gh
+Guinea|.gn
+Gambie|.gm
+Guinea-Bissau|.gw
+Rovníková Guinea|.gq
+Řecko|.gr
+Grenada|.gd
+Guatemala|.gt
+Guyana|.gy
+Honduras|.hn
+Chorvatsko|.hr
+Haiti|.ht
+Maďarsko|.hu
+Indonésie|.id
+Indie|.in
+Irsko|.ie
+Írán|.ir
+Irák|.iq
+Island|.is
+Itálie|.it
+Jamajka|.jm
+Jordánsko|.jo
+Japonsko|.jp
+Kazachstán|.kz
+Keňa|.ke
+Kyrgyzstán|.kg
+Kambodža|.kh
+Kiribati|.ki
+Svatý Kryštof a Nevis|.kn
+Jižní Korea|.kr
+Kuvajt|.kw
+Laos|.la
+Libanon|.lb
+Libérie|.lr
+Libye|.ly
+Svatá Lucie|.lc
+Lichtenštejnsko|.li
+Lesotho|.ls
+Litva|.lt
+Lucembursko|.lu
+Lotyšsko|.lv
+Maroko|.ma
+Monako|.mc
+Moldavsko|.md
+Madagaskar|.mg
+Maledivy|.mv
+Mexiko|.mx
+Severní Makedonie|.mk
+Mali|.ml
+Malta|.mt
+Myanmar|.mm
+Černá Hora|.me
+Mongolsko|.mn
+Mosambik|.mz
+Mauritánie|.mr
+Mauricius|.mu
+Malawi|.mw
+Malajsie|.my
+Namibie|.na
+Niger|.ne
+Nigérie|.ng
+Nikaragua|.ni
+Nizozemsko|.nl
+Norsko|.no
+Nepál|.np
+Nový Zéland|.nz
+Omán|.om
+Pákistán|.pk
+Panama|.pa
+Peru|.pe
+Filipíny|.ph
+Papua-Nová Guinea|.pg
+Polsko|.pl
+Severní Korea|.kp
+Portugalsko|.pt
+Paraguay|.py
+Katar|.qa
+Rumunsko|.ro
+Rusko|.ru
+Rwanda|.rw
+Saúdská Arábie|.sa
+Súdán|.sd
+Senegal|.sn
+Šalamounovy ostrovy|.sb
+Sierra Leone|.sl
+Salvador|.sv
+San Marino|.sm
+Somálsko|.so
+Srbsko|.rs
+Jižní Súdán|.ss
+Svatý Tomáš a Princův ostrov|.st
+Surinam|.sr
+Slovensko|.sk
+Slovinsko|.si
+Švédsko|.se
+Seychely|.sc
+Sýrie|.sy
+Čad|.td
+Togo|.tg
+Thajsko|.th
+Tádžikistán|.tj
+Turkmenistán|.tm
+Východní Timor|.tl
+Tonga|.to
+Trinidad a Tobago|.tt
+Tunisko|.tn
+Turecko|.tr
+Tuvalu|.tv
+Tanzanie|.tz
+Uganda|.ug
+Ukrajina|.ua
+Uruguay|.uy
+Spojené státy|.us
+Uzbekistán|.uz
+Svatý Vincenc a Grenadiny|.vc
+Venezuela|.ve
+Vietnam|.vn
+Vanuatu|.vu
+Samoa|.ws
+Jemen|.ye
+Zambie|.zm
+Zimbabwe|.zw
+@ stat|predvolba
+? Jakou telefonní předvolbu má stát {stat}? > predvolba
+? Které zemi patří telefonní předvolba {predvolba}? > stat
+Afghánistán|+93
+Angola|+244
+Albánie|+355
+Andorra|+376
+Spojené arabské emiráty|+971
+Argentina|+54
+Arménie|+374
+Austrálie|+61
+Rakousko|+43
+Ázerbájdžán|+994
+Belgie|+32
+Benin|+229
+Burkina Faso|+226
+Bangladéš|+880
+Bulharsko|+359
+Bahrajn|+973
+Bosna a Hercegovina|+387
+Bělorusko|+375
+Belize|+501
+Brazílie|+55
+Brunej|+673
+Bhútán|+975
+Botswana|+267
+Středoafrická republika|+236
+Švýcarsko|+41
+Chile|+56
+Čína|+86
+Kamerun|+237
+Demokratická republika Kongo|+243
+Republika Kongo|+242
+Kolumbie|+57
+Komory|+269
+Kapverdy|+238
+Kostarika|+506
+Kuba|+53
+Kypr|+357
+Česko|+420
+Německo|+49
+Džibutsko|+253
+Dánsko|+45
+Alžírsko|+213
+Ekvádor|+593
+Egypt|+20
+Eritrea|+291
+Španělsko|+34
+Estonsko|+372
+Etiopie|+251
+Finsko|+358
+Fidži|+679
+Francie|+33
+Mikronésie|+691
+Gabon|+241
+Velká Británie|+44
+Gruzie|+995
+Ghana|+233
+Guinea|+224
+Gambie|+220
+Guinea-Bissau|+245
+Rovníková Guinea|+240
+Řecko|+30
+Guatemala|+502
+Guyana|+592
+Honduras|+504
+Chorvatsko|+385
+Haiti|+509
+Maďarsko|+36
+Indonésie|+62
+Indie|+91
+Irsko|+353
+Írán|+98
+Irák|+964
+Island|+354
+Itálie|+39
+Jordánsko|+962
+Japonsko|+81
+Keňa|+254
+Kyrgyzstán|+996
+Kambodža|+855
+Kiribati|+686
+Jižní Korea|+82
+Kuvajt|+965
+Laos|+856
+Libanon|+961
+Libérie|+231
+Libye|+218
+Lichtenštejnsko|+423
+Lesotho|+266
+Litva|+370
+Lucembursko|+352
+Lotyšsko|+371
+Maroko|+212
+Monako|+377
+Moldavsko|+373
+Madagaskar|+261
+Maledivy|+960
+Mexiko|+52
+Severní Makedonie|+389
+Mali|+223
+Malta|+356
+Myanmar|+95
+Černá Hora|+382
+Mongolsko|+976
+Mosambik|+258
+Mauritánie|+222
+Mauricius|+230
+Malawi|+265
+Malajsie|+60
+Namibie|+264
+Niger|+227
+Nigérie|+234
+Nikaragua|+505
+Nizozemsko|+31
+Norsko|+47
+Nepál|+977
+Nový Zéland|+64
+Omán|+968
+Pákistán|+92
+Panama|+507
+Peru|+51
+Filipíny|+63
+Papua-Nová Guinea|+675
+Polsko|+48
+Severní Korea|+850
+Portugalsko|+351
+Paraguay|+595
+Katar|+974
+Rumunsko|+40
+Rwanda|+250
+Saúdská Arábie|+966
+Súdán|+249
+Senegal|+221
+Šalamounovy ostrovy|+677
+Sierra Leone|+232
+Salvador|+503
+San Marino|+378
+Somálsko|+252
+Srbsko|+381
+Jižní Súdán|+211
+Svatý Tomáš a Princův ostrov|+239
+Surinam|+597
+Slovensko|+421
+Slovinsko|+386
+Švédsko|+46
+Seychely|+248
+Sýrie|+963
+Čad|+235
+Togo|+228
+Thajsko|+66
+Tádžikistán|+992
+Turkmenistán|+993
+Východní Timor|+670
+Tonga|+676
+Tunisko|+216
+Turecko|+90
+Tuvalu|+688
+Tanzanie|+255
+Uganda|+256
+Ukrajina|+380
+Uruguay|+598
+Uzbekistán|+998
+Venezuela|+58
+Vietnam|+84
+Vanuatu|+678
+Samoa|+685
+Jemen|+967
+Zambie|+260
+Zimbabwe|+263
+== ceska-mesta | Česká města
+@ mesto|kraj
+? Ve kterém kraji leží {mesto}? > kraj
+? Které z těchto měst leží {kraj:v}? > mesto
+! Město {mesto} leží {kraj:v}. > kraj
+Dvůr Králové nad Labem|Královéhradecký kraj
+Znojmo|Jihomoravský kraj
+Železný Brod|Liberecký kraj
+Žďár nad Sázavou|Kraj Vysočina
+Žatec|Ústecký kraj
+Žamberk|Pardubický kraj
+Zábřeh|Olomoucký kraj
+Vysoké Mýto|Pardubický kraj
+Vyškov|Jihomoravský kraj
+Vsetín|Zlínský kraj
+Vrchlabí|Královéhradecký kraj
+Vrbno pod Pradědem|Moravskoslezský kraj
+Vratimov|Moravskoslezský kraj
+Vodňany|Jihočeský kraj
+Vlašim|Středočeský kraj
+Vítkov|Moravskoslezský kraj
+Vimperk|Jihočeský kraj
+Veselí nad Moravou|Jihomoravský kraj
+Veselí nad Lužnicí|Jihočeský kraj
+Velké Meziříčí|Kraj Vysočina
+Velká Bíteš|Kraj Vysočina
+Varnsdorf|Ústecký kraj
+Valašské Meziříčí|Zlínský kraj
+Valašské Klobouky|Zlínský kraj
+Úvaly|Středočeský kraj
+Ústí nad Orlicí|Pardubický kraj
+Úpice|Královéhradecký kraj
+Uničov|Olomoucký kraj
+Unhošť|Středočeský kraj
+Uherský Brod|Zlínský kraj
+Uherské Hradiště|Zlínský kraj
+Týn nad Vltavou|Jihočeský kraj
+Týniště nad Orlicí|Královéhradecký kraj
+Týnec nad Sázavou|Středočeský kraj
+Turnov|Liberecký kraj
+Trutnov|Královéhradecký kraj
+Třinec|Moravskoslezský kraj
+Třešť|Kraj Vysočina
+Třemošná|Plzeňský kraj
+Třeboň|Jihočeský kraj
+Třebíč|Kraj Vysočina
+Třebechovice pod Orebem|Královéhradecký kraj
+Tišnov|Jihomoravský kraj
+Teplice|Ústecký kraj
+Telč|Kraj Vysočina
+Tanvald|Liberecký kraj
+Tachov|Plzeňský kraj
+Tábor|Jihočeský kraj
+Svitavy|Pardubický kraj
+Světlá nad Sázavou|Kraj Vysočina
+Sušice|Plzeňský kraj
+Šumperk|Olomoucký kraj
+Studénka|Moravskoslezský kraj
+Stříbro|Plzeňský kraj
+Strážnice|Jihomoravský kraj
+Strakonice|Jihočeský kraj
+Stochov|Středočeský kraj
+Štětí|Ústecký kraj
+Šternberk|Olomoucký kraj
+Starý Plzenec|Plzeňský kraj
+Sokolov|Karlovarský kraj
+Soběslav|Jihočeský kraj
+Šluknov|Ústecký kraj
+Slavkov u Brna|Jihomoravský kraj
+Slavičín|Zlínský kraj
+Slaný|Středočeský kraj
+Skuteč|Pardubický kraj
+Sezimovo Ústí|Jihočeský kraj
+Šenov|Moravskoslezský kraj
+Semily|Liberecký kraj
+Sedlčany|Středočeský kraj
+Rýmařov|Moravskoslezský kraj
+Rychvald|Moravskoslezský kraj
+Rychnov nad Kněžnou|Královéhradecký kraj
+Rumburk|Ústecký kraj
+Roztoky|Středočeský kraj
+Rožnov pod Radhoštěm|Zlínský kraj
+Rousínov|Jihomoravský kraj
+Roudnice nad Labem|Ústecký kraj
+Rokycany|Plzeňský kraj
+Říčany|Středočeský kraj
+Rakovník|Středočeský kraj
+Příbram|Středočeský kraj
+Příbor|Moravskoslezský kraj
+Přeštice|Plzeňský kraj
+Přelouč|Pardubický kraj
+Prachatice|Jihočeský kraj
+Polná|Kraj Vysočina
+Polička|Pardubický kraj
+Poděbrady|Středočeský kraj
+Podbořany|Ústecký kraj
+Písek|Jihočeský kraj
+Pelhřimov|Kraj Vysočina
+Pardubice|Pardubický kraj
+Pacov|Kraj Vysočina
+Otrokovice|Zlínský kraj
+Ostrov|Karlovarský kraj
+Ostrava|Moravskoslezský kraj
+Orlová|Moravskoslezský kraj
+Opava|Moravskoslezský kraj
+Olomouc|Olomoucký kraj
+Odry|Moravskoslezský kraj
+Odolena Voda|Středočeský kraj
+Nýrsko|Plzeňský kraj
+Nýřany|Plzeňský kraj
+Nymburk|Středočeský kraj
+Nový Jičín|Moravskoslezský kraj
+Nový Bydžov|Královéhradecký kraj
+Nový Bor|Liberecký kraj
+Nové Strašecí|Středočeský kraj
+Nové Město na Moravě|Kraj Vysočina
+Nové Město nad Metují|Královéhradecký kraj
+Nová Paka|Královéhradecký kraj
+Neratovice|Středočeský kraj
+Nejdek|Karlovarský kraj
+Napajedla|Zlínský kraj
+Náchod|Královéhradecký kraj
+Most|Ústecký kraj
+Moravský Krumlov|Jihomoravský kraj
+Moravské Budějovice|Kraj Vysočina
+Moravská Třebová|Pardubický kraj
+Mohelnice|Olomoucký kraj
+Modřice|Jihomoravský kraj
+Mníšek pod Brdy|Středočeský kraj
+Mnichovo Hradiště|Středočeský kraj
+Mladá Boleslav|Středočeský kraj
+Mimoň|Liberecký kraj
+Milovice|Středočeský kraj
+Milevsko|Jihočeský kraj
+Mělník|Středočeský kraj
+Mariánské Lázně|Karlovarský kraj
+Lysá nad Labem|Středočeský kraj
+Luhačovice|Zlínský kraj
+Lovosice|Ústecký kraj
+Louny|Ústecký kraj
+Lomnice nad Popelkou|Liberecký kraj
+Litvínov|Ústecký kraj
+Litovel|Olomoucký kraj
+Litomyšl|Pardubický kraj
+Litoměřice|Ústecký kraj
+Lipník nad Bečvou|Olomoucký kraj
+Liberec|Liberecký kraj
+Letovice|Jihomoravský kraj
+Letohrad|Pardubický kraj
+Ledeč nad Sázavou|Kraj Vysočina
+Lanškroun|Pardubický kraj
+Kyjov|Jihomoravský kraj
+Kutná Hora|Středočeský kraj
+Kuřim|Jihomoravský kraj
+Krupka|Ústecký kraj
+Kroměříž|Zlínský kraj
+Krnov|Moravskoslezský kraj
+Kraslice|Karlovarský kraj
+Králův Dvůr|Středočeský kraj
+Kralupy nad Vltavou|Středočeský kraj
+Kostelec nad Orlicí|Královéhradecký kraj
+Kopřivnice|Moravskoslezský kraj
+Kolín|Středočeský kraj
+Klatovy|Plzeňský kraj
+Klášterec nad Ohří|Ústecký kraj
+Kladno|Středočeský kraj
+Karlovy Vary|Karlovarský kraj
+Kaplice|Jihočeský kraj
+Kadaň|Ústecký kraj
+Jirkov|Ústecký kraj
+Jindřichův Hradec|Jihočeský kraj
+Jílové u Prahy|Středočeský kraj
+Jílové|Ústecký kraj
+Jilemnice|Liberecký kraj
+Jihlava|Kraj Vysočina
+Jičín|Královéhradecký kraj
+Jeseník|Olomoucký kraj
+Jesenice|Středočeský kraj
+Jaroměř|Královéhradecký kraj
+Jablunkov|Moravskoslezský kraj
+Jablonec nad Nisou|Liberecký kraj
+Ivančice|Jihomoravský kraj
+Hustopeče|Jihomoravský kraj
+Humpolec|Kraj Vysočina
+Hulín|Zlínský kraj
+Hronov|Královéhradecký kraj
+Hranice|Olomoucký kraj
+Hrádek nad Nisou|Liberecký kraj
+Hradec nad Moravicí|Moravskoslezský kraj
+Hostivice|Středočeský kraj
+Hořovice|Středočeský kraj
+Horní Slavkov|Karlovarský kraj
+Horažďovice|Plzeňský kraj
+Holice|Pardubický kraj
+Holešov|Zlínský kraj
+Hodonín|Jihomoravský kraj
+Hlučín|Moravskoslezský kraj
+Hlinsko|Pardubický kraj
+Havlíčkův Brod|Kraj Vysočina
+Habartov|Karlovarský kraj
+Fulnek|Moravskoslezský kraj
+Frýdlant nad Ostravicí|Moravskoslezský kraj
+Frýdlant|Liberecký kraj
+Frenštát pod Radhoštěm|Moravskoslezský kraj
+Františkovy Lázně|Karlovarský kraj
+Duchcov|Ústecký kraj
+Dubňany|Jihomoravský kraj
+Dubí|Ústecký kraj
+Domažlice|Plzeňský kraj
+Dolní Lutyně|Moravskoslezský kraj
+Dobruška|Královéhradecký kraj
+Dobříš|Středočeský kraj
+Dačice|Jihočeský kraj
+Chrudim|Pardubický kraj
+Chropyně|Zlínský kraj
+Chrastava|Liberecký kraj
+Chotěboř|Kraj Vysočina
+Chomutov|Ústecký kraj
+Chodov|Karlovarský kraj
+Choceň|Pardubický kraj
+Chlumec nad Cidlinou|Královéhradecký kraj
+Cheb|Karlovarský kraj
+Český Těšín|Moravskoslezský kraj
+Český Krumlov|Jihočeský kraj
+Český Brod|Středočeský kraj
+Česká Třebová|Pardubický kraj
+Česká Skalice|Královéhradecký kraj
+Česká Lípa|Liberecký kraj
+Česká Kamenice|Ústecký kraj
+Červený Kostelec|Královéhradecký kraj
+Černošice|Středočeský kraj
+Čelákovice|Středočeský kraj
+Čáslav|Středočeský kraj
+Bystřice pod Hostýnem|Zlínský kraj
+Bystřice nad Pernštejnem|Kraj Vysočina
+Bučovice|Jihomoravský kraj
+Bruntál|Moravskoslezský kraj
+Brno|Jihomoravský kraj
+Břeclav|Jihomoravský kraj
+Boskovice|Jihomoravský kraj
+Bohumín|Moravskoslezský kraj
+Blatná|Jihočeský kraj
+Blansko|Jihomoravský kraj
+Bílovec|Moravskoslezský kraj
+Bílina|Ústecký kraj
+Beroun|Středočeský kraj
+Benešov|Středočeský kraj
+Benátky nad Jizerou|Středočeský kraj
+Bakov nad Jizerou|Středočeský kraj
+Aš|Karlovarský kraj
+Brumov-Bylnice|Zlínský kraj
+@ mesto|okres
+? Ve kterém okrese leží {mesto}? > okres
+? Které z těchto měst patří do okresu {okres}? > mesto
+Dvůr Králové nad Labem|Trutnov
+Železný Brod|Jablonec nad Nisou
+Žatec|Louny
+Žamberk|Ústí nad Orlicí
+Zábřeh|Šumperk
+Vysoké Mýto|Ústí nad Orlicí
+Vrchlabí|Trutnov
+Vrbno pod Pradědem|Bruntál
+Vratimov|Ostrava-město
+Vodňany|Strakonice
+Vlašim|Benešov
+Vítkov|Opava
+Vimperk|Prachatice
+Veselí nad Moravou|Hodonín
+Veselí nad Lužnicí|Tábor
+Velké Meziříčí|Žďár nad Sázavou
+Velká Bíteš|Žďár nad Sázavou
+Varnsdorf|Děčín
+Valašské Meziříčí|Vsetín
+Valašské Klobouky|Zlín
+Úvaly|Praha-východ
+Úpice|Trutnov
+Uničov|Olomouc
+Unhošť|Kladno
+Uherský Brod|Uherské Hradiště
+Týn nad Vltavou|České Budějovice
+Týniště nad Orlicí|Rychnov nad Kněžnou
+Týnec nad Sázavou|Benešov
+Turnov|Semily
+Třinec|Frýdek-Místek
+Třešť|Jihlava
+Třemošná|Plzeň-sever
+Třeboň|Jindřichův Hradec
+Třebechovice pod Orebem|Hradec Králové
+Tišnov|Brno-venkov
+Telč|Jihlava
+Tanvald|Jablonec nad Nisou
+Světlá nad Sázavou|Havlíčkův Brod
+Sušice|Klatovy
+Studénka|Nový Jičín
+Stříbro|Tachov
+Strážnice|Hodonín
+Stochov|Kladno
+Štětí|Litoměřice
+Šternberk|Olomouc
+Starý Plzenec|Plzeň-město
+Soběslav|Tábor
+Šluknov|Děčín
+Slavkov u Brna|Vyškov
+Slavičín|Zlín
+Slaný|Kladno
+Skuteč|Chrudim
+Sezimovo Ústí|Tábor
+Šenov|Ostrava-město
+Sedlčany|Příbram
+Rýmařov|Bruntál
+Rychvald|Karviná
+Rumburk|Děčín
+Roztoky|Praha-západ
+Rožnov pod Radhoštěm|Vsetín
+Rousínov|Vyškov
+Roudnice nad Labem|Litoměřice
+Říčany|Praha-východ
+Příbor|Nový Jičín
+Přeštice|Plzeň-jih
+Přelouč|Pardubice
+Polná|Jihlava
+Polička|Svitavy
+Poděbrady|Nymburk
+Podbořany|Louny
+Pacov|Pelhřimov
+Otrokovice|Zlín
+Ostrov|Karlovy Vary
+Orlová|Karviná
+Odry|Nový Jičín
+Odolena Voda|Praha-východ
+Nýrsko|Klatovy
+Nýřany|Plzeň-sever
+Nový Bydžov|Hradec Králové
+Nový Bor|Česká Lípa
+Nové Strašecí|Rakovník
+Nové Město na Moravě|Žďár nad Sázavou
+Nové Město nad Metují|Náchod
+Nová Paka|Jičín
+Neratovice|Mělník
+Nejdek|Karlovy Vary
+Napajedla|Zlín
+Moravský Krumlov|Znojmo
+Moravské Budějovice|Třebíč
+Moravská Třebová|Svitavy
+Mohelnice|Šumperk
+Modřice|Brno-venkov
+Mníšek pod Brdy|Praha-západ
+Mnichovo Hradiště|Mladá Boleslav
+Mimoň|Česká Lípa
+Milovice|Nymburk
+Milevsko|Písek
+Mariánské Lázně|Cheb
+Lysá nad Labem|Nymburk
+Luhačovice|Zlín
+Lovosice|Litoměřice
+Lomnice nad Popelkou|Semily
+Litvínov|Most
+Litovel|Olomouc
+Litomyšl|Svitavy
+Lipník nad Bečvou|Přerov
+Letovice|Blansko
+Letohrad|Ústí nad Orlicí
+Ledeč nad Sázavou|Havlíčkův Brod
+Lanškroun|Ústí nad Orlicí
+Kyjov|Hodonín
+Kuřim|Brno-venkov
+Krupka|Teplice
+Krnov|Bruntál
+Kraslice|Sokolov
+Králův Dvůr|Beroun
+Kralupy nad Vltavou|Mělník
+Kostelec nad Orlicí|Rychnov nad Kněžnou
+Kopřivnice|Nový Jičín
+Klášterec nad Ohří|Chomutov
+Kaplice|Český Krumlov
+Kadaň|Chomutov
+Jirkov|Chomutov
+Jílové u Prahy|Praha-západ
+Jílové|Děčín
+Jilemnice|Semily
+Jesenice|Praha-západ
+Jaroměř|Náchod
+Jablunkov|Frýdek-Místek
+Ivančice|Brno-venkov
+Hustopeče|Břeclav
+Humpolec|Pelhřimov
+Hulín|Kroměříž
+Hronov|Náchod
+Hranice|Přerov
+Hrádek nad Nisou|Liberec
+Hradec nad Moravicí|Opava
+Hostivice|Praha-západ
+Hořovice|Beroun
+Horní Slavkov|Sokolov
+Horažďovice|Klatovy
+Holice|Pardubice
+Holešov|Kroměříž
+Hlučín|Opava
+Hlinsko|Chrudim
+Habartov|Sokolov
+Fulnek|Nový Jičín
+Frýdlant nad Ostravicí|Frýdek-Místek
+Frýdlant|Liberec
+Frenštát pod Radhoštěm|Nový Jičín
+Františkovy Lázně|Cheb
+Duchcov|Teplice
+Dubňany|Hodonín
+Dubí|Teplice
+Dolní Lutyně|Karviná
+Dobruška|Rychnov nad Kněžnou
+Dobříš|Příbram
+Dačice|Jindřichův Hradec
+Chropyně|Kroměříž
+Chrastava|Liberec
+Chotěboř|Havlíčkův Brod
+Chodov|Sokolov
+Choceň|Ústí nad Orlicí
+Chlumec nad Cidlinou|Hradec Králové
+Český Těšín|Karviná
+Český Brod|Kolín
+Česká Třebová|Ústí nad Orlicí
+Česká Skalice|Náchod
+Česká Kamenice|Děčín
+Červený Kostelec|Náchod
+Černošice|Praha-západ
+Čelákovice|Praha-východ
+Čáslav|Kutná Hora
+Bystřice pod Hostýnem|Kroměříž
+Bystřice nad Pernštejnem|Žďár nad Sázavou
+Bučovice|Vyškov
+Boskovice|Blansko
+Bohumín|Karviná
+Blatná|Strakonice
+Bílovec|Nový Jičín
+Bílina|Teplice
+Benátky nad Jizerou|Mladá Boleslav
+Bakov nad Jizerou|Mladá Boleslav
+Aš|Cheb
+Brumov-Bylnice|Zlín
+== mapa-ceska | Mapa Česka
+@ mesto|lidi
+> Které z těchto měst má nejvíc obyvatel? > mesto lidi 1.35 1
+< Které z těchto měst má nejméně obyvatel? > mesto lidi 1.35 1
+s Seřaď česká města od nejmenšího po největší. > mesto lidi
+Dvůr Králové nad Labem|16150
+Znojmo|35280
+Žďár nad Sázavou|20404
+Žatec|18959
+Zábřeh|13320
+Vysoké Mýto|12293
+Vyškov|20645
+Vsetín|25185
+Vrchlabí|12898
+Vodňany|7383
+Vlašim|12225
+Vimperk|8043
+Veselí nad Moravou|12081
+Velké Meziříčí|11753
+Varnsdorf|14704
+Valašské Meziříčí|27481
+Úvaly|7515
+Ústí nad Orlicí|15151
+Uničov|11237
+Uherský Brod|16367
+Uherské Hradiště|24887
+Týn nad Vltavou|8296
+Turnov|14507
+Trutnov|31398
+Třinec|38415
+Třeboň|8862
+Třebíč|34530
+Tišnov|9225
+Teplice|50912
+Tachov|12640
+Tábor|36264
+Svitavy|16073
+Sušice|10740
+Šumperk|28768
+Studénka|10341
+Stříbro|7689
+Strakonice|22355
+Štětí|9165
+Šternberk|13239
+Sokolov|22007
+Soběslav|7308
+Slavkov u Brna|7258
+Slavičín|7079
+Slaný|15070
+Sezimovo Ústí|7420
+Semily|8022
+Sedlčany|7836
+Rýmařov|9069
+Rychvald|7787
+Rychnov nad Kněžnou|11695
+Rumburk|10815
+Roztoky|9088
+Rožnov pod Radhoštěm|17238
+Roudnice nad Labem|13084
+Rokycany|14381
+Říčany|17143
+Rakovník|15682
+Příbram|32773
+Příbor|8789
+Přelouč|8586
+Praha|1165581
+Prachatice|11119
+Polička|9051
+Poděbrady|15232
+Písek|29774
+Pelhřimov|16541
+Pardubice|88520
+Otrokovice|17401
+Ostrov|15681
+Ostrava|279791
+Orlová|27540
+Opava|60252
+Olomouc|99496
+Odry|7395
+Nymburk|14373
+Nový Jičín|26547
+Nový Bydžov|7160
+Nový Bor|11318
+Nové Město na Moravě|10098
+Nové Město nad Metují|10126
+Nová Paka|9219
+Neratovice|16427
+Nejdek|8565
+Napajedla|7043
+Náchod|21263
+Most|63474
+Moravské Budějovice|7098
+Moravská Třebová|9550
+Mohelnice|9742
+Mnichovo Hradiště|8368
+Mladá Boleslav|43684
+Milovice|14270
+Milevsko|9343
+Mělník|19231
+Mariánské Lázně|14052
+Lysá nad Labem|8194
+Lovosice|9196
+Louny|18068
+Litvínov|22387
+Litovel|10062
+Litomyšl|10146
+Litoměřice|24489
+Lipník nad Bečvou|7955
+Liberec|102951
+Letovice|7124
+Lanškroun|9847
+Kyjov|10645
+Kutná Hora|21642
+Kuřim|11860
+Krupka|13687
+Kroměříž|27917
+Krnov|22518
+Kraslice|7159
+Kralupy nad Vltavou|17373
+Kopřivnice|23424
+Kolín|33444
+Klatovy|22763
+Klášterec nad Ohří|14068
+Kladno|69664
+Karlovy Vary|45500
+Kaplice|7531
+Kadaň|18759
+Jirkov|19240
+Jindřichův Hradec|22812
+Jihlava|50108
+Jičín|16328
+Jeseník|10456
+Jesenice|10460
+Jaroměř|12831
+Jablonec nad Nisou|46209
+Ivančice|9898
+Humpolec|10914
+Hranice|17969
+Hrádek nad Nisou|8001
+Hostivice|8777
+Holešov|11616
+Hodonín|23517
+Hlučín|14228
+Hlinsko|10411
+Havlíčkův Brod|24356
+Frýdlant nad Ostravicí|9835
+Frýdlant|7379
+Frenštát pod Radhoštěm|10554
+Duchcov|8695
+Dubí|7591
+Domažlice|10944
+Dobruška|7085
+Dobříš|8828
+Dačice|7157
+Chrudim|23630
+Chotěboř|9849
+Chomutov|46771
+Chodov|12609
+Choceň|8641
+Cheb|32808
+Český Těšín|25750
+Český Krumlov|12797
+Český Brod|7487
+Česká Třebová|15010
+Česká Lípa|36815
+Červený Kostelec|8441
+Černošice|7712
+Čelákovice|12474
+Čáslav|10025
+Bystřice pod Hostýnem|8002
+Bystřice nad Pernštejnem|8996
+Bruntál|15037
+Brno|379466
+Břeclav|25789
+Boskovice|12508
+Bohumín|20315
+Blansko|20002
+Bílovec|7411
+Bílina|14497
+Beroun|21521
+Benešov|17043
+Benátky nad Jizerou|7879
+Aš|12684
+@ mesto|sirka
+> Které z těchto měst leží nejseverněji? > mesto sirka +0.15 1
+< Které z těchto měst leží nejjižněji? > mesto sirka +0.15 1
+Dvůr Králové nad Labem|50.432
+Znojmo|48.856
+Železný Brod|50.643
+Žďár nad Sázavou|49.564
+Žatec|50.327
+Žamberk|50.087
+Zábřeh|49.883
+Vysoké Mýto|49.954
+Vyškov|49.278
+Vsetín|49.339
+Vrchlabí|50.617
+Vrbno pod Pradědem|50.121
+Vratimov|49.770
+Vodňany|49.148
+Vlašim|49.706
+Vítkov|49.775
+Vimperk|49.053
+Veselí nad Moravou|48.952
+Veselí nad Lužnicí|49.187
+Velké Meziříčí|49.356
+Velká Bíteš|49.289
+Varnsdorf|50.912
+Valašské Meziříčí|49.472
+Valašské Klobouky|49.140
+Úvaly|50.074
+Ústí nad Orlicí|49.972
+Úpice|50.512
+Uničov|49.771
+Unhošť|50.085
+Uherský Brod|49.030
+Uherské Hradiště|49.060
+Týn nad Vltavou|49.224
+Týniště nad Orlicí|50.151
+Týnec nad Sázavou|49.834
+Turnov|50.587
+Trutnov|50.565
+Třinec|49.678
+Třešť|49.291
+Třemošná|49.816
+Třeboň|49.004
+Třebíč|49.215
+Třebechovice pod Orebem|50.201
+Tišnov|49.349
+Teplice|50.645
+Telč|49.183
+Tanvald|50.738
+Tachov|49.799
+Tábor|49.413
+Svitavy|49.755
+Světlá nad Sázavou|49.668
+Sušice|49.232
+Šumperk|49.978
+Studénka|49.724
+Stříbro|49.753
+Strážnice|48.901
+Strakonice|49.261
+Stochov|50.146
+Štětí|50.453
+Šternberk|49.731
+Starý Plzenec|49.698
+Sokolov|50.175
+Soběslav|49.260
+Šluknov|51.004
+Slavkov u Brna|49.153
+Slavičín|49.088
+Slaný|50.231
+Skuteč|49.844
+Sezimovo Ústí|49.385
+Šenov|49.793
+Semily|50.605
+Sedlčany|49.661
+Rýmařov|49.932
+Rychvald|49.866
+Rychnov nad Kněžnou|50.166
+Rumburk|50.954
+Roztoky|50.159
+Rožnov pod Radhoštěm|49.459
+Rousínov|49.201
+Roudnice nad Labem|50.425
+Rokycany|49.738
+Říčany|49.992
+Rakovník|50.106
+Příbram|49.686
+Příbor|49.641
+Přeštice|49.573
+Přelouč|50.040
+Praha|50.076
+Prachatice|49.011
+Polná|49.487
+Polička|49.715
+Poděbrady|50.143
+Podbořany|50.229
+Písek|49.304
+Pelhřimov|49.431
+Pardubice|50.034
+Pacov|49.471
+Otrokovice|49.210
+Ostrov|50.306
+Ostrava|49.821
+Orlová|49.870
+Opava|49.941
+Olomouc|49.594
+Odry|49.663
+Odolena Voda|50.234
+Nýrsko|49.294
+Nýřany|49.713
+Nymburk|50.186
+Nový Jičín|49.594
+Nový Bydžov|50.242
+Nový Bor|50.758
+Nové Strašecí|50.153
+Nové Město na Moravě|49.562
+Nové Město nad Metují|50.345
+Nová Paka|50.495
+Neratovice|50.259
+Nejdek|50.323
+Napajedla|49.172
+Náchod|50.415
+Most|50.502
+Moravský Krumlov|49.049
+Moravské Budějovice|49.052
+Moravská Třebová|49.758
+Mohelnice|49.777
+Modřice|49.128
+Mníšek pod Brdy|49.867
+Mnichovo Hradiště|50.527
+Mladá Boleslav|50.414
+Mimoň|50.656
+Milovice|50.226
+Milevsko|49.451
+Mělník|50.354
+Mariánské Lázně|49.965
+Lysá nad Labem|50.202
+Luhačovice|49.100
+Lovosice|50.515
+Louny|50.354
+Lomnice nad Popelkou|50.531
+Litvínov|50.599
+Litovel|49.701
+Litomyšl|49.871
+Litoměřice|50.539
+Lipník nad Bečvou|49.527
+Liberec|50.766
+Letovice|49.547
+Letohrad|50.036
+Ledeč nad Sázavou|49.695
+Lanškroun|49.912
+Kyjov|49.010
+Kutná Hora|49.953
+Kuřim|49.299
+Krupka|50.685
+Kroměříž|49.292
+Krnov|50.091
+Kraslice|50.324
+Králův Dvůr|49.950
+Kralupy nad Vltavou|50.242
+Kostelec nad Orlicí|50.123
+Kopřivnice|49.600
+Kolín|50.027
+Klatovy|49.396
+Klášterec nad Ohří|50.385
+Kladno|50.142
+Karlovy Vary|50.232
+Kaplice|48.739
+Kadaň|50.376
+Jirkov|50.501
+Jindřichův Hradec|49.145
+Jílové u Prahy|49.896
+Jílové|50.761
+Jilemnice|50.609
+Jihlava|49.416
+Jičín|50.435
+Jeseník|50.225
+Jesenice|49.968
+Jaroměř|50.357
+Jablunkov|49.577
+Jablonec nad Nisou|50.722
+Ivančice|49.102
+Hustopeče|48.941
+Humpolec|49.542
+Hulín|49.317
+Hronov|50.480
+Hranice|49.550
+Hrádek nad Nisou|50.853
+Hradec nad Moravicí|49.871
+Hostivice|50.082
+Hořovice|49.836
+Horní Slavkov|50.139
+Horažďovice|49.321
+Holice|50.066
+Holešov|49.333
+Hodonín|48.853
+Hlučín|49.897
+Hlinsko|49.762
+Havlíčkův Brod|49.604
+Habartov|50.183
+Fulnek|49.712
+Frýdlant nad Ostravicí|49.592
+Frýdlant|50.921
+Frenštát pod Radhoštěm|49.548
+Františkovy Lázně|50.120
+Duchcov|50.604
+Dubňany|48.917
+Dubí|50.681
+Domažlice|49.440
+Dolní Lutyně|49.899
+Dobruška|50.292
+Dobříš|49.781
+Dačice|49.080
+Chrudim|49.950
+Chropyně|49.357
+Chrastava|50.817
+Chotěboř|49.721
+Chomutov|50.464
+Chodov|50.240
+Choceň|50.002
+Chlumec nad Cidlinou|50.155
+Cheb|50.080
+Český Těšín|49.747
+Český Krumlov|48.813
+Český Brod|50.074
+Česká Třebová|49.902
+Česká Skalice|50.395
+Česká Lípa|50.679
+Česká Kamenice|50.798
+Červený Kostelec|50.476
+Černošice|49.960
+Čelákovice|50.163
+Čáslav|49.911
+Bystřice pod Hostýnem|49.399
+Bystřice nad Pernštejnem|49.523
+Bučovice|49.149
+Bruntál|49.988
+Brno|49.195
+Břeclav|48.753
+Boskovice|49.488
+Bohumín|49.904
+Blatná|49.425
+Blansko|49.365
+Bílovec|49.756
+Bílina|50.549
+Beroun|49.967
+Benešov|49.784
+Benátky nad Jizerou|50.289
+Bakov nad Jizerou|50.482
+Aš|50.224
+Brumov-Bylnice|49.092
+@ mesto|delka
+> Které z těchto měst leží nejvýchodněji? > mesto delka +0.25 1
+< Které z těchto měst leží nejzápadněji? > mesto delka +0.25 1
+Dvůr Králové nad Labem|15.814
+Znojmo|16.054
+Železný Brod|15.254
+Žďár nad Sázavou|15.940
+Žatec|13.546
+Žamberk|16.465
+Zábřeh|16.872
+Vysoké Mýto|16.164
+Vyškov|16.996
+Vsetín|17.994
+Vrchlabí|15.605
+Vrbno pod Pradědem|17.383
+Vratimov|18.310
+Vodňany|14.175
+Vlašim|14.899
+Vítkov|17.750
+Vimperk|13.775
+Veselí nad Moravou|17.381
+Veselí nad Lužnicí|14.699
+Velké Meziříčí|16.013
+Velká Bíteš|16.226
+Varnsdorf|14.618
+Valašské Meziříčí|17.971
+Valašské Klobouky|18.009
+Úvaly|14.731
+Ústí nad Orlicí|16.400
+Úpice|16.016
+Uničov|17.122
+Unhošť|14.130
+Uherský Brod|17.650
+Uherské Hradiště|17.496
+Týn nad Vltavou|14.421
+Týniště nad Orlicí|16.079
+Týnec nad Sázavou|14.590
+Turnov|15.157
+Trutnov|15.909
+Třinec|18.671
+Třešť|15.483
+Třemošná|13.395
+Třeboň|14.764
+Třebíč|15.880
+Třebechovice pod Orebem|15.992
+Tišnov|16.424
+Teplice|13.835
+Telč|15.454
+Tanvald|15.308
+Tachov|12.636
+Tábor|14.678
+Svitavy|16.469
+Světlá nad Sázavou|15.404
+Sušice|13.521
+Šumperk|16.972
+Studénka|18.079
+Stříbro|13.004
+Strážnice|17.317
+Strakonice|13.910
+Stochov|13.964
+Štětí|14.374
+Šternberk|17.299
+Starý Plzenec|13.474
+Sokolov|12.660
+Soběslav|14.719
+Šluknov|14.453
+Slavkov u Brna|16.877
+Slavičín|17.874
+Slaný|14.087
+Skuteč|15.997
+Sezimovo Ústí|14.685
+Šenov|18.376
+Semily|15.328
+Sedlčany|14.427
+Rýmařov|17.272
+Rychvald|18.376
+Rychnov nad Kněžnou|16.278
+Rumburk|14.555
+Roztoky|14.398
+Rožnov pod Radhoštěm|18.143
+Rousínov|16.882
+Roudnice nad Labem|14.261
+Rokycany|13.593
+Říčany|14.654
+Rakovník|13.740
+Příbram|13.999
+Příbor|18.145
+Přeštice|13.334
+Přelouč|15.560
+Praha|14.438
+Prachatice|14.000
+Polná|15.719
+Polička|16.266
+Poděbrady|15.119
+Podbořany|13.412
+Písek|14.158
+Pelhřimov|15.223
+Pardubice|15.781
+Pacov|15.002
+Otrokovice|17.531
+Ostrov|12.939
+Ostrava|18.263
+Orlová|18.425
+Opava|17.895
+Olomouc|17.251
+Odry|17.831
+Odolena Voda|14.411
+Nýrsko|13.144
+Nýřany|13.205
+Nymburk|15.044
+Nový Jičín|18.014
+Nový Bydžov|15.491
+Nový Bor|14.556
+Nové Strašecí|13.901
+Nové Město na Moravě|16.074
+Nové Město nad Metují|16.152
+Nová Paka|15.515
+Neratovice|14.518
+Nejdek|12.729
+Napajedla|17.512
+Náchod|16.166
+Most|13.633
+Moravský Krumlov|16.312
+Moravské Budějovice|15.809
+Moravská Třebová|16.664
+Mohelnice|16.920
+Modřice|16.615
+Mníšek pod Brdy|14.262
+Mnichovo Hradiště|14.972
+Mladá Boleslav|14.909
+Mimoň|14.725
+Milovice|14.889
+Milevsko|14.360
+Mělník|14.482
+Mariánské Lázně|12.701
+Lysá nad Labem|14.833
+Luhačovice|17.758
+Lovosice|14.051
+Louny|13.803
+Lomnice nad Popelkou|15.374
+Litvínov|13.610
+Litovel|17.076
+Litomyšl|16.311
+Litoměřice|14.131
+Lipník nad Bečvou|17.587
+Liberec|15.054
+Letovice|16.574
+Letohrad|16.500
+Ledeč nad Sázavou|15.278
+Lanškroun|16.613
+Kyjov|17.123
+Kutná Hora|15.269
+Kuřim|16.532
+Krupka|13.858
+Kroměříž|17.399
+Krnov|17.703
+Kraslice|12.518
+Králův Dvůr|14.035
+Kralupy nad Vltavou|14.311
+Kostelec nad Orlicí|16.215
+Kopřivnice|18.145
+Kolín|15.203
+Klatovy|13.295
+Klášterec nad Ohří|13.171
+Kladno|14.107
+Karlovy Vary|12.872
+Kaplice|14.496
+Kadaň|13.271
+Jirkov|13.449
+Jindřichův Hradec|15.006
+Jílové u Prahy|14.493
+Jílové|14.104
+Jilemnice|15.507
+Jihlava|15.595
+Jičín|15.361
+Jeseník|17.198
+Jesenice|14.514
+Jaroměř|15.924
+Jablunkov|18.765
+Jablonec nad Nisou|15.170
+Ivančice|16.378
+Hustopeče|16.738
+Humpolec|15.359
+Hulín|17.464
+Hronov|16.182
+Hranice|17.735
+Hrádek nad Nisou|14.845
+Hradec nad Moravicí|17.876
+Hostivice|14.259
+Hořovice|13.903
+Horní Slavkov|12.808
+Horažďovice|13.701
+Holice|15.986
+Holešov|17.578
+Hodonín|17.126
+Hlučín|18.191
+Hlinsko|15.908
+Havlíčkův Brod|15.580
+Habartov|12.551
+Fulnek|17.903
+Frýdlant nad Ostravicí|18.359
+Frýdlant|15.080
+Frenštát pod Radhoštěm|18.211
+Františkovy Lázně|12.350
+Duchcov|13.746
+Dubňany|17.090
+Dubí|13.789
+Domažlice|12.931
+Dolní Lutyně|18.428
+Dobruška|16.160
+Dobříš|14.167
+Dačice|15.434
+Chrudim|15.795
+Chropyně|17.365
+Chrastava|14.969
+Chotěboř|15.671
+Chomutov|13.411
+Chodov|12.748
+Choceň|16.223
+Chlumec nad Cidlinou|15.460
+Cheb|12.370
+Český Těšín|18.624
+Český Krumlov|14.318
+Český Brod|14.861
+Česká Třebová|16.447
+Česká Skalice|16.043
+Česká Lípa|14.540
+Česká Kamenice|14.418
+Červený Kostelec|16.093
+Černošice|14.320
+Čelákovice|14.751
+Čáslav|15.391
+Bystřice pod Hostýnem|17.674
+Bystřice nad Pernštejnem|16.262
+Bučovice|17.004
+Bruntál|17.464
+Brno|16.607
+Břeclav|16.883
+Boskovice|16.660
+Bohumín|18.357
+Blatná|13.882
+Blansko|16.648
+Bílovec|18.016
+Bílina|13.775
+Beroun|14.086
+Benešov|14.687
+Benátky nad Jizerou|14.825
+Bakov nad Jizerou|14.942
+Aš|12.195
+Brumov-Bylnice|18.023
+@ mesto|sirka|delka
+N Které z těchto měst je vzdušnou čarou nejblíž k městu {mesto}? > mesto sirka delka 3
+Dvůr Králové nad Labem|50.432|15.814
+Znojmo|48.856|16.054
+Železný Brod|50.643|15.254
+Žďár nad Sázavou|49.564|15.940
+Žatec|50.327|13.546
+Žamberk|50.087|16.465
+Zábřeh|49.883|16.872
+Vysoké Mýto|49.954|16.164
+Vyškov|49.278|16.996
+Vsetín|49.339|17.994
+Vrchlabí|50.617|15.605
+Vrbno pod Pradědem|50.121|17.383
+Vratimov|49.770|18.310
+Vodňany|49.148|14.175
+Vlašim|49.706|14.899
+Vítkov|49.775|17.750
+Vimperk|49.053|13.775
+Veselí nad Moravou|48.952|17.381
+Veselí nad Lužnicí|49.187|14.699
+Velké Meziříčí|49.356|16.013
+Velká Bíteš|49.289|16.226
+Varnsdorf|50.912|14.618
+Valašské Meziříčí|49.472|17.971
+Valašské Klobouky|49.140|18.009
+Úvaly|50.074|14.731
+Ústí nad Orlicí|49.972|16.400
+Úpice|50.512|16.016
+Uničov|49.771|17.122
+Unhošť|50.085|14.130
+Uherský Brod|49.030|17.650
+Uherské Hradiště|49.060|17.496
+Týn nad Vltavou|49.224|14.421
+Týniště nad Orlicí|50.151|16.079
+Týnec nad Sázavou|49.834|14.590
+Turnov|50.587|15.157
+Trutnov|50.565|15.909
+Třinec|49.678|18.671
+Třešť|49.291|15.483
+Třemošná|49.816|13.395
+Třeboň|49.004|14.764
+Třebíč|49.215|15.880
+Třebechovice pod Orebem|50.201|15.992
+Tišnov|49.349|16.424
+Teplice|50.645|13.835
+Telč|49.183|15.454
+Tanvald|50.738|15.308
+Tachov|49.799|12.636
+Tábor|49.413|14.678
+Svitavy|49.755|16.469
+Světlá nad Sázavou|49.668|15.404
+Sušice|49.232|13.521
+Šumperk|49.978|16.972
+Studénka|49.724|18.079
+Stříbro|49.753|13.004
+Strážnice|48.901|17.317
+Strakonice|49.261|13.910
+Stochov|50.146|13.964
+Štětí|50.453|14.374
+Šternberk|49.731|17.299
+Starý Plzenec|49.698|13.474
+Sokolov|50.175|12.660
+Soběslav|49.260|14.719
+Šluknov|51.004|14.453
+Slavkov u Brna|49.153|16.877
+Slavičín|49.088|17.874
+Slaný|50.231|14.087
+Skuteč|49.844|15.997
+Sezimovo Ústí|49.385|14.685
+Šenov|49.793|18.376
+Semily|50.605|15.328
+Sedlčany|49.661|14.427
+Rýmařov|49.932|17.272
+Rychvald|49.866|18.376
+Rychnov nad Kněžnou|50.166|16.278
+Rumburk|50.954|14.555
+Roztoky|50.159|14.398
+Rožnov pod Radhoštěm|49.459|18.143
+Rousínov|49.201|16.882
+Roudnice nad Labem|50.425|14.261
+Rokycany|49.738|13.593
+Říčany|49.992|14.654
+Rakovník|50.106|13.740
+Příbram|49.686|13.999
+Příbor|49.641|18.145
+Přeštice|49.573|13.334
+Přelouč|50.040|15.560
+Praha|50.076|14.438
+Prachatice|49.011|14.000
+Polná|49.487|15.719
+Polička|49.715|16.266
+Poděbrady|50.143|15.119
+Podbořany|50.229|13.412
+Písek|49.304|14.158
+Pelhřimov|49.431|15.223
+Pardubice|50.034|15.781
+Pacov|49.471|15.002
+Otrokovice|49.210|17.531
+Ostrov|50.306|12.939
+Ostrava|49.821|18.263
+Orlová|49.870|18.425
+Opava|49.941|17.895
+Olomouc|49.594|17.251
+Odry|49.663|17.831
+Odolena Voda|50.234|14.411
+Nýrsko|49.294|13.144
+Nýřany|49.713|13.205
+Nymburk|50.186|15.044
+Nový Jičín|49.594|18.014
+Nový Bydžov|50.242|15.491
+Nový Bor|50.758|14.556
+Nové Strašecí|50.153|13.901
+Nové Město na Moravě|49.562|16.074
+Nové Město nad Metují|50.345|16.152
+Nová Paka|50.495|15.515
+Neratovice|50.259|14.518
+Nejdek|50.323|12.729
+Napajedla|49.172|17.512
+Náchod|50.415|16.166
+Most|50.502|13.633
+Moravský Krumlov|49.049|16.312
+Moravské Budějovice|49.052|15.809
+Moravská Třebová|49.758|16.664
+Mohelnice|49.777|16.920
+Modřice|49.128|16.615
+Mníšek pod Brdy|49.867|14.262
+Mnichovo Hradiště|50.527|14.972
+Mladá Boleslav|50.414|14.909
+Mimoň|50.656|14.725
+Milovice|50.226|14.889
+Milevsko|49.451|14.360
+Mělník|50.354|14.482
+Mariánské Lázně|49.965|12.701
+Lysá nad Labem|50.202|14.833
+Luhačovice|49.100|17.758
+Lovosice|50.515|14.051
+Louny|50.354|13.803
+Lomnice nad Popelkou|50.531|15.374
+Litvínov|50.599|13.610
+Litovel|49.701|17.076
+Litomyšl|49.871|16.311
+Litoměřice|50.539|14.131
+Lipník nad Bečvou|49.527|17.587
+Liberec|50.766|15.054
+Letovice|49.547|16.574
+Letohrad|50.036|16.500
+Ledeč nad Sázavou|49.695|15.278
+Lanškroun|49.912|16.613
+Kyjov|49.010|17.123
+Kutná Hora|49.953|15.269
+Kuřim|49.299|16.532
+Krupka|50.685|13.858
+Kroměříž|49.292|17.399
+Krnov|50.091|17.703
+Kraslice|50.324|12.518
+Králův Dvůr|49.950|14.035
+Kralupy nad Vltavou|50.242|14.311
+Kostelec nad Orlicí|50.123|16.215
+Kopřivnice|49.600|18.145
+Kolín|50.027|15.203
+Klatovy|49.396|13.295
+Klášterec nad Ohří|50.385|13.171
+Kladno|50.142|14.107
+Karlovy Vary|50.232|12.872
+Kaplice|48.739|14.496
+Kadaň|50.376|13.271
+Jirkov|50.501|13.449
+Jindřichův Hradec|49.145|15.006
+Jílové u Prahy|49.896|14.493
+Jílové|50.761|14.104
+Jilemnice|50.609|15.507
+Jihlava|49.416|15.595
+Jičín|50.435|15.361
+Jeseník|50.225|17.198
+Jesenice|49.968|14.514
+Jaroměř|50.357|15.924
+Jablunkov|49.577|18.765
+Jablonec nad Nisou|50.722|15.170
+Ivančice|49.102|16.378
+Hustopeče|48.941|16.738
+Humpolec|49.542|15.359
+Hulín|49.317|17.464
+Hronov|50.480|16.182
+Hranice|49.550|17.735
+Hrádek nad Nisou|50.853|14.845
+Hradec nad Moravicí|49.871|17.876
+Hostivice|50.082|14.259
+Hořovice|49.836|13.903
+Horní Slavkov|50.139|12.808
+Horažďovice|49.321|13.701
+Holice|50.066|15.986
+Holešov|49.333|17.578
+Hodonín|48.853|17.126
+Hlučín|49.897|18.191
+Hlinsko|49.762|15.908
+Havlíčkův Brod|49.604|15.580
+Habartov|50.183|12.551
+Fulnek|49.712|17.903
+Frýdlant nad Ostravicí|49.592|18.359
+Frýdlant|50.921|15.080
+Frenštát pod Radhoštěm|49.548|18.211
+Františkovy Lázně|50.120|12.350
+Duchcov|50.604|13.746
+Dubňany|48.917|17.090
+Dubí|50.681|13.789
+Domažlice|49.440|12.931
+Dolní Lutyně|49.899|18.428
+Dobruška|50.292|16.160
+Dobříš|49.781|14.167
+Dačice|49.080|15.434
+Chrudim|49.950|15.795
+Chropyně|49.357|17.365
+Chrastava|50.817|14.969
+Chotěboř|49.721|15.671
+Chomutov|50.464|13.411
+Chodov|50.240|12.748
+Choceň|50.002|16.223
+Chlumec nad Cidlinou|50.155|15.460
+Cheb|50.080|12.370
+Český Těšín|49.747|18.624
+Český Krumlov|48.813|14.318
+Český Brod|50.074|14.861
+Česká Třebová|49.902|16.447
+Česká Skalice|50.395|16.043
+Česká Lípa|50.679|14.540
+Česká Kamenice|50.798|14.418
+Červený Kostelec|50.476|16.093
+Černošice|49.960|14.320
+Čelákovice|50.163|14.751
+Čáslav|49.911|15.391
+Bystřice pod Hostýnem|49.399|17.674
+Bystřice nad Pernštejnem|49.523|16.262
+Bučovice|49.149|17.004
+Bruntál|49.988|17.464
+Brno|49.195|16.607
+Břeclav|48.753|16.883
+Boskovice|49.488|16.660
+Bohumín|49.904|18.357
+Blatná|49.425|13.882
+Blansko|49.365|16.648
+Bílovec|49.756|18.016
+Bílina|50.549|13.775
+Beroun|49.967|14.086
+Benešov|49.784|14.687
+Benátky nad Jizerou|50.289|14.825
+Bakov nad Jizerou|50.482|14.942
+Aš|50.224|12.195
+Brumov-Bylnice|49.092|18.023

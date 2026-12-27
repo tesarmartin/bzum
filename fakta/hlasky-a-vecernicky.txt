@@ -1,0 +1,56 @@
+== hlasky | Filmové hlášky
+@ otazka|spravne|s1|s2|s3
+= {otazka}
+Ze kterého filmu pochází hláška „Hliník se odstěhoval do Humpolce“?|Marečku, podejte mi pero!|Jáchyme, hoď ho do stroje!|Vrchní, prchni!|Kulový blesk
+Ze kterého filmu pochází hláška „No né, Casanova vylez z kanafasu!“?|S tebou mě baví svět|Slunce, seno, jahody|Jak vytrhnout velrybě stoličku|Sněženky a machři
+Ze kterého filmu pochází hláška „To je dost, žes nás taky jednou vyvez!“?|Slavnosti sněženek|Vesničko má středisková|Na samotě u lesa|Postřižiny
+Ze kterého filmu pochází hláška „Chčije a chčije!“?|Na samotě u lesa|Vesničko má středisková|Pelíšky|Obecná škola
+Ze kterého filmu pochází hláška „A komu tím prospějete?!“?|Pelíšky|Pupendo|Obecná škola|Musíme si pomáhat
+Ze kterého filmu pochází hláška „Dávám bolševikovi rok, maximálně dva!“?|Pelíšky|Černí baroni|Tankový prapor|Báječná léta pod psa
+Ze kterého filmu pochází hláška „Proletáři všech zemí, vyližte si prdel!“?|Pelíšky|Pupendo|Černí baroni|Obecná škola
+Ze kterého filmu pochází hláška „Vaše podlomené zdraví pivo upevní a spraví.“?|Postřižiny|Slavnosti sněženek|Vesničko má středisková|Jáchyme, hoď ho do stroje!
+Ze kterého filmu pochází hláška „Nudíte se? Kupte si medvídka mývala!“?|Postřižiny|Rozmarné léto|Ostře sledované vlaky|Slavnosti sněženek
+Ze kterého filmu pochází hláška „Tento způsob léta zdá se mi poněkud nešťastným.“?|Rozmarné léto|Saturnin|Cesta do hlubin študákovy duše|Kristián
+Ze kterého filmu pochází hláška „Vydrž, Prťka, vydrž!“?|Sněženky a machři|S tebou mě baví svět|Jak dostat tatínka do polepšovny|Ať žijí duchové!
+Ze kterého filmu pochází hláška „Paní doktorko, vy jste doktorka?“?|Dědictví aneb Kurvahošigutntag|Slunce, seno, jahody|Vesničko má středisková|Pupendo
+Ze kterého filmu pochází hláška „Nová doba! Host vyhazuje vrchního!“?|Dědictví aneb Kurvahošigutntag|Vrchní, prchni!|Černí baroni|Kulový blesk
+Ze kterého filmu pochází hláška „Stěrače stírají! Ostřikovače stříkají!“?|Vrchní, prchni!|Jáchyme, hoď ho do stroje!|Kulový blesk|Marečku, podejte mi pero!
+Ze kterého filmu pochází hláška „Neber úplatky, neber úplatky, nebo se z toho zblázníš!“?|Jáchyme, hoď ho do stroje!|Vrchní, prchni!|Pane, vy jste vdova!|Čtyři vraždy stačí, drahoušku
+Ze kterého filmu pochází hláška „Já jsem byl upozorněn, že nejste jaksi na úrovni.“?|Jak utopit doktora Mráčka|Což takhle dát si špenát|Pane, vy jste vdova!|Dívka na koštěti
+Ze kterého filmu pochází hláška „Vy jste se zase kochal, že jo, pane doktore?“?|Vesničko má středisková|Na samotě u lesa|Slavnosti sněženek|Marečku, podejte mi pero!
+Ze kterého filmu pochází hláška „Konečně teplé lidské slovo.“?|Limonádový Joe|Adéla ještě nevečeřela|Tajemství hradu v Karpatech|Tři veteráni
+Ze kterého filmu pochází hláška „Padouch nebo hrdina, my jsme jedna rodina!“?|Limonádový Joe|Adéla ještě nevečeřela|Čtyři vraždy stačí, drahoušku|Zabil jsem Einsteina, pánové
+Ze kterého filmu pochází hláška „To zas bude v álejích nablito!“?|Slavnosti sněženek|Vesničko má středisková|Pupendo|Slunce, seno, jahody
+Ze kterého filmu pochází hláška „Zavřete oči, odcházím!“?|Kristián|Eva tropí hlouposti|Cesta do hlubin študákovy duše|Hotel Modrá hvězda
+Ze kterého filmu pochází hláška „Říkám vám po dobrym, neserte mě, soudruzi!“?|Černí baroni|Tankový prapor|Pelíšky|Dědictví aneb Kurvahošigutntag
+Ze kterého filmu pochází hláška „A čo si predstavujete pod takým slovom absurdný?“?|Černí baroni|Tankový prapor|Jára Cimrman ležící, spící|Rozpuštěný a vypuštěný
+Ze kterého filmu pochází hláška „Já to řeknu tatínkovi a ten vám vyhlásí válku!“?|S čerty nejsou žerty|Tři oříšky pro Popelku|Pyšná princezna|Byl jednou jeden král
+Ze kterého filmu pochází hláška „Spadlo ti to, Máchale! Asi vítr!“?|S čerty nejsou žerty|Princezna ze mlejna|Dařbuján a Pandrhola|Hrátky s čertem
+== vecernicky | Večerníčky a pohádky
+@ otazka|spravne|s1|s2|s3
+= {otazka}
+Jak se jmenuje mluvící pes z večerníčku, který vyrostl do obřích rozměrů?|Maxipes Fík|Štaflík|Špagetka|Alík
+Jak se jmenuje holčička, která je nejlepší kamarádkou Maxipsa Fíka?|Ája|Mája|Anče|Fifinka
+Komu patří klobouk, ve kterém bydlí Bob a Bobek?|Kouzelníkovi Pokustónovi|Loupežníkovi Rumcajsovi|Vodníkovi Česílkovi|Krakonošovi
+Jak se jmenují dva nešikovní kutilové z večerníčku A je to!?|Pat a Mat|Bob a Bobek|Křemílek a Vochomůrka|Štaflík a Špagetka
+Jak se jmenuje loupežník z lesa Řáholce?|Rumcajs|Lotrando|Sarkafarka|Chlupáč
+Jak se jmenuje manželka loupežníka Rumcajse?|Manka|Anče|Dorotka|Káča
+Jak se jmenuje syn loupežníka Rumcajse a Manky?|Cipísek|Matýsek|Honzík|Kubík
+Čím si Rumcajs nejčastěji nabíjí bambitku?|Žaludy|Borůvkami|Šiškami|Kaštany
+Kde bydlí Křemílek a Vochomůrka?|V pařezové chaloupce|V klobouku|V mraveništi|V rybníčku Brčálníku
+Jak se jmenuje zelený skřítek z rybníčku Brčálníku?|Rákosníček|Vodník Česílko|Rumburak|Hajný Robátko
+Jak se jmenuje zlý pán z Krkonošských pohádek?|Trautenberk|Rumburak|Vigo|Bumbác
+Který pták v Krkonošských pohádkách všechno vyžvaní?|Sojka|Straka|Vrána|Sova
+Kdo propůjčil hlas večerníčku o Křemílkovi a Vochomůrkovi?|Jiřina Bohdalová|Vlastimil Brodský|Josef Dvořák|František Filipovský
+Co nosí Ferda Mravenec uvázané kolem krku?|Červený šátek s bílými puntíky|Modrou kravatu|Zelený motýlek|Žlutou šálu
+Jak se jmenuje všeználek a kamarád Ferdy Mravence?|Brouk Pytlík|Cvrdlik|Křemílek|Špagetka
+Která zvířata pomáhají Popelce ve filmu Tři oříšky pro Popelku?|Sova Rozárka a kůň Jurášek|Pes Sultán a kočka Micka|Holubička Bělka a jelen Větrník|Veverka Zrzečka a ježek Bodlinka
+Jak se jmenuje kůň Popelky ve filmu Tři oříšky pro Popelku?|Jurášek|Šemík|Bělouš|Grošák
+Kdo hraje čaroděje Rumburaka v seriálu Arabela?|Jiří Lábus|Oldřich Kaiser|Vladimír Menšík|Petr Nárožný
+Za koho se převlékl král Miroslav v pohádce Pyšná princezna?|Za zahradníka|Za kominíka|Za mlynáře|Za žebráka
+Jak se jmenuje vládce pekla v pohádce S čerty nejsou žerty?|Lucifer|Belzebub|Uriáš|Mefisto
+Co dokáže kouzelné sluchátko ze seriálu Mach a Šebestová?|Splní jakékoli přání|Přemístí člověka v čase|Umožní mluvit se zvířaty|Zneviditelní majitele
+Jak se jmenuje pes ze seriálu Mach a Šebestová?|Jonatán|Alík|Fík|Rex
+Jak se jmenují dva psi z večerníčku, jeden bílý a druhý černý?|Štaflík a Špagetka|Pat a Mat|Bob a Bobek|Rex a Max
+Jak se jmenuje menší ze dvou králíků, kteří bydlí v klobouku?|Bobek|Bob|Pokustón|Kulišák
+Jak se jmenuje český loutkář a tvůrce Spejbla a Hurvínka?|Josef Skupa|Jiří Trnka|Jan Werich|Zdeněk Miler

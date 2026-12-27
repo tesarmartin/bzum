@@ -1,0 +1,271 @@
+== anglictina | Angličtina
+@ en|cz
+? Co znamená anglické slovo „{en}“? > cz ~okoli
+? Jak se anglicky řekne „{cz}“? > en ~okoli
+! Anglické slovo „{en}“ znamená „{cz}“. > cz ~okoli
+# dog=pes;cat=kočka;horse=kůň;cow=kráva;pig=prase;sheep=ovce;goat=koza;hen=slepice;duck=kachna;goose=husa;rabbit=králík;squirrel=veverka;hedgehog=ježek;fox=liška;wolf=vlk;bear=medvěd;deer=jelen;badger=jezevec;otter=vydra;beaver=bobr;frog=žába;snake=had;lizard=ještěrka;turtle=želva;bee=včela;wasp=vosa;ant=mravenec;spider=pavouk;butterfly=motýl;mosquito=komár;owl=sova;eagle=orel;sparrow=vrabec;swallow=vlaštovka;stork=čáp;peacock=páv;ostrich=pštros;whale=velryba;shark=žralok;octopus=chobotnice;crab=krab;snail=hlemýžď;donkey=osel;mole=krtek;bat=netopýr;seal=tuleň;carp=kapr;trout=pstruh;apple=jablko;pear=hruška;plum=švestka;cherry=třešeň;strawberry=jahoda;raspberry=malina;blueberry=borůvka;grape=hrozen;peach=broskev;apricot=meruňka;watermelon=meloun vodní;pineapple=ananas;walnut=vlašský ořech;potato=brambora;carrot=mrkev;onion=cibule;garlic=česnek;cucumber=okurka;cabbage=zelí;cauliflower=květák;pumpkin=dýně;pea=hrášek;bean=fazole;lentil=čočka;spinach=špenát;lettuce=salát hlávkový;mushroom=houba;bread=chléb;butter=máslo;cheese=sýr;egg=vejce;milk=mléko;flour=mouka;sugar=cukr;salt=sůl;pepper=pepř;honey=med;vinegar=ocet;ham=šunka;sausage=klobása;beef=hovězí maso;pork=vepřové maso;soup=polévka;breakfast=snídaně;lunch=oběd;dinner=večeře;knife=nůž;fork=vidlička;spoon=lžíce;plate=talíř;cup=šálek;glass=sklo;bottle=láhev;bowl=miska;kettle=konvice;oven=trouba;fridge=lednice;dishwasher=myčka;sink=dřez;table=stůl;chair=židle;bed=postel;pillow=polštář;blanket=deka;curtain=závěs;carpet=koberec;mirror=zrcadlo;wardrobe=skříň;drawer=zásuvka;shelf=police;window=okno;door=dveře;wall=zeď;floor=podlaha;ceiling=strop;roof=střecha;stairs=schody;chimney=komín;key=klíč;lock=zámek ve dveřích;candle=svíčka;lamp=lampa;bridge=most;road=silnice;pavement=chodník;church=kostel;castle=hrad;town=město;village=vesnice;hospital=nemocnice;library=knihovna;chemist's=lékárna;butcher's=řeznictví;bakery=pekárna;railway station=nádraží;airport=letiště;harbour=přístav;ship=loď;boat=člun;train=vlak;bicycle=jízdní kolo;lorry=nákladní auto;wheel=kolo auta;steering wheel=volant;brake=brzda;tyre=pneumatika;engine=motor;head=hlava;hair=vlasy;eye=oko;ear=ucho;nose=nos;mouth=ústa;tooth=zub;tongue=jazyk (orgán);neck=krk;shoulder=rameno;elbow=loket;wrist=zápěstí;finger=prst na ruce;thumb=palec;nail=nehet;chest=hruď;belly=břicho;back=záda;knee=koleno;ankle=kotník;heel=pata;toe=prst na noze;skin=kůže;bone=kost;blood=krev;brain=mozek;lung=plíce;kidney=ledvina;liver=játra;shirt=košile;trousers=kalhoty;skirt=sukně;dress=šaty;coat=kabát;jacket=bunda;sweater=svetr;socks=ponožky;shoes=boty;gloves=rukavice;scarf=šála;hat=klobouk;cap=čepice;belt=pásek;button=knoflík;sleeve=rukáv;pocket=kapsa;umbrella=deštník;father=otec;mother=matka;brother=bratr;sister=sestra;aunt=teta;uncle=strýc;cousin=bratranec nebo sestřenice;nephew=synovec;niece=neteř;grandfather=dědeček;husband=manžel;wife=manželka;daughter=dcera;son=syn;child=dítě;neighbour=soused;friend=přítel;teacher=učitel;doctor=lékař;nurse=zdravotní sestra;firefighter=hasič;policeman=policista;soldier=voják;farmer=zemědělec;carpenter=tesař;plumber=instalatér;baker=pekař;butcher=řezník;hairdresser=kadeřník;judge=soudce;lawyer=právník;writer=spisovatel;painter=malíř;miner=horník;waiter=číšník;cook=kuchař;driver=řidič;king=král;queen=královna;knight=rytíř;witch=čarodějnice;ghost=duch;dwarf=trpaslík;giant=obr;dragon=drak;sun=slunce;moon=měsíc;star=hvězda;sky=obloha;cloud=mrak;rain=déšť;snow=sníh;hail=kroupy;fog=mlha;storm=bouře;lightning=blesk;thunder=hrom;wind=vítr;ice=led;rainbow=duha;fire=oheň;water=voda;smoke=kouř;ash=popel;stone=kámen;sand=písek;mud=bláto;dust=prach;hill=kopec;mountain=hora;valley=údolí;river=řeka;lake=jezero;sea=moře;island=ostrov;beach=pláž;forest=les;tree=strom;leaf=list;branch=větev;root=kořen;grass=tráva;flower=květina;field=pole;meadow=louka;oak=dub;birch=bříza;lime tree=lípa;beech=buk;spring=jaro;summer=léto;autumn=podzim;winter=zima;Monday=pondělí;Tuesday=úterý;Wednesday=středa;Thursday=čtvrtek;Friday=pátek;Saturday=sobota;Sunday=neděle;morning=ráno;evening=večer;night=noc;yesterday=včera;tomorrow=zítra;week=týden;month=kalendářní měsíc;year=rok;century=století;gold=zlato;silver=stříbro;iron=železo;copper=měď;lead=olovo;wood=dřevo;paper=papír;leather=kůže na boty;wool=vlna;cotton=bavlna;hammer=kladivo;saw=pila;screwdriver=šroubovák;screw=šroub;pliers=kleště;axe=sekera;ladder=žebřík;rope=lano;shovel=lopata;rake=hrábě;bucket=kbelík;scissors=nůžky;needle=jehla;thread=nit;hose=hadice;war=válka;peace=mír;freedom=svoboda;law=zákon;truth=pravda;lie=lež;luck=štěstí;fear=strach;love=láska;hate=nenávist;dream=sen;hunger=hlad;thirst=žízeň;health=zdraví;disease=nemoc;cough=kašel;fever=horečka;wound=rána;medicine=lék;money=peníze;price=cena;tax=daň;debt=dluh;wage=mzda;shop=obchod;customer=zákazník;gift=dárek;game=hra;puzzle=hádanka;ball=míč;goalkeeper=brankář;referee=rozhodčí;race=závod;winner=vítěz;loser=poražený;question=otázka;answer=odpověď;word=slovo;sentence=věta;letter=dopis;envelope=obálka;stamp=známka na dopis;newspaper=noviny;dictionary=slovník;pencil=tužka;eraser=guma na gumování;ruler=pravítko;big=velký;small=malý;tall=vysoký;short=krátký;fast=rychlý;slow=pomalý;heavy=těžký;light=lehký;old=starý;young=mladý;strong=silný;weak=slabý;rich=bohatý;poor=chudý;clean=čistý;dirty=špinavý;wet=mokrý;dry=suchý;empty=prázdný;full=plný;cheap=levný;expensive=drahý;brave=statečný;lazy=líný;angry=naštvaný;sad=smutný;happy=šťastný;tired=unavený;sharp=ostrý;blunt=tupý;deep=hluboký;shallow=mělký;wide=široký;narrow=úzký;sweet=sladký;sour=kyselý;bitter=hořký;loud=hlasitý;quiet=tichý;to run=běžet;to swim=plavat;to jump=skákat;to fly=letět;to climb=lézt;to fall=spadnout;to throw=házet;to catch=chytit;to buy=koupit;to sell=prodat;to write=psát;to read=číst;to sing=zpívat;to dance=tančit;to cry=plakat;to laugh=smát se;to sleep=spát;to wake up=probudit se;to eat=jíst;to drink=pít;to cook=vařit;to wash=umýt;to forget=zapomenout;to remember=pamatovat si;to win=vyhrát;to lose=prohrát;to steal=krást;to borrow=půjčit si;to build=stavět;to break=rozbít;to repair=opravit;to teach=učit;to learn=učit se;to ask=ptát se
+== nemcina | Němčina
+@ de|cz
+? Co znamená německé slovo „{de}“? > cz ~okoli
+? Jak se německy řekne „{cz}“? > de ~okoli
+! Německé slovo „{de}“ znamená „{cz}“. > cz ~okoli
+# der Hund=pes;die Katze=kočka;das Pferd=kůň;die Kuh=kráva;das Schwein=prase;das Schaf=ovce;die Ziege=koza;das Huhn=slepice;die Ente=kachna;die Gans=husa;das Kaninchen=králík;das Eichhörnchen=veverka;der Igel=ježek;der Fuchs=liška;der Bär=medvěd;der Hirsch=jelen;der Frosch=žába;die Schlange=had;die Schildkröte=želva;die Biene=včela;die Ameise=mravenec;die Spinne=pavouk;der Schmetterling=motýl;die Fliege=moucha;die Eule=sova;der Adler=orel;der Vogel=pták;der Fisch=ryba;der Wal=velryba;der Esel=osel;die Maus=myš;der Affe=opice;der Löwe=lev;der Apfel=jablko;die Birne=hruška;die Pflaume=švestka;die Kirsche=třešeň;die Erdbeere=jahoda;die Himbeere=malina;die Traube=hrozen;die Kartoffel=brambora;die Möhre=mrkev;die Zwiebel=cibule;der Knoblauch=česnek;die Gurke=okurka;der Kohl=zelí;der Kürbis=dýně;der Pilz=houba;das Brot=chléb;die Butter=máslo;der Käse=sýr;das Ei=vejce;die Milch=mléko;das Mehl=mouka;der Zucker=cukr;das Salz=sůl;der Honig=med;der Essig=ocet;der Schinken=šunka;die Wurst=salám;die Suppe=polévka;das Frühstück=snídaně;das Mittagessen=oběd;das Abendessen=večeře;das Messer=nůž;die Gabel=vidlička;der Löffel=lžíce;der Teller=talíř;die Tasse=šálek;die Flasche=láhev;der Tisch=stůl;der Stuhl=židle;das Bett=postel;der Spiegel=zrcadlo;der Schrank=skříň;das Fenster=okno;die Tür=dveře;die Wand=stěna;das Dach=střecha;die Treppe=schody;der Schlüssel=klíč;die Kerze=svíčka;die Brücke=most;die Straße=ulice;die Kirche=kostel;die Burg=hrad;die Stadt=město;das Dorf=vesnice;das Krankenhaus=nemocnice;die Bücherei=knihovna;die Apotheke=lékárna;der Bahnhof=nádraží;der Flughafen=letiště;das Schiff=loď;der Zug=vlak;das Fahrrad=jízdní kolo;das Flugzeug=letadlo;der Reifen=pneumatika;die Bremse=brzda;der Kopf=hlava;das Haar=vlas;das Auge=oko;das Ohr=ucho;die Nase=nos;der Mund=ústa;der Zahn=zub;der Hals=krk;die Schulter=rameno;die Hand=ruka;der Finger=prst;der Bauch=břicho;der Rücken=záda;das Knie=koleno;der Fuß=noha od kotníku dolů;die Haut=kůže;der Knochen=kost;das Blut=krev;das Herz=srdce;das Hemd=košile;die Hose=kalhoty;der Rock=sukně;das Kleid=šaty;der Mantel=kabát;die Socken=ponožky;die Schuhe=boty;die Handschuhe=rukavice;der Hut=klobouk;die Mütze=čepice;der Regenschirm=deštník;der Vater=otec;die Mutter=matka;der Bruder=bratr;die Schwester=sestra;die Tante=teta;der Onkel=strýc;die Großmutter=babička;die Tochter=dcera;der Sohn=syn;das Kind=dítě;der Nachbar=soused;der Freund=přítel;der Lehrer=učitel;der Arzt=lékař;die Feuerwehr=hasiči;der Soldat=voják;der Bäcker=pekař;der Metzger=řezník;der Richter=soudce;der Schriftsteller=spisovatel;der König=král;der Ritter=rytíř;die Hexe=čarodějnice;der Zwerg=trpaslík;der Drache=drak;die Sonne=slunce;der Mond=měsíc na obloze;der Stern=hvězda;der Himmel=nebe;die Wolke=mrak;der Regen=déšť;der Schnee=sníh;der Nebel=mlha;das Gewitter=bouřka;der Blitz=blesk;das Eis=led;der Regenbogen=duha;das Feuer=oheň;das Wasser=voda;der Rauch=kouř;der Stein=kámen;der Berg=hora;das Tal=údolí;der Fluss=řeka;der See=jezero;das Meer=moře;die Insel=ostrov;der Strand=pláž;der Wald=les;der Baum=strom;das Blatt=list;die Wurzel=kořen;das Gras=tráva;die Blume=květina;das Feld=pole;die Wiese=louka;die Eiche=dub;die Linde=lípa;die Birke=bříza;der Frühling=jaro;der Sommer=léto;der Herbst=podzim;der Winter=zima;der Montag=pondělí;der Dienstag=úterý;der Mittwoch=středa;der Donnerstag=čtvrtek;der Freitag=pátek;der Samstag=sobota;der Sonntag=neděle;der Morgen=ráno;der Abend=večer;die Nacht=noc;gestern=včera;heute=dnes;morgen=zítra;die Woche=týden;das Jahr=rok;das Jahrhundert=století;das Gold=zlato;das Silber=stříbro;das Eisen=železo;das Holz=dřevo;das Papier=papír;der Hammer=kladivo;die Säge=pila;die Schraube=šroub;der Nagel=hřebík;die Zange=kleště;die Axt=sekera;die Leiter=žebřík;das Seil=lano;die Schaufel=lopata;der Eimer=kbelík;die Schere=nůžky;die Nadel=jehla;der Schlauch=hadice;der Krieg=válka;der Frieden=mír;die Freiheit=svoboda;das Gesetz=zákon;die Wahrheit=pravda;die Lüge=lež;das Glück=štěstí;die Angst=strach;die Liebe=láska;der Traum=sen;der Hunger=hlad;der Durst=žízeň;die Gesundheit=zdraví;die Krankheit=nemoc;das Geld=peníze;der Preis=cena;die Steuer=daň;das Geschenk=dárek;das Spiel=hra;der Schiedsrichter=rozhodčí;die Frage=otázka;die Antwort=odpověď;das Wort=slovo;der Brief=dopis;die Zeitung=noviny;das Wörterbuch=slovník;der Bleistift=tužka;das Bild=obraz;groß=velký;klein=malý;schnell=rychlý;langsam=pomalý;schwer=těžký;leicht=lehký;alt=starý;jung=mladý;stark=silný;schwach=slabý;reich=bohatý;arm=chudý;sauber=čistý;schmutzig=špinavý;nass=mokrý;trocken=suchý;leer=prázdný;voll=plný;billig=levný;teuer=drahý;müde=unavený;traurig=smutný;lustig=veselý;süß=sladký;sauer=kyselý;bitter=hořký;laut=hlasitý;leise=tichý;schwarz=černý;weiß=bílý;rot=červený;blau=modrý;grün=zelený;gelb=žlutý;braun=hnědý;grau=šedý;laufen=běžet;schwimmen=plavat;springen=skákat;fliegen=letět;fallen=padat;werfen=házet;kaufen=koupit;verkaufen=prodat;schreiben=psát;lesen=číst;singen=zpívat;tanzen=tančit;weinen=plakat;lachen=smát se;schlafen=spát;essen=jíst;trinken=pít;kochen=vařit;vergessen=zapomenout;gewinnen=vyhrát;verlieren=prohrát;fragen=ptát se;helfen=pomáhat;arbeiten=pracovat;spielen=hrát si;sechs=šest;sieben=sedm;elf=jedenáct;zwölf=dvanáct;zwanzig=dvacet;hundert=sto;tausend=tisíc
+== slovencina | Slovenština
+@ sk|cz
+? Co znamená slovenské slovo „{sk}“? > cz ~okoli
+? Jak se slovensky řekne „{cz}“? > sk ~okoli
+! Slovenské slovo „{sk}“ znamená „{cz}“. > cz ~okoli
+# ťava=velbloud;korytnačka=želva;čučoriedka=borůvka;cencúľ=rampouch;raňajky=snídaně;cintorín=hřbitov;hrebeň=hřeben;mačka=kočka;kapusta=zelí;kel=kapusta;uhorka=okurka;cesnak=česnek;baklažán=lilek;šarkan=papírový drak;lietadlo=letadlo;topánky=boty;pančuchy=punčochy;vankúš=polštář;paplón=peřina;uterák=ručník;dáždnik=deštník;bravčové=vepřové;hovädzie=hovězí;bryndza=ovčí sýr;žemľa=houska;rožok=rohlík;zemiaky=brambory;hríb=hřib;slnečnica=slunečnice;jašterica=ještěrka;mravec=mravenec;chrobák=brouk;motýľ=motýl;ďateľ=datel;bocian=čáp;lastovička=vlaštovka;vrabec=vrabec;žubrienka=pulec;ovos=oves;kukurica=kukuřice;egreš=angrešt;ríbezle=rybíz;marhuľa=meruňka;černica=ostružina;jeseň=podzim;leto=léto;pondelok=pondělí;utorok=úterý;štvrtok=čtvrtek;piatok=pátek;december=prosinec;január=leden;júl=červenec;november=listopad;hej=ano;teraz=teď;včera=včera;zajtra=zítra;izba=pokoj;obývačka=obývací pokoj;kúpeľňa=koupelna;chladnička=lednice;rúra=trouba;práčka=pračka;rebrík=žebřík;klinec=hřebík;skrutka=šroub;pílka=pilka;vedro=kbelík;hasič=hasič;lekár=lékař;učiteľ=učitel;kaderník=kadeřník;smetiar=popelář;colník=celník;advokát=právník;krajčír=krejčí;pekár=pekař;stolár=truhlář;vreckovka=kapesník;vrecko=kapsa;okuliare=brýle;náušnica=náušnice;gombík=knoflík;nohavice=kalhoty;sveter=svetr;kľúč=klíč;zrkadlo=zrcadlo;koberec=koberec;vysávač=vysavač;zápalka=sirka;sviečka=svíčka;dovolenka=dovolená;nemocnica=nemocnice;lekáreň=lékárna;knižnica=knihovna;kníhkupectvo=knihkupectví;polícia=policie;stanica=nádraží nebo zastávka;električka=tramvaj;autobus=autobus;bicykel=jízdní kolo;počítač=počítač;otázka=otázka;odpoveď=odpověď;strašidlo=strašidlo;bosorka=čarodějnice;rozprávka=pohádka;rozhľadňa=rozhledna;pláž=pláž;jazero=jezero;potok=potok;búrka=bouřka;hmla=mlha;dúha=duha;ľad=led;mráz=mráz;kváriť=zlobit nebo kazit;brechať=štěkat;žmurkať=mrkat;kýchať=kýchat;počúvať=poslouchat;hľadať=hledat;rozprávať=vyprávět nebo mluvit;kresliť=kreslit;ponáhľať sa=spěchat;ďakujem=děkuji;dovidenia=na shledanou;prepáčte=promiňte
+== cizi-slova | Cizí slova
+@ slovo|vyznam
+? Co znamená slovo „{slovo}“? > vyznam
+? Které cizí slovo znamená „{vyznam}“? > slovo
+! Slovo „{slovo}“ znamená „{vyznam}“. > vyznam
+# absurdní=nesmyslný;adaptace=přizpůsobení;adekvátní=přiměřený;aféra=skandál;agrese=útočnost;akceptovat=přijmout;aktuální=právě probíhající;alternativa=jiná možnost;ambice=ctižádost;amnestie=hromadné prominutí trestů;analogie=obdoba;analýza=rozbor;anonymní=bezejmenný;antikvariát=obchod se starými knihami;apatie=lhostejnost;arogance=povýšenost;aspekt=hledisko;atraktivní=přitažlivý;autentický=pravý, původní;autonomie=samospráva;averze=odpor k něčemu;bagatelizovat=zlehčovat;banální=všední;bariéra=překážka;benefice=dobročinné představení;bilance=celkový přehled výsledků;bizarní=podivný;blamáž=ostuda;bonus=odměna navíc;brilantní=vynikající;brutální=surový;cenzura=úřední kontrola obsahu;charisma=osobní kouzlo;chronický=dlouhotrvající;chronologický=řazený podle času;citace=doslovné uvedení cizích slov;debakl=naprostá porážka;debata=rozprava;debut=první vystoupení;dedikace=věnování;defekt=porucha;definitivní=konečný;deficit=schodek;degradovat=snížit hodnost;delikátní=choulostivý;deprese=skleslost;destrukce=ničení;devastovat=zpustošit;dezinformace=úmyslně klamná zpráva;diagnóza=určení nemoci;dilema=nutnost volby ze dvou možností;diskrétní=mlčenlivý, ohleduplný;diskriminace=nerovné zacházení;distribuce=rozdělování;dominantní=převládající;dotace=finanční podpora;drastický=krutý, velmi tvrdý;duplikát=druhé vyhotovení;efektivní=účinný;egoista=sobec;ekvivalent=rovnocenná náhrada;elegance=vkusná vybranost;eliminovat=vyloučit;emigrace=vystěhování ze země;empatie=vcítění;enormní=nesmírný;epidemie=hromadné rozšíření nemoci;epizoda=vedlejší příběh;erudovaný=vzdělaný;etapa=časový úsek;etický=mravní;eufemismus=zjemňující výraz;evakuace=vystěhování z ohrožení;evidentní=zřejmý;exemplář=jednotlivý kus;exil=vyhnanství;exkluzivní=výlučný;expanze=rozpínání;experiment=pokus;expirace=vypršení platnosti;explicitní=výslovný;explodovat=vybuchnout;expozice=výstavní sbírka;extrovert=společensky otevřený člověk;fádní=nudný;falzifikát=padělek;favorit=pravděpodobný vítěz;fiasko=naprostý neúspěch;fiktivní=vymyšlený;fragment=zlomek;frekvence=četnost;frustrace=pocit zklamání z překážek;globální=celosvětový;gradace=stupňování;grandiózní=velkolepý;hazard=riskantní počínání;hegemonie=nadvláda;hierarchie=uspořádání podle nadřízenosti;hypotéza=domněnka;identický=totožný;ignorovat=nevšímat si;iluze=klamná představa;imigrant=přistěhovalec;improvizace=jednání bez přípravy;impulz=podnět;incident=nepříjemná příhoda;indicie=nepřímá známka;individuální=jednotlivý;inflace=znehodnocování peněz;iniciativa=vlastní podnětnost;inovace=novinka, zlepšení;instinkt=vrozený pud;integrita=celistvost;intenzivní=velmi silný;interiér=vnitřní prostor;interpretace=výklad;intimní=důvěrný;introvert=člověk uzavřený do sebe;intuice=předtucha bez uvažování;invaze=vpád;investice=vložení peněz s výhledem zisku;ironie=výsměch řečený opakem;irelevantní=nepodstatný;izolovat=oddělit;kalkulace=výpočet nákladů;kapitulace=vzdání se;karanténa=dočasné oddělení kvůli nákaze;katastrofa=pohroma;kolaps=zhroucení;kolekce=sbírka;kompars=herci v davových scénách;kompatibilní=slučitelný;kompetentní=způsobilý;kompenzace=náhrada;komplikace=ztížení situace;kompromis=dohoda s ústupky;koncepce=celkové pojetí;kondolence=projev soustrasti;konflikt=střet;konfrontace=postavení proti sobě;konkurence=soutěžení;konsenzus=všeobecná shoda;konstantní=stálý;konstatovat=prohlásit fakt;kontinuita=nepřetržitost;kontroverzní=vyvolávající spory;kontrast=výrazný rozdíl;konverzace=nezávazný rozhovor;korektura=oprava chyb v textu;korespondence=výměna dopisů;korupce=úplatkářství;kriminalita=zločinnost;kritérium=měřítko hodnocení;kuriózní=zvláštní, neobvyklý;kvalita=jakost;kvantita=množství;kvóta=určený počet;labilní=nestálý, vratký;laik=neodborník;legalizovat=uzákonit;legitimní=oprávněný;letální=smrtelný;likvidace=zničení nebo ukončení;liknavý=váhavý a pomalý;logika=nauka o správném myšlení;lokální=místní;loajální=věrný, oddaný;lukrativní=výnosný;manipulace=zacházení nebo skryté ovlivňování;manuální=ruční;marginální=okrajový;maximální=největší možný;melancholie=zádumčivost;mentalita=způsob myšlení;metamorfóza=přeměna;migrace=stěhování;minimální=nejmenší možný;miniatura=velmi malé provedení;monolog=řeč jedné osoby;monopol=výhradní právo na trhu;motivace=pohnutka k jednání;naivní=dětinsky důvěřivý;negativní=záporný;nekrolog=článek o zemřelém;neutrální=nestranný;nostalgie=stesk po minulosti;nonsens=nesmysl;objektivní=nezaujatý;obligátní=obvyklý, povinný;obskurní=pochybný, temný;oponent=odpůrce v diskusi;optimista=člověk s kladným výhledem;originální=původní, jedinečný;pacifista=odpůrce války;panorama=široký výhled do krajiny;paradox=zdánlivě protismyslné tvrzení;paralelní=souběžný;parodie=zesměšňující napodobenina;pasivní=nečinný;patent=ochrana vynálezu;pesimista=člověk, který čeká to nejhorší;petice=hromadná písemná žádost;plagiát=dílo opsané od jiného;polemika=slovní spor o názor;popularita=obliba;potenciální=možný;pozitivní=kladný;precizní=velmi přesný;prestiž=vážnost a dobrá pověst;primární=prvotní;priorita=přednost;profit=zisk;prognóza=předpověď;prohibice=zákaz prodeje alkoholu;prosperita=hospodářský rozkvět;provizorní=dočasný;provokace=vyzývavé popuzování;racionální=rozumový;radikální=zásadní, krajní;reagovat=odpovídat na podnět;realizovat=uskutečnit;recidiva=opakování nemoci nebo zločinu;redukovat=zmenšit;reforma=náprava změnou zákonů;rekapitulace=stručné shrnutí;rekonstrukce=obnova do původního stavu;relativní=poměrný;relevantní=podstatný pro věc;renovace=oprava a obnova;reprezentovat=zastupovat;resumé=stručný obsah;retrospektiva=pohled zpět;revoluce=prudký převrat;rezervovaný=odměřený;rezignovat=vzdát se funkce;rigidní=strnulý;riskovat=pouštět se do nebezpečí;rivalita=soupeření;robustní=mohutný, odolný;sabotáž=úmyslné maření práce;sarkasmus=jízlivý výsměch;selekce=výběr;senzace=událost, která vzbudí rozruch;simulovat=předstírat;skepse=pochybovačnost;solidarita=vzájemná podpora;spontánní=samovolný;stabilní=pevný, neměnný;stagnace=zastavení vývoje;stereotyp=ustálený opakující se způsob;sterilní=zbavený mikrobů;stimulovat=povzbuzovat;subjektivní=ovlivněný vlastním názorem;suverenita=svrchovanost;symbióza=vzájemně prospěšné soužití;synonymum=slovo stejného významu;antonymum=slovo opačného významu;syntéza=spojení částí v celek;tabu=to, o čem se nemluví;tolerance=snášenlivost;totální=úplný;tradice=předávaný zvyk;transparentní=průhledný;trend=směr vývoje;triviální=velmi jednoduchý;turnus=pravidelně se střídající období;unikátní=jedinečný na světě;univerzální=všestranný;urgentní=naléhavý;utopie=neuskutečnitelná představa;verdikt=výrok soudu;verze=jedna z podob téhož;vitalita=životní síla;vize=představa budoucnosti;vulgární=hrubý, sprostý
+== spanelstina-italstina | Španělština a italština
+@ es|cz
+? Co znamená španělské slovo „{es}“? > cz ~okoli
+? Jak se španělsky řekne „{cz}“? > es ~okoli
+! Španělské slovo „{es}“ znamená „{cz}“. > cz ~okoli
+# hola=ahoj;gracias=děkuji;por favor=prosím;adiós=sbohem;agua=voda;cerveza=pivo;vino=víno;casa=dům;perro=pes;gato=kočka;playa=pláž;sol=slunce;luna=měsíc;mar=moře;cielo=nebe;amigo=přítel;familia=rodina;padre=otec;madre=matka;hermano=bratr;niño=chlapec;niña=dívka;hombre=muž;mujer=žena;libro=kniha;escuela=škola;ciudad=město;calle=ulice;coche=auto;tren=vlak;avión=letadlo;pan=chléb;queso=sýr;leche=mléko;huevo=vejce;carne=maso;pescado=ryba na talíři;pollo=kuře;manzana=jablko;naranja=pomeranč;limón=citron;fresa=jahoda;rojo=červený;azul=modrý;verde=zelený;negro=černý;blanco=bílý;amarillo=žlutý;grande=velký;pequeño=malý;bueno=dobrý;malo=špatný;feliz=šťastný;día=den;noche=noc;mañana=zítra nebo ráno;hoy=dnes;lunes=pondělí;domingo=neděle;uno=jeden;dos=dva;cinco=pět;diez=deset;cien=sto;corazón=srdce;cabeza=hlava;mano=ruka;ojo=oko;amor=láska;vida=život;fuego=oheň;fiesta=oslava;toro=býk;caballo=kůň;montaña=hora
+@ it|cz
+? Co znamená italské slovo „{it}“? > cz ~okoli
+? Jak se italsky řekne „{cz}“? > it ~okoli
+! Italské slovo „{it}“ znamená „{cz}“. > cz ~okoli
+# ciao=ahoj;grazie=děkuji;prego=prosím, není zač;arrivederci=na shledanou;acqua=voda;birra=pivo;vino=víno;casa=dům;cane=pes;gatto=kočka;spiaggia=pláž;sole=slunce;luna=měsíc;mare=moře;cielo=nebe;amico=přítel;famiglia=rodina;padre=otec;madre=matka;fratello=bratr;bambino=dítě;uomo=muž;donna=žena;libro=kniha;scuola=škola;città=město;strada=silnice;macchina=auto;treno=vlak;aereo=letadlo;pane=chléb;formaggio=sýr;latte=mléko;uovo=vejce;carne=maso;pesce=ryba;pollo=kuře;mela=jablko;arancia=pomeranč;fragola=jahoda;gelato=zmrzlina;rosso=červený;blu=modrý;verde=zelený;nero=černý;bianco=bílý;giallo=žlutý;grande=velký;piccolo=malý;buono=dobrý;cattivo=zlý;felice=šťastný;giorno=den;notte=noc;domani=zítra;oggi=dnes;lunedì=pondělí;domenica=neděle;uno=jeden;due=dva;cinque=pět;dieci=deset;cento=sto;cuore=srdce;testa=hlava;mano=ruka;occhio=oko;amore=láska;vita=život;fuoco=oheň;festa=oslava;cavallo=kůň;montagna=hora;neve=sníh;fiore=květina;chiave=klíč
+== prislovi | Přísloví a rčení
+@ zacatek|konec
+? Jak pokračuje přísloví „{zacatek}…“? > konec
+? Jak začíná přísloví, které končí „…{konec}“? > zacatek
+Kdo jinému jámu kopá|sám do ní padá
+Bez práce|nejsou koláče
+Jak se do lesa volá|tak se z lesa ozývá
+Komu není rady|tomu není pomoci
+Ranní ptáče|dál doskáče
+Tichá voda|břehy mele
+Všude dobře|doma nejlépe
+Lepší vrabec v hrsti|nežli holub na střeše
+Kdo mlčí|souhlasí
+Mluviti stříbro|mlčeti zlato
+Kdo se směje naposled|ten se směje nejlépe
+Lež má|krátké nohy
+Co je šeptem|to je čertem
+Kdo šetří|má za tři
+Jablko nepadá|daleko od stromu
+Oko za oko|zub za zub
+Darovanému koni|na zuby nehleď
+Dvakrát měř|jednou řež
+Mnoho psů|zajícova smrt
+Pýcha|předchází pád
+Host do domu|Bůh do domu
+Trpělivost|růže přináší
+S poctivostí|nejdál dojdeš
+Kolik řečí umíš|tolikrát jsi člověkem
+Kdo uteče|ten vyhraje
+Tak dlouho se chodí se džbánem pro vodu|až se ucho utrhne
+Kde se pivo vaří|tam se dobře daří
+Kam čert nemůže|nastrčí ženskou
+Není všechno zlato|co se třpytí
+Vrána k vráně|sedá
+Zakázané ovoce|nejlépe chutná
+Všeho moc|škodí
+Práce kvapná|málo platná
+Sejde z očí|sejde z mysli
+Bližší košile|nežli kabát
+Co na srdci|to na jazyku
+Kdo hledá|ten najde
+Hlad je|převlečený kuchař
+Jak si kdo ustele|tak si lehne
+Kdo pozdě chodí|sám sobě škodí
+Kdo lže|ten krade
+Mezi slepými|jednooký králem
+Kdo se bojí|nesmí do lesa
+Šaty|dělají člověka
+Starého psa|novým kouskům nenaučíš
+Jedna vlaštovka|jaro nedělá
+Když ptáčka lapají|pěkně mu zpívají
+Kdo nic nedělá|nic nezkazí
+Učený z nebe|nespadl
+Čiň čertu dobře|peklem se ti odmění
+Na každém šprochu|pravdy trochu
+Co oči nevidí|to srdce nebolí
+Boží mlýny melou pomalu|ale jistě
+Ryba smrdí|od hlavy
+Hněv je|špatný rádce
+Chybami|se člověk učí
+Kuj železo|dokud je žhavé
+Kdo rychle dává|dvakrát dává
+Mladí ležáci|staří žebráci
+Odvážnému|štěstí přeje
+Host a ryba|třetí den smrdí
+Dočkej času|jako husa klasu
+Člověk míní|pánbůh mění
+Když kocour není doma|myši mají pré
+Sytý hladovému|nevěří
+Čí chleba jíš|toho píseň zpívej
+Potrefená husa|nejvíc kejhá
+V nouzi poznáš|přítele
+Stokrát nic|umořilo osla
+Vlk se nažral|a koza zůstala celá
+Březen|za kamna vlezem
+Duben|ještě tam budem
+Únor bílý|pole sílí
+Medardova kápě|čtyřicet dní kape
+Svatá Lucie|noci upije, ale dne nepřidá
+Na svatého Řehoře|čáp letí přes moře
+Pankrác, Servác, Bonifác|jsou ledoví muži
+Studený máj|v stodole ráj
+Na svatého Jiří|vylézají hadi a štíři
+Svatý Martin přijíždí|na bílém koni
+Na Tři krále|o krok dále
+Kateřina na ledě|Vánoce na blátě
+@ rceni|vyznam
+? Co znamená rčení „{rceni}“? > vyznam
+? Které rčení znamená „{vyznam}“? > rceni
+! Rčení „{rceni}“ znamená „{vyznam}“. > vyznam
+házet flintu do žita|vzdát se
+mít obě ruce levé|být nešikovný
+mít máslo na hlavě|mít něco na svědomí
+chodit kolem horké kaše|vyhýbat se podstatě
+lít jako z konve|silně pršet
+být na mizině|nemít žádné peníze
+dělat z komára velblouda|přehánět
+nosit dříví do lesa|dělat zbytečnou věc
+mít za ušima|být mazaný
+koupit zajíce v pytli|pořídit něco bez prohlédnutí
+věšet někomu bulíky na nos|lhát a klamat
+mít pré|mít volnost a výhodu
+dostat košem|být odmítnut
+být na větvi|být nadšený
+spát jako dudek|spát tvrdě
+mít vítr z někoho|bát se
+vzít nohy na ramena|utéct
+hodit něco za hlavu|přestat se tím trápit
+mít dlouhé prsty|krást
+mlátit prázdnou slámu|mluvit bez obsahu
+přilévat olej do ohně|zhoršovat spor
+trefit hřebíček na hlavičku|vystihnout přesně podstatu
+mít plné ruce práce|být velmi zaneprázdněný
+vidět rudě|zuřit
+být za vodou|být finančně zajištěný
+mít nos nahoru|být namyšlený
+strkat hlavu do písku|nechtít vidět problém
+udělat z noci den|bdít až do rána
+jít do sebe|zamyslet se nad svými chybami
+mít pod čepicí|být chytrý
+natáhnout bačkory|umřít
+mít černé svědomí|cítit vinu
+být jako na trní|být netrpělivý a nervózní
+chytat lelky|zahálet
+táhnout za jeden provaz|spolupracovat
+mít něco v malíku|umět něco dokonale
+sypat z rukávu|říkat něco pohotově a bez přípravy
+tahat někoho za nos|podvádět někoho
+hrát druhé housle|být až na druhém místě
+spálit za sebou mosty|znemožnit si návrat
+== pravopis | Pravopis a čeština
+@ dobre|spatne1|spatne2|spatne3
+= Které slovo je napsané správně?
+výjimka|vyjímka|vyjimka|víjimka
+viset|vyset|viseť|visset
+bylina|bilina|bílina|bylyna
+mlýn|mlín|mlin|mlyň
+standard|standart|štandart|standartt
+napodobenina|napodobenyna|napodobynina|napodobeňina
+tchyně|tchině|chtyně|tchíně
+příklad|přiklad|přýklad|príklad
+jenom|jenon|jeném|jennom
+měkký|měký|mněkký|mňekký
+zeměpis|zemněpis|zeměpys|zemňepis
+oběd|objed|obied|obět'
+vjezd|vězd|viezd|vjest
+dcera|cera|dcerra|dczera
+schůzka|zchůzka|scůzka|schúzka
+zkouška|skouška|zkoužka|skouzka
+zpěv|spěv|zpjev|spjev
+shromáždění|zhromáždění|schromáždění|shromáždňení
+kyselina|kiselina|kyselyna|kiselyna
+hmyz|hmiz|hmíz|hmys
+jazyk|jazik|jazyg|jazig
+brzy|brzi|brzí|brsy
+kopyto|kopito|kopyťo|kopíto
+netopýr|netopír|netopyr|netopir
+pytlák|pitlák|pytlag|pitlag
+slepýš|slepíš|slepiš|slepyš
+pýcha|pícha|picha|pycha
+třpytit se|třpitit se|třpytyt se|třpitytt se
+klopýtat|klopítat|klopitat|klopytat
+zpytovat|zpitovat|spytovat|spitovat
+bystrý|bistrý|bystrí|bistrí
+obyčej|običej|obyčei|običei
+kobyla|kobila|kobíla|kobýla
+dobytek|dobitek|dobítek|dobýtek
+nábytek|nábitek|nábítek|nabytek
+příbytek|příbitek|přibytek|přýbytek
+nazývat|nazívat|nazivat|nazyvat
+ozývat se|ozívat se|ozivat se|ozyvat se
+sychravý|sichravý|sychraví|sichraví
+sýkora|síkora|sikora|sykora
+sysel|sisel|sysl|sísel
+sypat|sipat|sípat písek|sýpat
+vydra|vidra|vídra|výdra
+zvykat si|zvikat si|zvýkat si|zvíkat si
+žvýkat|žvíkat|žvikat|žvykat
+povyk|povik|povík|povýk
+vyžle|vižle|výžle|vížle
+plynout|plinout|plýnout|plínout
+polykat|polikat|polýkat|políkat
+lýko|líko|liko|lyko
+pelyněk|peliněk|pelíněk|pelýněk
+plyš|pliš|plíš|plýš
+vzlykat|vzlikat|vzlýkat|vzlíkat
+lysý|lisý|lysí|lýsý
+slyšet|slišet|slýšet|slíšet
+hlemýžď|hlemížď|hlemižď|hlemýšť
+myš|miš|mýš|míš
+hmyzožravec|hmizožravec|hmyzožravez|hmizožravez
+mýlit se|mílit se|milit se|mylit se
+prezident|president republiki|presydent|prezydent
+kapesník|kapesnik|kapestník|kapezník
+rozhodčí|rozhotčí|rozhodší|rozhočí
+nejjasnější|nejjasnnější|nejjasňejší|nejjastnější
+vyšší|vyžší|výšší|vyší
+nejvyšší|nejvyžší|nejvyší|nejvišší
+denně|deně|denňe|dennňe
+činnost|činost|činosť|činnosť
+účinný|účiný|účynný|účinní
+aby ses|aby jsi se|aby si se|abys jsi se
+abychom|aby jsme|abysme|aby sme
+kdybychom|kdyby jsme|kdybysme|kdybi jsme
+kdybyste|kdyby jste|kdybi jste|kdybiste
+na shledanou|nashledanou|naschledanou|na schledanou
+tip na výlet|typ na výlet|typ na vílet|týp na výlet
+mimochodem|mymochodem|mimochodém|mimo chodem
+doopravdy|do opravdy|dopravdy|doopravdi
+odnikud|od nikud|odnykud|otnikud
+zároveň|zárověň|zá roveň|zárověn
+profesor|proffesor|profezor|professór
+inženýr|inženír|inžinýr|inžinír
+rozhlas|rozhlaz|roshlas|rozchlas
+bezpečí|besspečí|bespečí|bezspečí
+potrubí|podrubí|potrubi|potrupí
+hloubka|hloupka|hloubga|chloubka
+těžký|těškí|tězký|těšký
+sladký|slatký|sladkí|sladgý
+prosba|prozba|prosbba|prozpa
+svatba|svadba|svatpa|svaťba
+kresba|krezba|krespa|kreslba
+léčba|léčpa|léďba|lečba
+hrabě|hrabje|hrapě|chrabě
+rozumět|rozumnět|rosumět|rozumňet
+tamější|tamnější|tamnejší|tamnňejší
+domněnka|doměnka|domňenka|doměňka
+vzpomněl si|vzpoměl si|zpomněl si|vspomněl si
+paměť|pamněť|pamňeť|paměd
+náměstí|námněstí|námňestí|naměstí
+rozměr|rozmněr|rosměr|rozmňer
+soutěž|soutěš|sou těž|souťěž
+jestliže|jesliže|jestli že|jeztliže
+prázdniny|prázniny|prásdniny|prázdnyny
+jablko|japlko|jabklo|jablgo
+radnice|radnyce|rádnice|ratnice

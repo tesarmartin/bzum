@@ -1,0 +1,62 @@
+== pivo-hospoda | Pivo a hospoda
+@ otazka|spravne|s1|s2|s3
+= {otazka}
+Z jaké hlavní plodiny se vyrábí klasický pivní slad?|Z ječmene|Z pšenice|Z žita|Z ovsa
+Která rostlina dodává pivu jeho typickou hořkost a vůni?|Chmel|Pelyněk|Jalovec|Rozmarýn
+Ve kterém roce uvařil sládek Josef Groll první várku plzeňského ležáku?|1842|1812|1888|1905
+Jak se říká způsobu čepování piva, kdy je půllitr téměř plný krémové pěny?|Mlíko|Šnyt|Hladinka|Čochtan
+Jak se jmenuje způsob čepování piva do velkého půllitru, kdy je piva zhruba do poloviny a zbytek tvoří pěna?|Šnyt|Hladinka|Mlíko|Tuplák
+Ve které obci je pivovar, kde se natáčely Postřižiny?|Dalešice|Velké Popovice|Nošovice|Humpolec
+Jaký maskot je ve znaku pivovaru Velké Popovice?|Kozel|Beran|Býk|Kůň
+Kde se vaří pivo Radegast?|V Nošovicích|V Ostravě|V Opavě|Ve Frýdku-Místku
+Kolikastupňové pivo je Pilsner Urquell?|Dvanáctka|Desítka|Jedenáctka|Čtrnáctka
+Co znamená, když je pivo dvanáctka?|Procento extraktu v původní mladině|Obsah alkoholu v procentech|Ideální teplota podávání|Délka zrání v týdnech
+Která česká oblast je světově proslulá pěstováním nejkvalitnějšího chmele?|Žatecko|Znojemsko|Slovácko|Polabí
+Jak se nazývá tradiční hospodská pochoutka z nakládaných špekáčků s cibulí v octovém nálevu?|Utopenec|Nakládaný hermelín|Tlačenka|Matjes
+Jaký objem má klasický pivní tuplák?|Jeden litr|Půl litru|Litr a půl|Dva litry
+Co je to pivní tácek?|Podložka pod půllitr|Účet za pivo|Malý panák k pivu|Pivní pěna
+Který český panovník podle tradice zakázal pod trestem smrti vyvážet chmelové sazenice?|Karel Čtvrtý|Václav Čtvrtý|Přemysl Otakar Druhý|Rudolf Druhý
+== ceska-kuchyne | Česká kuchyně
+@ otazka|spravne|s1|s2|s3
+= {otazka}
+Z jakého masa se připravuje tradiční česká svíčková na smetaně?|Z hovězího|Z vepřového|Z telecího|Z krůtího
+Co přesně dostaneš, když si objednáš vepřo knedlo zelo?|Vepřová pečeně, knedlík a zelí|Vepřový řízek, brambory a zelí|Vepřový guláš, knedlík a zelí|Uzené maso, špenát a knedlík
+Z čeho se připravuje tradiční jihočeská polévka kulajda?|Z hub, brambor, smetany, kopru a vejce|Z kysaného zelí a klobásy|Z hovězího vývaru a játrových knedlíčků|Z česneku, brambor a majoránky
+Čím se tradičně plní pravé valašské frgály?|Hruškovými povidly, tvarohem nebo mákem|Ananasem a kokosem|Banánem a čokoládou|Kiwi a jahodami
+Který český sýr se vyrábí v Lošticích a proslavil se silným aroma?|Olomoucké tvarůžky|Hermelín|Niva|Eidam
+Co je hlavní surovinou pro přípravu tradičních bramboráků?|Syrové strouhané brambory|Vařené mačkané brambory|Kukuřičná mouka|Tvaroh a krupice
+Jak se jmenuje sladké pečivo pletené z několika pramenů, které se peče na Vánoce?|Vánočka|Mazanec|Štóla|Bábovka
+Co se v Česku tradičně jí na Nový rok, aby se člověka držely peníze?|Čočka na kyselo|Kapr na modro|Svíčková|Bramborový salát
+Jaký alkohol se tradičně přidává do domácího vaječného likéru?|Tuzemák|Slivovice|Becherovka|Griotka
+Z jakého ovoce se pálí pravá moravská slivovice?|Ze švestek|Z hrušek|Z meruněk|Z jablek
+== kuriozity | Kuriozity a rekordy
+@ otazka|spravne|s1|s2|s3
+= {otazka}
+Které zvíře dokáže spát až tři roky v kuse, pokud má nepříznivé podmínky?|Hlemýžď|Medvěd|Lenochod|Koala
+Jakou barvu má krev chobotnice?|Modrou|Zelenou|Průhlednou|Žlutou
+Které zvíře má otisky prstů, které se dají splést s lidskými?|Koala|Klokan|Lenochod|Panda
+Kolik hodin denně v průměru prospí koala?|18 až 22 hodin|8 až 10 hodin|12 až 14 hodin|4 až 6 hodin
+Která země má na světě nejvíce pyramid?|Súdán|Egypt|Mexiko|Peru
+Který z těchto vynálezů je nejstarší?|Zapalovač|Třecí zápalky|Zavírací špendlík|Žárovka
+Jaký tvar mají výkaly vombata?|Krychle|Kuličky|Válečky|Spirálky
+Který z těchto plodů je z pohledu botaniky bobule?|Banán|Jahoda|Malina|Ostružina
+Kolik očí má včela medonosná?|Pět|Dvě|Šest|Osm
+Jak se jmenuje strach z dlouhých slov?|Hippopotomonstrosesquipedaliofobie|Klaustrofobie|Arachnofobie|Agorafobie
+Který stát má na své vlajce útočnou pušku?|Mosambik|Angola|Somálsko|Kuba
+Ve které zemi se nesmějí prodávat obyčejné žvýkačky?|V Singapuru|V Japonsku|Ve Švýcarsku|V Austrálii
+Který orgán lidského těla sám o sobě necítí bolest?|Mozek|Kůže|Žaludek|Oko
+Jakou barvu měla mrkev, než se rozšířila ta oranžová?|Fialovou a žlutou|Modrou|Růžovou|Tyrkysovou
+Kterému vědci se podle legendy připisuje vynález dvířek pro kočky?|Isaacu Newtonovi|Albertu Einsteinovi|Nikolovi Teslovi|Thomasi Alvovi Edisonovi
+== cesky-sport | Český sport
+@ otazka|spravne|s1|s2|s3
+= {otazka}
+Kolik zlatých olympijských medailí získal Emil Zátopek na hrách v Helsinkách v roce 1952?|Tři|Dvě|Jednu|Čtyři
+Který český hokejista vstřelil jediný a vítězný gól finále olympijského turnaje v Naganu 1998?|Petr Svoboda|Jaromír Jágr|Martin Ručinský|Jiří Šlégr
+Jaké číslo dresu nosil po většinu své kariéry Jaromír Jágr?|68|99|88|10
+Kdo byl kapitánem české fotbalové reprezentace na stříbrném Euru 1996?|Miroslav Kadlec|Pavel Nedvěd|Karel Poborský|Patrik Berger
+Která česká tenistka vyhrála dvakrát Wimbledon, v letech 2011 a 2014?|Petra Kvitová|Karolína Plíšková|Barbora Krejčíková|Lucie Šafářová
+Jak se jmenuje legendární kůň, se kterým Josef Váňa vyhrál Velkou pardubickou čtyřikrát?|Železník|Tiumen|Peruán|Korok
+Ve kterém sportu získala Ester Ledecká na jedné zimní olympiádě dvě zlaté medaile?|V alpském lyžování a snowboardingu|V biatlonu a běhu na lyžích|V rychlobruslení a krasobruslení|Ve skocích na lyžích a sdruženém závodě
+Který český fotbalista získal v roce 2003 Zlatý míč?|Pavel Nedvěd|Petr Čech|Tomáš Rosický|Jan Koller
+Jakou přezdívku měl legendární český hokejový brankář Dominik Hašek?|Dominátor|Zeď|Fantóm|Profesor
+Kolikrát v řadě vyhráli čeští hokejisté mistrovství světa v letech 1999 až 2001?|Třikrát|Dvakrát|Čtyřikrát|Pětkrát

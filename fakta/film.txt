@@ -1,0 +1,661 @@
+== cesky-film | České filmy
+@ film|rezie|rok
+? Kdo režíroval film {film}? > rezie
+? Který z těchto filmů režíroval[rezie||a|i] {rezie}? > film
+! Film {film} režíroval[rezie||a|i] {rezie}. > rezie
+! Film {film} měl premiéru v roce {rok}. > rok #
+y Ve kterém roce měl premiéru film {film}? > rok
+* 18 Pelíšky;Kolja;Obecná škola;Vesničko má středisková;Tři oříšky pro Popelku;Pyšná princezna;Limonádový Joe;Marečku, podejte mi pero!;Jáchyme, hoď ho do stroje!;Vrchní, prchni!;Sněženky a machři;S tebou mě baví svět;Slunce, seno, jahody;Černí baroni;Dědictví aneb Kurvahošigutntag;Samotáři;Postřižiny;Na samotě u lesa;Hoří, má panenko;Snowboarďáci;Rafťáci;Pupendo;Byl jednou jeden král
+< Který z těchto českých filmů je nejstarší? > film rok
+> Který z těchto českých filmů je nejnovější? > film rok
+s Seřaď české filmy od nejstaršího po nejnovější. > film rok
+Pelíšky|Jan Hřebejk|1999
+Pupendo|Jan Hřebejk|2003
+Musíme si pomáhat|Jan Hřebejk|2000
+Horem pádem|Jan Hřebejk|2004
+Medvídek|Jan Hřebejk|2007
+Kráska v nesnázích|Jan Hřebejk|2006
+U mě dobrý|Jan Hřebejk|2008
+Šakalí léta|Jan Hřebejk|1993
+Kawasakiho růže|Jan Hřebejk|2009
+Nestyda|Jan Hřebejk|2008
+Učitelka|Jan Hřebejk|2016
+Kolja|Jan Svěrák|1996
+Obecná škola|Jan Svěrák|1991
+Jízda|Jan Svěrák|1994
+Akumulátor 1|Jan Svěrák|1994
+Tmavomodrý svět|Jan Svěrák|2001
+Vratné lahve|Jan Svěrák|2007
+Kuky se vrací|Jan Svěrák|2010
+Tři bratři|Jan Svěrák|2014
+Po strništi bos|Jan Svěrák|2017
+Betlémské světlo|Jan Svěrák|2022
+Ostře sledované vlaky|Jiří Menzel|1966
+Rozmarné léto|Jiří Menzel|1968
+Postřižiny|Jiří Menzel|1980
+Slavnosti sněženek|Jiří Menzel|1983
+Vesničko má středisková|Jiří Menzel|1985
+Na samotě u lesa|Jiří Menzel|1976
+Konec starých časů|Jiří Menzel|1989
+Obsluhoval jsem anglického krále|Jiří Menzel|2006
+Báječní muži s klikou|Jiří Menzel|1978
+Slunce, seno, jahody|Zdeněk Troška|1983
+Slunce, seno a pár facek|Zdeněk Troška|1989
+Slunce, seno, erotika|Zdeněk Troška|1991
+Kameňák|Zdeněk Troška|2003
+Princezna ze mlejna|Zdeněk Troška|1994
+O princezně Jasněnce a létajícím ševci|Zdeněk Troška|1987
+Z pekla štěstí|Zdeněk Troška|1999
+Babovřesky|Zdeněk Troška|2013
+Čertoviny|Zdeněk Troška|2018
+Pyšná princezna|Bořivoj Zeman|1952
+Byl jednou jeden král|Bořivoj Zeman|1955
+Šíleně smutná princezna|Bořivoj Zeman|1968
+Fantom Morrisvillu|Bořivoj Zeman|1966
+Dovolená s Andělem|Bořivoj Zeman|1952
+Anděl na horách|Bořivoj Zeman|1955
+Tři oříšky pro Popelku|Václav Vorlíček|1973
+Dívka na koštěti|Václav Vorlíček|1972
+Pane, vy jste vdova!|Václav Vorlíček|1971
+Kdo chce zabít Jessii?|Václav Vorlíček|1966
+Konec agenta W4C|Václav Vorlíček|1967
+Jak utopit doktora Mráčka|Václav Vorlíček|1974
+Což takhle dát si špenát|Václav Vorlíček|1977
+Jak se budí princezny|Václav Vorlíček|1978
+Limonádový Joe|Oldřich Lipský|1964
+Jáchyme, hoď ho do stroje!|Oldřich Lipský|1974
+Marečku, podejte mi pero!|Oldřich Lipský|1976
+Adéla ještě nevečeřela|Oldřich Lipský|1978
+Tajemství hradu v Karpatech|Oldřich Lipský|1981
+Zabil jsem Einsteina, pánové|Oldřich Lipský|1970
+Čtyři vraždy stačí, drahoušku|Oldřich Lipský|1971
+Šest medvědů s Cibulkou|Oldřich Lipský|1972
+Cirkus v cirkuse|Oldřich Lipský|1975
+Srdečný pozdrav ze zeměkoule|Oldřich Lipský|1982
+Tři veteráni|Oldřich Lipský|1983
+Vrchní, prchni!|Ladislav Smoljak|1980
+Kulový blesk|Ladislav Smoljak|1978
+Trhák|Zdeněk Podskalský|1980
+Světáci|Zdeněk Podskalský|1969
+Bílá paní|Zdeněk Podskalský|1965
+Noc na Karlštejně|Zdeněk Podskalský|1973
+Kdyby tisíc klarinetů|Ján Roháč|1964
+Jára Cimrman ležící, spící|Ladislav Smoljak|1983
+Rozpuštěný a vypuštěný|Ladislav Smoljak|1984
+Nejistá sezóna|Ladislav Smoljak|1987
+Spalovač mrtvol|Juraj Herz|1968
+Panna a netvor|Juraj Herz|1978
+Deváté srdce|Juraj Herz|1978
+Petrolejové lampy|Juraj Herz|1971
+Markéta Lazarová|František Vláčil|1967
+Údolí včel|František Vláčil|1967
+Holubice|František Vláčil|1960
+Sedmikrásky|Věra Chytilová|1966
+Panelstory|Věra Chytilová|1979
+Dědictví aneb Kurvahošigutntag|Věra Chytilová|1992
+Hoří, má panenko|Miloš Forman|1967
+Lásky jedné plavovlásky|Miloš Forman|1965
+Černý Petr|Miloš Forman|1963
+Cesta do pravěku|Karel Zeman|1955
+Vynález zkázy|Karel Zeman|1958
+Baron Prášil|Karel Zeman|1961
+Ukradená vzducholoď|Karel Zeman|1966
+Císařův pekař a pekařův císař|Martin Frič|1951
+Kristián|Martin Frič|1939
+Cesta do hlubin študákovy duše|Martin Frič|1939
+Hej-rup!|Martin Frič|1934
+Eva tropí hlouposti|Martin Frič|1939
+Ať žijí duchové!|Oldřich Lipský|1977
+Páni kluci|Věra Plívová-Šimková|1975
+Lišáci, Myšáci a Šibeničák|Věra Plívová-Šimková|1970
+Samotáři|David Ondříček|2000
+Grandhotel|David Ondříček|2006
+Ve stínu|David Ondříček|2012
+Dukla 61|David Ondříček|2018
+Zátopek|David Ondříček|2021
+Knoflíkáři|Petr Zelenka|1997
+Příběhy obyčejného šílenství|Petr Zelenka|2005
+Rok ďábla|Petr Zelenka|2002
+Snowboarďáci|Karel Janák|2004
+Rafťáci|Karel Janák|2006
+Účastníci zájezdu|Jiří Vejdělek|2006
+Román pro ženy|Filip Renč|2005
+Rebelové|Filip Renč|2001
+Želary|Ondřej Trojan|2003
+Díra u Hanušovic|Miroslav Krobot|2014
+Hodinářův učeň|Jitka Rudolfová|2019
+Kytice|František Antonín Brabec|2000
+Máj|František Antonín Brabec|2008
+Černí baroni|Zdenek Sirový|1992
+Tankový prapor|Vít Olmer|1991
+Bony a klid|Vít Olmer|1987
+Všichni dobří rodáci|Vojtěch Jasný|1968
+Až přijde kocour|Vojtěch Jasný|1963
+Kočár do Vídně|Karel Kachyňa|1966
+Obchod na korze|Ján Kadár a Elmar Klos|1965
+Lotrando a Zubejda|Karel Smyczek|1997
+Sněženky a machři|Karel Smyczek|1983
+Jak dostat tatínka do polepšovny|Marie Poledňáková|1978
+S tebou mě baví svět|Marie Poledňáková|1982
+Líbáš jako Bůh|Marie Poledňáková|2009
+Habermannův mlýn|Juraj Herz|2010
+Lidice|Petr Nikolaev|2011
+Vlastníci|Jiří Havelka|2019
+Šarlatán|Agnieszka Hollandová|2020
+Dobrý voják Švejk|Karel Steklý|1956
+== svetovy-film | Světové filmy
+@ film|rezie|rok|hvezda
+? Kdo režíroval film {film}? > rezie
+? Který z těchto filmů režíroval[rezie||a|i] {rezie}? > film
+! Film {film} režíroval[rezie||a|i] {rezie}. > rezie
+! Film {film} měl premiéru v roce {rok}. > rok #
+? Kdo hrál jednu z hlavních rolí ve filmu {film}? > hvezda
+? Ve kterém z těchto filmů má velkou roli {hvezda}? > film
+y Ve kterém roce měl premiéru film {film}? > rok
+* 18 Titanic;Avatar;Matrix;Forrest Gump;Gladiátor;Jurský park;Čelisti;Terminátor;Vetřelec;Kmotr;Pulp Fiction;Pretty Woman;Sám doma;Casablanca;Psycho;Rocky;Smrtonosná past;Top Gun;Vykoupení z věznice Shawshank;Návrat do budoucnosti;Oppenheimer;Barbie;Parazit;Schindlerův seznam;Počátek;Hvězdné války: Nová naděje
+< Který z těchto filmů je nejstarší? > film rok
+> Který z těchto filmů je nejnovější? > film rok
+s Seřaď filmy od nejstaršího po nejnovější. > film rok
+Titanic|James Cameron|1997|Leonardo DiCaprio
+Avatar|James Cameron|2009|Sam Worthington
+Terminátor|James Cameron|1984|Arnold Schwarzenegger
+Terminátor 2: Den zúčtování|James Cameron|1991|Arnold Schwarzenegger
+Vetřelci|James Cameron|1986|Sigourney Weaverová
+Pravdivé lži|James Cameron|1994|Arnold Schwarzenegger
+Vetřelec|Ridley Scott|1979|Sigourney Weaverová
+Blade Runner|Ridley Scott|1982|Harrison Ford
+Gladiátor|Ridley Scott|2000|Russell Crowe
+Marťan|Ridley Scott|2015|Matt Damon
+Thelma a Louise|Ridley Scott|1991|Susan Sarandonová
+Černý jestřáb sestřelen|Ridley Scott|2001|Josh Hartnett
+Čelisti|Steven Spielberg|1975|Roy Scheider
+E.T. Mimozemšťan|Steven Spielberg|1982|Henry Thomas
+Dobyvatelé ztracené archy|Steven Spielberg|1981|Harrison Ford
+Indiana Jones a poslední křížová výprava|Steven Spielberg|1989|Harrison Ford
+Jurský park|Steven Spielberg|1993|Sam Neill
+Schindlerův seznam|Steven Spielberg|1993|Liam Neeson
+Zachraňte vojína Ryana|Steven Spielberg|1998|Tom Hanks
+Chyť mě, když to dokážeš|Steven Spielberg|2002|Leonardo DiCaprio
+Terminál|Steven Spielberg|2004|Tom Hanks
+Minority Report|Steven Spielberg|2002|Tom Cruise
+Most špionů|Steven Spielberg|2015|Tom Hanks
+Hvězdné války: Nová naděje|George Lucas|1977|Mark Hamill
+Skrytá hrozba|George Lucas|1999|Liam Neeson
+Americké graffiti|George Lucas|1973|Richard Dreyfuss
+Kmotr|Francis Ford Coppola|1972|Marlon Brando
+Kmotr II|Francis Ford Coppola|1974|Al Pacino
+Apokalypsa|Francis Ford Coppola|1979|Martin Sheen
+Taxikář|Martin Scorsese|1976|Robert De Niro
+Zuřící býk|Martin Scorsese|1980|Robert De Niro
+Mafiáni|Martin Scorsese|1990|Ray Liotta
+Casino|Martin Scorsese|1995|Robert De Niro
+Gangy New Yorku|Martin Scorsese|2002|Daniel Day-Lewis
+Letec|Martin Scorsese|2004|Leonardo DiCaprio
+Skrytá identita|Martin Scorsese|2006|Leonardo DiCaprio
+Prokletý ostrov|Martin Scorsese|2010|Leonardo DiCaprio
+Vlk z Wall Street|Martin Scorsese|2013|Leonardo DiCaprio
+Gauneři|Quentin Tarantino|1992|Harvey Keitel
+Pulp Fiction|Quentin Tarantino|1994|John Travolta
+Jackie Brownová|Quentin Tarantino|1997|Pam Grierová
+Kill Bill|Quentin Tarantino|2003|Uma Thurmanová
+Hanebný pancharti|Quentin Tarantino|2009|Brad Pitt
+Nespoutaný Django|Quentin Tarantino|2012|Jamie Foxx
+Osm hrozných|Quentin Tarantino|2015|Kurt Russell
+Tenkrát v Hollywoodu|Quentin Tarantino|2019|Brad Pitt
+Sedm|David Fincher|1995|Brad Pitt
+Klub rváčů|David Fincher|1999|Edward Norton
+Sociální síť|David Fincher|2010|Jesse Eisenberg
+Zmizelá|David Fincher|2014|Ben Affleck
+Podivuhodný případ Benjamina Buttona|David Fincher|2008|Brad Pitt
+Memento|Christopher Nolan|2000|Guy Pearce
+Batman začíná|Christopher Nolan|2005|Christian Bale
+Temný rytíř|Christopher Nolan|2008|Christian Bale
+Dokonalý trik|Christopher Nolan|2006|Hugh Jackman
+Počátek|Christopher Nolan|2010|Leonardo DiCaprio
+Interstellar|Christopher Nolan|2014|Matthew McConaughey
+Dunkerk|Christopher Nolan|2017|Fionn Whitehead
+Oppenheimer|Christopher Nolan|2023|Cillian Murphy
+Společenstvo Prstenu|Peter Jackson|2001|Elijah Wood
+Návrat krále|Peter Jackson|2003|Viggo Mortensen
+King Kong^|Peter Jackson|2005|Naomi Wattsová
+Hobit: Neočekávaná cesta|Peter Jackson|2012|Martin Freeman
+Forrest Gump|Robert Zemeckis|1994|Tom Hanks
+Návrat do budoucnosti|Robert Zemeckis|1985|Michael J. Fox
+Trosečník|Robert Zemeckis|2000|Tom Hanks
+Falešná hra s králíkem Rogerem|Robert Zemeckis|1988|Bob Hoskins
+Kontakt|Robert Zemeckis|1997|Jodie Fosterová
+Let|Robert Zemeckis|2012|Denzel Washington
+Vykoupení z věznice Shawshank|Frank Darabont|1994|Tim Robbins
+Zelená míle|Frank Darabont|1999|Tom Hanks
+Přelet nad kukaččím hnízdem|Miloš Forman|1975|Jack Nicholson
+Amadeus|Miloš Forman|1984|Tom Hulce
+Vlasy|Miloš Forman|1979|Treat Williams
+Lid versus Larry Flynt|Miloš Forman|1996|Woody Harrelson
+Muž na Měsíci|Miloš Forman|1999|Jim Carrey
+Osvícení|Stanley Kubrick|1980|Jack Nicholson
+Mechanický pomeranč|Stanley Kubrick|1971|Malcolm McDowell
+2001: Vesmírná odysea|Stanley Kubrick|1968|Keir Dullea
+Olověná vesta|Stanley Kubrick|1987|Matthew Modine
+Spartakus|Stanley Kubrick|1960|Kirk Douglas
+Barry Lyndon|Stanley Kubrick|1975|Ryan O'Neal
+Psycho|Alfred Hitchcock|1960|Anthony Perkins
+Ptáci|Alfred Hitchcock|1963|Tippi Hedrenová
+Vertigo|Alfred Hitchcock|1958|James Stewart
+Okno do dvora|Alfred Hitchcock|1954|James Stewart
+Na sever severozápadní linkou|Alfred Hitchcock|1959|Cary Grant
+Hodný, zlý a ošklivý|Sergio Leone|1966|Clint Eastwood
+Tenkrát na Západě|Sergio Leone|1968|Charles Bronson
+Tenkrát v Americe|Sergio Leone|1984|Robert De Niro
+Pro hrst dolarů|Sergio Leone|1964|Clint Eastwood
+Nesmiřitelní|Clint Eastwood|1992|Gene Hackman
+Million Dollar Baby|Clint Eastwood|2004|Hilary Swanková
+Gran Torino|Clint Eastwood|2008|Clint Eastwood
+Tajemná řeka|Clint Eastwood|2003|Sean Penn
+Americký sniper|Clint Eastwood|2014|Bradley Cooper
+Statečné srdce|Mel Gibson|1995|Mel Gibson
+Umučení Krista|Mel Gibson|2004|Jim Caviezel
+Apocalypto|Mel Gibson|2006|Rudy Youngblood
+Hacksaw Ridge: Zrození hrdiny|Mel Gibson|2016|Andrew Garfield
+Tanec s vlky|Kevin Costner|1990|Kevin Costner
+Smrtonosná past|John McTiernan|1988|Bruce Willis
+Predátor|John McTiernan|1987|Arnold Schwarzenegger
+Hon na ponorku|John McTiernan|1990|Sean Connery
+Smrtonosná zbraň|Richard Donner|1987|Mel Gibson
+Superman^|Richard Donner|1978|Christopher Reeve
+Rocky|John G. Avildsen|1976|Sylvester Stallone
+Top Gun|Tony Scott|1986|Tom Cruise
+Nepřítel státu|Tony Scott|1998|Will Smith
+Armageddon|Michael Bay|1998|Bruce Willis
+Pearl Harbor|Michael Bay|2001|Ben Affleck
+Skála|Michael Bay|1996|Sean Connery
+Transformers|Michael Bay|2007|Shia LaBeouf
+Mizerové|Michael Bay|1995|Will Smith
+Den nezávislosti|Roland Emmerich|1996|Will Smith
+Hvězdná brána|Roland Emmerich|1994|Kurt Russell
+Godzilla^|Roland Emmerich|1998|Jean Reno
+Den poté|Roland Emmerich|2004|Dennis Quaid
+2012|Roland Emmerich|2009|John Cusack
+Muži v černém|Barry Sonnenfeld|1997|Tommy Lee Jones
+Šestý smysl|M. Night Shyamalan|1999|Bruce Willis
+Znamení|M. Night Shyamalan|2002|Mel Gibson
+Vesnice|M. Night Shyamalan|2004|Joaquin Phoenix
+Pátý element|Luc Besson|1997|Bruce Willis
+Leon|Luc Besson|1994|Jean Reno
+Brutální Nikita|Luc Besson|1990|Anne Parillaudová
+Magická hlubina|Luc Besson|1988|Jean Reno
+Batman^|Tim Burton|1989|Michael Keaton
+Střihoruký Edward|Tim Burton|1990|Johnny Depp
+Karlík a továrna na čokoládu|Tim Burton|2005|Johnny Depp
+Ospalá díra|Tim Burton|1999|Johnny Depp
+Alenka v říši divů^|Tim Burton|2010|Johnny Depp
+Velká ryba|Tim Burton|2003|Ewan McGregor
+Prokletí Černé perly|Gore Verbinski|2003|Johnny Depp
+Kruh|Gore Verbinski|2002|Naomi Wattsová
+Truman Show|Peter Weir|1998|Jim Carrey
+Společnost mrtvých básníků|Peter Weir|1989|Robin Williams
+Dobrý Will Hunting|Gus Van Sant|1997|Matt Damon
+Čistá duše|Ron Howard|2001|Russell Crowe
+Apollo 13|Ron Howard|1995|Tom Hanks
+Šifra mistra Leonarda|Ron Howard|2006|Tom Hanks
+Rivalové|Ron Howard|2013|Chris Hemsworth
+Pretty Woman|Garry Marshall|1990|Julia Robertsová
+Nevěsta na útěku|Garry Marshall|1999|Julia Robertsová
+Notting Hill|Roger Michell|1999|Hugh Grant
+Láska nebeská|Richard Curtis|2003|Hugh Grant
+Hříšný tanec|Emile Ardolino|1987|Patrick Swayze
+Sestra v akci|Emile Ardolino|1992|Whoopi Goldbergová
+Duch|Jerry Zucker|1990|Patrick Swayze
+Pomáda|Randal Kleiser|1978|John Travolta
+Horečka sobotní noci|John Badham|1977|John Travolta
+Mlčení jehňátek|Jonathan Demme|1991|Anthony Hopkins
+Filadelfie|Jonathan Demme|1993|Tom Hanks
+Základní instinkt|Paul Verhoeven|1992|Sharon Stoneová
+RoboCop|Paul Verhoeven|1987|Peter Weller
+Total Recall|Paul Verhoeven|1990|Arnold Schwarzenegger
+Hvězdná pěchota|Paul Verhoeven|1997|Casper Van Dien
+Sám doma|Chris Columbus|1990|Macaulay Culkin
+Táta v sukni|Chris Columbus|1993|Robin Williams
+Harry Potter a Kámen mudrců|Chris Columbus|2001|Daniel Radcliffe
+Na Hromnice o den více|Harold Ramis|1993|Bill Murray
+Krotitelé duchů|Ivan Reitman|1984|Bill Murray
+Jeden musí z kola ven|Tomas Alfredson|2011|Gary Oldman
+Maska|Chuck Russell|1994|Jim Carrey
+Blbý a blbější|Peter Farrelly|1994|Jim Carrey
+Zelená kniha|Peter Farrelly|2018|Viggo Mortensen
+Božský Bruce|Tom Shadyac|2003|Jim Carrey
+Casablanca|Michael Curtiz|1942|Humphrey Bogart
+Občan Kane|Orson Welles|1941|Orson Welles
+Někdo to rád horké|Billy Wilder|1959|Marilyn Monroe
+Byt|Billy Wilder|1960|Jack Lemmon
+Ben Hur|William Wyler|1959|Charlton Heston
+Prázdniny v Římě|William Wyler|1953|Audrey Hepburnová
+Zpívání v dešti|Stanley Donen|1952|Gene Kelly
+Moderní doba|Charlie Chaplin|1936|Charlie Chaplin
+Diktátor|Charlie Chaplin|1940|Charlie Chaplin
+Zlaté opojení|Charlie Chaplin|1925|Charlie Chaplin
+Metropolis|Fritz Lang|1927|Brigitte Helmová
+Velký flám|Gérard Oury|1966|Louis de Funès
+Četník ze Saint-Tropez|Jean Girault|1964|Louis de Funès
+Křidýlko nebo stehýnko|Claude Zidi|1976|Louis de Funès
+Amélie z Montmartru|Jean-Pierre Jeunet|2001|Audrey Tautouová
+Nedotknutelní|Olivier Nakache|2011|Omar Sy
+Život je krásný|Roberto Benigni|1997|Roberto Benigni
+Pianista|Roman Polański|2002|Adrien Brody
+Čínská čtvrť|Roman Polański|1974|Jack Nicholson
+Trainspotting|Danny Boyle|1996|Ewan McGregor
+Milionář z chatrče|Danny Boyle|2008|Dev Patel
+Králova řeč|Tom Hooper|2010|Colin Firth
+Bídníci^|Tom Hooper|2012|Hugh Jackman
+La La Land|Damien Chazelle|2016|Ryan Gosling
+Whiplash|Damien Chazelle|2014|Miles Teller
+Duna^|Denis Villeneuve|2021|Timothée Chalamet
+Příchozí|Denis Villeneuve|2016|Amy Adamsová
+Blade Runner 2049|Denis Villeneuve|2017|Ryan Gosling
+Joker|Todd Phillips|2019|Joaquin Phoenix
+Pařba ve Vegas|Todd Phillips|2009|Bradley Cooper
+Parazit|Pong Čun-ho|2019|Song Kang-ho
+Šílený Max: Zběsilá cesta|George Miller|2015|Tom Hardy
+Barbie|Greta Gerwigová|2023|Margot Robbieová
+Bohemian Rhapsody|Bryan Singer|2018|Rami Malek
+Obvyklí podezřelí|Bryan Singer|1995|Kevin Spacey
+X-Men|Bryan Singer|2000|Hugh Jackman
+Casino Royale|Martin Campbell|2006|Daniel Craig
+Zlaté oko|Martin Campbell|1995|Pierce Brosnan
+Skyfall|Sam Mendes|2012|Daniel Craig
+Americká krása|Sam Mendes|1999|Kevin Spacey
+Goldfinger|Guy Hamilton|1964|Sean Connery
+Avengers|Joss Whedon|2012|Robert Downey Jr.
+Iron Man|Jon Favreau|2008|Robert Downey Jr.
+Spider-Man^|Sam Raimi|2002|Tobey Maguire
+Twilight sága: Stmívání|Catherine Hardwickeová|2008|Kristen Stewartová
+Hunger Games|Gary Ross|2012|Jennifer Lawrenceová
+Ďábel nosí Pradu|David Frankel|2006|Meryl Streepová
+Mamma Mia!|Phyllida Lloydová|2008|Meryl Streepová
+Kramerová versus Kramer|Robert Benton|1979|Dustin Hoffman
+Rain Man|Barry Levinson|1988|Dustin Hoffman
+Absolvent|Mike Nichols|1967|Dustin Hoffman
+Vymítač ďábla|William Friedkin|1973|Linda Blairová
+Noční můra v Elm Street|Wes Craven|1984|Robert Englund
+Nespavost v Seattlu|Nora Ephronová|1993|Tom Hanks
+Život Briana|Terry Jones|1979|Graham Chapman
+12 opic|Terry Gilliam|1995|Bruce Willis
+Matrix|Lana a Lilly Wachowské|1999|Keanu Reeves
+Dannyho parťáci|Steven Soderbergh|2001|George Clooney
+Erin Brockovich|Steven Soderbergh|2000|Julia Robertsová
+Tahle země není pro starý|bratři Coenové|2007|Javier Bardem
+Fargo|bratři Coenové|1996|Frances McDormandová
+Big Lebowski|bratři Coenové|1998|Jeff Bridges
+== postavy | Filmové a knižní postavy
+@ postava|dilo
+? Ve kterém díle [postava|vystupuje|vystupuje|vystupují] {postava}? > dilo
+! {postava} [postava|vystupuje|vystupuje|vystupují] v díle {dilo}. > dilo
+? Která z těchto postav patří do díla {dilo}? > postava
+Han Solo|Hvězdné války
+Darth Vader|Hvězdné války
+Mistr Yoda|Hvězdné války
+Chewbacca|Hvězdné války
+Princezna Leia|Hvězdné války
+R2-D2|Hvězdné války
+Frodo Pytlík|Pán prstenů
+Gandalf|Pán prstenů
+Legolas|Pán prstenů
+Aragorn|Pán prstenů
+Glum|Pán prstenů
+Sauron|Pán prstenů
+Hermiona Grangerová|Harry Potter
+Severus Snape|Harry Potter
+Rubeus Hagrid|Harry Potter
+Albus Brumbál|Harry Potter
+Draco Malfoy|Harry Potter
+Lord Voldemort|Harry Potter
+Dobby|Harry Potter
+Neo|Matrix
+Trinity|Matrix
+Morpheus|Matrix
+Agent Smith|Matrix
+Jack Sparrow|Piráti z Karibiku
+Davy Jones|Piráti z Karibiku
+Will Turner|Piráti z Karibiku
+Simba|Lví král
+Timon a Pumbaa|Lví král
+Scar|Lví král
+Mufasa|Lví král
+Šerif Woody|Toy Story
+Buzz Rakeťák|Toy Story
+Kocour v botách|Shrek
+Princezna Fiona|Shrek
+Lord Farquaad|Shrek
+Elsa|Ledové království
+Olaf|Ledové království
+Dory|Hledá se Nemo
+Marlin|Hledá se Nemo
+Blesk McQueen|Auta
+Burák|Auta
+Mamut Manny|Doba ledová
+Lenochod Sid|Doba ledová
+Veverka Scrat|Doba ledová
+Agent Gru|Já, padouch
+Mimoni|Já, padouch
+Homer Simpson|Simpsonovi
+Vočko Szyslak|Simpsonovi
+Ned Flanders|Simpsonovi
+Pan Burns|Simpsonovi
+Sheldon Cooper|Teorie velkého třesku
+Penny z bytu naproti|Teorie velkého třesku
+Rajesh Koothrappali|Teorie velkého třesku
+Chandler Bing|Přátelé
+Joey Tribbiani|Přátelé
+Phoebe Buffayová|Přátelé
+Ross Geller|Přátelé
+Walter White|Perníkový táta
+Jesse Pinkman|Perníkový táta
+Saul Goodman|Perníkový táta
+Jon Sníh|Hra o trůny
+Daenerys Targaryen|Hra o trůny
+Tyrion Lannister|Hra o trůny
+Arya Stark|Hra o trůny
+Fox Mulder|Akta X
+Dana Scullyová|Akta X
+Doktor Emmett Brown|Návrat do budoucnosti
+Marty McFly|Návrat do budoucnosti
+Biff Tannen|Návrat do budoucnosti
+Ellen Ripleyová|Vetřelec
+Sarah Connorová|Terminátor
+John McClane|Smrtonosná past
+Vito Corleone|Kmotr
+Hannibal Lecter|Mlčení jehňátek
+Jack Dawson|Titanic
+Rose DeWitt Bukaterová|Titanic
+Jake Sully|Avatar
+Neytiri|Avatar
+Kevin McCallister|Sám doma
+Harry a Marv|Sám doma
+Bella Swanová|Stmívání
+Edward Cullen|Stmívání
+Katniss Everdeenová|Hunger Games
+Peeta Mellark|Hunger Games
+Doktor Watson|Sherlock Holmes
+Profesor Moriarty|Sherlock Holmes
+Paní Hudsonová|Sherlock Holmes
+Kapitán Hastings|Hercule Poirot
+D'Artagnan|Tři mušketýři
+Kardinál Richelieu|Tři mušketýři
+Milady de Winter|Tři mušketýři
+Quasimodo|Chrám Matky Boží v Paříži
+Esmeralda|Chrám Matky Boží v Paříži
+Jean Valjean|Bídníci
+Inspektor Javert|Bídníci
+Kapitán Achab|Bílá velryba
+Kapitán Nemo|Dvacet tisíc mil pod mořem
+Phileas Fogg|Cesta kolem světa za 80 dní
+Sancho Panza|Don Quijote
+Long John Silver|Ostrov pokladů
+Pátek|Robinson Crusoe
+Ofélie|Hamlet
+Poručík Lukáš|Osudy dobrého vojáka Švejka
+Feldkurát Katz|Osudy dobrého vojáka Švejka
+Paní Müllerová|Osudy dobrého vojáka Švejka
+Mirek Dušín|Rychlé šípy
+Rychlonožka|Rychlé šípy
+Jindra Hojer|Rychlé šípy
+Viktorka|Babička
+Barunka|Babička
+Kněžna Zaháňská|Babička
+Myšpulín|Čtyřlístek
+Bobík|Čtyřlístek
+Fifinka|Čtyřlístek
+Pinďa|Čtyřlístek
+Trautenberk|Krkonošské pohádky
+Anče|Krkonošské pohádky
+Kuba|Krkonošské pohádky
+Křemílek|Pohádky z mechu a kapradí
+Vochomůrka|Pohádky z mechu a kapradí
+Otík Rákosník|Vesničko má středisková
+Řidič Pávek|Vesničko má středisková
+Doktor Skružný|Vesničko má středisková
+Doktor Štrosmajer|Nemocnice na kraji města
+Primář Sova|Nemocnice na kraji města
+Doktor Blažej|Nemocnice na kraji města
+Rumburak|Arabela
+Pan Majer|Arabela
+Královna Xénie|Arabela
+Old Shatterhand|Vinnetou
+Sam Hawkens|Vinnetou
+Mauglí|Kniha džunglí
+Medvěd Balú|Kniha džunglí
+Tygr Šér Chán|Kniha džunglí
+Panter Baghíra|Kniha džunglí
+Prasátko|Medvídek Pú
+Ijáček|Medvídek Pú
+Šklíba|Alenka v říši divů
+Bílý králík|Alenka v říši divů
+Srdcová královna|Alenka v říši divů
+Zvonilka|Petr Pan
+Kapitán Hook|Petr Pan
+Obelix|Asterix
+Panoramix|Asterix
+Idefix|Asterix
+Kapitán Haddock|Tintinova dobrodružství
+Alfred, sluha Bruce Wayna|Batman
+Joker|Batman
+Lois Laneová|Superman
+Lex Luthor|Superman
+Mary Jane Watsonová|Spider-Man
+Zelený goblin|Spider-Man
+Gargamel|Šmoulové
+Taťka Šmoula|Šmoulové
+Mistr Splinter|Želvy Ninja
+Donatello|Želvy Ninja
+Pes Odie|Garfield
+Scarlett O'Harová|Jih proti severu
+Rhett Butler|Jih proti severu
+Elizabeth Bennetová|Pýcha a předsudek
+Pan Darcy|Pýcha a předsudek
+Strašák, který chce mozek|Čaroděj ze země Oz
+Plechový drvoštěp|Čaroděj ze země Oz
+== serialy | Televizní seriály
+@ serial|zeme|rok
+? Ve které zemi vznikl seriál {serial}? > zeme
+? Který z těchto seriálů pochází {zeme:z}? > serial
+! Seriál {serial} pochází {zeme:z}. > zeme
+y Ve kterém roce začal seriál {serial}? > rok
+* 18 Nemocnice na kraji města;Přátelé;Simpsonovi;Hra o trůny;Teorie velkého třesku;Perníkový táta;Akta X;Star Trek;Dallas;Mr. Bean;Columbo;Žena za pultem;Arabela;Ulice;Ordinace v růžové zahradě;Most!;Okresní přebor;Stranger Things;Třicet případů majora Zemana;Chalupáři;South Park;Sanitka
+< Který z těchto seriálů se začal vysílat jako první? > serial rok
+> Který z těchto seriálů se začal vysílat jako poslední? > serial rok
+s Seřaď seriály podle začátku vysílání. > serial rok
+Přátelé|USA|1994
+Simpsonovi|USA|1989
+Akta X|USA|1993
+Pohotovost|USA|1994
+Hra o trůny|USA|2011
+Perníkový táta|USA|2008
+Teorie velkého třesku|USA|2007
+Jak jsem poznal vaši matku|USA|2005
+Dva a půl chlapa|USA|2003
+Doktor House|USA|2004
+Ztraceni|USA|2004
+Útěk z vězení|USA|2005
+Zoufalé manželky|USA|2004
+Sex ve městě|USA|1998
+Městečko Twin Peaks|USA|1990
+MacGyver|USA|1985
+Knight Rider|USA|1982
+Dallas|USA|1978
+Columbo|USA|1971
+Beverly Hills 902 10|USA|1990
+Pobřežní hlídka|USA|1989
+Krok za krokem|USA|1991
+Ženatý se závazky|USA|1987
+Star Trek|USA|1966
+Živí mrtví|USA|2010
+Stranger Things|USA|2016
+Dexter|USA|2006
+Rodina Sopránů|USA|1999
+South Park|USA|1997
+Kriminálka Las Vegas|USA|2000
+Dům z karet|USA|2013
+Mandalorian|USA|2019
+Wednesday|USA|2022
+Walker, Texas Ranger|USA|1993
+Alf|USA|1986
+M*A*S*H|USA|1972
+Chirurgové|USA|2005
+Mentalista|USA|2008
+Panství Downton|Velká Británie|2010
+Sherlock|Velká Británie|2010
+Červený trpaslík|Velká Británie|1988
+Mr. Bean|Velká Británie|1990
+Pán času|Velká Británie|1963
+Peaky Blinders|Velká Británie|2013
+Černá zmije|Velká Británie|1983
+Vraždy v Midsomeru|Velká Británie|1997
+Monty Pythonův létající cirkus|Velká Británie|1969
+Haló, haló!|Velká Británie|1982
+Fawltyho hotel|Velká Británie|1975
+Prasátko Peppa|Velká Británie|2004
+Kobra 11|Německo|1996
+Komisař Rex|Rakousko|1994
+Medicopter 117|Německo|1998
+Dark|Německo|2017
+Derrick|Německo|1974
+Klinika Schwarzwald|Německo|1985
+Babylon Berlín|Německo|2017
+Papírový dům|Španělsko|2017
+Hra na oliheň|Jižní Korea|2021
+Most|Švédsko|2011
+Wallander|Švédsko|2005
+Pipi Dlouhá punčocha|Švédsko|1969
+Vláda|Dánsko|2010
+Velkolepé století|Turecko|2011
+Pokémon|Japonsko|1997
+Dragon Ball|Japonsko|1986
+Byl jednou jeden člověk|Francie|1978
+Čtyři z tanku a pes|Polsko|1966
+Zaklínač od Netflixu|USA|2019
+Nemocnice na kraji města|Česko a Slovensko|1978
+Třicet případů majora Zemana|Česko a Slovensko|1975
+Arabela|Česko a Slovensko|1980
+Návštěvníci|Česko a Slovensko|1983
+Žena za pultem|Česko a Slovensko|1977
+Pan Tau|Česko a Slovensko|1970
+Chalupáři|Česko a Slovensko|1975
+Hříšní lidé města pražského|Česko a Slovensko|1968
+Synové a dcery Jakuba skláře|Česko a Slovensko|1986
+Sanitka|Česko a Slovensko|1984
+Létající Čestmír|Česko a Slovensko|1984
+Teta|Česko a Slovensko|1987
+Byl jednou jeden dům|Česko a Slovensko|1975
+Krkonošské pohádky|Česko a Slovensko|1974
+A je to!|Česko a Slovensko|1976
+Ordinace v růžové zahradě|Česko|2005
+Ulice|Česko|2005
+Četnické humoresky|Česko|2000
+Vyprávěj|Česko|2009
+Život na zámku|Česko|1995
+Comeback|Česko|2008
+Okresní přebor|Česko|2010
+Kriminálka Anděl|Česko|2008
+První republika|Česko|2014
+Most!|Česko|2019
+Pustina|Česko|2016
+Kancelář Blaník|Česko|2014

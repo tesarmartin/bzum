@@ -1,0 +1,881 @@
+// Herní jádro. Běží na TV (hostiteli) a jako jediné zná správné odpovědi.
+// Celá show je obyčejný scénář s `await`: řekni, počkej na odpovědi, vyhodnoť.
+import { Clock, Cancelled } from './clock.ts';
+import { Bank, shuffle, type BankData, type Question } from './bank.ts';
+import { cleanCounts, plan, type Counts, type Step } from './rounds.ts';
+import { L, STATIC, pick, points } from './lines.ts';
+import { betAmounts, phoneView } from './views.ts';
+import { AVATARS, BUZZERS, FX, HEAD_START, MAX_PLAYERS, TRACK } from './types.ts';
+import type { FromPhone, Fx, GameState, Mode, Mood, Outcome, Pick, Player, Scene, ToPhone } from './types.ts';
+
+export interface HostLink {
+  onMsg: (pid: string, msg: FromPhone) => void;
+  onPresence: (pid: string, on: boolean) => void;
+  send(pid: string, msg: ToPhone): void;
+  close(): void;
+}
+export interface Speaker { speak(text: string): Promise<void>; cancel(): void; prefetch(texts: string[]): void }
+export interface Sounds {
+  play(name: string): void; buzz(kind: number): void; tick(heat: number): void;
+  music(kind: 'lobby' | 'think' | 'race' | null): void;
+}
+
+export interface Snapshot { step: number; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
+export interface GameOptions { data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
+export type { Step } from './rounds.ts';
+
+const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, steal: 15000, stealPick: 8000, guess: 25000 };
+const isInt = (v: unknown, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < max;
+
+export class Game {
+  clock = new Clock();
+  state: GameState = { scene: { k: 'lobby' }, players: [], say: { text: '', mood: 'ok', talking: false }, timer: null, paused: false };
+  bank: Bank;
+  /** Počty otázek v jednotlivých kolech a z nich sestavený program večera. */
+  counts: Counts;
+  show: Step[];
+  step = -1;
+  cat: string | null = null;
+  private catsUsed: string[] = [];
+  private listeners = new Set<() => void>();
+  private sent = new Map<string, string>();
+  private dirty = false;
+  private skipSpeech = false;
+  private sayNo = 0;
+  private qid = Math.floor(Math.random() * 1e6);
+  /** Odpovědi, které mobily poslaly na právě otevřenou otázku. */
+  picks = new Map<number, Pick>();
+  private openedAt = 0;
+  private correct = -1;
+  private handlers: { [K in FromPhone['t']]?: (p: Player, m: Extract<FromPhone, { t: K }>) => void } = {};
+  private fuse: { start: number; end: number; next: number } | null = null;
+  private leader: number | null = null;
+  /** Mobil dořekl větu za televizi. */
+  onSaid: (id: number) => void = () => {};
+  private link: HostLink;
+  private speaker: Speaker;
+  private sfx: Sounds;
+  private opt: GameOptions;
+
+  constructor(link: HostLink, speaker: Speaker, sfx: Sounds, opt: GameOptions = {}) {
+    this.link = link; this.speaker = speaker; this.sfx = sfx; this.opt = opt;
+    this.bank = new Bank(opt.data, opt.snapshot?.used ?? opt.usedQuestions ?? []);
+    this.counts = cleanCounts(opt.snapshot?.counts ?? opt.counts);
+    this.show = plan(this.counts);
+    link.onMsg = (pid, m) => this.receive(pid, m);
+    link.onPresence = (pid, on) => this.presence(pid, on);
+    if (opt.snapshot) this.state.players = opt.snapshot.players.map((p) => ({ ...p, connected: false }));
+  }
+
+  // ---------- stav a překreslování ----------
+  subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
+  getState = () => this.state;
+
+  emit() {
+    this.state = { ...this.state, players: this.state.players.map((p) => ({ ...p })) };
+    this.listeners.forEach((f) => f());
+    if (!this.dirty) { this.dirty = true; queueMicrotask(() => { this.dirty = false; this.syncPhones(); }); }
+  }
+  private set(scene: Scene) { this.state.scene = scene; this.emit(); }
+  private patch(p: object) { this.state.scene = { ...this.state.scene, ...p } as Scene; this.emit(); }
+
+  private syncPhones() {
+    for (const p of this.state.players) {
+      if (!p.connected) continue;
+      const v = phoneView(this, p);
+      const json = JSON.stringify(v);
+      if (this.sent.get(p.pid) === json) continue;
+      this.sent.set(p.pid, json);
+      this.link.send(p.pid, { t: 'view', v, now: Date.now() });
+    }
+  }
+
+  tick(dt: number) {
+    this.clock.tick(dt);
+    const b = this.fuse;
+    if (b && !this.clock.paused && this.clock.now >= b.next) {
+      const heat = Math.min(1, (this.clock.now - b.start) / (b.end - b.start));
+      b.next = this.clock.now + 900 - 720 * heat;
+      this.sfx.tick(heat);
+      if (this.state.scene.k === 'bomb') this.patch({ heat });
+    }
+  }
+
+  // ---------- hráči ----------
+  bySeat = (seat: number) => this.state.players.find((p) => p.seat === seat)!;
+  name = (seat: number) => this.bySeat(seat).name;
+  isOnline = (seat: number) => !!this.bySeat(seat)?.connected;
+  online = () => this.state.players.filter((p) => p.connected);
+  chief = () => this.online()[0] ?? null;
+  get running() { return this.step >= 0; }
+  canStart = () => this.online().length >= 2;
+
+  private presence(pid: string, on: boolean) {
+    const p = this.state.players.find((x) => x.pid === pid);
+    this.sent.delete(pid);
+    if (p) { p.connected = on; this.emit(); this.clock.poke(); }
+    else if (on) this.link.send(pid, { t: 'view', v: phoneView(this, null), now: Date.now() });
+  }
+
+  kick(seat: number) {
+    const p = this.bySeat(seat);
+    if (this.running) p.connected = false;
+    else this.state.players = this.state.players.filter((x) => x !== p);
+    this.link.send(p.pid, { t: 'view', v: { ...phoneView(this, null), screen: { k: 'wait', title: 'Místo je volné', text: 'Tvůrce hry tě ze hry odebral.' } }, now: Date.now() });
+    this.emit();
+  }
+
+  private hello(pid: string, m: Extract<FromPhone, { t: 'hello' }>) {
+    let p = this.state.players.find((x) => x.pid === pid);
+    if (p && !p.connected) p.connected = true;
+    const name = typeof m.name === 'string' ? m.name.replace(/\s+/g, ' ').trim().slice(0, 12) : '';
+    if (!p) {
+      if (!name) return this.presence(pid, true);
+      if (this.state.players.length >= MAX_PLAYERS) return this.link.send(pid, { t: 'view', v: phoneView(this, null), now: Date.now() });
+      const seats = new Set(this.state.players.map((x) => x.seat));
+      let seat = 1;
+      while (seats.has(seat)) seat++;
+      const scores = this.state.players.map((x) => x.score);
+      p = {
+        seat, pid, name, avatar: 0, buzz: 0, score: this.running && scores.length ? Math.min(...scores) : 0, pos: 0,
+        joker: true, connected: true, canSpeak: false, fxLeft: ['led', 'barva', 'zrcadlo', 'tma'],
+        stats: { answered: 0, correct: 0, ms: 0, hasty: 0, hit: 0, sent: 0, booms: 0 },
+      };
+      this.state.players.push(p);
+      this.state.players.sort((a, b) => a.seat - b.seat);
+      this.avatarFor(p, m.avatar);
+      this.sfx.play('join');
+      if (!this.running) void this.greet(L.join(this.uniqueName(p, name)));
+    } else if (!this.running && name) { this.uniqueName(p, name); this.avatarFor(p, m.avatar); }
+    if (isInt(m.buzz, BUZZERS.length)) p.buzz = m.buzz;
+    if (typeof m.canSpeak === 'boolean') p.canSpeak = m.canSpeak;
+    this.sent.delete(pid);
+    this.emit();
+  }
+  private uniqueName(p: Player, name: string) {
+    const taken = (n: string) => this.state.players.some((x) => x !== p && x.name.toLowerCase() === n.toLowerCase());
+    let n = name, i = 2;
+    while (taken(n)) n = `${name.slice(0, 10)} ${i++}`;
+    return (p.name = n);
+  }
+  private avatarFor(p: Player, want: unknown) {
+    const taken = new Set(this.state.players.filter((x) => x !== p).map((x) => x.avatar));
+    let a = isInt(want, AVATARS.length) ? want : 0;
+    while (taken.has(a)) a = (a + 1) % AVATARS.length;
+    p.avatar = a;
+  }
+
+  // ---------- zprávy z mobilů ----------
+  private receive(pid: string, m: FromPhone) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'hello') return this.hello(pid, m);
+    const p = this.state.players.find((x) => x.pid === pid && x.connected);
+    if (!p) return;
+    if (m.t === 'said') return this.onSaid(m.id);
+    if (m.t === 'buzz') { if (this.state.scene.k === 'lobby') this.sfx.buzz(p.buzz); return; }
+    if (m.t === 'chief') {
+      if (this.chief() !== p) return;
+      if (m.cmd === 'start' && !this.running) this.start();
+      if (m.cmd === 'skip') this.skip();
+      if (m.cmd === 'pause' && this.running) this.pause(!this.state.paused);
+      if (m.cmd === 'again' && this.state.scene.k === 'podium') this.toLobby();
+      return;
+    }
+    if (m.t === 'counts') { if (this.chief() === p) this.setCounts(m.counts); return; }
+    if (this.state.paused) return;
+    (this.handlers[m.t] as ((p: Player, m: FromPhone) => void) | undefined)?.(p, m);
+    this.clock.poke();
+  }
+  private vibe(seat: number | null, p: number[]) {
+    for (const x of this.online()) if (seat === null || x.seat === seat) this.link.send(x.pid, { t: 'vibe', p });
+  }
+
+  // ---------- ovládání show ----------
+  setCounts(c: unknown) {
+    if (this.running) return;
+    this.counts = cleanCounts(c);
+    this.show = plan(this.counts);
+    this.opt.onCounts?.(this.counts);
+    this.emit();
+  }
+  start(from = 0) {
+    this.bank.newGame();
+    this.speaker.prefetch([...STATIC.fast, ...STATIC.bomb, ...STATIC.sabotage, ...STATIC.order, ...STATIC.race, ...STATIC.vote, ...STATIC.truth, ...STATIC.buzzer, ...STATIC.bet, ...STATIC.guess, ...STATIC.steal, ...STATIC.allRight, ...STATIC.noneRight, ...STATIC.someRight, ...STATIC.sabotagePick, ...STATIC.podium, ...STATIC.awards, ...STATIC.bye]);
+    void this.run(from);
+  }
+  resume() {
+    const s = this.opt.snapshot;
+    if (!s) return;
+    this.cat = s.cat; this.catsUsed = s.catsUsed;
+    void this.run(s.step);
+  }
+  /** Skok na libovolnou část (demo a zkoušení). */
+  jump(step: Step) { void this.run(Math.max(0, this.show.indexOf(step))); }
+  skip() { this.skipSpeech = true; this.speaker.cancel(); this.clock.poke(); }
+
+  pause(on: boolean) {
+    this.clock.paused = this.state.paused = on;
+    if (on) { this.speaker.cancel(); this.sfx.music(null); }
+    else {
+      if (this.state.timer) this.state.timer = { ...this.state.timer, end: Date.now() + this.timerLeft };
+      this.clock.poke();
+    }
+    if (on && this.state.timer) this.timerLeft = this.state.timer.end - Date.now();
+    this.emit();
+  }
+  private timerLeft = 0;
+
+  toLobby() {
+    this.stop();
+    this.step = -1;
+    this.state.players = this.state.players.filter((p) => p.connected);
+    for (const p of this.state.players) Object.assign(p, { score: 0, pos: 0, joker: true, fxLeft: ['led', 'barva', 'zrcadlo', 'tma'], stats: { answered: 0, correct: 0, ms: 0, hasty: 0, hit: 0, sent: 0, booms: 0 } });
+    this.catsUsed = []; this.cat = null; this.leader = null;
+    this.opt.onSnapshot?.(null);
+    this.sfx.music('lobby');
+    this.set({ k: 'lobby' });
+  }
+  async openLobby() { this.sfx.music('lobby'); await this.greet(pick(STATIC.welcome)); }
+  private async greet(text: string, mood: Mood = 'radost') { try { await this.say(text, mood); } catch (e) { if (!(e instanceof Cancelled)) throw e; } }
+
+  stop() {
+    this.clock.cancelAll();
+    this.speaker.cancel();
+    this.sfx.music(null);
+    this.fuse = null; this.handlers = {}; this.picks.clear();
+    this.clock.paused = this.state.paused = false;
+    this.state.timer = null;
+    this.state.say = { text: '', mood: 'ok', talking: false };
+  }
+
+  private async run(from: number) {
+    this.stop();
+    const first = !this.running;
+    this.step = from;
+    this.emit();
+    try {
+      if (first && from === 0) await this.say(pick(STATIC.start), 'radost');
+      for (; this.step < this.show.length; this.step++) {
+        this.opt.onSnapshot?.({ step: this.step, counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
+        await this[this.show[this.step]!]();
+        this.opt.onHistory?.(this.bank.history());
+      }
+      this.opt.onSnapshot?.(null);
+    } catch (e) { if (!(e instanceof Cancelled)) throw e; }
+  }
+
+  // ---------- stavební kameny ----------
+  private async say(text: string, mood: Mood = 'ok') {
+    const no = ++this.sayNo;
+    let done = false;
+    this.skipSpeech = false;
+    this.state.say = { text, mood, talking: true };
+    this.emit();
+    void this.speaker.speak(text).then(() => { done = true; this.clock.poke(); });
+    await this.clock.until(() => done || this.skipSpeech || no !== this.sayNo, 25000);
+    if (no !== this.sayNo) return; // mezitím začala jiná hláška
+    if (!done) this.speaker.cancel();
+    this.state.say = { ...this.state.say, talking: false };
+    this.emit();
+  }
+  /** Řekne větu a nečeká na její konec. */
+  private saySoon(text: string, mood: Mood = 'ok') { void this.greet(text, mood); }
+
+  private setTimer(ms: number | null) { this.state.timer = ms === null ? null : { end: Date.now() + ms, dur: ms }; }
+  private everyone = (has: (seat: number) => boolean) => this.online().length > 0 && this.online().every((p) => has(p.seat));
+
+  private async intro(title: string, rules: string[], line: string) {
+    this.sfx.play('fanfare');
+    this.vibe(null, [60]);
+    this.set({ k: 'intro', title, rules });
+    await this.clock.sleep(700);
+    await this.say(line, 'radost');
+    await this.clock.sleep(600);
+  }
+
+  private add(p: Player, delta: number) {
+    const before = p.score;
+    p.score = Math.max(0, p.score + delta);
+    return p.score - before;
+  }
+
+  /** Otevře odpovídání a sbírá první odpověď každého hráče. Čas reakce měří mobil, aby nerozhodovala odezva sítě. */
+  private collect(id: number, max: number, allowed: (seat: number) => boolean, onPick: (p: Player) => void) {
+    this.picks.clear();
+    this.openedAt = this.clock.now;
+    this.handlers = {
+      answer: (p, m) => {
+        if (m.id !== id || this.picks.has(p.seat) || !allowed(p.seat) || !isInt(m.i, max)) return;
+        const host = this.clock.now - this.openedAt;
+        const own = typeof m.ms === 'number' && m.ms >= 0 ? m.ms : host;
+        this.picks.set(p.seat, { i: m.i, ms: Math.round(Math.min(host, Math.max(own, host - 1500))) });
+        onPick(p);
+      },
+    };
+  }
+  /** Jen pro boty v demu. */
+  peekCorrect = () => this.correct;
+
+  private note(p: Player, ok: boolean, ms: number, limit: number) {
+    p.stats.answered++; p.stats.ms += ms;
+    if (ok) p.stats.correct++;
+    else if (ms < limit * 0.3) p.stats.hasty++;
+  }
+
+  // ---------- hlasování ----------
+  async vote() {
+    const cats = this.bank.categories(this.catsUsed);
+    const votes: Record<number, number> = {};
+    this.set({ k: 'vote', cats, votes, joker: null, win: null });
+    this.sfx.music('think');
+    let joker: { seat: number; cat: number } | null = null;
+    this.handlers = {
+      vote: (p, m) => { if (isInt(m.cat, 4)) { votes[p.seat] = m.cat; this.patch({ votes: { ...votes } }); this.sfx.play('pop'); } },
+      joker: (p, m) => {
+        if (joker || !p.joker || !isInt(m.cat, 4)) return;
+        joker = { seat: p.seat, cat: m.cat };
+        p.joker = false;
+      },
+    };
+    this.setTimer(T.vote);
+    this.saySoon(pick(STATIC.vote));
+    await this.clock.until(() => !!joker || this.everyone((s) => s in votes), T.vote);
+    this.handlers = {}; this.setTimer(null); this.sfx.music(null);
+    let win: number;
+    const j = joker as { seat: number; cat: number } | null;
+    if (j) win = j.cat;
+    else {
+      const count = cats.map((_, i) => Object.values(votes).filter((v) => v === i).length);
+      const top = Math.max(...count);
+      win = shuffle(cats.map((_, i) => i).filter((i) => count[i] === top))[0]!;
+    }
+    this.cat = cats[win]!.id;
+    this.catsUsed = [...this.catsUsed, this.cat];
+    this.sfx.play(j ? 'fanfare' : 'reveal');
+    this.patch({ win, joker: j?.seat ?? null });
+    await this.say(j ? L.joker(this.name(j.seat), cats[win]!.name) : L.category(cats[win]!.name), j ? 'sok' : 'radost');
+    await this.clock.sleep(700);
+  }
+
+  // ---------- společná otázka pro všechny ----------
+  private async ask(q: Question, mode: Mode, no: number, of: number, limit: number, fx: Record<number, Fx[]>, score: (p: Player, ok: boolean, answered: boolean, ms: number) => number) {
+    const id = ++this.qid;
+    this.picks.clear();
+    this.correct = q.correct;
+    const scene = { k: 'question' as const, mode, id, no, of, cat: q.cat, q: q.q, note: null, opts: q.opts, open: false, answered: [] as number[], fx, reveal: null };
+    this.set(scene);
+    this.sfx.play('whoosh');
+    await this.clock.sleep(250);
+    await this.say(q.q, 'napeti');
+    const answered: number[] = [];
+    this.collect(id, q.opts.length, () => true, (p) => { answered.push(p.seat); this.sfx.buzz(p.buzz); this.patch({ answered: [...answered] }); });
+    this.setTimer(limit);
+    this.sfx.music(mode === 'race' ? 'race' : 'think');
+    this.vibe(null, [40]);
+    this.patch({ open: true });
+    await this.clock.until(() => this.everyone((s) => this.picks.has(s)), limit);
+    const late = !this.everyone((s) => this.picks.has(s));
+    this.handlers = {}; this.setTimer(null); this.sfx.music(null);
+    this.patch({ open: false });
+    if (late) this.sfx.play('gong');
+    await this.clock.sleep(700);
+
+    const out: Record<number, Outcome> = {};
+    for (const p of this.state.players) {
+      const a = this.picks.get(p.seat);
+      const ok = a?.i === q.correct;
+      if (a) this.note(p, ok, a.ms, limit);
+      else if (p.connected) this.note(p, false, limit, limit);
+      out[p.seat] = { i: a?.i ?? null, ok, ms: a?.ms ?? null, delta: score(p, ok, !!a, a?.ms ?? limit) };
+    }
+    const right = this.online().filter((p) => out[p.seat]!.ok);
+    this.sfx.play(right.length ? 'right' : 'wrong');
+    this.patch({ reveal: { correct: q.correct, out } });
+    for (const p of this.online()) this.vibe(p.seat, out[p.seat]!.ok ? [40, 60, 40] : [250]);
+    return { out, right };
+  }
+
+  /** Bomba putuje po řadě: další připojený hráč podle čísla místa, za posledním zase první. */
+  nextSeat(seat: number): number {
+    const on = this.online();
+    return (on.find((p) => p.seat > seat) ?? on[0] ?? this.bySeat(seat)).seat;
+  }
+
+  private async react(right: Player[], out: Record<number, Outcome>) {
+    const fastest = [...right].sort((a, b) => out[a.seat]!.ms! - out[b.seat]!.ms!)[0];
+    if (!right.length) await this.say(pick(STATIC.noneRight), 'sok');
+    else if (right.length === this.online().length && right.length > 2) await this.say(pick(STATIC.allRight), 'radost');
+    else if (Math.random() < 0.6) await this.say(L.fastest(fastest!.name), 'radost');
+    else await this.say(pick(STATIC.someRight), 'radost');
+    await this.clock.sleep(1500);
+  }
+
+  // ---------- 1. kolo: Rychlé prsty ----------
+  async fast() {
+    const n = this.counts.fast;
+    const qs = this.bank.take(n, this.cat);
+    this.speaker.prefetch(qs.map((q) => q.q));
+    const before = this.scores();
+    await this.intro('Rychlé prsty', ['Odpovídají všichni najednou', 'Správně: 250 až 500 bodů podle rychlosti'], pick(STATIC.fast));
+    for (const [i, q] of qs.entries()) {
+      const { right, out } = await this.ask(q, 'fast', i + 1, n, T.fast, {}, (p, ok, _a, ms) => (ok ? this.add(p, 250 + Math.round((25 * (T.fast - ms)) / T.fast) * 10) : 0));
+      await this.react(right, out);
+    }
+    await this.showScores('Po rychlých prstech', before);
+  }
+
+  // ---------- 2. kolo: Pravda, nebo lež ----------
+  async truth() {
+    const n = this.counts.truth;
+    const qs = this.bank.takeClaims(n);
+    this.speaker.prefetch([...qs.map((x) => x.text), ...STATIC.truthYes, ...STATIC.truthNo]);
+    const before = this.scores();
+    await this.intro('Pravda, nebo lež', ['Uslyšíš jedno tvrzení', 'Správně: 150 až 300 bodů', 'Špatně: minus 100 bodů'], pick(STATIC.truth));
+    for (const [i, x] of qs.entries()) {
+      await this.ask({ key: x.key, cat: x.cat, q: x.text, opts: ['Pravda', 'Lež'], correct: x.yes ? 0 : 1 }, 'truth', i + 1, n, T.truth, {}, (p, ok, answered, ms) => (ok ? this.add(p, 150 + Math.round((15 * (T.truth - ms)) / T.truth) * 10) : answered ? this.add(p, -100) : 0));
+      if (!x.yes) this.patch({ note: x.fix });
+      await this.say(x.yes ? pick(STATIC.truthYes) : `${pick(STATIC.truthNo)} ${x.fix}`, x.yes ? 'radost' : 'sok');
+      await this.clock.sleep(900);
+    }
+    await this.showScores('Po pravdách a lžích', before);
+  }
+
+  // ---------- 3. kolo: Souboj bzučáků ----------
+  async buzzer() {
+    const n = this.counts.buzzer;
+    const qs = this.bank.take(n, this.cat);
+    this.speaker.prefetch([...qs.map((q) => q.q), ...STATIC.nobody]);
+    const before = this.scores();
+    await this.intro('Souboj bzučáků', ['Kdo zabzučí první, odpovídá', 'Správně: 400 bodů', 'Špatně: minus 200 a hrají ostatní'], pick(STATIC.buzzer));
+    for (const [i, q] of qs.entries()) {
+      const id = ++this.qid;
+      const out: number[] = [];
+      this.correct = q.correct;
+      this.picks.clear();
+      const scene = { k: 'buzzer' as const, id, no: i + 1, of: n, cat: q.cat, q: q.q, opts: q.opts, phase: 'listen' as const, holder: null, out, picked: null, correct: null };
+      this.set(scene);
+      this.saySoon(q.q, 'napeti');
+      let winner: Player | null = null;
+      // Na bzučák se smí už během čtení; po dočtení běží ještě devět sekund.
+      for (;;) {
+        const t0 = this.clock.now;
+        const pressed = new Map<number, number>();
+        this.handlers = {
+          press: (p, m) => {
+            if (m.id !== id || out.includes(p.seat) || pressed.has(p.seat)) return;
+            const host = this.clock.now - t0, own = typeof m.ms === 'number' && m.ms >= 0 ? m.ms : host;
+            pressed.set(p.seat, Math.min(host, Math.max(own, host - 1000)));
+          },
+        };
+        const free = () => this.online().some((p) => !out.includes(p.seat));
+        await this.clock.until(() => pressed.size > 0 || !this.state.say.talking || !free(), 25000);
+        if (!pressed.size && free()) {
+          this.setTimer(T.buzz);
+          this.emit();
+          await this.clock.until(() => pressed.size > 0 || !free(), T.buzz);
+        }
+        if (!pressed.size) { this.handlers = {}; this.setTimer(null); break; }
+        await this.clock.sleep(250); // dojdou i stisky z pomalejšího připojení
+        this.handlers = {};
+        const seat = [...pressed].sort((a, b) => a[1] - b[1])[0]![0], h = this.bySeat(seat);
+        this.speaker.cancel();
+        this.sfx.buzz(h.buzz);
+        this.vibe(seat, [80]);
+        this.collect(id, 4, (x) => x === seat, () => this.sfx.play('pop'));
+        this.setTimer(T.buzzAnswer);
+        this.patch({ phase: 'answer', holder: seat });
+        this.saySoon(L.buzzes(h.name));
+        await this.clock.until(() => this.picks.has(seat) || !this.isOnline(seat), T.buzzAnswer);
+        this.handlers = {}; this.setTimer(null);
+        const a = this.picks.get(seat), ok = a?.i === q.correct;
+        this.note(h, ok, a?.ms ?? T.buzzAnswer, T.buzzAnswer);
+        this.add(this.bySeat(seat), ok ? 400 : -200);
+        this.sfx.play(ok ? 'right' : 'wrong');
+        this.vibe(seat, ok ? [40, 60, 40] : [250]);
+        if (ok) { winner = h; this.patch({ phase: 'right', picked: a!.i, correct: q.correct }); break; }
+        out.push(seat);
+        this.patch({ phase: 'wrong', picked: a?.i ?? null, out: [...out] });
+        await this.clock.sleep(1300);
+        if (!free()) break;
+        this.picks.clear();
+        this.patch({ phase: 'listen', holder: null });
+      }
+      if (winner) await this.say(L.fastest(winner.name), 'radost');
+      else { this.sfx.play('gong'); this.patch({ phase: 'nobody', holder: null, correct: q.correct }); await this.say(pick(STATIC.nobody), 'sok'); }
+      await this.clock.sleep(1300);
+    }
+    await this.showScores('Po souboji bzučáků', before);
+  }
+
+  // ---------- 5. kolo: Vsaď si ----------
+  async bet() {
+    const n = this.counts.bet;
+    const qs = this.bank.take(n, null);
+    this.speaker.prefetch([...qs.map((q) => q.q), ...STATIC.betGo]);
+    const before = this.scores();
+    await this.intro('Vsaď si', ['Vidíš jen téma', 'Vsaď, kolik si troufneš', 'Správně sázku získáš, špatně ji ztratíš'], pick(STATIC.bet));
+    for (const [i, q] of qs.entries()) {
+      const bets = new Map<number, number>();
+      this.handlers = {
+        bet: (p, m) => {
+          if (bets.has(p.seat) || !betAmounts(p.score).includes(m.amount)) return;
+          bets.set(p.seat, m.amount);
+          this.sfx.play('pop');
+          this.patch({ ready: [...bets.keys()] });
+        },
+      };
+      this.setTimer(T.bet);
+      this.sfx.music('think');
+      this.set({ k: 'bet', no: i + 1, of: n, cat: q.cat, ready: [] });
+      this.saySoon(`${q.cat}. ${pick(STATIC.betGo)}`);
+      await this.clock.until(() => this.everyone((x) => bets.has(x)), T.bet);
+      this.handlers = {}; this.setTimer(null); this.sfx.music(null);
+      const { right, out } = await this.ask(q, 'bet', i + 1, n, T.betAnswer, {}, (p, ok) => { const b = bets.get(p.seat) ?? (p.connected ? 100 : 0); return this.add(p, ok ? b : -b); });
+      await this.react(right, out);
+    }
+    await this.showScores('Po sázkách', before);
+  }
+
+  // ---------- 6. kolo: Tipni číslo ----------
+  async guess() {
+    const n = this.counts.guess;
+    const tasks = this.bank.takeGuesses(n);
+    this.speaker.prefetch(tasks.map((t) => t.q));
+    const before = this.scores();
+    await this.intro('Tipni číslo', ['Nejbližší tip: 500 bodů', 'Druhý 300, třetí 150', 'Přesná trefa: 300 navíc'], pick(STATIC.guess));
+    for (const [i, t] of tasks.entries()) {
+      const id = ++this.qid;
+      this.correct = t.value;
+      const got = new Map<number, number>();
+      this.set({ k: 'guess', id, no: i + 1, of: n, q: t.q, unit: t.unit, min: t.min, max: t.max, step: t.step, open: false, done: [], reveal: null });
+      await this.say(t.q, 'napeti');
+      this.handlers = {
+        guess: (p, m) => {
+          if (m.id !== id || got.has(p.seat) || typeof m.value !== 'number' || !Number.isFinite(m.value)) return;
+          got.set(p.seat, Math.min(t.max, Math.max(t.min, Math.round(m.value))));
+          this.sfx.buzz(p.buzz);
+          this.patch({ done: [...got.keys()] });
+        },
+      };
+      this.setTimer(T.guess);
+      this.sfx.music('think');
+      this.patch({ open: true });
+      await this.clock.until(() => this.everyone((x) => got.has(x)), T.guess);
+      this.handlers = {}; this.setTimer(null); this.sfx.music(null);
+      const miss = (seat: number) => Math.abs(got.get(seat)! - t.value);
+      const distances = [...new Set([...got.keys()].map(miss))].sort((a, b) => a - b);
+      const out: Record<number, { value: number | null; delta: number; place: number }> = {};
+      for (const p of this.state.players) {
+        const g = got.get(p.seat);
+        if (g === undefined) { out[p.seat] = { value: null, delta: 0, place: 0 }; continue; }
+        const place = distances.indexOf(miss(p.seat)) + 1;
+        out[p.seat] = { value: g, place, delta: this.add(p, ([500, 300, 150][place - 1] ?? 0) + (g === t.value ? 300 : 0)) };
+      }
+      this.sfx.play('drum');
+      await this.clock.sleep(1000);
+      this.sfx.play('reveal');
+      this.patch({ open: false, reveal: { value: t.value, out } });
+      const best = [...got.keys()].filter((x) => miss(x) === distances[0]).map((x) => this.name(x));
+      await this.say(!best.length ? pick(STATIC.nobody) : distances[0] === 0 ? L.bullseye(best[0]!) : L.closest(best.join(' a ')), 'radost');
+      await this.clock.sleep(1800);
+    }
+    await this.showScores('Po tipování', before);
+  }
+
+  // ---------- 8. kolo: Zlodějna ----------
+  async steal() {
+    const n = this.counts.steal;
+    const qs = this.bank.take(n, this.cat);
+    this.speaker.prefetch(qs.map((q) => q.q));
+    const before = this.scores();
+    await this.intro('Zlodějna', ['Správně: 200 bodů', 'Nejrychlejší navíc okrade soupeře', 'Kořist: až 300 bodů'], pick(STATIC.steal));
+    for (const [i, q] of qs.entries()) {
+      const { right, out } = await this.ask(q, 'steal', i + 1, n, T.steal, {}, (p, ok) => (ok ? this.add(p, 200) : 0));
+      const thief = [...right].sort((a, b) => out[a.seat]!.ms! - out[b.seat]!.ms!)[0];
+      const prey = this.online().filter((p) => p.seat !== thief?.seat);
+      if (!thief || !prey.length) { await this.react(right, out); continue; }
+      await this.clock.sleep(1600);
+      let victim: number | null = null;
+      this.handlers = { target: (p, m) => { if (p.seat === thief.seat && prey.some((x) => x.seat === m.seat)) victim = m.seat; } };
+      this.setTimer(T.stealPick);
+      this.set({ k: 'steal', thief: thief.seat, victim: null, amount: 0 });
+      this.saySoon(L.thief(thief.name), 'napeti');
+      await this.clock.until(() => victim !== null || !this.isOnline(thief.seat), T.stealPick);
+      this.handlers = {}; this.setTimer(null);
+      // Kdo nevybere včas, tomu padne za oběť nejbohatší soupeř.
+      const v = this.bySeat(victim ?? [...prey].sort((a, b) => b.score - a.score)[0]!.seat);
+      const amount = -this.add(v, -300);
+      this.add(this.bySeat(thief.seat), amount);
+      this.sfx.play('whoosh'); this.sfx.play('join');
+      this.vibe(v.seat, [200, 60, 200]);
+      this.patch({ victim: v.seat, amount });
+      await this.say(L.stolen(thief.name, v.name, points(amount)), 'sok');
+      await this.clock.sleep(1200);
+    }
+    await this.showScores('Po zlodějně', before);
+  }
+
+  // ---------- 4. kolo: Horká brambora ----------
+  async bombRound(no: number, of: number, first: Player, supply: () => Question) {
+    let holder = first;
+    const base = () => ({ k: 'bomb' as const, id: 0, no, of, cat: '', q: '', opts: [] as string[], holder: holder.seat, phase: 'ready' as const, heat: 0, picked: null, correct: null });
+    this.set(base());
+    this.vibe(holder.seat, [100, 50, 100]);
+    await this.say(L.bombStart(holder.name), 'napeti');
+    const now = this.clock.now;
+    const end = now + 24000 + Math.random() * 20000;
+    this.fuse = { start: now, end, next: now };
+    const exploded = () => this.clock.now >= end;
+
+    while (!exploded()) {
+      const q = supply();
+      const id = ++this.qid;
+      this.correct = q.correct;
+      const h = holder;
+      this.collect(id, 4, (s) => s === h.seat, () => this.sfx.buzz(h.buzz));
+      const heat = this.state.scene.k === 'bomb' ? this.state.scene.heat : 0;
+      this.setTimer(T.bomb);
+      this.set({ ...base(), id, cat: q.cat, q: q.q, opts: q.opts, phase: 'answer', heat });
+      this.saySoon(q.q, 'napeti');
+      await this.clock.until(() => this.picks.has(h.seat) || exploded() || !this.isOnline(h.seat), T.bomb);
+      this.setTimer(null); this.handlers = {};
+      if (exploded()) break;
+      const a = this.picks.get(h.seat);
+      const ok = a?.i === q.correct;
+      this.note(this.bySeat(h.seat), ok, a?.ms ?? T.bomb, T.bomb);
+      this.sfx.play(ok ? 'right' : 'wrong');
+      this.vibe(h.seat, ok ? [40] : [200]);
+      if (ok) this.add(this.bySeat(h.seat), 100);
+      this.patch({ phase: ok ? 'right' : 'wrong', picked: a?.i ?? null, correct: q.correct });
+      await this.clock.until(exploded, ok ? 600 : 1500);
+      if (exploded()) break;
+      const gone = !this.isOnline(h.seat);
+      const next = this.nextSeat(h.seat);
+      if ((!ok && !gone) || next === h.seat) continue;
+      const target = next;
+      holder = this.bySeat(target);
+      this.sfx.play('whoosh');
+      this.vibe(target, [80, 40, 80]);
+      this.patch({ holder: target, phase: 'ready' });
+      await this.clock.until(exploded, 700);
+    }
+
+    this.fuse = null; this.handlers = {}; this.setTimer(null);
+    const victim = this.bySeat(holder.seat);
+    victim.stats.booms++;
+    this.add(victim, -400);
+    this.sfx.play('boom');
+    this.vibe(null, [80]);
+    this.vibe(victim.seat, [600, 80, 300]);
+    this.patch({ phase: 'boom', heat: 1 });
+    await this.clock.sleep(1100);
+    await this.say(L.boom(victim.name), 'sok');
+    await this.clock.sleep(900);
+    return victim;
+  }
+  async bomb() {
+    const before = this.scores();
+    const rounds = this.counts.bomb;
+    const pool = this.bank.take(6, this.cat);
+    this.speaker.prefetch(pool.map((q) => q.q));
+    const supply = () => {
+      if (pool.length < 3) { const more = this.bank.take(1, this.cat); this.speaker.prefetch(more.map((q) => q.q)); pool.push(...more); }
+      return pool.shift()!;
+    };
+    await this.intro('Horká brambora', ['Bomba jde po řadě od hráče k hráči', 'Správně: 100 bodů a předáváš ji dál', 'Špatně: zůstává ti a tiká', 'Výbuch: minus 400 bodů'], pick(STATIC.bomb));
+    let start = shuffle(this.online())[0] ?? this.state.players[0]!;
+    for (let r = 1; r <= rounds; r++) {
+      const victim = await this.bombRound(r, rounds, start, supply);
+      start = this.bySeat(this.nextSeat(victim.seat));
+    }
+    await this.showScores('Po výbuších', before);
+  }
+
+  // ---------- 7. kolo: Sabotáže ----------
+  async sabotage() {
+    const n = this.counts.sabotage;
+    const before = this.scores();
+    const qs = this.bank.take(n, this.cat);
+    this.speaker.prefetch(qs.map((q) => q.q));
+    for (const p of this.state.players) p.fxLeft = ['led', 'barva', 'zrcadlo', 'tma'];
+    await this.intro('Sabotáže', ['Před otázkou zavař soupeři mobil', 'Každou sabotáž máš jen jednou', 'Správně: 300 až 600 bodů'], pick(STATIC.sabotage));
+    for (const [i, q] of qs.entries()) {
+      if (i > 0 && i % 4 === 0) for (const p of this.state.players) p.fxLeft = ['led', 'barva', 'zrcadlo', 'tma'];
+      const chosen = new Map<number, { fx: Fx; to: number } | null>();
+      this.handlers = {
+        sabotage: (p, m) => {
+          if (chosen.has(p.seat)) return;
+          if (m.fx === null) chosen.set(p.seat, null);
+          else if (m.fx in FX && p.fxLeft.includes(m.fx) && m.seat !== p.seat && this.online().some((o) => o.seat === m.seat)) chosen.set(p.seat, { fx: m.fx, to: m.seat });
+          else return;
+          this.sfx.play('pop');
+          this.patch({ ready: [...chosen.keys()] });
+        },
+      };
+      this.setTimer(T.sabotagePick);
+      this.sfx.music('think');
+      this.set({ k: 'sabotage', ready: [], list: null });
+      this.saySoon(pick(STATIC.sabotagePick));
+      await this.clock.until(() => this.everyone((s) => chosen.has(s)), T.sabotagePick);
+      this.handlers = {}; this.setTimer(null); this.sfx.music(null);
+
+      const fx: Record<number, Fx[]> = {};
+      const list: { from: number; to: number; fx: Fx }[] = [];
+      for (const [from, c] of chosen) {
+        if (!c) continue;
+        const p = this.bySeat(from), v = this.bySeat(c.to);
+        p.fxLeft = p.fxLeft.filter((f) => f !== c.fx);
+        p.stats.sent++; v.stats.hit++;
+        list.push({ from, to: c.to, fx: c.fx });
+        fx[c.to] = [...new Set([...(fx[c.to] ?? []), c.fx])];
+      }
+      this.patch({ list });
+      if (!list.length) await this.say(pick(STATIC.noSabotage));
+      else {
+        const s = shuffle(list)[0]!;
+        this.sfx.play(s.fx);
+        await this.say(L.sabotage(this.name(s.from), this.name(s.to), s.fx), 'sok');
+        const worst = Object.entries(fx).sort((a, b) => b[1].length - a[1].length)[0]!;
+        if (worst[1].length > 2) await this.say(L.mostHit(this.name(+worst[0])), 'sok');
+      }
+      await this.clock.sleep(500);
+      const { right, out } = await this.ask(q, 'sabotage', i + 1, n, T.sabotage, fx, (p, ok, _a, ms) => (ok ? this.add(p, 300 + Math.round((30 * (T.sabotage - ms)) / T.sabotage) * 10) : 0));
+      await this.react(right, out);
+    }
+    await this.showScores('Po sabotážích', before);
+  }
+
+  // ---------- 9. kolo: Seřaď to ----------
+  async order() {
+    const n = this.counts.order;
+    const before = this.scores();
+    const tasks = this.bank.takeOrders(n);
+    this.speaker.prefetch([...tasks.map((t) => t.q), ...STATIC.orderGo]);
+    await this.intro('Seřaď to', ['Klepej na položky ve správném pořadí', 'Za každou na svém místě 100 bodů', 'Všechny čtyři: 200 navíc a bonus za rychlost'], pick(STATIC.order));
+    for (const [i, t] of tasks.entries()) {
+      const id = ++this.qid;
+      const right = t.items.map((x) => x[0]);
+      let items = shuffle(right);
+      while (items.every((x, k) => x === right[k])) items = shuffle(right);
+      const got = new Map<number, { order: number[]; ms: number }>();
+      this.set({ k: 'order', id, no: i + 1, of: n, q: t.q, items, open: false, done: [], reveal: null });
+      await this.say(t.q, 'napeti');
+      const t0 = this.clock.now;
+      this.handlers = {
+        order: (p, m) => {
+          if (m.id !== id || got.has(p.seat) || !Array.isArray(m.order) || m.order.length !== 4 || new Set(m.order).size !== 4 || !m.order.every((x) => isInt(x, 4))) return;
+          got.set(p.seat, { order: m.order, ms: this.clock.now - t0 });
+          this.sfx.buzz(p.buzz);
+          this.patch({ done: [...got.keys()] });
+        },
+      };
+      this.setTimer(T.order);
+      this.sfx.music('think');
+      this.patch({ open: true });
+      await this.clock.until(() => this.everyone((s) => got.has(s)), T.order);
+      this.handlers = {}; this.setTimer(null); this.sfx.music(null);
+      const out: Record<number, { hits: number; delta: number }> = {};
+      for (const p of this.state.players) {
+        const g = got.get(p.seat);
+        const hits = g ? g.order.filter((x, k) => items[x] === right[k]).length : 0;
+        const bonus = hits === 4 ? 200 + Math.round((20 * (T.order - g!.ms)) / T.order) * 10 : 0;
+        out[p.seat] = { hits, delta: this.add(p, hits * 100 + bonus) };
+      }
+      await this.clock.sleep(500);
+      this.sfx.play('reveal');
+      this.patch({ open: false, reveal: { items: t.items, out } });
+      const perfect = this.online().filter((p) => out[p.seat]!.hits === 4);
+      await this.say(perfect.length ? (perfect.length === this.online().length ? pick(STATIC.allRight) : L.fastest([...perfect].sort((a, b) => got.get(a.seat)!.ms - got.get(b.seat)!.ms)[0]!.name)) : pick(STATIC.noneRight), perfect.length ? 'radost' : 'sok');
+      await this.clock.sleep(2500);
+    }
+    await this.showScores('Po řazení', before);
+  }
+
+  // ---------- 10. kolo: Finálový sprint ----------
+  async race() {
+    const max = this.counts.race;
+    const qs = this.bank.take(max, null, true);
+    this.speaker.prefetch(qs.map((q) => q.q));
+    const top = Math.max(1, ...this.state.players.map((p) => p.score));
+    for (const p of this.state.players) p.pos = Math.round((p.score / top) * HEAD_START);
+    await this.intro('Finálový sprint', [`Náskok podle bodů: 0 až ${HEAD_START} metrů`, 'Správně: až 40 metrů vpřed', 'Špatně: 10 metrů zpátky', `Cíl je na ${TRACK}. metru`], pick(STATIC.race));
+    let lead = -1;
+    for (const [i, q] of qs.entries()) {
+      const { right } = await this.ask(q, 'race', i + 1, max, T.race, {}, (p, ok, answered, ms) => {
+        const from = p.pos;
+        p.pos = ok ? from + 25 + Math.round((15 * (T.race - ms)) / T.race) : answered ? Math.max(0, from - 10) : from;
+        return p.pos - from;
+      });
+      if (right.length) this.sfx.play('run');
+      await this.clock.sleep(1600);
+      const first = this.ranking()[0]!;
+      if (first.pos >= TRACK) { this.sfx.play('applause'); await this.say(L.finish(first.name), 'radost'); await this.clock.sleep(600); return; }
+      if (first.seat !== lead) { lead = first.seat; await this.say(L.raceLead(first.name)); }
+      else await this.clock.sleep(900);
+    }
+    this.sfx.play('gong');
+    await this.say(L.raceEnd(this.ranking()[0]!.name), 'radost');
+  }
+  ranking = () => [...this.state.players].sort((a, b) => b.pos - a.pos || b.score - a.score || a.seat - b.seat);
+
+  // ---------- Vyhlášení ----------
+  async podium() {
+    const order = this.ranking();
+    const awards = this.awards();
+    this.set({ k: 'podium', order: order.map((p) => p.seat), shown: 0, awards, awardsShown: 0 });
+    this.sfx.play('drum');
+    await this.say(pick(STATIC.podium), 'napeti');
+    for (let place = Math.min(3, order.length); place >= 1; place--) {
+      this.sfx.play('drum');
+      await this.clock.sleep(900);
+      this.patch({ shown: Math.min(3, order.length) - place + 1 });
+      this.sfx.play(place === 1 ? 'fanfare' : 'reveal');
+      if (place === 1) { this.sfx.play('applause'); this.vibe(order[0]!.seat, [100, 50, 100, 50, 400]); }
+      await this.say(L.place(place, order[place - 1]!.name), 'radost');
+      await this.clock.sleep(800);
+    }
+    await this.say(pick(STATIC.awards));
+    for (const [i, a] of awards.entries()) {
+      this.patch({ awardsShown: i + 1 });
+      this.sfx.play('reveal');
+      await this.say(L.award(a.title, this.name(a.seat)), 'radost');
+      await this.clock.sleep(600);
+    }
+    this.sfx.play('applause');
+    await this.say(pick(STATIC.bye), 'radost');
+    this.sfx.music('lobby');
+  }
+  private awards() {
+    const ps = this.state.players;
+    const best = (f: (p: Player) => number, min: number) => {
+      const p = [...ps].sort((a, b) => f(b) - f(a))[0];
+      return p && f(p) >= min ? p : null;
+    };
+    const avg = (p: Player) => (p.stats.answered >= 3 ? p.stats.ms / p.stats.answered : 0);
+    const rate = (p: Player) => (p.stats.answered >= 3 ? p.stats.correct / p.stats.answered : 0);
+    const list: [string, Player | null, (p: Player) => string][] = [
+      ['Šnek večera', best(avg, 1), (p) => `průměrně ${(avg(p) / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} s na odpověď`],
+      ['Magnet na patálie', best((p) => p.stats.hit, 1), (p) => `schytaných sabotáží: ${p.stats.hit}`],
+      ['Střelec od boku', best((p) => p.stats.hasty, 1), (p) => `bleskových omylů: ${p.stats.hasty}`],
+      ['Pyrotechnik', best((p) => p.stats.booms, 1), (p) => `výbuchů v ruce: ${p.stats.booms}`],
+      ['Chodící encyklopedie', best(rate, 0.01), (p) => `${Math.round(rate(p) * 100)} % správně`],
+    ];
+    return list.flatMap(([title, p, why]) => (p ? [{ title, seat: p.seat, why: why(p) }] : []));
+  }
+
+  // ---------- průběžné pořadí ----------
+  private scores = () => new Map(this.state.players.map((p) => [p.seat, p.score]));
+  private async showScores(title: string, before: Map<number, number>) {
+    const rank = (f: (p: Player) => number) => [...this.state.players].sort((a, b) => f(b) - f(a) || a.seat - b.seat);
+    const old = rank((p) => before.get(p.seat) ?? 0).map((p) => p.seat);
+    const now = rank((p) => p.score);
+    this.sfx.play('applause');
+    this.set({ k: 'scores', title, rows: now.map((p, i) => ({ seat: p.seat, score: p.score, delta: p.score - (before.get(p.seat) ?? 0), move: [...before.values()].some((v) => v > 0) ? old.indexOf(p.seat) - i : 0 })) });
+    const first = now[0]!, tail = now[now.length - 1]!;
+    await this.clock.sleep(600);
+    await this.say(first.seat === this.leader ? L.stillLeader(first.name) : L.newLeader(first.name), 'radost');
+    this.leader = first.seat;
+    if (now.length > 2 && tail.score < first.score) await this.say(L.last(tail.name));
+    await this.clock.sleep(1200);
+  }
+}

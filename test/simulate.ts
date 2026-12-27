@@ -1,0 +1,114 @@
+// Odehraje celé hry s boty bez prohlížeče a kontroluje pravidla. Spuštění: npm test
+import { readFileSync } from 'node:fs';
+import { Game } from '../src/game/engine.ts';
+import { DEFAULT_COUNTS, minutes, ROUNDS, type Counts } from '../src/game/rounds.ts';
+import type { BankData } from '../src/game/bank.ts';
+import { LocalHub } from '../src/net/link.ts';
+import { TRACK, type PhoneView, type ToPhone } from '../src/game/types.ts';
+
+const data = JSON.parse(readFileSync('public/otazky.json', 'utf8')) as BankData;
+const silent = { play() {}, buzz() {}, tick() {}, music() {} };
+const flush = async () => { for (let i = 0; i < 6; i++) await new Promise<void>((r) => setImmediate(r)); };
+const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
+
+// Tvrzení: vyvážené pravdy a lži, celé věty, každá lež má správné znění.
+{
+  const { Bank } = await import('../src/game/bank.ts');
+  for (const bank of [new Bank(data), new Bank()]) for (let i = 0; i < 300; i++) {
+    bank.newGame();
+    const c = bank.takeClaims(6), yes = c.filter((x) => x.yes).length;
+    if (yes !== 3 || new Set(c.map((x) => x.text)).size !== 6) fail(`tvrzení nejsou vyvážená nebo se opakují: ${yes} pravd`);
+    if (c.some((x) => !/[.!]$/.test(x.text) || !x.cat || x.yes !== (x.text === x.fix))) fail('tvrzení nesedí se správným zněním');
+  }
+}
+
+// Styl otázek se v jednom kole střídá: „nejstarší/nejtěžší“ ani jiný styl nesmí převládnout a nic se neopakuje.
+{
+  const { Bank, styleOf } = await import('../src/game/bank.ts');
+  let worst = 0, twice = 0;
+  for (let i = 0; i < 400; i++) {
+    const bank = new Bank(data), t = [null, 'svetovy-film', 'zvirata', 'svetove-dejiny', 'pivo-hospoda', 'cesky-sport'][i % 6]!;
+    const q = [...bank.take(5, t), ...bank.take(5, t), ...bank.take(5, t)];
+    if (new Set(q.map((x) => x.q + x.opts[x.correct])).size !== 15) fail(`otázka se ve hře opakovala: ${t}`);
+    for (let k = 0; k < 15; k += 5) worst = Math.max(worst, q.slice(k, k + 5).filter((x) => styleOf(x.q) === 'srovnání').length);
+    for (let k = 1; k < 15; k++) if (styleOf(q[k]!.q) === styleOf(q[k - 1]!.q)) twice++;
+    const g = bank.takeGuesses(4);
+    if (g.filter((x) => x.unit === '').length !== 2) fail('letopočty se u tipování nestřídají');
+  }
+  if (worst > 2) fail(`v jednom kole bylo ${worst} srovnávacích otázek`);
+  console.log(`Srovnávacích otázek v pětici nejvýš ${worst}, stejný styl hned po sobě ${twice}× z 5600.`);
+}
+
+async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, big = true) {
+  let talk = 0;
+  const hub = new LocalHub();
+  const seen = new Set<string>(), said: string[] = [];
+  const game = new Game(hub, { speak: async (t) => { said.push(t); talk += 700 + t.length * 65; }, cancel() {}, prefetch() {} }, silent, { data: big ? data : undefined, counts });
+  const shown = new Set<string>();
+  const views = new Map<string, PhoneView>();
+  const links = Array.from({ length: n }, (_, i) => {
+    const l = hub.phone(`p${i}`);
+    l.onMsg = (m: ToPhone) => {
+      if (m.t !== 'view') return;
+      const sc = m.v.screen;
+      if (sc.k === 'answer' && !shown.has(`${i}-${sc.id}`)) {
+        shown.add(`${i}-${sc.id}`);
+        if (sc.picked !== null && !chaos) fail('nová otázka začíná s odpovědí z minulé');
+      }
+      views.set(`p${i}`, m.v);
+      if (JSON.stringify(m.v).includes('correct')) fail('mobil vidí správnou odpověď');
+    };
+    l.send({ t: 'hello', name: ['Petr', 'Jana', 'Rychlík', 'Petr'][i % 4]! + (i > 3 ? i : ''), avatar: 2, buzz: i % 8 });
+    return l;
+  });
+  await flush();
+  if (new Set(game.state.players.map((p) => p.name)).size !== n || new Set(game.state.players.map((p) => p.avatar)).size !== n) fail('jména a kostýmy se nesmí opakovat');
+  links[0]!.send({ t: 'chief', cmd: 'start' });
+  const acted = new Map<string, string>();
+  let bomb = 0, passes = 0, steps = 0, off = -1;
+  while (game.step < game.show.length) {
+    if (++steps > 200000) fail(`hra se zasekla ve scéně ${game.state.scene.k}`);
+    await flush();
+    seen.add(game.state.scene.k);
+    const b = game.state.scene;
+    if (b.k === 'bomb' && !chaos) { // bomba musí jít po řadě, nikoho nepřeskočit a po výbuchu pokračovat dalším
+      if (bomb && b.holder !== bomb && b.holder !== (bomb % n) + 1) fail(`bomba přeskočila z místa ${bomb} na ${b.holder}`);
+      if (bomb && b.holder !== bomb) passes++;
+      bomb = b.holder;
+    }
+    if (chaos && steps % 97 === 0) { // náhodné výpadky mobilů
+      if (off >= 0) { hub.phone(`p${off}`).onMsg = links[off]!.onMsg; hub.onPresence(`p${off}`, true); off = -1; }
+      else { off = Math.floor(Math.random() * n); hub.onPresence(`p${off}`, false); }
+    }
+    for (const [i, l] of links.entries()) {
+      const v = views.get(`p${i}`)!, s = v.screen, key = JSON.stringify(s);
+      if (i === off || acted.get(`p${i}`) === key || Math.random() < 0.9) continue;
+      acted.set(`p${i}`, key);
+      const r = (x: number) => Math.floor(Math.random() * x);
+      if (s.k === 'vote') l.send(Math.random() < 0.05 ? { t: 'joker', cat: r(4) } : { t: 'vote', cat: r(4) });
+      if (s.k === 'answer') { l.send({ t: 'answer', id: s.id, i: Math.random() < 0.6 ? game.peekCorrect() : r(s.opts.length), ms: 1 }); l.send({ t: 'answer', id: s.id, i: 9, ms: -5 }); }
+      if (s.k === 'buzzer' && !s.locked) l.send({ t: 'press', id: s.id, ms: 5 });
+      if (s.k === 'bet') { l.send({ t: 'bet', amount: 99999 }); l.send({ t: 'bet', amount: s.amounts[r(s.amounts.length)]! }); }
+      if (s.k === 'guess' && !s.done) l.send({ t: 'guess', id: s.id, value: s.min + r(s.max - s.min) });
+      if (s.k === 'target') l.send({ t: 'target', seat: s.targets[r(s.targets.length)]!.seat });
+      if (s.k === 'sabotage') l.send(s.fx.length ? { t: 'sabotage', fx: s.fx[r(s.fx.length)]!, seat: s.targets[r(s.targets.length)]?.seat ?? 0 } : { t: 'sabotage', fx: null, seat: 0 });
+      if (s.k === 'order' && !s.done) l.send({ t: 'order', id: s.id, order: [2, 0, 1, 3] });
+    }
+    game.tick(100);
+  }
+  for (const k of counts === DEFAULT_COUNTS ? ['vote', 'question', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', 'steal', 'order', 'scores', 'podium'] : ['podium']) if (!seen.has(k)) fail(`chybí scéna ${k}`);
+  if (!chaos && counts === DEFAULT_COUNTS && !passes) fail('bomba se nepohnula');
+  if (game.state.players.some((p) => p.score < 0 || p.pos < 0)) fail('záporné skóre');
+  const w = game.ranking()[0]!;
+  console.log(`${String(n).padStart(2)} hráčů${big ? '' : ' malá banka'}${chaos ? ' + výpadky' : ''}: asi ${Math.round((game.clock.now + talk) / 60000)} min (odhad ve hře ${minutes(counts)}), hlášek ${said.length}, vítěz ${w.name} ${w.pos}/${TRACK} m`);
+  return said;
+}
+
+let sample: string[] = [];
+for (const n of [2, 3, 4, 8, 12]) sample = await play(n, false);
+for (let i = 0; i < 6; i++) await play(4, true);
+await play(3, false, Object.fromEntries(ROUNDS.map((r) => [r.id, r.id === 'truth' || r.id === 'order' ? 1 : 0])) as Counts);
+await play(4, false, Object.fromEntries(ROUNDS.map((r) => [r.id, r.max])) as Counts);
+await play(4, false, DEFAULT_COUNTS, false);
+if (process.argv.includes('--say')) console.log(sample.join('\n'));
+console.log('Vše v pořádku.');

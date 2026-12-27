@@ -1,0 +1,1238 @@
+== svetova-hudba | Světové hity
+@ pisen|interpret|rok
+? Kdo proslavil píseň {pisen}? > interpret
+? Kterou z těchto písní má v repertoáru {interpret}? > pisen
+! Píseň {pisen} má v repertoáru {interpret}. > interpret
+y Ve kterém roce vyšla píseň {pisen}, kterou má v repertoáru {interpret}? > rok
+* 18 Bohemian Rhapsody;Yesterday;Hey Jude;Imagine;Dancing Queen;Hotel California;Billie Jean;Thriller;Like a Virgin;Smells Like Teen Spirit;Nothing Else Matters;Wonderwall;Wannabe;Barbie Girl;My Heart Will Go On;Baby One More Time;Lose Yourself;Umbrella;Poker Face;Rolling in the Deep;Gangnam Style;Despacito;Shape of You;Blinding Lights;Last Christmas;The Final Countdown;I Will Always Love You;Take On Me
+< Která z těchto písní je nejstarší? > pisen rok
+> Která z těchto písní je nejnovější? > pisen rok
+s Seřaď hity od nejstaršího po nejnovější. > pisen rok
+Bohemian Rhapsody|Queen|1975
+We Are the Champions|Queen|1977
+We Will Rock You|Queen|1977
+Another One Bites the Dust|Queen|1980
+I Want to Break Free|Queen|1984
+Radio Ga Ga|Queen|1984
+The Show Must Go On|Queen|1991
+Yesterday|The Beatles|1965
+Hey Jude|The Beatles|1968
+Let It Be|The Beatles|1970
+Yellow Submarine|The Beatles|1966
+She Loves You|The Beatles|1963
+Help!|The Beatles|1965
+Come Together|The Beatles|1969
+Imagine|John Lennon|1971
+Satisfaction|The Rolling Stones|1965
+Paint It Black|The Rolling Stones|1966
+Angie|The Rolling Stones|1973
+Start Me Up|The Rolling Stones|1981
+Stairway to Heaven|Led Zeppelin|1971
+Whole Lotta Love|Led Zeppelin|1969
+Smoke on the Water|Deep Purple|1972
+Child in Time|Deep Purple|1970
+Paranoid|Black Sabbath|1970
+Highway to Hell|AC/DC|1979
+Back in Black|AC/DC|1980
+Thunderstruck|AC/DC|1990
+Another Brick in the Wall|Pink Floyd|1979
+Wish You Were Here|Pink Floyd|1975
+Money, Money, Money|ABBA|1976
+Dancing Queen|ABBA|1976
+Waterloo|ABBA|1974
+Mamma Mia|ABBA|1975
+The Winner Takes It All|ABBA|1980
+Fernando|ABBA|1976
+Hotel California|Eagles|1976
+Billie Jean|Michael Jackson|1982
+Thriller|Michael Jackson|1982
+Beat It|Michael Jackson|1982
+Bad|Michael Jackson|1987
+Smooth Criminal|Michael Jackson|1987
+Black or White|Michael Jackson|1991
+Earth Song|Michael Jackson|1995
+Like a Virgin|Madonna|1984
+La Isla Bonita|Madonna|1987
+Like a Prayer|Madonna|1989
+Vogue|Madonna|1990
+Frozen|Madonna|1998
+Hung Up|Madonna|2005
+Purple Rain|Prince|1984
+Kiss|Prince|1986
+With or Without You|U2|1987
+One|U2|1991
+Sunday Bloody Sunday|U2|1983
+Beautiful Day|U2|2000
+Every Breath You Take|The Police|1983
+Roxanne|The Police|1978
+Shape of My Heart|Sting|1993
+Englishman in New York|Sting|1987
+Personal Jesus|Depeche Mode|1989
+Enjoy the Silence|Depeche Mode|1990
+Just Can't Get Enough|Depeche Mode|1981
+The Final Countdown|Europe|1986
+It's My Life^|Bon Jovi|2000
+Livin' on a Prayer|Bon Jovi|1986
+Sweet Child o' Mine|Guns N' Roses|1987
+November Rain|Guns N' Roses|1991
+Nothing Else Matters|Metallica|1991
+Enter Sandman|Metallica|1991
+Master of Puppets|Metallica|1986
+Smells Like Teen Spirit|Nirvana|1991
+Come as You Are|Nirvana|1991
+Losing My Religion|R.E.M.|1991
+Everybody Hurts|R.E.M.|1992
+Zombie|The Cranberries|1994
+Wonderwall|Oasis|1995
+Wannabe|Spice Girls|1996
+Barbie Girl|Aqua|1997
+Macarena|Los del Río|1993
+My Heart Will Go On|Céline Dion|1997
+I Will Always Love You|Whitney Houston|1992
+Believe|Cher|1998
+Baby One More Time|Britney Spears|1998
+Toxic|Britney Spears|2003
+I Want It That Way|Backstreet Boys|1999
+Bye Bye Bye|NSYNC|2000
+Livin' la Vida Loca|Ricky Martin|1999
+Hips Don't Lie|Shakira|2006
+Waka Waka|Shakira|2010
+Lose Yourself|Eminem|2002
+Stan|Eminem|2000
+In da Club|50 Cent|2003
+Gangsta's Paradise|Coolio|1995
+Crazy in Love|Beyoncé|2003
+Halo|Beyoncé|2008
+Umbrella|Rihanna|2007
+Diamonds|Rihanna|2012
+Poker Face|Lady Gaga|2008
+Bad Romance|Lady Gaga|2009
+Rolling in the Deep|Adele|2010
+Someone Like You|Adele|2011
+Hello^|Adele|2015
+Skyfall|Adele|2012
+Back to Black|Amy Winehouse|2006
+Rehab|Amy Winehouse|2006
+Viva la Vida|Coldplay|2008
+Yellow|Coldplay|2000
+Paradise|Coldplay|2011
+In the End|Linkin Park|2001
+Numb|Linkin Park|2003
+Boulevard of Broken Dreams|Green Day|2004
+Basket Case|Green Day|1994
+Californication|Red Hot Chili Peppers|1999
+Under the Bridge|Red Hot Chili Peppers|1991
+Seven Nation Army|The White Stripes|2003
+Du hast|Rammstein|1997
+Sonne|Rammstein|2001
+Engel|Rammstein|1997
+Shape of You|Ed Sheeran|2017
+Perfect|Ed Sheeran|2017
+Thinking Out Loud|Ed Sheeran|2014
+Blinding Lights|The Weeknd|2019
+Bad Guy|Billie Eilish|2019
+Shake It Off|Taylor Swift|2014
+Love Story|Taylor Swift|2008
+Anti-Hero|Taylor Swift|2022
+Roar|Katy Perry|2013
+Firework|Katy Perry|2010
+Happy|Pharrell Williams|2013
+Uptown Funk|Mark Ronson|2014
+Just the Way You Are|Bruno Mars|2010
+Gangnam Style|Psy|2012
+Despacito|Luis Fonsi|2017
+Baby|Justin Bieber|2010
+Sorry^|Justin Bieber|2015
+Wrecking Ball|Miley Cyrus|2013
+Flowers|Miley Cyrus|2023
+Wake Me Up|Avicii|2013
+Levels|Avicii|2011
+Radioactive|Imagine Dragons|2012
+Believer|Imagine Dragons|2017
+Counting Stars|OneRepublic|2013
+Moves Like Jagger|Maroon 5|2011
+Dance Monkey|Tones and I|2019
+As It Was|Harry Styles|2022
+Jailhouse Rock|Elvis Presley|1957
+Hound Dog|Elvis Presley|1956
+Love Me Tender|Elvis Presley|1956
+Suspicious Minds|Elvis Presley|1969
+Johnny B. Goode|Chuck Berry|1958
+What a Wonderful World|Louis Armstrong|1967
+My Way|Frank Sinatra|1969
+Strangers in the Night|Frank Sinatra|1966
+Ring of Fire|Johnny Cash|1963
+Blowin' in the Wind|Bob Dylan|1963
+Like a Rolling Stone|Bob Dylan|1965
+The Sound of Silence|Simon and Garfunkel|1965
+Bridge over Troubled Water|Simon and Garfunkel|1970
+No Woman, No Cry|Bob Marley|1974
+Could You Be Loved|Bob Marley|1980
+Light My Fire|The Doors|1967
+Riders on the Storm|The Doors|1971
+Respect|Aretha Franklin|1967
+California Dreamin'|The Mamas and the Papas|1965
+Space Oddity|David Bowie|1969
+Let's Dance|David Bowie|1983
+Rocket Man|Elton John|1972
+Your Song|Elton John|1970
+I'm Still Standing|Elton John|1983
+Daddy Cool|Boney M.|1976
+Rasputin|Boney M.|1978
+Rivers of Babylon|Boney M.|1978
+Stayin' Alive|Bee Gees|1977
+I Will Survive|Gloria Gaynor|1978
+Y.M.C.A.|Village People|1978
+Hot Stuff|Donna Summer|1979
+Take On Me|a-ha|1985
+Careless Whisper|George Michael|1984
+Last Christmas|Wham!|1984
+Girls Just Want to Have Fun|Cyndi Lauper|1983
+Sweet Dreams|Eurythmics|1983
+Tainted Love^|Soft Cell|1981
+Never Gonna Give You Up|Rick Astley|1987
+Eye of the Tiger|Survivor|1982
+Africa|Toto|1982
+Total Eclipse of the Heart|Bonnie Tyler|1983
+The Best|Tina Turner|1989
+Stars|Simply Red|1991
+In the Air Tonight|Phil Collins|1981
+Another Day in Paradise|Phil Collins|1989
+Sledgehammer|Peter Gabriel|1986
+You're My Heart, You're My Soul|Modern Talking|1984
+Cheri, Cheri Lady|Modern Talking|1985
+99 Luftballons|Nena|1983
+Rock Me Amadeus|Falco|1985
+Wind of Change|Scorpions|1990
+Rock You Like a Hurricane|Scorpions|1984
+Joyride|Roxette|1991
+It Must Have Been Love|Roxette|1987
+The Look|Roxette|1988
+All That She Wants|Ace of Base|1992
+What Is Love|Haddaway|1993
+Rhythm Is a Dancer|Snap!|1992
+Nothing Compares 2 U|Sinéad O'Connor|1990
+Torn|Natalie Imbruglia|1997
+Bitter Sweet Symphony|The Verve|1997
+Unbreak My Heart|Toni Braxton|1996
+Creep|Radiohead|1992
+Firestarter|The Prodigy|1996
+Breathe|The Prodigy|1996
+Blue|Eiffel 65|1998
+Freestyler|Bomfunk MC's|1999
+Dragostea din tei|O-Zone|2003
+The Ketchup Song|Las Ketchup|2002
+Euphoria|Loreen|2012
+Hard Rock Hallelujah|Lordi|2006
+Fairytale|Alexander Rybak|2009
+Hallelujah|Leonard Cohen|1984
+Piano Man|Billy Joel|1973
+Summer of '69|Bryan Adams|1985
+Everything I Do|Bryan Adams|1991
+Tears in Heaven|Eric Clapton|1992
+Layla|Derek and the Dominos|1970
+Sultans of Swing|Dire Straits|1978
+Money for Nothing|Dire Straits|1985
+Non, je ne regrette rien|Édith Piaf|1960
+Voyage, voyage|Desireless|1986
+Joe le taxi|Vanessa Paradis|1987
+Felicità|Al Bano a Romina Power|1982
+Azzurro|Adriano Celentano|1968
+L'italiano|Toto Cutugno|1983
+Volare|Domenico Modugno|1958
+== kapely | Kapely a zpěváci
+@ kapela|zeme|lidr
+? Odkud pochází skupina {kapela}? > zeme
+? Která z těchto skupin pochází {zeme:z}? > kapela
+! Skupina {kapela} pochází {zeme:z}. > zeme
+? Kdo je nebo byl hlavní tváří skupiny {kapela}? > lidr
+? Která skupina se proslavila se [lidr|zpěvákem|zpěvačkou|zpěváky] jménem {lidr}? > kapela
+Queen|Velká Británie|Freddie Mercury
+The Rolling Stones|Velká Británie|Mick Jagger
+Led Zeppelin|Velká Británie|Robert Plant
+Deep Purple|Velká Británie|Ian Gillan
+Black Sabbath|Velká Británie|Ozzy Osbourne
+Iron Maiden|Velká Británie|Bruce Dickinson
+Judas Priest|Velká Británie|Rob Halford
+Coldplay|Velká Británie|Chris Martin
+Depeche Mode|Velká Británie|Dave Gahan
+Oasis|Velká Británie|Liam Gallagher
+Blur|Velká Británie|Damon Albarn
+Radiohead|Velká Británie|Thom Yorke
+Muse|Velká Británie|Matthew Bellamy
+The Cure|Velká Británie|Robert Smith
+The Police|Velká Británie|Sting
+Dire Straits|Velká Británie|Mark Knopfler
+Joy Division|Velká Británie|Ian Curtis
+Duran Duran|Velká Británie|Simon Le Bon
+Simply Red|Velká Británie|Mick Hucknall
+Motörhead|Velká Británie|Lemmy Kilmister
+Sex Pistols|Velká Británie|Johnny Rotten
+The Clash|Velká Británie|Joe Strummer
+The Who|Velká Británie|Roger Daltrey
+Uriah Heep|Velká Británie|David Byron
+Jethro Tull|Velká Británie|Ian Anderson
+Arctic Monkeys|Velká Británie|Alex Turner
+Slade|Velká Británie|Noddy Holder
+Def Leppard|Velká Británie|Joe Elliott
+Nirvana|USA|Kurt Cobain
+Foo Fighters|USA|Dave Grohl
+Metallica|USA|James Hetfield
+Aerosmith|USA|Steven Tyler
+Guns N' Roses|USA|Axl Rose
+Bon Jovi|USA|Jon Bon Jovi
+Pearl Jam|USA|Eddie Vedder
+Red Hot Chili Peppers|USA|Anthony Kiedis
+Green Day|USA|Billie Joe Armstrong
+Linkin Park|USA|Chester Bennington
+The Doors|USA|Jim Morrison
+Kiss|USA|Paul Stanley
+R.E.M.|USA|Michael Stipe
+Evanescence|USA|Amy Lee
+Maroon 5|USA|Adam Levine
+Limp Bizkit|USA|Fred Durst
+Korn|USA|Jonathan Davis
+System of a Down|USA|Serj Tankian
+Slipknot|USA|Corey Taylor
+Blondie|USA|Debbie Harry
+Imagine Dragons|USA|Dan Reynolds
+Paramore|USA|Hayley Williams
+No Doubt|USA|Gwen Stefani
+Rage Against the Machine|USA|Zack de la Rocha
+The Beach Boys|USA|Mike Love
+AC/DC|Austrálie|Bon Scott
+INXS|Austrálie|Michael Hutchence
+Midnight Oil|Austrálie|Peter Garrett
+U2|Irsko|Bono
+The Cranberries|Irsko|Dolores O'Riordanová
+Scorpions|Německo|Klaus Meine
+Rammstein|Německo|Till Lindemann
+Tokio Hotel|Německo|Bill Kaulitz
+Die Toten Hosen|Německo|Campino
+Modern Talking|Německo|Thomas Anders
+Nightwish|Finsko|Tarja Turunenová
+HIM|Finsko|Ville Valo
+Sunrise Avenue|Finsko|Samu Haber
+Apocalyptica|Finsko|Eicca Toppinen
+Europe|Švédsko|Joey Tempest
+Roxette|Švédsko|Marie Fredrikssonová
+Sabaton|Švédsko|Joakim Brodén
+Ghost|Švédsko|Tobias Forge
+Ace of Base|Švédsko|Linn Berggrenová
+a-ha|Norsko|Morten Harket
+Aqua|Dánsko|Lene Nystrømová
+Volbeat|Dánsko|Michael Poulsen
+Within Temptation|Nizozemsko|Sharon den Adel
+Nickelback|Kanada|Chad Kroeger
+Rush|Kanada|Geddy Lee
+Måneskin|Itálie|Damiano David
+Elán|Slovensko|Jožo Ráž
+No Name|Slovensko|Igor Timko
+Desmod|Slovensko|Kuly
+Horkýže Slíže|Slovensko|Kuko
+Modus|Slovensko|Janko Lehotský
+Olympic|Česko|Petr Janda
+Kabát|Česko|Josef Vojtek
+Lucie|Česko|David Koller
+Chinaski|Česko|Michal Malátný
+Kryštof|Česko|Richard Krajčo
+Divokej Bill|Česko|Vašek Bláha
+Tři sestry|Česko|Lou Fanánek Hagen
+Wanastowi Vjecy|Česko|Robert Kodym
+Mňága a Žďorp|Česko|Petr Fiala
+Buty|Česko|Radek Pastrňák
+Čechomor|Česko|František Černý
+Support Lesbiens|Česko|Kryštof Michal
+Katapult|Česko|Oldřich Říha
+Pražský výběr|Česko|Michael Kocáb
+Monkey Business|Česko|Matěj Ruppert
+Mig 21|Česko|Jiří Macháček
+Slza|Česko|Petr Lexa
+Mirai|Česko|Mirai Navrátil
+Mandrage|Česko|Vít Starý
+Laura a její tygři|Česko|Karel Šůcha
+Citron|Česko|Stanislav Hranický
+Arakain|Česko|Aleš Brichta
+Plastic People of the Universe|Česko|Milan Hlavsa
+== ceska-hudba | České písničky
+@ pisen|interpret
+? Kdo proslavil písničku {pisen}? > interpret
+? Kterou z těchto písniček [interpret|zpívá|zpívá|zpívají] {interpret}? > pisen
+! Písničku {pisen} [interpret|zpívá|zpívá|zpívají] {interpret}. > interpret
+Včelka Mája|Karel Gott
+Být stále mlád|Karel Gott
+Lady Carneval|Karel Gott
+Trezor|Karel Gott
+Když muž se ženou snídá|Karel Gott
+C'est la vie|Karel Gott
+Srdce nehasnou|Karel Gott a Charlotte Ella Gottová
+Kávu si osladím|Karel Gott
+Oh, ta láska nebeská|Karel Gott
+Nech brouka žít|Hana Zagorová
+Maluj zase obrázky|Hana Zagorová
+Zloděj duší|Hana Zagorová
+Málokdo ví|Hana Zagorová
+Je naprosto nezbytné|Hana Zagorová
+Skládanka|Hana Zagorová
+Biograf láska|Hana Zagorová
+Holubí dům|Jiří Schelinger
+Jsem prý blázen jen|Jiří Schelinger
+Švihák lázeňský|Jiří Schelinger
+Sim sala bim|Jiří Schelinger
+Modlitba pro Martu|Marta Kubišová
+Magdaléna|Marta Kubišová
+Hej, pane zajíci!|Marta Kubišová
+Ring-o-ding|Marta Kubišová
+Bratříčku, zavírej vrátka|Karel Kryl
+Anděl|Karel Kryl
+Morituri te salutant|Karel Kryl
+Salome|Karel Kryl
+Darmoděj|Jaromír Nohavica
+Když mě brali za vojáka|Jaromír Nohavica
+Kometa|Jaromír Nohavica
+Zatanči|Jaromír Nohavica
+Ladovská zima|Jaromír Nohavica
+Těšínská|Jaromír Nohavica
+Mikymauz|Jaromír Nohavica
+Dokud se zpívá|Jaromír Nohavica
+Jožin z bažin|Ivan Mládek
+Prachovské skály|Ivan Mládek
+Medvědi nevědí|Ivan Mládek
+Linda|Ivan Mládek
+Na Kocábce|Ivan Mládek
+Hlídač krav|Jaromír Nohavica
+Holky z naší školky|Stanislav Hložek a Petr Kotvald
+Mumuland|Petr Kotvald
+Diskohrátky|Helena Vondráčková
+Lásko má, já stůňu|Helena Vondráčková
+Dlouhá noc|Helena Vondráčková
+Přelezl jsem plot|Waldemar Matuška a Helena Vondráčková
+Sladké mámení|Helena Vondráčková
+Čas je proti nám|Helena Vondráčková
+Slavíci z Madridu|Waldemar Matuška
+Sbohem, lásko|Waldemar Matuška
+Sbohem, galánečko|Waldemar Matuška
+Tisíc mil|Waldemar Matuška
+Želva|Olympic
+Jasná zpráva|Olympic
+Dej mi víc své lásky|Olympic
+Slzy tvý mámy|Olympic
+Okno mé lásky|Olympic
+Dynamit|Olympic
+Osmý den|Olympic
+Snad jsem to zavinil já|Olympic
+Otázky|Olympic
+Pohoda|Kabát
+Malá dáma|Kabát
+Colorado|Kabát
+Burlaci|Kabát
+Dole v dole|Kabát
+Kdoví jestli|Kabát
+Šaman|Kabát
+Černí andělé|Lucie
+Amerika|Lucie
+Sen|Lucie
+Oheň|Lucie
+Šrouby do hlavy|Lucie
+Medvídek|Lucie
+Chci zas v tobě spát|Lucie
+1. signální|Chinaski
+Klára|Chinaski
+Vakuum|Chinaski
+Tabáček|Chinaski
+Víno|Chinaski
+Každý ráno|Chinaski
+Drobná paralela|Chinaski
+Obchodník s deštěm|Kryštof
+Rubikon|Kryštof
+Atentát|Kryštof
+Cesta|Kryštof a Tomáš Klus
+Ty a já|Kryštof
+Lolita|Kryštof
+Inzerát|Kryštof
+Čmelák|Divokej Bill
+Plakala|Divokej Bill
+Malování|Divokej Bill
+Hodinový hotel|Mňága a Žďorp
+Nejlíp jim bylo|Mňága a Žďorp
+Písek|Mňága a Žďorp
+František|Buty
+Krtek|Buty
+Mám jednu ruku dlouhou|Buty
+Vrána|Buty
+Pramen zdraví z Posázaví|Tři sestry
+Zelená|Tři sestry
+Sex je náš|Tři sestry
+Tak mi to teda nandey|Wanastowi Vjecy
+Až|Katapult
+Vojín XY|Katapult
+Pražák|Pražský výběr
+Na václavském václaváku|Pražský výběr
+Snaha je marná|Pražský výběr
+Snědla dětem sladkosti|Mig 21
+Slepic pírka|Mig 21
+Báječná ženská|Michal Tučný
+Všichni jsou už v Mexiku|Michal Tučný
+Poslední kovboj|Michal Tučný
+Prodavač|Michal Tučný
+Batalion|Spirituál kvintet
+Za svou pravdou stát|Spirituál kvintet
+Panenka|Robert Křesťan
+Zafúkané|Fleret
+Franky dlouhán|Brontosauři
+Hráz|Brontosauři
+Stánky|Brontosauři
+Růže z papíru|Brontosauři
+Rosa na kolejích|Wabi Daněk
+Dívám se, dívám|Michal David
+Nonstop|Michal David
+Céčka|Michal David
+Decibely lásky|Michal David
+Největší z nálezů a ztrát|Michal David
+Boky jako skříň|Lucie Bílá
+Láska je láska|Lucie Bílá
+Trouba|Lucie Bílá
+Voda živá|Aneta Langerová
+Vysoké napětí|Aneta Langerová
+Pánubohu do oken|Tomáš Klus
+Nina|Tomáš Klus
+Marie|Tomáš Klus
+Lhůta záruční|Slza
+Katarze|Slza
+Když nemůžeš, přidej|Mirai
+Cesta z města|Mirai
+Hledá se žena|Mandrage
+Františkovy Lázně|Mandrage
+Siluety|Mandrage
+Zabili, zabili|Balada pro banditu
+Měl jsem já děvečko|Balada pro banditu
+Proměny|Čechomor
+Mezi horami|Čechomor
+Tak už mi má holka mává|Karel Zich
+Není všechno paráda|Karel Zich
+Alenka v říši divů|Karel Zich
+Kolej Yesterday|Michal Prokop
+Láska na sto let|Pavel Bobek
+Oh, Ruby, nechtěj mi lhát|Pavel Bobek
+Veď mě dál, cesto má|Pavel Bobek
+Dívka s perlami ve vlasech|Aleš Brichta
+Barák na vodstřel|Aleš Brichta
+Voda, čo ma drží nad vodou|Elán
+Zaľúbil sa chlapec|Elán
+Nie sme zlí|Elán
+Stužková|Elán
+Reality|Richard Müller
+Po schodoch|Richard Müller
+Baroko|Richard Müller
+Vyznanie|Marika Gombitová
+Tisíc tvárí lásky|Miro Žbirka
+Atlantída|Miro Žbirka
+Balada o poľných vtákoch|Miro Žbirka
+Zvonky štěstí|Karel Gott a Darinka Rolincová
+Tři citrónky|Jiří Šlitr a Jiří Suchý
+Malé kotě|Jiří Suchý
+Pramínek vlasů|Jiří Suchý
+Klokočí|Jiří Suchý
+Oči sněhem zaváté|Jiří Suchý
+Marnivá sestřenice|Jiří Suchý
+Klobouk ve křoví|Jiří Voskovec a Jan Werich
+Ezop a brabenec|Jiří Voskovec a Jan Werich
+Nebe na zemi|Jiří Voskovec a Jan Werich
+Život je jen náhoda|Jiří Voskovec a Jan Werich
+Severní vítr|Zdeněk Svěrák a Jaroslav Uhlíř
+Není nutno|Zdeněk Svěrák a Jaroslav Uhlíř
+Dělání|Zdeněk Svěrák a Jaroslav Uhlíř
+Hajný je lesa pán|Zdeněk Svěrák a Jaroslav Uhlíř
+Slunečný hrob|Blue Effect
+Variace na renesanční téma|Vladimír Mišík
+Lékořice|Ewa Farna
+Měls mě vůbec rád|Ewa Farna
+Na ostří nože|Ewa Farna
+Falling Slowly|Glen Hansard a Markéta Irglová
+Jarmila|Josef Zíma
+== vazna-hudba | Klasická hudba
+@ dilo|skladatel
+? Kdo složil dílo {dilo}? > skladatel
+? Které z těchto děl složil {skladatel}? > dilo
+! Dílo {dilo} složil {skladatel}. > skladatel
+Má vlast|Bedřich Smetana
+Prodaná nevěsta|Bedřich Smetana
+Libuše|Bedřich Smetana
+Hubička|Bedřich Smetana
+Dalibor|Bedřich Smetana
+Čertova stěna|Bedřich Smetana
+Braniboři v Čechách|Bedřich Smetana
+Z mého života|Bedřich Smetana
+Novosvětská symfonie|Antonín Dvořák
+Rusalka|Antonín Dvořák
+Slovanské tance|Antonín Dvořák
+Čert a Káča|Antonín Dvořák
+Jakobín|Antonín Dvořák
+Biblické písně|Antonín Dvořák
+Humoreska|Antonín Dvořák
+Americký kvartet|Antonín Dvořák
+Moravské dvojzpěvy|Antonín Dvořák
+Její pastorkyňa|Leoš Janáček
+Příhody lišky Bystroušky|Leoš Janáček
+Káťa Kabanová|Leoš Janáček
+Věc Makropulos|Leoš Janáček
+Glagolská mše|Leoš Janáček
+Lašské tance|Leoš Janáček
+Sinfonietta|Leoš Janáček
+Po zarostlém chodníčku|Leoš Janáček
+Výlety páně Broučkovy|Leoš Janáček
+Julietta|Bohuslav Martinů
+Otvírání studánek|Bohuslav Martinů
+Řecké pašije|Bohuslav Martinů
+Hry o Marii|Bohuslav Martinů
+Poem|Zdeněk Fibich
+Nevěsta messinská|Zdeněk Fibich
+Radúz a Mahulena|Josef Suk
+Asrael|Josef Suk
+Česká mše vánoční|Jakub Jan Ryba
+Vjezd gladiátorů|Julius Fučík
+Škoda lásky|Jaromír Vejvoda
+Polská krev|Oskar Nedbal
+Kouzelná flétna|Wolfgang Amadeus Mozart
+Don Giovanni|Wolfgang Amadeus Mozart
+Figarova svatba|Wolfgang Amadeus Mozart
+Malá noční hudba|Wolfgang Amadeus Mozart
+Únos ze serailu|Wolfgang Amadeus Mozart
+La clemenza di Tito|Wolfgang Amadeus Mozart
+Pražská symfonie|Wolfgang Amadeus Mozart
+Jupiterská symfonie|Wolfgang Amadeus Mozart
+Pro Elišku|Ludwig van Beethoven
+Osudová symfonie|Ludwig van Beethoven
+Óda na radost|Ludwig van Beethoven
+Měsíční sonáta|Ludwig van Beethoven
+Fidelio|Ludwig van Beethoven
+Pastorální symfonie|Ludwig van Beethoven
+Eroica|Ludwig van Beethoven
+Braniborské koncerty|Johann Sebastian Bach
+Toccata a fuga d moll|Johann Sebastian Bach
+Matoušovy pašije|Johann Sebastian Bach
+Goldbergovské variace|Johann Sebastian Bach
+Umění fugy|Johann Sebastian Bach
+Temperovaný klavír|Johann Sebastian Bach
+Mesiáš|Georg Friedrich Händel
+Vodní hudba|Georg Friedrich Händel
+Hudba k ohňostroji|Georg Friedrich Händel
+Čtvero ročních dob|Antonio Vivaldi
+Labutí jezero|Petr Iljič Čajkovskij
+Louskáček|Petr Iljič Čajkovskij
+Šípková Růženka|Petr Iljič Čajkovskij
+Evžen Oněgin|Petr Iljič Čajkovskij
+Patetická symfonie|Petr Iljič Čajkovskij
+Piková dáma|Petr Iljič Čajkovskij
+Aida|Giuseppe Verdi
+Nabucco|Giuseppe Verdi
+La traviata|Giuseppe Verdi
+Rigoletto|Giuseppe Verdi
+Trubadúr|Giuseppe Verdi
+Falstaff|Giuseppe Verdi
+Tosca|Giacomo Puccini
+Bohéma|Giacomo Puccini
+Madame Butterfly|Giacomo Puccini
+Turandot|Giacomo Puccini
+Lazebník sevillský|Gioacchino Rossini
+Vilém Tell|Gioacchino Rossini
+Straka zlodějka|Gioacchino Rossini
+Carmen|Georges Bizet
+Arlézanka|Georges Bizet
+Bolero|Maurice Ravel
+Dafnis a Chloe|Maurice Ravel
+Moře|Claude Debussy
+Měsíční svit|Claude Debussy
+Prsten Nibelungův|Richard Wagner
+Lohengrin|Richard Wagner
+Tannhäuser|Richard Wagner
+Bludný Holanďan|Richard Wagner
+Tristan a Isolda|Richard Wagner
+Na krásném modrém Dunaji|Johann Strauss mladší
+Netopýr|Johann Strauss mladší
+Cikánský baron|Johann Strauss mladší
+Radeckého pochod|Johann Strauss starší
+Tak pravil Zarathustra|Richard Strauss
+Salome|Richard Strauss
+Peer Gynt|Edvard Grieg
+Obrázky z výstavy|Modest Petrovič Musorgskij
+Boris Godunov|Modest Petrovič Musorgskij
+Noc na Lysé hoře|Modest Petrovič Musorgskij
+Let čmeláka|Nikolaj Rimskij-Korsakov
+Šeherezáda|Nikolaj Rimskij-Korsakov
+Polovecké tance|Alexandr Borodin
+Pták Ohnivák|Igor Stravinskij
+Svěcení jara|Igor Stravinskij
+Petruška|Igor Stravinskij
+Péťa a vlk|Sergej Prokofjev
+balet Romeo a Julie|Sergej Prokofjev
+Leningradská symfonie|Dmitrij Šostakovič
+Karneval zvířat|Camille Saint-Saëns
+Samson a Dalila|Camille Saint-Saëns
+Orfeus v podsvětí|Jacques Offenbach
+Hoffmannovy povídky|Jacques Offenbach
+Planety|Gustav Holst
+Carmina Burana|Carl Orff
+Rhapsody in Blue|George Gershwin
+Porgy a Bess|George Gershwin
+West Side Story|Leonard Bernstein
+Finlandia|Jean Sibelius
+Uherské tance|Johannes Brahms
+Uherské rapsodie|Franz Liszt
+Faust a Markétka|Charles Gounod
+Faustovo prokletí|Hector Berlioz
+Fantastická symfonie|Hector Berlioz
+Čarostřelec|Carl Maria von Weber
+Svatební pochod ze Snu noci svatojánské|Felix Mendelssohn-Bartholdy
+Nápoj lásky|Gaetano Donizetti
+Norma|Vincenzo Bellini
+Komedianti|Ruggero Leoncavallo
+Sedlák kavalír|Pietro Mascagni
+Veselá vdova|Franz Lehár
+Země úsměvů|Franz Lehár
+Čardášová princezna|Emmerich Kálmán
+Hraběnka Marica|Emmerich Kálmán
+Pstruh|Franz Schubert
+Nedokončená symfonie|Franz Schubert
+Revoluční etuda|Fryderyk Chopin
+Minutový valčík|Fryderyk Chopin
+Fantom opery|Andrew Lloyd Webber
+Kočky|Andrew Lloyd Webber
+Evita|Andrew Lloyd Webber
+Jesus Christ Superstar|Andrew Lloyd Webber
+@ skladatel|zeme|narozen
+? Ze které země pocházel skladatel {skladatel}? > zeme
+? Který z těchto skladatelů pocházel {zeme:z}? > skladatel
+y Ve kterém roce se narodil skladatel {skladatel}? > narozen
+< Který z těchto skladatelů se narodil nejdřív? > skladatel narozen
+s Seřaď skladatele podle roku narození. > skladatel narozen
+Johann Sebastian Bach|Německo|1685
+Georg Friedrich Händel|Německo|1685
+Antonio Vivaldi|Itálie|1678
+Joseph Haydn|Rakousko|1732
+Wolfgang Amadeus Mozart|Rakousko|1756
+Ludwig van Beethoven|Německo|1770
+Franz Schubert|Rakousko|1797
+Gioacchino Rossini|Itálie|1792
+Hector Berlioz|Francie|1803
+Felix Mendelssohn-Bartholdy|Německo|1809
+Fryderyk Chopin|Polsko|1810
+Robert Schumann|Německo|1810
+Franz Liszt|Uhersko|1811
+Richard Wagner|Německo|1813
+Giuseppe Verdi|Itálie|1813
+Bedřich Smetana|české země|1824
+Johann Strauss mladší|Rakousko|1825
+Johannes Brahms|Německo|1833
+Georges Bizet|Francie|1838
+Modest Petrovič Musorgskij|Rusko|1839
+Petr Iljič Čajkovskij|Rusko|1840
+Antonín Dvořák|české země|1841
+Edvard Grieg|Norsko|1843
+Leoš Janáček|české země|1854
+Giacomo Puccini|Itálie|1858
+Claude Debussy|Francie|1862
+Richard Strauss|Německo|1864
+Jean Sibelius|Finsko|1865
+Maurice Ravel|Francie|1875
+Béla Bartók|Uhersko|1881
+Igor Stravinskij|Rusko|1882
+Bohuslav Martinů|české země|1890
+Sergej Prokofjev|Rusko|1891
+George Gershwin|USA|1898
+Dmitrij Šostakovič|Rusko|1906
+Leonard Bernstein|USA|1918
+== svetova-literatura | Světová literatura
+@ dilo|autor
+? Kdo napsal dílo {dilo}? > autor
+? Které z těchto děl napsal[autor||a|i] {autor}? > dilo
+! Dílo {dilo} napsal[autor||a|i] {autor}. > autor
+Hamlet|William Shakespeare
+Romeo a Julie|William Shakespeare
+Macbeth|William Shakespeare
+Othello|William Shakespeare
+Král Lear|William Shakespeare
+Sen noci svatojánské|William Shakespeare
+Zkrocení zlé ženy|William Shakespeare
+Kupec benátský|William Shakespeare
+Večer tříkrálový|William Shakespeare
+Oliver Twist|Charles Dickens
+David Copperfield|Charles Dickens
+Vánoční koleda|Charles Dickens
+Nadějné vyhlídky|Charles Dickens
+Kronika Pickwickova klubu|Charles Dickens
+Pes baskervillský|Arthur Conan Doyle
+Studie v šarlatové|Arthur Conan Doyle
+Ztracený svět|Arthur Conan Doyle
+Vražda v Orient expresu|Agatha Christie
+Deset malých černoušků|Agatha Christie
+Smrt na Nilu|Agatha Christie
+Vražda Rogera Ackroyda|Agatha Christie
+Past na myši|Agatha Christie
+Pýcha a předsudek|Jane Austenová
+Rozum a cit|Jane Austenová
+Emma|Jane Austenová
+Jana Eyrová|Charlotte Brontëová
+Na větrné hůrce|Emily Brontëová
+Frankenstein|Mary Shelleyová
+Drákula|Bram Stoker
+Obraz Doriana Graye|Oscar Wilde
+Jak je důležité míti Filipa|Oscar Wilde
+Strašidlo cantervillské|Oscar Wilde
+Šťastný princ|Oscar Wilde
+Pygmalion|George Bernard Shaw
+Stroj času|Herbert George Wells
+Válka světů|Herbert George Wells
+Neviditelný|Herbert George Wells
+1984|George Orwell
+Farma zvířat|George Orwell
+Konec civilizace|Aldous Huxley
+Pán much|William Golding
+Pán prstenů|J. R. R. Tolkien
+Hobit|J. R. R. Tolkien
+Silmarillion|J. R. R. Tolkien
+Letopisy Narnie|C. S. Lewis
+Harry Potter a Kámen mudrců|J. K. Rowlingová
+Fantastická zvířata a kde je najít|J. K. Rowlingová
+Alenka v kraji divů|Lewis Carroll
+Medvídek Pú|A. A. Milne
+Petr Pan|J. M. Barrie
+Mary Poppins|P. L. Traversová
+Kniha džunglí|Rudyard Kipling
+Ostrov pokladů|Robert Louis Stevenson
+Podivný případ doktora Jekylla a pana Hyda|Robert Louis Stevenson
+Robinson Crusoe|Daniel Defoe
+Gulliverovy cesty|Jonathan Swift
+Stopařův průvodce po galaxii|Douglas Adams
+Barva kouzel|Terry Pratchett
+Stráže! Stráže!|Terry Pratchett
+Casino Royale|Ian Fleming
+Tři muži ve člunu|Jerome Klapka Jerome
+Ivanhoe|Walter Scott
+Odysseus|James Joyce
+K majáku|Virginia Woolfová
+Bílá velryba|Herman Melville
+Dobrodružství Toma Sawyera|Mark Twain
+Dobrodružství Huckleberryho Finna|Mark Twain
+Princ a chuďas|Mark Twain
+Havran|Edgar Allan Poe
+Jáma a kyvadlo|Edgar Allan Poe
+Vraždy v ulici Morgue|Edgar Allan Poe
+Stařec a moře|Ernest Hemingway
+Komu zvoní hrana|Ernest Hemingway
+Sbohem, armádo|Ernest Hemingway
+Velký Gatsby|Francis Scott Fitzgerald
+O myších a lidech|John Steinbeck
+Hrozny hněvu|John Steinbeck
+Na východ od ráje|John Steinbeck
+Jih proti severu|Margaret Mitchellová
+Kdo chytá v žitě|Jerome David Salinger
+Jako zabít ptáčka|Harper Leeová
+Hlava XXII|Joseph Heller
+Na cestě|Jack Kerouac
+Kvílení|Allen Ginsberg
+451 stupňů Fahrenheita|Ray Bradbury
+Marťanská kronika|Ray Bradbury
+Já, robot|Isaac Asimov
+Nadace|Isaac Asimov
+Duna|Frank Herbert
+Osvícení|Stephen King
+To|Stephen King
+Carrie|Stephen King
+Misery|Stephen King
+Řbitov zviřátek|Stephen King
+Šifra mistra Leonarda|Dan Brown
+Andělé a démoni|Dan Brown
+Hra o trůny|George R. R. Martin
+Stmívání|Stephenie Meyerová
+Hunger Games|Suzanne Collinsová
+Padesát odstínů šedi|E. L. James
+Bílý tesák|Jack London
+Volání divočiny|Jack London
+Martin Eden|Jack London
+Čaroděj ze země Oz|L. Frank Baum
+Malé ženy|Louisa May Alcottová
+Poslední mohykán|James Fenimore Cooper
+Chaloupka strýčka Toma|Harriet Beecher Stoweová
+Smrt obchodního cestujícího|Arthur Miller
+Tramvaj do stanice Touha|Tennessee Williams
+Kočka na rozpálené plechové střeše|Tennessee Williams
+Bídníci|Victor Hugo
+Chrám Matky Boží v Paříži|Victor Hugo
+Tři mušketýři|Alexandre Dumas starší
+Hrabě Monte Cristo|Alexandre Dumas starší
+Dáma s kaméliemi|Alexandre Dumas mladší
+Dvacet tisíc mil pod mořem|Jules Verne
+Cesta kolem světa za osmdesát dní|Jules Verne
+Tajuplný ostrov|Jules Verne
+Cesta do středu Země|Jules Verne
+Děti kapitána Granta|Jules Verne
+Dva roky prázdnin|Jules Verne
+Malý princ|Antoine de Saint-Exupéry
+Noční let|Antoine de Saint-Exupéry
+Cizinec|Albert Camus
+Mor|Albert Camus
+Paní Bovaryová|Gustave Flaubert
+Kulička|Guy de Maupassant
+Miláček|Guy de Maupassant
+Otec Goriot|Honoré de Balzac
+Červený a černý|Stendhal
+Nana|Émile Zola
+Zabiják|Émile Zola
+Germinal|Émile Zola
+Lakomec|Molière
+Tartuffe|Molière
+Zdravý nemocný|Molière
+Candide|Voltaire
+Květy zla|Charles Baudelaire
+Petr a Lucie|Romain Rolland
+Mikulášovy patálie|René Goscinny
+Cyrano z Bergeracu|Edmond Rostand
+Čekání na Godota|Samuel Beckett
+Plešatá zpěvačka|Eugène Ionesco
+Faust|Johann Wolfgang Goethe
+Utrpení mladého Werthera|Johann Wolfgang Goethe
+Loupežníci|Friedrich Schiller
+Na západní frontě klid|Erich Maria Remarque
+Tři kamarádi|Erich Maria Remarque
+Vítězný oblouk|Erich Maria Remarque
+Buddenbrookovi|Thomas Mann
+Smrt v Benátkách|Thomas Mann
+Matka Kuráž a její děti|Bertolt Brecht
+Třígrošová opera|Bertolt Brecht
+Parfém|Patrick Süskind
+Nekonečný příběh|Michael Ende
+Děvčátko Momo a ukradený čas|Michael Ende
+Vinnetou|Karl May
+Poklad na Stříbrném jezeře|Karl May
+Emil a detektivové|Erich Kästner
+Plechový bubínek|Günter Grass
+Bambi|Felix Salten
+Proměna|Franz Kafka
+Proces|Franz Kafka
+Zámek|Franz Kafka
+Amerika|Franz Kafka
+Válka a mír|Lev Nikolajevič Tolstoj
+Anna Kareninová|Lev Nikolajevič Tolstoj
+Zločin a trest|Fjodor Michajlovič Dostojevskij
+Idiot|Fjodor Michajlovič Dostojevskij
+Bratři Karamazovi|Fjodor Michajlovič Dostojevskij
+Evžen Oněgin|Alexandr Sergejevič Puškin
+Kapitánská dcerka|Alexandr Sergejevič Puškin
+Revizor|Nikolaj Vasiljevič Gogol
+Mrtvé duše|Nikolaj Vasiljevič Gogol
+Višňový sad|Anton Pavlovič Čechov
+Tři sestry|Anton Pavlovič Čechov
+Racek|Anton Pavlovič Čechov
+Strýček Váňa|Anton Pavlovič Čechov
+Mistr a Markétka|Michail Bulgakov
+Doktor Živago|Boris Pasternak
+Souostroví Gulag|Alexandr Solženicyn
+Jeden den Ivana Děnisoviče|Alexandr Solženicyn
+Lolita|Vladimir Nabokov
+Metro 2033|Dmitry Glukhovsky
+Božská komedie|Dante Alighieri
+Dekameron|Giovanni Boccaccio
+Vladař|Niccolò Machiavelli
+Jméno růže|Umberto Eco
+Pinocchiova dobrodružství|Carlo Collodi
+Pohádky po telefonu|Gianni Rodari
+Don Quijote|Miguel de Cervantes
+Krvavá svatba|Federico García Lorca
+Stín větru|Carlos Ruiz Zafón
+Sto roků samoty|Gabriel García Márquez
+Láska za časů cholery|Gabriel García Márquez
+Alchymista|Paulo Coelho
+Veronika se rozhodla zemřít|Paulo Coelho
+Quo vadis|Henryk Sienkiewicz
+Solaris|Stanisław Lem
+Zaklínač|Andrzej Sapkowski
+Nora|Henrik Ibsen
+Peer Gynt|Henrik Ibsen
+Pipi Dlouhá punčocha|Astrid Lindgrenová
+Děti z Bullerbynu|Astrid Lindgrenová
+Ronja, dcera loupežníka|Astrid Lindgrenová
+Karkulín ze střechy|Astrid Lindgrenová
+Muži, kteří nenávidí ženy|Stieg Larsson
+Stoletý stařík, který vylezl z okna a zmizel|Jonas Jonasson
+Malá mořská víla|Hans Christian Andersen
+Císařovy nové šaty|Hans Christian Andersen
+Ošklivé káčátko|Hans Christian Andersen
+Sněhová královna|Hans Christian Andersen
+Kouzelný klobouk|Tove Janssonová
+Ilias|Homér
+Odyssea|Homér
+Antigona|Sofoklés
+Král Oidipus|Sofoklés
+Proměny|Ovidius
+Aeneis|Vergilius
+Norské dřevo|Haruki Murakami
+Kafka na pobřeží|Haruki Murakami
+Lovec draků|Khaled Hosseini
+Pí a jeho život|Yann Martel
+Příběh služebnice|Margaret Atwoodová
+== ceska-literatura | Česká literatura
+@ dilo|autor
+? Kdo je autorem díla {dilo}? > autor
+? Které z těchto děl napsal[autor||a|i] {autor}? > dilo
+! Dílo {dilo} napsal[autor||a|i] {autor}. > autor
+Babička|Božena Němcová
+Divá Bára|Božena Němcová
+V zámku a v podzámčí|Božena Němcová
+Pohorská vesnice|Božena Němcová
+Máj|Karel Hynek Mácha
+Cikáni|Karel Hynek Mácha
+Kytice|Karel Jaromír Erben
+Tyrolské elegie|Karel Havlíček Borovský
+Král Lávra|Karel Havlíček Borovský
+Křest svatého Vladimíra|Karel Havlíček Borovský
+Povídky malostranské|Jan Neruda
+Písně kosmické|Jan Neruda
+Balady a romance|Jan Neruda
+Hřbitovní kvítí|Jan Neruda
+Strakonický dudák|Josef Kajetán Tyl
+Fidlovačka|Josef Kajetán Tyl
+Paličova dcera|Josef Kajetán Tyl
+Staré pověsti české|Alois Jirásek
+Temno|Alois Jirásek
+Psohlavci|Alois Jirásek
+Filosofská historie|Alois Jirásek
+Lucerna|Alois Jirásek
+F. L. Věk|Alois Jirásek
+Proti všem|Alois Jirásek
+Maryša|bratři Mrštíkové
+Pohádka máje|Vilém Mrštík
+Rok na vsi|Alois Mrštík
+Naši furianti|Ladislav Stroupežnický
+Gazdina roba|Gabriela Preissová
+Její pastorkyňa|Gabriela Preissová
+Petrolejové lampy|Jaroslav Havlíček
+Neviditelný|Jaroslav Havlíček
+Broučci|Jan Karafiát
+Osudy dobrého vojáka Švejka|Jaroslav Hašek
+Dějiny Strany mírného pokroku v mezích zákona|Jaroslav Hašek
+R.U.R.|Karel Čapek
+Bílá nemoc|Karel Čapek
+Válka s Mloky|Karel Čapek
+Krakatit|Karel Čapek
+Matka|Karel Čapek
+Věc Makropulos|Karel Čapek
+Povídky z jedné kapsy|Karel Čapek
+Dášeňka čili život štěněte|Karel Čapek
+Hordubal|Karel Čapek
+Devatero pohádek|Karel Čapek
+Zahradníkův rok|Karel Čapek
+Povídání o pejskovi a kočičce|Josef Čapek
+Kulhavý poutník|Josef Čapek
+Saturnin|Zdeněk Jirotka
+Bylo nás pět|Karel Poláček
+Muži v offsidu|Karel Poláček
+Hostinec U kamenného stolu|Karel Poláček
+Okresní město|Karel Poláček
+Rozmarné léto|Vladislav Vančura
+Markéta Lazarová|Vladislav Vančura
+Pekař Jan Marhoul|Vladislav Vančura
+Kubula a Kuba Kubikula|Vladislav Vančura
+Spalovač mrtvol|Ladislav Fuks
+Pan Theodor Mundstock|Ladislav Fuks
+Ostře sledované vlaky|Bohumil Hrabal
+Postřižiny|Bohumil Hrabal
+Obsluhoval jsem anglického krále|Bohumil Hrabal
+Příliš hlučná samota|Bohumil Hrabal
+Slavnosti sněženek|Bohumil Hrabal
+Městečko, kde se zastavil čas|Bohumil Hrabal
+Žert|Milan Kundera
+Nesnesitelná lehkost bytí|Milan Kundera
+Směšné lásky|Milan Kundera
+Valčík na rozloučenou|Milan Kundera
+Nesmrtelnost|Milan Kundera
+Zbabělci|Josef Škvorecký
+Tankový prapor|Josef Škvorecký
+Prima sezóna|Josef Škvorecký
+Mirákl|Josef Škvorecký
+Černí baroni|Miloslav Švandrlík
+Romeo, Julie a tma|Jan Otčenášek
+Modlitba pro Kateřinu Horovitzovou|Arnošt Lustig
+Démanty noci|Arnošt Lustig
+Smrt krásných srnců|Ota Pavel
+Jak jsem potkal ryby|Ota Pavel
+Dukla mezi mrakodrapy|Ota Pavel
+Zahradní slavnost|Václav Havel
+Vyrozumění|Václav Havel
+Audience|Václav Havel
+Largo desolato|Václav Havel
+Odcházení|Václav Havel
+Báječná léta pod psa|Michal Viewegh
+Výchova dívek v Čechách|Michal Viewegh
+Román pro ženy|Michal Viewegh
+Účastníci zájezdu|Michal Viewegh
+Báječná léta s Klausem|Michal Viewegh
+Žítkovské bohyně|Kateřina Tučková
+Vyhnání Gerty Schnirch|Kateřina Tučková
+Bílá Voda|Kateřina Tučková
+Sestra|Jáchym Topol
+Kloktat dehet|Jáchym Topol
+Nebe pod Berlínem|Jaroslav Rudiš
+Alois Nebel|Jaroslav Rudiš
+Grandhotel|Jaroslav Rudiš
+Národní třída|Jaroslav Rudiš
+Slepá mapa|Alena Mornštajnová
+Tiché roky|Alena Mornštajnová
+Listopád|Alena Mornštajnová
+Hana|Alena Mornštajnová
+Hotýlek|Alena Mornštajnová
+Paměť mojí babičce|Petra Hůlová
+Fimfárum|Jan Werich
+Ferda Mravenec|Ondřej Sekora
+Brouk Pytlík|Ondřej Sekora
+Anička a básnička|Eduard Petiška
+Staré řecké báje a pověsti|Eduard Petiška
+O jabloňce|Eduard Petiška
+Lovci mamutů|Eduard Štorch
+Osada Havranů|Eduard Štorch
+Hoši od Bobří řeky|Jaroslav Foglar
+Záhada hlavolamu|Jaroslav Foglar
+Stínadla se bouří|Jaroslav Foglar
+Chata v Jezerní kotlině|Jaroslav Foglar
+Tajemná Řásnovka|Jaroslav Foglar
+Honzíkova cesta|Bohumil Říha
+Dětem|František Hrubín
+Špalíček veršů a pohádek|František Hrubín
+Romance pro křídlovku|František Hrubín
+Mach a Šebestová|Miloš Macourek
+Pohádky z mechu a kapradí|Václav Čtvrtek
+Rumcajs|Václav Čtvrtek
+O hajném Robátkovi a jelenu Větrníkovi|Václav Čtvrtek
+Klapzubova jedenáctka|Eduard Bass
+Cirkus Humberto|Eduard Bass
+Povětroň|Karel Čapek
+Edison|Vítězslav Nezval
+Manon Lescaut|Vítězslav Nezval
+Abeceda|Vítězslav Nezval
+Těžká hodina|Jiří Wolker
+Host do domu|Jiří Wolker
+Slezské písně|Petr Bezruč
+Všecky krásy světa|Jaroslav Seifert
+Maminka|Jaroslav Seifert
+Na vlnách TSF|Jaroslav Seifert
+Noc s Hamletem|Vladimír Holan
+Nemá barikáda|Jan Drda
+Hrátky s čertem|Jan Drda
+Dařbuján a Pandrhola|Jan Drda
+České pohádky|Jan Drda
+Reportáž psaná na oprátce|Julius Fučík
+Život s hvězdou|Jiří Weil
+Občan Brych|Jan Otčenášek
+Labyrint světa a ráj srdce|Jan Amos Komenský
+Orbis pictus|Jan Amos Komenský
+Velká didaktika|Jan Amos Komenský
+Brána jazyků otevřená|Jan Amos Komenský
+Kosmova kronika|Kosmas
+Dějiny národu českého|František Palacký
+Kříž u potoka|Karolina Světlá
+Vesnický román|Karolina Světlá
+Santa Lucia|Vilém Mrštík
+Panoptikum starých kriminálních příběhů|Jiří Marek
+Memento|Radek John
+Džínový svět|Radek John
+Bankrotář|Josef Kajetán Tyl
+Kladivo na čarodějnice|Václav Kaplický
+Vlak dětství a naděje|Věra Sládková
+Šikmý kostel|Karin Lednická
+Aristokratka ve varu|Evžen Boček
+Poslední aristokratka|Evžen Boček
+Prašina|Vojtěch Matocha
+Sedmikostelí|Miloš Urban
+== vytvarne-umeni | Malíři a výtvarné umění
+@ dilo|autor
+? Kdo vytvořil dílo {dilo}? > autor
+? Které z těchto děl vytvořil[autor||a|i] {autor}? > dilo
+! Dílo {dilo} vytvořil[autor||a|i] {autor}. > autor
+Mona Lisa|Leonardo da Vinci
+Poslední večeře|Leonardo da Vinci
+Dáma s hranostajem|Leonardo da Vinci
+Vitruviánský muž|Leonardo da Vinci
+Socha Davida ve Florencii|Michelangelo Buonarroti
+Stvoření Adama|Michelangelo Buonarroti
+Pieta ve Vatikánu|Michelangelo Buonarroti
+Poslední soud v Sixtinské kapli|Michelangelo Buonarroti
+Sixtinská madona|Raffael Santi
+Athénská škola|Raffael Santi
+Zrození Venuše|Sandro Botticelli
+Primavera|Sandro Botticelli
+Růžencová slavnost|Albrecht Dürer
+Zajíc|Albrecht Dürer
+Melancholie|Albrecht Dürer
+Zahrada pozemských rozkoší|Hieronymus Bosch
+Babylonská věž|Pieter Brueghel starší
+Lovci ve sněhu|Pieter Brueghel starší
+Senoseč|Pieter Brueghel starší
+Noční hlídka|Rembrandt
+Návrat ztraceného syna|Rembrandt
+Hodina anatomie doktora Tulpa|Rembrandt
+Dívka s perlou|Jan Vermeer
+Mlékařka|Jan Vermeer
+Dvorní dámy|Diego Velázquez
+Nahá Maja|Francisco Goya
+Třetí květen 1808|Francisco Goya
+Saturn požírající svého syna|Francisco Goya
+Pohřeb hraběte Orgaze|El Greco
+Svoboda vede lid na barikády|Eugène Delacroix
+Vor Medusy|Théodore Géricault
+Poutník nad mořem mlhy|Caspar David Friedrich
+Imprese, východ slunce|Claude Monet
+Lekníny|Claude Monet
+Snídaně v trávě|Édouard Manet
+Olympia|Édouard Manet
+Bál v Moulin de la Galette|Auguste Renoir
+Hodina tance|Edgar Degas
+Slunečnice|Vincent van Gogh
+Hvězdná noc|Vincent van Gogh
+Jedlíci brambor|Vincent van Gogh
+Noční kavárna|Vincent van Gogh
+Hráči karet|Paul Cézanne
+Nedělní odpoledne na ostrově Grande Jatte|Georges Seurat
+Výkřik|Edvard Munch
+obraz Polibek|Gustav Klimt
+Judita|Gustav Klimt
+Guernica|Pablo Picasso
+Avignonské slečny|Pablo Picasso
+Starý kytarista|Pablo Picasso
+Persistence paměti|Salvador Dalí
+Hořící žirafa|Salvador Dalí
+Syn člověka|René Magritte
+Zrada obrazů|René Magritte
+Černý čtverec|Kazimir Malevič
+Kompozice s červenou, modrou a žlutou|Piet Mondrian
+Já a vesnice|Marc Chagall
+Tanec|Henri Matisse
+Fontána z pisoáru|Marcel Duchamp
+Plechovky Campbellovy polévky|Andy Warhol
+Diptych Marilyn|Andy Warhol
+Noční ptáci|Edward Hopper
+Americká gotika|Grant Wood
+Dvě Fridy|Frida Kahlo
+Dívka s balónkem|Banksy
+Velká vlna u pobřeží Kanagawy|Hokusai
+Myslitel|Auguste Rodin
+sousoší Polibek|Auguste Rodin
+Občané z Calais|Auguste Rodin
+Slovanská epopej|Alfons Mucha
+Gismonda|Alfons Mucha
+Ilustrace ke Švejkovi|Josef Lada
+Lunety v Národním divadle|Mikoláš Aleš
+Socha svatého Václava na Václavském náměstí|Josef Václav Myslbek
+Pomník Jana Husa na Staroměstském náměstí|Ladislav Šaloun
+Pomník Františka Palackého v Praze|Stanislav Sucharda
+Jezdecká socha Jana Žižky na Vítkově|Bohumil Kafka
+Alegorie ctností a neřestí v Kuksu|Matyáš Bernard Braun
+Sousoší svaté Luitgardy na Karlově mostě|Matyáš Bernard Braun
+Opona Národního divadla|Vojtěch Hynais
+Miminka na žižkovském vysílači|David Černý
+Růžový tank|David Černý
+Entropa|David Černý
+Otáčející se hlava Franze Kafky|David Černý
+Obrácený kůň v pasáži Lucerna|David Černý
+Amorfa|František Kupka
+Spící|Toyen
+Krtek|Zdeněk Miler

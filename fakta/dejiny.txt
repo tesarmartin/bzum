@@ -1,0 +1,676 @@
+== svetove-dejiny | Světové dějiny
+@ udalost|rok
+y Do kterého roku [udalost|spadá|spadá|spadají] {udalost}? > rok
+! {udalost} [udalost|spadá|spadá|spadají] do roku {rok}. > rok #
+? Co se stalo v roce {rok}? > udalost
+* 18 pád Konstantinopole;Kolumbova plavba do Ameriky;začátek třicetileté války;vyhlášení nezávislosti Spojených států;dobytí Bastily;bitva u Slavkova;bitva u Waterloo;dokončení Eiffelovy věže;první let bratří Wrightů;potopení Titaniku;konec první světové války;začátek druhé světové války;vznik státu Izrael;první výstup na Mount Everest;let Jurije Gagarina do vesmíru;stavba Berlínské zdi;přistání lidí na Měsíci;havárie v Černobylu;pád Berlínské zdi;rozpad Sovětského svazu;smrt princezny Diany;útoky na Světové obchodní centrum;zvolení Baracka Obamy prezidentem;požár katedrály Notre-Dame
+< Která z těchto událostí se stala jako první? > udalost rok
+> Která z těchto událostí se stala jako poslední? > udalost rok
+s Seřaď události od nejstarší po nejnovější. > udalost rok
+zánik Západořímské říše|476
+korunovace Karla Velikého císařem|800
+bitva u Hastingsu|1066
+velké schizma východní a západní církve|1054
+dobytí Jeruzaléma při první křížové výpravě|1099
+vydání Magny charty|1215
+příchod velké morové epidemie do Evropy|1347
+bitva u Kresčaku|1346
+upálení Jany z Arku|1431
+pád Konstantinopole|1453
+Kolumbova plavba do Ameriky|1492
+doplutí Vasca da Gamy do Indie|1498
+zveřejnění Lutherových tezí|1517
+dobytí Aztécké říše Španěly|1521
+bitva u Moháče|1526
+porážka španělské Armady|1588
+Bartolomějská noc|1572
+začátek třicetileté války|1618
+vestfálský mír|1648
+poprava anglického krále Karla Prvního|1649
+velký požár Londýna|1666
+turecké obležení Vídně, které ukončil Jan Sobieski|1683
+založení Petrohradu|1703
+zemětřesení v Lisabonu|1755
+Bostonské pití čaje|1773
+vyhlášení nezávislosti Spojených států|1776
+dobytí Bastily|1789
+poprava Ludvíka Šestnáctého|1793
+korunovace Napoleona císařem|1804
+bitva u Slavkova|1805
+Napoleonovo tažení do Ruska|1812
+bitva u Waterloo|1815
+začátek řeckého povstání za nezávislost|1821
+zahájení provozu první veřejné železnice s parními vlaky v Anglii|1825
+začátek zlaté horečky v Kalifornii|1848
+sjednocení Itálie do jednoho království|1861
+začátek americké občanské války|1861
+atentát na Abrahama Lincolna|1865
+rakousko-uherské vyrovnání|1867
+prodej Aljašky Spojeným státům|1867
+otevření Suezského průplavu|1869
+vznik sjednoceného Německého císařství|1871
+výbuch sopky Krakatoa|1883
+dokončení Eiffelovy věže|1889
+první novodobé olympijské hry|1896
+smrt královny Viktorie|1901
+první let bratří Wrightů|1903
+zemětřesení v San Francisku|1906
+dosažení jižního pólu Roaldem Amundsenem|1911
+potopení Titaniku|1912
+otevření Panamského průplavu|1914
+atentát na Františka Ferdinanda v Sarajevu|1914
+bitva u Verdunu|1916
+Říjnová revoluce v Rusku|1917
+konec první světové války|1918
+podpis Versailleské smlouvy|1919
+vznik Sovětského svazu|1922
+objevení Tutanchamonovy hrobky|1922
+Lindberghův přelet Atlantiku|1927
+krach na newyorské burze|1929
+nástup Adolfa Hitlera k moci|1933
+začátek španělské občanské války|1936
+požár vzducholodi Hindenburg|1937
+Mnichovská dohoda|1938
+začátek druhé světové války|1939
+útok na Pearl Harbor|1941
+konec bitvy u Stalingradu|1943
+vylodění v Normandii|1944
+svržení atomové bomby na Hirošimu|1945
+založení OSN|1945
+vyhlášení nezávislosti Indie|1947
+vznik státu Izrael|1948
+atentát na Mahátmu Gándhího|1948
+založení NATO|1949
+začátek korejské války|1950
+nástup Alžběty Druhé na trůn|1952
+první výstup na Mount Everest|1953
+smrt Stalina|1953
+maďarské povstání|1956
+vypuštění Sputniku 1|1957
+vítězství kubánské revoluce Fidela Castra|1959
+let Jurije Gagarina do vesmíru|1961
+stavba Berlínské zdi|1961
+karibská krize|1962
+atentát na Johna Fitzgeralda Kennedyho|1963
+šestidenní válka|1967
+atentát na Martina Luthera Kinga|1968
+přistání lidí na Měsíci|1969
+festival Woodstock|1969
+rezignace prezidenta Nixona|1974
+konec vietnamské války|1975
+íránská islámská revoluce|1979
+sovětská invaze do Afghánistánu|1979
+vražda Johna Lennona|1980
+válka o Falklandy|1982
+havárie raketoplánu Challenger|1986
+havárie v Černobylu|1986
+pád Berlínské zdi|1989
+masakr na náměstí Tchien-an-men|1989
+sjednocení Německa|1990
+propuštění Nelsona Mandely z vězení|1990
+rozpad Sovětského svazu|1991
+genocida ve Rwandě|1994
+otevření tunelu pod Lamanšským průlivem|1994
+smrt princezny Diany|1997
+předání Hongkongu Číně|1997
+útoky na Světové obchodní centrum|2001
+zavedení eurových bankovek a mincí|2002
+havárie raketoplánu Columbia|2003
+invaze do Iráku|2003
+ničivé tsunami v Indickém oceánu|2004
+hurikán Katrina|2005
+zvolení Baracka Obamy prezidentem|2008
+havárie jaderné elektrárny Fukušima|2011
+smrt Usámy bin Ládina|2011
+připojení Krymu Ruskem|2014
+referendum o brexitu|2016
+požár katedrály Notre-Dame|2019
+smrt královny Alžběty Druhé|2022
+korunovace Karla Třetího|2023
+== ceske-dejiny | České dějiny
+@ udalost|rok
+y Do kterého roku [udalost|spadá|spadá|spadají] {udalost}? > rok
+! {udalost} [udalost|spadá|spadá|spadají] do roku {rok}. > rok #
+? Co se v českých zemích stalo v roce {rok}? > udalost
+* 18 příchod Cyrila a Metoděje na Velkou Moravu;zavraždění svatého Václava;bitva na Moravském poli;založení pražské univerzity;upálení Jana Husa;bitva u Lipan;druhá pražská defenestrace;bitva na Bílé hoře;zavedení povinné školní docházky;požár Národního divadla;vznik Československa;atentát na Reinharda Heydricha;Pražské povstání;komunistický převrat;vpád vojsk Varšavské smlouvy;let Vladimíra Remka do vesmíru;sametová revoluce;rozdělení Československa;hokejové zlato v Naganu;vstup Česka do NATO;vstup Česka do Evropské unie;tornádo na jižní Moravě;smrt Karla Gotta
+< Která z těchto událostí českých dějin je nejstarší? > udalost rok
+> Která z těchto událostí českých dějin je nejnovější? > udalost rok
+s Seřaď události českých dějin od nejstarší. > udalost rok
+příchod Cyrila a Metoděje na Velkou Moravu|863
+zavraždění svatého Václava|935
+založení pražského biskupství|973
+vyvraždění Slavníkovců|995
+zisk královské koruny pro Vladislava Druhého|1158
+vydání Zlaté buly sicilské|1212
+bitva na Moravském poli|1278
+zavraždění Václava Třetího v Olomouci|1306
+nástup Jana Lucemburského na český trůn|1310
+založení pražské univerzity|1348
+založení Nového Města pražského|1348
+korunovace Karla Čtvrtého císařem|1355
+položení základního kamene Karlova mostu|1357
+vydání Dekretu kutnohorského|1409
+upálení Jana Husa|1415
+první pražská defenestrace|1419
+bitva na Vítkově|1420
+bitva u Lipan|1434
+zvolení Jiřího z Poděbrad králem|1458
+nástup Habsburků na český trůn|1526
+vydání Rudolfova Majestátu|1609
+druhá pražská defenestrace|1618
+bitva na Bílé hoře|1620
+poprava 27 českých pánů na Staroměstském náměstí|1621
+zavraždění Albrechta z Valdštejna v Chebu|1634
+poprava Jana Sladkého Koziny|1695
+svatořečení Jana Nepomuckého|1729
+začátek vlády Marie Terezie|1740
+zavedení povinné školní docházky|1774
+zrušení nevolnictví Josefem Druhým|1781
+nález Rukopisu královédvorského|1817
+založení Národního muzea|1818
+zahájení koněspřežky z Budějovic do Lince|1828
+první příjezd parního vlaku do Prahy|1845
+zrušení roboty|1848
+založení Sokola|1862
+bitva u Hradce Králové|1866
+položení základního kamene Národního divadla|1868
+požár Národního divadla|1881
+Jubilejní zemská výstava s Křižíkovou fontánou|1891
+otevření Petřínské rozhledny|1891
+první běh Velké pardubické|1874
+vznik Československa|1918
+první zvolení Masaryka prezidentem|1918
+zahájení pravidelného rozhlasového vysílání u nás|1923
+smrt Tomáše Bati při leteckém neštěstí|1932
+abdikace Tomáše Garrigua Masaryka|1935
+okupace a vznik Protektorátu Čechy a Morava|1939
+atentát na Reinharda Heydricha|1942
+vyhlazení Lidic|1942
+Pražské povstání|1945
+komunistický převrat|1948
+poprava Milady Horákové|1950
+měnová reforma, která znehodnotila úspory|1953
+zahájení pravidelného televizního vysílání u nás|1953
+úspěch Československa na Expu v Bruselu|1958
+vpád vojsk Varšavské smlouvy|1968
+sebeupálení Jana Palacha|1969
+otevření pražského metra|1974
+zveřejnění Charty 77|1977
+let Vladimíra Remka do vesmíru|1978
+udělení Nobelovy ceny Jaroslavu Seifertovi|1984
+sametová revoluce|1989
+první zvolení Václava Havla prezidentem|1989
+první koncert Rolling Stones v Praze|1990
+rozdělení Československa|1993
+otevření Tančícího domu v Praze|1996
+velké povodně na Moravě|1997
+hokejové zlato v Naganu|1998
+vstup Česka do NATO|1999
+velké povodně v Praze a Čechách|2002
+vstup Česka do Evropské unie|2004
+vstup Česka do schengenského prostoru|2007
+smrt Václava Havla|2011
+první přímá volba českého prezidenta|2013
+tornádo na jižní Moravě|2021
+zvolení Petra Pavla prezidentem|2023
+smrt Karla Gotta|2019
+== vladci | Panovníci a prezidenti
+@ osoba|kdo
+? Kdo z nich byl {kdo}? > osoba
+! {osoba} byl[osoba||a|i] {kdo}. > kdo
+Karel Čtvrtý|český král a římský císař
+Přemysl Otakar Druhý|český král železný a zlatý
+Jiří z Poděbrad|husitský český král
+Napoleon Bonaparte|francouzský císař
+Ludvík Čtrnáctý|francouzský král Slunce
+Julius Caesar|římský vojevůdce a diktátor
+Nero|římský císař z doby požáru Říma
+Mikuláš Druhý|poslední ruský car
+Čingischán|vládce Mongolské říše
+Tutanchamon|egyptský faraon
+Alexandr Veliký|makedonský král
+Winston Churchill|britský premiér
+Charles de Gaulle|francouzský prezident
+Fidel Castro|kubánský vůdce
+Mao Ce-tung|vůdce komunistické Číny
+Benito Mussolini|italský fašistický diktátor
+Francisco Franco|španělský diktátor
+Josif Stalin|sovětský diktátor
+Nelson Mandela|prezident Jihoafrické republiky
+Josip Broz Tito|vůdce Jugoslávie
+Nicolae Ceaușescu|rumunský diktátor
+Lech Wałęsa|polský prezident a odborář
+Michail Gorbačov|poslední vůdce Sovětského svazu
+Václav Havel|prezident a dramatik
+Kemal Atatürk|první turecký prezident
+Attila|vládce Hunů
+Xerxes|perský král
+@ vladce|cin|okruh
+? Kdo {cin}? > vladce ~okruh
+Přemysl Otakar První|získal Zlatou bulu sicilskou|cz
+Přemysl Otakar Druhý|padl v bitvě na Moravském poli|cz
+Václav Druhý|zavedl pražský groš|cz
+Václav Třetí|byl posledním Přemyslovcem na českém trůnu|cz
+Jan Lucemburský|padl v bitvě u Kresčaku|cz
+Karel Čtvrtý|založil pražskou univerzitu|cz
+Václav Čtvrtý|vydal Dekret kutnohorský|cz
+Zikmund Lucemburský|vedl křížové výpravy proti husitům|cz
+Jiří z Poděbrad|navrhl mírovou unii evropských panovníků|cz
+Ludvík Jagellonský|zahynul po bitvě u Moháče|cz
+Rudolf Druhý|přestěhoval císařský dvůr do Prahy|cz
+Fridrich Falcký|dostal přezdívku zimní král|cz
+Ferdinand Druhý|nechal popravit 27 českých pánů na Staroměstském náměstí|cz
+Marie Terezie|zavedl v českých zemích povinnou školní docházku|cz
+Josef Druhý|zrušil nevolnictví v českých zemích|cz
+Ferdinand Dobrotivý|byl posledním korunovaným českým králem|cz
+František Josef První|vládl Rakousku téměř 68 let|cz
+Karel První|byl posledním rakouským císařem|cz
+kníže Bořivoj|byl prvním historicky doloženým Přemyslovcem|cz
+Boleslav První|nechal zavraždit svého bratra Václava|cz
+Vratislav Druhý|se stal prvním českým králem|cz
+kupec Sámo|stál v čele první známé slovanské říše|cz
+Tomáš Garrigue Masaryk|byl prvním československým prezidentem|pr
+Edvard Beneš|vedl za druhé světové války československý odboj z Londýna|pr
+Emil Hácha|byl prezidentem za protektorátu|pr
+Klement Gottwald|se stal prvním komunistickým prezidentem Československa|pr
+Ludvík Svoboda|byl prezidentem při vpádu vojsk Varšavské smlouvy|pr
+Gustáv Husák|odstoupil z funkce prezidenta v prosinci 1989|pr
+Václav Havel|byl prvním prezidentem samostatné České republiky|pr
+Miloš Zeman|vyhrál první přímou volbu českého prezidenta|pr
+Petr Pavel|předsedal vojenskému výboru NATO, než se stal prezidentem|pr
+George Washington|byl prvním americkým prezidentem|us
+Abraham Lincoln|vedl Spojené státy za občanské války|us
+Franklin Delano Roosevelt|byl zvolen americkým prezidentem čtyřikrát|us
+John Fitzgerald Kennedy|byl zastřelen v Dallasu|us
+Richard Nixon|odstoupil kvůli aféře Watergate|us
+Ronald Reagan|hrál v hollywoodských filmech, než se stal prezidentem|us
+Barack Obama|byl prvním americkým prezidentem tmavé pleti|us
+Jindřich Osmý|se oženil šestkrát|sv
+Karel První Stuart|byl popraven po anglické občanské válce|sv
+Alžběta První|vládl Anglii při porážce španělské Armady|sv
+Alžběta Druhá|vládl Británii přes sedmdesát let|sv
+Petr Veliký|přestěhoval hlavní město Ruska na břeh Něvy|sv
+Kateřina Veliká|usedl na ruský trůn po svržení vlastního manžela|sv
+Vilém Dobyvatel|vyhrál bitvu u Hastingsu|sv
+Karel Veliký|byl korunován císařem o Vánocích roku 800|sv
+Ludvík Šestnáctý|skončil pod gilotinou za francouzské revoluce|sv
+Ludvík Čtrnáctý|nechal přestavět Versailles na královský palác|sv
+Napoleon Bonaparte|zemřel ve vyhnanství na Svaté Heleně|sv
+Kleopatra|vládl Egyptu jako poslední z rodu Ptolemaiovců|sv
+== objevy | Vynálezy a objevy
+@ vec|kdo|rok|druhem|kdy
+? Kdo stojí za {druhem}: {vec}? > kdo
+? Co dal[kdo||a|i] světu {kdo}? > vec
+y Ve kterém roce {kdy}: {vec}? > rok
+< Který z těchto vynálezů a objevů je nejstarší? > vec rok
+> Který z těchto vynálezů a objevů je nejnovější? > vec rok
+s Seřaď vynálezy a objevy od nejstaršího. > vec rok
+bleskosvod v Americe|Benjamin Franklin|1752|vynálezem|se objevil vynález
+parní stroj s odděleným kondenzátorem|James Watt|1769|vynálezem|se objevil vynález
+horkovzdušný balon|bratři Montgolfierové|1783|vynálezem|se objevil vynález
+očkování proti neštovicím|Edward Jenner|1796|objevem|byl učiněn objev
+elektrická baterie|Alessandro Volta|1800|vynálezem|se objevil vynález
+lodní šroub|Josef Ressel|1827|vynálezem|se objevil vynález
+ruchadlo|bratranci Veverkové|1827|vynálezem|se objevil vynález
+kostkový cukr|Jakub Kryštof Rad|1843|vynálezem|se objevil vynález
+Braillovo písmo|Louis Braille|1824|novinkou|se poprvé objevila novinka
+daguerrotypie|Louis Daguerre|1839|vynálezem|se objevil vynález
+telegraf a jeho abeceda|Samuel Morse|1837|vynálezem|se objevil vynález
+revolver|Samuel Colt|1836|vynálezem|se objevil vynález
+vulkanizace kaučuku|Charles Goodyear|1839|vynálezem|se objevil vynález
+evoluční teorie přírodním výběrem|Charles Darwin|1859|objevem|byl učiněn objev
+dynamit|Alfred Nobel|1867|vynálezem|se objevil vynález
+zákony dědičnosti|Gregor Mendel|1865|objevem|byl učiněn objev
+periodická tabulka prvků|Dmitrij Mendělejev|1869|objevem|byl učiněn objev
+telefon|Alexander Graham Bell|1876|vynálezem|se objevil vynález
+fonograf|Thomas Alva Edison|1877|vynálezem|se objevil vynález
+očkování proti vzteklině|Louis Pasteur|1885|vynálezem|se objevil vynález
+automobil s benzinovým motorem|Carl Benz|1886|vynálezem|se objevil vynález
+pneumatika na jízdní kolo|John Boyd Dunlop|1888|vynálezem|se objevil vynález
+kinematograf|bratři Lumièrové|1895|vynálezem|se objevil vynález
+rentgenové záření|Wilhelm Conrad Röntgen|1895|objevem|byl učiněn objev
+naftový motor|Rudolf Diesel|1893|vynálezem|se objevil vynález
+radium|Marie Curie-Skłodowská|1898|objevem|byl učiněn objev
+aspirin|Felix Hoffmann|1897|vynálezem|se objevil vynález
+řiditelná vzducholoď s pevnou kostrou|Ferdinand von Zeppelin|1900|vynálezem|se objevil vynález
+letadlo s motorem|bratři Wrightové|1903|vynálezem|se objevil vynález
+čtyři krevní skupiny|Jan Janský|1907|objevem|byl učiněn objev
+speciální teorie relativity|Albert Einstein|1905|objevem|byl učiněn objev
+bezdrátová telegrafie přes Atlantik|Guglielmo Marconi|1901|vynálezem|se objevil vynález
+sériová výroba aut na pásu|Henry Ford|1913|novinkou|se poprvé objevila novinka
+penicilin|Alexander Fleming|1928|objevem|byl učiněn objev
+polarografie|Jaroslav Heyrovský|1922|objevem|byl učiněn objev
+proudový motor|Frank Whittle|1937|vynálezem|se objevil vynález
+kuličkové pero|László Bíró|1938|vynálezem|se objevil vynález
+Pluto|Clyde Tombaugh|1930|objevem|byl učiněn objev
+insulin|Frederick Banting|1921|objevem|byl učiněn objev
+hra Monopoly|Charles Darrow|1935|novinkou|se poprvé objevila novinka
+nylon|Wallace Carothers|1935|vynálezem|se objevil vynález
+helikoptéra VS-300|Igor Sikorsky|1939|vynálezem|se objevil vynález
+atomová bomba|Robert Oppenheimer|1945|vynálezem|se objevil vynález
+mikrovlnná trouba|Percy Spencer|1945|vynálezem|se objevil vynález
+struktura DNA|Watson a Crick|1953|objevem|byl učiněn objev
+očkování proti obrně|Jonas Salk|1955|vynálezem|se objevil vynález
+měkké kontaktní čočky|Otto Wichterle|1961|vynálezem|se objevil vynález
+suchý zip|George de Mestral|1955|vynálezem|se objevil vynález
+počítačová myš|Douglas Engelbart|1964|vynálezem|se objevil vynález
+transplantace srdce|Christiaan Barnard|1967|novinkou|se poprvé objevila novinka
+Rubikova kostka|Ernő Rubik|1974|vynálezem|se objevil vynález
+Tetris|Alexej Pažitnov|1984|novinkou|se poprvé objevila novinka
+World Wide Web|Tim Berners-Lee|1989|novinkou|se poprvé objevila novinka
+systém Linux|Linus Torvalds|1991|novinkou|se poprvé objevila novinka
+klonovaná ovce Dolly|Ian Wilmut|1996|novinkou|se poprvé objevila novinka
+Wikipedie|Jimmy Wales|2001|novinkou|se poprvé objevila novinka
+Facebook|Mark Zuckerberg|2004|novinkou|se poprvé objevila novinka
+iPhone|Steve Jobs|2007|novinkou|se poprvé objevila novinka
+Google|Larry Page a Sergey Brin|1998|novinkou|se poprvé objevila novinka
+gravitační zákon|Isaac Newton|1687|objevem|byl učiněn objev
+knihtisk v Evropě|Johannes Gutenberg|1450|vynálezem|se objevil vynález
+oběh krve|William Harvey|1628|objevem|byl učiněn objev
+rtuťový barometr|Evangelista Torricelli|1643|vynálezem|se objevil vynález
+sluneční soustava se Sluncem uprostřed|Mikuláš Koperník|1543|objevem|byl učiněn objev
+čtyři největší měsíce Jupiteru|Galileo Galilei|1610|objevem|byl učiněn objev
+Halleyova kometa a předpověď jejího návratu|Edmond Halley|1705|objevem|byl učiněn objev
+teploměrná stupnice s bodem varu a tání po sto dílcích|Anders Celsius|1742|vynálezem|se objevil vynález
+soustava pojmenování rostlin a živočichů|Carl Linné|1735|novinkou|se poprvé objevila novinka
+kyslík|Joseph Priestley|1774|objevem|byl učiněn objev
+planeta Uran|William Herschel|1781|objevem|byl učiněn objev
+litografie|Alois Senefelder|1796|vynálezem|se objevil vynález
+první parní lokomotiva na kolejích|Richard Trevithick|1804|vynálezem|se objevil vynález
+stetoskop|René Laennec|1816|vynálezem|se objevil vynález
+elektromagnetická indukce|Michael Faraday|1831|objevem|byl učiněn objev
+šicí stroj, který dobyl domácnosti|Isaac Singer|1851|vynálezem|se objevil vynález
+výtah s bezpečnostní brzdou|Elisha Otis|1853|vynálezem|se objevil vynález
+bacil tuberkulózy|Robert Koch|1882|objevem|byl učiněn objev
+Coca-Cola|John Pemberton|1886|novinkou|se poprvé objevila novinka
+basketbal|James Naismith|1891|novinkou|se poprvé objevila novinka
+žiletka|King Camp Gillette|1901|vynálezem|se objevil vynález
+klimatizace|Willis Carrier|1902|vynálezem|se objevil vynález
+stavebnice Lego|Ole Kirk Christiansen|1932|novinkou|se poprvé objevila novinka
+Barbie|Ruth Handlerová|1959|novinkou|se poprvé objevila novinka
+lávová lampa|Edward Craven Walker|1963|vynálezem|se objevil vynález
+televizní přenos obrazu ve Skotsku|John Logie Baird|1926|vynálezem|se objevil vynález
+raketa na kapalné palivo|Robert Goddard|1926|vynálezem|se objevil vynález
+elektron|Joseph John Thomson|1897|objevem|byl učiněn objev
+atomové jádro|Ernest Rutherford|1911|objevem|byl učiněn objev
+neutron|James Chadwick|1932|objevem|byl učiněn objev
+kontinentální drift|Alfred Wegener|1912|objevem|byl učiněn objev
+kniha Výklad snů|Sigmund Freud|1900|novinkou|se poprvé objevila novinka
+== osobnosti | Slavné osobnosti
+@ kdo|obor|zeme|narozen
+? V jakém oboru se proslavil[kdo||a|i] {kdo}? > obor
+? Odkud pochází {kdo}? > zeme
+? Kdo z nich se proslavil {obor:v}? > kdo
+! {kdo} se proslavil[kdo||a|i] {obor:v}. > obor
+y Ve kterém roce se narodil[kdo||a|i] {kdo}? > narozen
+* 18 Albert Einstein;Isaac Newton;Marie Curie-Skłodowská;Nikola Tesla;Thomas Alva Edison;Charles Darwin;Tomáš Baťa;Jan Amos Komenský;Mikuláš Koperník;Leonardo da Vinci;Steve Jobs;Elon Musk;Walt Disney;Charlie Chaplin;Marilyn Monroe;Miloš Forman;Karel Gott;Elvis Presley;Michael Jackson;Neil Armstrong;Jurij Gagarin;Kryštof Kolumbus;Jan Werich;Zdeněk Svěrák
+< Kdo z nich se narodil jako první? > kdo narozen
+> Kdo z nich se narodil jako poslední? > kdo narozen
+s Seřaď osobnosti podle data narození. > kdo narozen
+Albert Einstein|fyzika|Německo|1879
+Isaac Newton|fyzika|Anglie|1643
+Marie Curie-Skłodowská|fyzika a chemie|Polsko|1867
+Nikola Tesla|elektrotechnika|dnešní Chorvatsko|1856
+Thomas Alva Edison|vynálezectví|USA|1847
+Charles Darwin|biologie|Anglie|1809
+Gregor Mendel|genetika|české země|1822
+Louis Pasteur|mikrobiologie|Francie|1822
+Sigmund Freud|psychoanalýza|české země|1856
+Otto Wichterle|chemie|české země|1913
+Jaroslav Heyrovský|chemie|české země|1890
+František Křižík|elektrotechnika|české země|1847
+Jan Evangelista Purkyně|fyziologie|české země|1787
+Emil Holub|cestovatelství|české země|1847
+Jiří Hanzelka|cestovatelství|Česko|1920
+Tomáš Baťa|obuvnictví a podnikání|české země|1876
+Emil Škoda|strojírenství|české země|1839
+Václav Klement|výroba automobilů|české země|1868
+Ferdinand Porsche|konstrukce automobilů|české země|1875
+Jan Amos Komenský|pedagogika|české země|1592
+Tycho Brahe|astronomie|Dánsko|1546
+Johannes Kepler|astronomie|Německo|1571
+Mikuláš Koperník|astronomie|Polsko|1473
+Galileo Galilei|astronomie a fyzika|Itálie|1564
+Leonardo da Vinci|malířství a vynálezy|Itálie|1452
+Stephen Hawking|teoretická fyzika|Anglie|1942
+Karel Marx|filozofie a ekonomie|Německo|1818
+Friedrich Nietzsche|filozofie|Německo|1844
+Jan Patočka|filozofie|české země|1907
+Coco Chanel|móda|Francie|1883
+Christian Dior|móda|Francie|1905
+Giorgio Armani|móda|Itálie|1934
+Alfred Nobel|chemie a výbušniny|Švédsko|1833
+Bill Gates|software|USA|1955
+Steve Jobs|počítače a elektronika|USA|1955
+Elon Musk|elektromobily a rakety|-|1971
+Mark Zuckerberg|sociální sítě|USA|1984
+Walt Disney|animovaný film|USA|1901
+Charlie Chaplin|němý film|Anglie|1889
+Marilyn Monroe|herectví|USA|1926
+Miloš Forman|filmová režie|Česko|1932
+Jiří Trnka|loutkový film|české země|1912
+Karel Zeman|trikový film|české země|1910
+Vlasta Burian|filmová komedie|české země|1891
+Jan Werich|divadlo a herectví|české země|1905
+Zdeněk Svěrák|scenáristika a herectví|Česko|1936
+Karel Gott|zpěv|Česko|1939
+Elvis Presley|zpěv|USA|1935
+Michael Jackson|zpěv a tanec|USA|1958
+Matka Tereza|charita|dnešní Severní Makedonie|1910
+Mahátma Gándhí|boj za nezávislost|Indie|1869
+Martin Luther King|boj za občanská práva|USA|1929
+Nelson Mandela|boj proti apartheidu|Jihoafrická republika|1918
+Neil Armstrong|kosmonautika|USA|1930
+Jurij Gagarin|kosmonautika|Rusko|1934
+Vladimír Remek|kosmonautika|Česko|1948
+Roald Amundsen|polární výpravy|Norsko|1872
+James Cook|mořeplavba|Anglie|1728
+Marco Polo|cestovatelství|Benátky|1254
+Kryštof Kolumbus|mořeplavba|Janov|1451
+Edmund Hillary|horolezectví|Nový Zéland|1919
+Radek Jaroš|horolezectví|Česko|1964
+Gordon Ramsay|vaření|Velká Británie|1966
+Jamie Oliver|vaření|Velká Británie|1975
+Magdalena Dobromila Rettigová|vaření|české země|1785
+Antoni Gaudí|architektura|Španělsko|1852
+Le Corbusier|architektura|Švýcarsko|1887
+Jan Kaplický|architektura|Česko|1937
+Eva Jiřičná|architektura|Česko|1939
+Jan Santini Aichel|barokní architektura|české země|1677
+Petr Parléř|gotická architektura|dnešní Německo|1333
+David Copperfield|kouzelnictví|USA|1956
+Harry Houdini|únikářství|Uhersko|1874
+Garri Kasparov|šachy|Ázerbájdžán|1963
+== mytologie | Mytologie a báje
+@ postava|cim|odkud
+? Kdo nebo co [postava|je|je|jsou] v mytologii {postava}? > cim
+! V mytologii je {postava} {cim}. > cim
+? Jak se jmenuje {cim}? > postava
+? Do které mytologie patří {postava}? > odkud
+? Která postava patří do {odkud:ho} mytologie? > postava
+Zeus|vládce bohů na Olympu|řecká
+Héra|manželka Dia|řecká
+Poseidón|řecký bůh moře|řecká
+Hádes|řecký bůh podsvětí|řecká
+Athéna|řecká bohyně moudrosti|řecká
+Afrodita|řecká bohyně lásky|řecká
+Áres|řecký bůh války|řecká
+Artemis|řecká bohyně lovu|řecká
+Apollón|bůh světla a hudby|řecká
+Hermes|posel řeckých bohů|řecká
+Héfaistos|kovář bohů|řecká
+Dionýsos|řecký bůh vína|řecká
+Démétér|řecká bohyně úrody|řecká
+Prométheus|titán, který dal lidem oheň|řecká
+Atlas|titán, který drží nebeskou klenbu|řecká
+Héraklés|hrdina dvanácti úkolů|řecká
+Perseus|přemožitel Medúzy|řecká
+Théseus|přemožitel Mínótaura|řecká
+Medúza|žena s hady místo vlasů|řecká
+Mínótaurus|napůl člověk a napůl býk|řecká
+Kerberos|trojhlavý pes podsvětí|řecká
+Pegas|okřídlený kůň|řecká
+Kyklop|jednooký obr|řecká
+Ikaros|mladík, který letěl moc blízko slunce|řecká
+Sisyfos|král odsouzený věčně valit kámen|řecká
+Midas|král, který měnil vše ve zlato|řecká
+Pandora|žena, která otevřela zakázanou skříňku|řecká
+Achilles|hrdina zranitelný jen na patě|řecká
+Orfeus|pěvec, který šel do podsvětí pro Eurydiku|řecká
+Charón|převozník mrtvých přes řeku|řecká
+Jupiter|nejvyšší římský bůh|římská
+Neptun|římský bůh moře|římská
+Mars|římský bůh války|římská
+Venuše|římská bohyně lásky|římská
+Merkur|římský bůh obchodu|římská
+Amor|bůžek lásky s lukem|římská
+Bakchus|římský bůh vína|římská
+Diana|římská bohyně lovu|římská
+Vulkán|římský bůh ohně|římská
+Romulus|zakladatel Říma, kterého kojila vlčice|římská
+Ódin|jednooký vládce severských bohů|severská
+Thor|bůh hromu s kladivem|severská
+Loki|severský bůh lsti|severská
+Freya|severská bohyně lásky|severská
+Fenrir|obří vlk|severská
+Valkýra|panna, která vybírá padlé bojovníky|severská
+Heimdall|strážce duhového mostu|severská
+Ra|egyptský bůh slunce|egyptská
+Osiris|egyptský bůh podsvětí|egyptská
+Isis|manželka Osirise|egyptská
+Anubis|bůh s hlavou šakala|egyptská
+Hor|bůh s hlavou sokola|egyptská
+Bastet|bohyně s kočičí hlavou|egyptská
+Thovt|bůh písma s hlavou ibise|egyptská
+Perun|slovanský bůh hromu|slovanská
+Veles|slovanský bůh stád|slovanská
+Svantovít|slovanský bůh se čtyřmi tvářemi|slovanská
+Morana|slovanská bohyně zimy a smrti|slovanská
+Vesna|slovanská bohyně jara|slovanská
+Praotec Čech|muž, který vystoupil na Říp|česká
+Libuše|kněžna, která věštila slávu Prahy|česká
+Přemysl Oráč|oráč povolaný ke knížecímu stolci|česká
+Horymír|majitel koně Šemíka|česká
+Šemík|kůň, který skočil z Vyšehradu|česká
+Bivoj|silák, který přinesl živého kance|česká
+Ctirad|muž, kterého zradila Šárka|česká
+Krok|otec tří dcer|česká
+Kazi|sestra Libuše znalá bylin|česká
+Golem|hliněný obr rabína Löwa|česká
+Bruncvík|rytíř se lvem|česká
+Krakonoš|vládce Krkonoš|česká
+Višnu|hinduistický bůh ochránce|indická
+Šiva|hinduistický bůh ničitel|indická
+Ganéša|bůh se sloní hlavou|indická
+Quetzalcóatl|opeřený had|aztécká
+== zkratky | Zkratky
+@ zkratka|vyznam
+? Co znamená zkratka {zkratka}? > vyznam
+? Jakou zkratku má {vyznam}? > zkratka
+OSN|Organizace spojených národů
+EU|Evropská unie
+NATO|Severoatlantická aliance
+WHO|Světová zdravotnická organizace
+UNESCO|Organizace OSN pro vzdělání, vědu a kulturu
+UNICEF|Dětský fond OSN
+MMF|Mezinárodní měnový fond
+ČNB|Česká národní banka
+ČSÚ|Český statistický úřad
+ČEZ|České energetické závody
+ČVUT|České vysoké učení technické
+VUT|Vysoké učení technické
+ČT|Česká televize
+ČTK|Česká tisková kancelář
+DPH|Daň z přidané hodnoty
+DPP|Dohoda o provedení práce
+DPČ|Dohoda o pracovní činnosti
+OSVČ|Osoba samostatně výdělečně činná
+IČO|Identifikační číslo osoby
+DIČ|Daňové identifikační číslo
+HDP|Hrubý domácí produkt
+RPSN|Roční procentní sazba nákladů
+MHD|Městská hromadná doprava
+SPZ|Státní poznávací značka
+STK|Stanice technické kontroly
+BESIP|Bezpečnost silničního provozu
+ABS|Protiblokovací systém brzd
+ESP|Elektronický stabilizační systém
+LPG|Zkapalněný ropný plyn
+CNG|Stlačený zemní plyn
+PSČ|Poštovní směrovací číslo
+PIN|Osobní identifikační číslo
+SMS|Služba krátkých textových zpráv
+GPS|Globální polohový systém
+USB|Univerzální sériová sběrnice
+CPU|Procesor počítače
+RAM|Operační paměť počítače
+PDF|Přenosný formát dokumentu
+URL|Adresa webové stránky
+HTML|Značkovací jazyk pro webové stránky
+VPN|Virtuální privátní síť
+LED|Dioda vyzařující světlo
+DNA|Deoxyribonukleová kyselina
+EKG|Záznam činnosti srdce
+EEG|Záznam činnosti mozku
+ARO|Anesteziologicko-resuscitační oddělení
+JIP|Jednotka intenzivní péče
+ORL|Ušní, nosní a krční oddělení
+AED|Automatizovaný defibrilátor
+IZS|Integrovaný záchranný systém
+HZS|Hasičský záchranný sbor
+SDH|Sbor dobrovolných hasičů
+PČR|Policie České republiky
+VZP|Všeobecná zdravotní pojišťovna
+ČSSZ|Česká správa sociálního zabezpečení
+MŠMT|Ministerstvo školství
+MOV|Mezinárodní olympijský výbor
+FIFA|Mezinárodní fotbalová federace
+UEFA|Evropská fotbalová unie
+IIHF|Mezinárodní hokejová federace
+NHL|Severoamerická hokejová liga
+NBA|Severoamerická basketbalová liga
+UFO|Neidentifikovaný létající objekt
+NASA|Americký úřad pro letectví a vesmír
+ESA|Evropská kosmická agentura
+ISS|Mezinárodní vesmírná stanice
+CERN|Evropská organizace pro jaderný výzkum
+FBI|Americký Federální úřad pro vyšetřování
+CIA|Americká Ústřední zpravodajská služba
+KGB|Sovětská tajná služba
+BIS|Česká civilní kontrarozvědka
+StB|Státní bezpečnost v komunistickém Československu
+ROH|Revoluční odborové hnutí
+JZD|Jednotné zemědělské družstvo
+SSM|Socialistický svaz mládeže
+KSČ|Komunistická strana Československa
+RVHP|Rada vzájemné hospodářské pomoci
+SSSR|Svaz sovětských socialistických republik
+NDR|Německá demokratická republika
+VŘSR|Velká říjnová socialistická revoluce
+JAR|Jihoafrická republika
+SAE|Spojené arabské emiráty
+ČD|České dráhy
+ČSA|České aerolinie
+CHKO|Chráněná krajinná oblast
+NP|Národní park
+ZOO|Zoologická zahrada
+ZUŠ|Základní umělecká škola
+VŠE|Vysoká škola ekonomická
+AMU|Akademie múzických umění
+AVU|Akademie výtvarných umění
+FAMU|Filmová fakulta v Praze
+DAMU|Divadelní fakulta v Praze
+ND|Národní divadlo
+SVJ|Společenství vlastníků jednotek
+FVE|Fotovoltaická elektrárna
+AIDS|Syndrom získaného selhání imunity
+BMI|Index tělesné hmotnosti
+SPF|Ochranný faktor opalovacích krémů
+AI|Umělá inteligence
+DIY|Udělej si sám
+VIP|Velmi důležitá osoba
+FAQ|Často kladené otázky
+P. S.|Dodatek za podpisem dopisu
+R. I. P.|Odpočívej v pokoji
+a. s.|Akciová společnost
+s. r. o.|Společnost s ručením omezeným

@@ -1,0 +1,714 @@
+== prvky | Chemické prvky
+@ prvek|znacka
+? Jakou značku má {prvek}? > znacka
+? Který prvek má značku {znacka}? > prvek
+! Prvek {prvek} má chemickou značku {znacka}. > znacka
+vodík|H
+helium|He
+lithium|Li
+beryllium|Be
+bor|B
+uhlík|C
+dusík|N
+kyslík|O
+fluor|F
+neon|Ne
+sodík|Na
+hořčík|Mg
+hliník|Al
+křemík|Si
+fosfor|P
+síra|S
+chlor|Cl
+argon|Ar
+draslík|K
+vápník|Ca
+skandium|Sc
+titan|Ti
+vanad|V
+chrom|Cr
+mangan|Mn
+železo|Fe
+kobalt|Co
+nikl|Ni
+měď|Cu
+zinek|Zn
+gallium|Ga
+germanium|Ge
+arsen|As
+selen|Se
+brom|Br
+krypton|Kr
+rubidium|Rb
+stroncium|Sr
+yttrium|Y
+zirkonium|Zr
+niob|Nb
+molybden|Mo
+technecium|Tc
+ruthenium|Ru
+rhodium|Rh
+palladium|Pd
+stříbro|Ag
+kadmium|Cd
+indium|In
+cín|Sn
+antimon|Sb
+tellur|Te
+jod|I
+xenon|Xe
+cesium|Cs
+baryum|Ba
+lanthan|La
+cer|Ce
+praseodym|Pr
+neodym|Nd
+promethium|Pm
+samarium|Sm
+europium|Eu
+gadolinium|Gd
+terbium|Tb
+dysprosium|Dy
+holmium|Ho
+erbium|Er
+thulium|Tm
+ytterbium|Yb
+lutecium|Lu
+hafnium|Hf
+tantal|Ta
+wolfram|W
+rhenium|Re
+osmium|Os
+iridium|Ir
+platina|Pt
+zlato|Au
+rtuť|Hg
+thallium|Tl
+olovo|Pb
+bismut|Bi
+polonium|Po
+astat|At
+radon|Rn
+francium|Fr
+radium|Ra
+aktinium|Ac
+thorium|Th
+protaktinium|Pa
+uran|U
+neptunium|Np
+plutonium|Pu
+@ prvek|cislo
+y Jaké protonové číslo má {prvek}? > cislo
+? Který prvek má protonové číslo {cislo}? > prvek
+< Který z těchto prvků má nejnižší protonové číslo? > prvek cislo
+> Který z těchto prvků má nejvyšší protonové číslo? > prvek cislo
+s Seřaď prvky podle protonového čísla. > prvek cislo
+vodík|1
+helium|2
+lithium|3
+beryllium|4
+bor|5
+uhlík|6
+dusík|7
+kyslík|8
+fluor|9
+neon|10
+sodík|11
+hořčík|12
+hliník|13
+křemík|14
+fosfor|15
+síra|16
+chlor|17
+argon|18
+draslík|19
+vápník|20
+== zvirata | Zvířata
+@ zvire|skupina
+? Mezi co patří {zvire}? > skupina
+? Které z těchto zvířat patří mezi {skupina}? > zvire
+! {zvire} patří mezi {skupina}. > skupina
+pes|savce
+kočka domácí|savce
+delfín|savce
+velryba grónská|savce
+netopýr|savce
+klokan|savce
+ptakopysk|savce
+ježek|savce
+krtek|savce
+tuleň|savce
+mrož|savce
+kosatka|savce
+vydra|savce
+lenochod|savce
+pásovec|savce
+mravenečník|savce
+nosorožec|savce
+žirafa|savce
+hroch|savce
+bobr|savce
+rejsek|savce
+lumík|savce
+koala|savce
+kapybara|savce
+lama|savce
+tučňák|ptáky
+pštros|ptáky
+kolibřík|ptáky
+kivi|ptáky
+sova pálená|ptáky
+výr velký|ptáky
+čáp bílý|ptáky
+káně lesní|ptáky
+sojka|ptáky
+straka|ptáky
+kukačka|ptáky
+datel|ptáky
+plameňák|ptáky
+albatros|ptáky
+kondor|ptáky
+papuchalk|ptáky
+ledňáček|ptáky
+rorýs|ptáky
+emu|ptáky
+volavka|ptáky
+slepýš|plazy
+krokodýl|plazy
+želva|plazy
+zmije|plazy
+užovka|plazy
+chameleon|plazy
+leguán|plazy
+gekon|plazy
+varan|plazy
+krajta|plazy
+kobra|plazy
+aligátor|plazy
+anakonda|plazy
+ještěrka|plazy
+agama|plazy
+mlok|obojživelníky
+čolek|obojživelníky
+ropucha|obojživelníky
+skokan|obojživelníky
+rosnička|obojživelníky
+kuňka|obojživelníky
+axolotl|obojživelníky
+macarát|obojživelníky
+pralesnička|obojživelníky
+blatnice|obojživelníky
+kapr|ryby
+štika|ryby
+candát|ryby
+sumec|ryby
+pstruh|ryby
+losos|ryby
+tuňák|ryby
+mořský koník|ryby
+úhoř|ryby
+sleď|ryby
+treska|ryby
+lín|ryby
+okoun|ryby
+piraňa|ryby
+mečoun|ryby
+jeseter|ryby
+klaun očkatý|ryby
+karas|ryby
+včela|hmyz
+mravenec|hmyz
+moucha|hmyz
+beruška|hmyz
+vážka|hmyz
+roháč|hmyz
+kudlanka|hmyz
+cvrček|hmyz
+komár|hmyz
+kobylka|hmyz
+sršeň|hmyz
+čmelák|hmyz
+škvor|hmyz
+babočka|hmyz
+termit|hmyz
+šváb|hmyz
+blecha|hmyz
+klíště|pavoukovce
+štír|pavoukovce
+křižák|pavoukovce
+sklípkan|pavoukovce
+sekáč|pavoukovce
+černá vdova|pavoukovce
+tarantule|pavoukovce
+rak|korýše
+krab|korýše
+humr|korýše
+kreveta|korýše
+stínka|korýše
+krill|korýše
+svijonožec|korýše
+chobotnice|měkkýše
+sépie|měkkýše
+hlemýžď|měkkýše
+ústřice|měkkýše
+slávka|měkkýše
+oliheň|měkkýše
+škeble|měkkýše
+slimák|měkkýše
+loděnka|měkkýše
+@ dospely|mlade
+? Jaké mládě má {dospely}? > mlade
+! {dospely} má mládě, kterému se říká {mlade}. > mlade
+? Kdo má mládě, kterému se říká {mlade}? > dospely
+kráva|tele
+kobyla|hříbě
+ovce|jehně
+koza|kůzle
+prasnice|sele
+slepice|kuře
+kachna|káčátko
+husa|house
+kočka|kotě
+fena|štěně
+lvice|lvíče
+srna|srnče
+laň|kolouch
+medvědice|medvídě
+krůta|krůtě
+zaječice|zajíček
+@ zvire|zvuk
+? Co dělá {zvire}, když se ozve? > zvuk
+? Které zvíře {zvuk}? > zvire
+kráva|bučí
+kůň|řehtá
+ovce|bečí
+koza|mečí
+prase|kviká a chrochtá
+kohout|kokrhá
+slepice|kdáká
+husa|kejhá
+kachna|káchá
+holub|vrká
+vrána|kráká
+sova|houká
+lev|řve
+vlk|vyje
+had|syčí
+žába|kuňká
+včela|bzučí
+čáp|klape
+slon|troubí
+osel|hýká
+krocan|hudruje
+vrabec|čimčará
+medvěd|mručí
+kos|hvízdá
+@ zvire|kilo
+* 15
+< Které z těchto zvířat je nejlehčí? > zvire kilo
+> Které z těchto zvířat je nejtěžší? > zvire kilo
+s Seřaď zvířata od nejlehčího po nejtěžší. > zvire kilo
+kolibřík|0,003
+myš domácí|0,02
+vrabec|0,03
+krtek|0,09
+veverka|0,3
+ježek|1
+kočka domácí|4
+liška|6
+bobr|20
+vlk|40
+gepard|50
+šimpanz|50
+jelen evropský|180
+lev|190
+tygr ussurijský|230
+kůň|500
+lední medvěd|450
+žirafa|1100
+nosorožec bílý|2300
+hroch|1500
+slon africký|6000
+kosatka|5500
+plejtvák obrovský|140000
+@ zvire|zije
+? Na kterém kontinentu žije ve volné přírodě {zvire}? > zije
+? Které z těchto zvířat žije ve volné přírodě {zije:v}? > zvire
+klokan|Austrálie
+koala|Austrálie
+ptakopysk|Austrálie
+vombat|Austrálie
+ďábel medvědovitý|Austrálie
+emu|Austrálie
+dingo|Austrálie
+žirafa|Afrika
+hroch|Afrika
+zebra|Afrika
+gorila|Afrika
+šimpanz|Afrika
+okapi|Afrika
+surikata|Afrika
+pakůň|Afrika
+lemur|Afrika
+hyena skvrnitá|Afrika
+lama|Jižní Amerika
+lenochod|Jižní Amerika
+kapybara|Jižní Amerika
+mravenečník velký|Jižní Amerika
+anakonda|Jižní Amerika
+piraňa|Jižní Amerika
+kondor andský|Jižní Amerika
+tukan|Jižní Amerika
+panda velká|Asie
+tygr|Asie
+orangutan|Asie
+varan komodský|Asie
+sněžný levhart|Asie
+velbloud dvouhrbý|Asie
+gibon|Asie
+bizon|Severní Amerika
+medvěd grizzly|Severní Amerika
+skunk pruhovaný|Severní Amerika
+chřestýš diamantový|Severní Amerika
+mýval severní|Severní Amerika
+tučňák císařský|Antarktida
+== rostliny | Rostliny a houby
+@ rostlina|druh
+? Co je {rostlina}? > druh
+? Co z toho je {druh}? > rostlina
+! {rostlina} je {druh}. > druh
+smrk|jehličnatý strom
+borovice|jehličnatý strom
+jedle|jehličnatý strom
+modřín|jehličnatý strom
+tis|jehličnatý strom
+douglaska|jehličnatý strom
+cedr|jehličnatý strom
+sekvoj|jehličnatý strom
+dub|listnatý strom
+buk|listnatý strom
+lípa|listnatý strom
+bříza|listnatý strom
+javor|listnatý strom
+jasan|listnatý strom
+habr|listnatý strom
+olše|listnatý strom
+topol|listnatý strom
+jilm|listnatý strom
+platan|listnatý strom
+trnovník akát|listnatý strom
+pšenice|obilovina
+žito|obilovina
+ječmen|obilovina
+oves|obilovina
+kukuřice|obilovina
+rýže|obilovina
+proso|obilovina
+hřib smrkový|jedlá houba
+bedla vysoká|jedlá houba
+liška obecná|jedlá houba
+křemenáč|jedlá houba
+žampion|jedlá houba
+klouzek obecný|jedlá houba
+hlíva ústřičná|jedlá houba
+suchohřib hnědý|jedlá houba
+muchomůrka zelená|jedovatá houba
+muchomůrka červená|jedovatá houba
+závojenka olovová|jedovatá houba
+pavučinec plyšový|jedovatá houba
+vláknice začervenalá|jedovatá houba
+muchomůrka jízlivá|jedovatá houba
+čepičatka jehličnanová|jedovatá houba
+cizrna|luštěnina
+čočka|luštěnina
+hrách|luštěnina
+fazole|luštěnina
+sója|luštěnina
+bob|luštěnina
+rulík zlomocný|jedovatá bylina
+bolehlav plamatý|jedovatá bylina
+oměj šalamounek|jedovatá bylina
+durman obecný|jedovatá bylina
+náprstník červený|jedovatá bylina
+ocún jesenní|jedovatá bylina
+rozpuk jízlivý|jedovatá bylina
+heřmánek|léčivá bylina
+máta|léčivá bylina
+šalvěj|léčivá bylina
+třezalka|léčivá bylina
+meduňka|léčivá bylina
+jitrocel|léčivá bylina
+řepík|léčivá bylina
+bazalka|kuchyňská bylinka
+oregano|kuchyňská bylinka
+majoránka|kuchyňská bylinka
+pažitka|kuchyňská bylinka
+kopr|kuchyňská bylinka
+rozmarýn|kuchyňská bylinka
+mrkev|kořenová zelenina
+petržel|kořenová zelenina
+celer|kořenová zelenina
+pastinák|kořenová zelenina
+červená řepa|kořenová zelenina
+ředkvička|kořenová zelenina
+opuncie|kaktus
+saguaro|kaktus
+echinokaktus|kaktus
+orchidej vanda|pokojová nebo okrasná květina
+begónie|pokojová nebo okrasná květina
+muškát|pokojová nebo okrasná květina
+petúnie|pokojová nebo okrasná květina
+fikus|pokojová nebo okrasná květina
+rosnatka|masožravá rostlina
+mucholapka|masožravá rostlina
+láčkovka|masožravá rostlina
+špirlice|masožravá rostlina
+@ strom|plod
+? Jaký plod dává {strom}? > plod
+? Na čem roste {plod}? > strom
+dub|žalud
+buk|bukvice
+jírovec|kaštan
+smrk|smrková šiška
+líska|lískový ořech
+bez černý|bezinka
+jeřáb ptačí|jeřabina
+šípková růže|šípek
+jalovec|jalovčinka
+réva vinná|hrozen
+palma datlová|datle
+kokosovník|kokos
+olivovník|oliva
+@ kvetina|barva
+? Která z těchto rostlin kvete {barva}? > kvetina
+sněženka|bíle
+konvalinka|bíle
+kopretina|bíle
+bledule|bíle
+trnka|bíle
+pampeliška|žlutě
+petrklíč|žlutě
+blatouch|žlutě
+řepka olejka|žlutě
+slunečnice|žlutě
+podběl|žlutě
+zlatobýl|žlutě
+chrpa|modře
+pomněnka|modře
+čekanka|modře
+hořec|modře
+vlčí mák|červeně
+== lidske-telo | Lidské tělo
+@ organ|funkce
+? Co [organ|je|je|jsou] {organ}? > funkce
+! {organ} [organ|je|je|jsou] {funkce}. > funkce
+? Jak se [funkce|jmenuje|jmenuje|jmenují] {funkce}? > organ
+srdce|sval, který pumpuje krev
+játra|největší vnitřní orgán, který čistí krev
+ledviny|dvojice orgánů, která tvoří moč
+slinivka|orgán, který vyrábí inzulin
+žaludek|místo, kde se potrava mísí s kyselinou
+tenké střevo|místo, kde se vstřebává většina živin
+tlusté střevo|místo, kde se vstřebává hlavně voda
+plíce|orgán pro výměnu kyslíku
+slezina|orgán, kde zanikají staré červené krvinky
+žlučník|váček, který skladuje žluč
+štítná žláza|žláza na krku, která řídí metabolismus
+nadledviny|žlázy, které vyrábějí adrenalin
+hypofýza|žláza v mozku, která řídí ostatní žlázy
+mozeček|část mozku, která řídí rovnováhu
+mícha|nervová dráha v páteři
+bránice|hlavní dýchací sval
+hrtan|orgán, ve kterém jsou hlasivky
+průdušnice|trubice, která vede vzduch do plic
+jícen|trubice, která vede jídlo do žaludku
+sítnice|vrstva oka citlivá na světlo
+rohovka|průhledný přední obal oka
+duhovka|barevná část oka
+zornice|otvor, kterým vchází světlo do oka
+bubínek|blána v uchu, která se chvěje zvukem
+hlemýžď|část ucha, která mění zvuk na signál
+Achillova šlacha|nejsilnější šlacha těla nad patou
+stehenní kost|nejdelší kost v těle
+třmínek|nejmenší kost v těle
+holenní kost|silnější ze dvou kostí bérce
+lýtková kost|tenčí ze dvou kostí bérce
+klíční kost|kost mezi hrudní kostí a ramenem
+lopatka|plochá kost na zádech
+loketní kost|kost předloktí na straně malíčku
+vřetenní kost|kost předloktí na straně palce
+pažní kost|kost mezi ramenem a loktem
+čéška|kost v koleni
+kostrč|úplný konec páteře
+atlas|první krční obratel
+čepovec|druhý krční obratel
+hrudní kost|kost uprostřed hrudníku, na kterou se pojí žebra
+biceps|sval, který ohýbá loket
+triceps|sval, který natahuje loket
+bederní páteř|část páteře v kříži
+meniskus|chrupavka v koleni
+aorta|největší tepna v těle
+krkavice|tepna na krku
+červená krvinka|buňka, která přenáší kyslík
+bílá krvinka|buňka, která brání tělo proti infekci
+krevní destička|částice, která pomáhá srážení krve
+hemoglobin|červené barvivo, které váže kyslík
+melanin|barvivo, které hnědne na slunci
+sklovina|nejtvrdší látka v lidském těle
+neuron|nervová buňka
+@ latinsky|co
+? Který lékařský obor má na starosti {co:a}? > latinsky
+? Co má na starosti {latinsky}? > co:a
+! {latinsky} má na starosti {co:a}. > co
+kardiologie|srdce
+neurologie|nervový systém
+dermatologie|kůže
+nefrologie|ledviny
+hepatologie|játra
+pneumologie|plíce
+oftalmologie|oči
+stomatologie|zuby
+ortopedie|kosti a klouby
+gynekologie|ženské pohlavní orgány
+pediatrie|děti
+geriatrie|staří lidé
+onkologie|nádory
+hematologie|krev
+urologie|močové cesty
+gastroenterologie|trávicí ústrojí
+endokrinologie|žlázy a hormony
+psychiatrie|duševní nemoci
+radiologie|rentgen a zobrazování
+logopedie|poruchy řeči
+revmatologie|záněty kloubů
+alergologie|alergie
+@ nedostatek|vitamin
+? Co hrozí, když v jídle chybí {vitamin}? > nedostatek
+? Nedostatek čeho může způsobit {nedostatek:a}? > vitamin
+kurděje|vitamin C
+křivice|vitamin D
+šeroslepost|vitamin A
+struma|jod
+chudokrevnost|železo
+beri-beri|vitamin B1
+pelagra|vitamin B3
+špatná srážlivost krve|vitamin K
+zubní kaz|fluor
+== vesmir | Vesmír
+@ planeta|poradi
+? Kolikátá planeta od Slunce je {planeta}? > poradi
+? Která planeta je od Slunce {poradi}? > planeta
+Merkur|první
+Venuše|druhá
+Země|třetí
+Mars|čtvrtá
+Jupiter|pátá
+Saturn|šestá
+Uran|sedmá
+Neptun|osmá
+@ co|popis
+? Co nebo kdo [co|je|je|jsou] {co}? > popis
+! {co} [co|je|je|jsou] {popis}. > popis
+? Jak se [popis|jmenuje|jmenuje|jmenují] {popis}? > co
+Merkur|nejmenší planeta sluneční soustavy
+Venuše|nejteplejší planeta sluneční soustavy
+Mars|rudá planeta
+Jupiter|největší planeta sluneční soustavy
+Saturn|planeta s nejvýraznějšími prstenci
+Uran|planeta, která se kutálí na boku
+Neptun|planeta nejdál od Slunce
+Pluto|trpasličí planeta, která byla do roku 2006 devátou planetou
+Ceres|trpasličí planeta v pásu planetek
+Olympus Mons|nejvyšší sopka sluneční soustavy
+Velká rudá skvrna|obří bouře na Jupiteru
+Slunce|hvězda uprostřed naší soustavy
+Proxima Centauri|nejbližší hvězda po Slunci
+Sírius|nejjasnější hvězda noční oblohy
+Polárka|hvězda, která ukazuje sever
+Betelgeuze|červený obr v souhvězdí Orion
+Mléčná dráha|galaxie, ve které žijeme
+Galaxie v Andromedě|nejbližší velká sousední galaxie
+Plejády|hvězdokupa zvaná Kuřátka
+Krabí mlhovina|pozůstatek supernovy v Býku
+černá díra|objekt, ze kterého neunikne ani světlo
+supernova|výbuch hvězdy na konci života
+pulsar|rychle rotující neutronová hvězda
+meteorit|kámen z vesmíru, který dopadl na Zemi
+kometa|ledové těleso s ohonem
+Halleyova kometa|kometa, která se vrací asi po 76 letech
+polární záře|světla na obloze ze slunečního větru
+zatmění Slunce|stav, kdy Měsíc zakryje Slunce
+zatmění Měsíce|stav, kdy stín Země zakryje Měsíc
+rovnodennost|okamžik, kdy jsou den a noc stejně dlouhé
+úplněk|fáze, kdy vidíme celý osvětlený Měsíc
+nov|fáze, kdy Měsíc není vidět
+světelný rok|vzdálenost, kterou světlo urazí za rok
+astronomická jednotka|vzdálenost Země od Slunce
+Sputnik 1|první umělá družice Země
+Lajka|první pes na oběžné dráze
+Apollo 11|první mise s přistáním lidí na Měsíci
+Apollo 13|mise zachráněná po výbuchu nádrže
+Saljut 1|první vesmírná stanice
+Mir|sovětská a ruská vesmírná stanice
+Hubble|dalekohled na oběžné dráze od roku 1990
+James Webb|infračervený dalekohled vypuštěný roku 2021
+Voyager 1|sonda nejvzdálenější od Země
+Curiosity|vozítko na Marsu od roku 2012
+Rosetta|sonda, která zkoumala kometu Čurjumov-Gerasimenko
+New Horizons|sonda, která proletěla kolem Pluta
+Magion 1|první československá družice
+Falcon 9|raketa firmy SpaceX s vracejícím se stupněm
+Saturn V|raketa, která nesla mise Apollo
+@ mesic|planeta
+? Kolem které planety obíhá měsíc {mesic}? > planeta
+? Který z těchto měsíců obíhá kolem planety {planeta}? > mesic
+! Měsíc {mesic} obíhá kolem planety {planeta}. > planeta
+Io|Jupiter
+Europa|Jupiter
+Ganymed|Jupiter
+Callisto|Jupiter
+Titan|Saturn
+Enceladus|Saturn
+Mimas|Saturn
+Rhea|Saturn
+Iapetus|Saturn
+Phobos|Mars
+Deimos|Mars
+Titania|Uran
+Oberon|Uran
+Miranda|Uran
+Ariel|Uran
+Triton|Neptun
+Nereida|Neptun
+@ clovek|prvenstvi
+? Čím se zapsal[clovek||a|i] do dějin kosmonautiky {clovek}? > prvenstvi
+? Kdo byl {prvenstvi}? > clovek
+! {clovek} byl[clovek||a|i] {prvenstvi}. > prvenstvi
+Jurij Gagarin|první člověk ve vesmíru
+Valentina Těreškovová|první žena ve vesmíru
+Alexej Leonov|první člověk ve volném prostoru
+Neil Armstrong|první člověk na Měsíci
+Buzz Aldrin|druhý člověk na Měsíci
+Michael Collins|pilot, který během Apolla 11 kroužil kolem Měsíce
+Alan Shepard|první Američan ve vesmíru
+John Glenn|první Američan na oběžné dráze
+Vladimír Remek|první Čechoslovák ve vesmíru
+Eugene Cernan|poslední člověk na Měsíci
+Dennis Tito|první vesmírný turista
+Oldřich Pelčák|náhradník prvního československého kosmonauta
+@ planeta|prumer
+< Které z těchto těles je nejmenší? > planeta prumer
+> Které z těchto těles je největší? > planeta prumer
+s Seřaď tělesa od nejmenšího po největší. > planeta prumer
+Slunce|1392000
+Jupiter|143000
+Saturn|120500
+Uran|51100
+Neptun|49500
+Země|12756
+Venuše|12100
+Mars|6790
+Merkur|4880
+Měsíc|3475
+Pluto|2377
+Ceres|940

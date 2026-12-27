@@ -1,0 +1,63 @@
+const fs=require('fs');const C=require('world-countries');
+const terr=require('cldr-localenames-full/main/cs/territories.json').main.cs.localeDisplayNames.territories;
+const lang=require('cldr-localenames-full/main/cs/languages.json').main.cs.localeDisplayNames.languages;
+const cur=require('cldr-numbers-full/main/cs/currencies.json').main.cs.numbers.currencies;
+const cap={};fs.readFileSync('cap.txt','utf8').split(/[;\n]/).forEach(x=>{x=x.trim();if(x)cap[x.slice(0,2)]=x.slice(3)});
+const fix={US:'Spojené státy',GB:'Velká Británie',CZ:'Česko',CD:'Demokratická republika Kongo',CG:'Republika Kongo',MM:'Myanmar',AE:'Spojené arabské emiráty',KP:'Severní Korea',KR:'Jižní Korea',HK:'Hongkong',MK:'Severní Makedonie'};
+const nm=c=>fix[c]||terr[c+'-alt-short']&&c!='GB'&&c!='US'&&terr[c]||terr[c];
+const S=C.filter(c=>cap[c.cca2]);const by=Object.fromEntries(S.map(c=>[c.cca3,c]));
+console.error(S.length,Object.keys(cap).filter(k=>!S.find(c=>c.cca2==k)));
+const cont={Europe:'Evropa',Africa:'Afrika',Asia:'Asie',Oceania:'Austrálie a Oceánie',Americas:0,Antarctic:0};
+const ct=c=>cont[c.region]||(c.subregion=='South America'?'Jižní Amerika':'Severní a Střední Amerika');
+// obyvatelé nejsou ve world-countries; bereme je z geonames
+const gc=JSON.parse(fs.readFileSync('gn/x/geonamescache/data/countries.json','utf8'));
+const trans=new Set(['RU','TR','KZ','EG','GE','AZ','AM','CY','ID','TL']);
+let o='== hlavni-mesta | Hlavní města\n@ stat|mesto|svetadil\n? Jaké je hlavní město státu {stat}? > mesto ~svetadil\n? Kterému státu patří hlavní město {mesto}? > stat ~svetadil\n? Které z těchto hlavních měst leží tady: {svetadil}? > mesto\n';
+for(const c of S)if(nm(c.cca2)!=cap[c.cca2])o+=`${nm(c.cca2)}|${cap[c.cca2]}|${trans.has(c.cca2)?'-':ct(c)}\n`;
+o+='== staty | Státy a světadíly\n@ stat|svetadil\n? Na kterém světadílu leží {stat}? > svetadil\n? Který z těchto států leží tady: {svetadil}? > stat\n';
+for(const c of S)if(!trans.has(c.cca2))o+=`${nm(c.cca2)}|${ct(c)}\n`;
+o+='@ stat|more\n? Má {stat} vlastní přístup k moři? > more\n? U kterého z těchto států platí: {more}? > stat\n';
+for(const c of S)if(!['KZ','AZ','TM','UZ'].includes(c.cca2))o+=`${nm(c.cca2)}|${c.landlocked?'nemá přístup k moři':'má přístup k moři'}\n`;
+o+='== rozloha | Největší a nejlidnatější státy\n@ stat|km2\n> Který z těchto států má největší rozlohu? > stat km2 1.35 3\n< Který z těchto států má nejmenší rozlohu? > stat km2 1.35 2\ns Seřaď státy od nejmenšího po největší. > stat km2\n';
+for(const c of S)if(c.area>0)o+=`${nm(c.cca2)}|${c.area}\n`;
+o+='@ stat|lidi\n> Který z těchto států má nejvíc obyvatel? > stat lidi 1.4 3\n< Který z těchto států má nejméně obyvatel? > stat lidi 1.4 2\ns Seřaď státy podle počtu obyvatel od nejmenšího. > stat lidi\n';
+for(const c of S){const p=gc[c.cca2]?.population;if(p>0)o+=`${nm(c.cca2)}|${p}\n`}
+o+='== sousede | Sousedé a hranice\n@ stat|soused|svet\n? Se kterým z těchto států sousedí {stat}? > soused ~svet\n';
+for(const c of S)for(const b of c.borders)if(by[b])o+=`${nm(c.cca2)}|${nm(by[b].cca2)}|${ct(by[b])}\n`;
+o+='@ stat|pocet\ny Kolik sousedních států má {stat}? > pocet\n';
+for(const c of S)if(c.borders.length>1&&!['FR','ES','NL','DK','GB','MA','SA','IL'].includes(c.cca2)&&c.borders.every(b=>by[b]))o+=`${nm(c.cca2)}|${c.borders.length}\n`;
+o+='== meny | Měny a jazyky\n@ stat|mena\n? Čím se platí ve státě {stat}? > mena\n? Ve kterém z těchto států se platí touto měnou: {mena}? > stat\n';
+const cname=k=>cur[k]&&cur[k].displayName;const cshort=k=>({XOF:'frank CFA',XAF:'frank CFA',MAD:'dirham',AED:'dirham',BAM:'konvertibilní marka',XCD:'východokaribský dolar',USD:'americký dolar',CHF:'švýcarský frank',PYG:'guaraní',PGK:'kina'})[k]||cname(k).replace(/ \(.*\)/,'').split(' ').pop();
+const euro=new Set('AT BE HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES BG AD MC SM ME'.split(' '));
+for(const c of S){const k=Object.keys(c.currencies||{});if(euro.has(c.cca2)){o+=`${nm(c.cca2)}|euro\n`;continue}if(k.length==1&&cname(k[0])&&!['ZW','VE','SL','MR','ST','CU','HR'].includes(c.cca2))o+=`${nm(c.cca2)}|${cshort(k[0])}\n`}
+const A=require('cldr-core/supplemental/aliases.json').supplemental.metadata.alias.languageAlias;
+const ven=new Set(['ARguaranština','AZruština','AFturkmenština','INtamilština','MYangličtina','CZslovenština','IQaramejština','MLfrancouzština','NEfrancouzština','BFfrancouzština','ERangličtina','JMjamajská kreolština','LBfrancouzština','BZšpanělština','FJhindština','GQarabština','SKčeština']);
+for(const x of ['afrikánština','němčina','hererština','lozština','ndondština','setswanština'])ven.add('NA'+x);
+o+='@ stat|jazyk\n? Který jazyk je úředním jazykem státu {stat}? > jazyk\n? Který z těchto států má tento úřední jazyk: {jazyk}? > stat\n';
+for(const c of S)for(const l of Object.keys(c.languages||{})){let a=A[l]?._replacement||l;if(lang[a]&&!['ZW','US'].includes(c.cca2)){const L=c.cca2=='AT'?'němčina':lang[a].replace(/ \(.*/,'');const row=`${nm(c.cca2)}|${L}\n`;if(![...ven].some(v=>v.startsWith(c.cca2)&&!['CZ','SK'].includes(c.cca2))&&!ven.has(c.cca2+L)&&!o.includes('\n'+row))o+=row}}
+o+='== domeny | Domény a předvolby\n@ stat|domena\n? Jakou internetovou doménu má {stat}? > domena\n? Kterému státu patří internetová doména {domena}? > stat\n';
+for(const c of S){const d=c.cca2=='GB'?'.uk':'.'+c.cca2.toLowerCase();o+=`${nm(c.cca2)}|${d}\n`}
+o+='@ stat|predvolba\n? Jakou telefonní předvolbu má {stat}? > predvolba\n? Které zemi patří telefonní předvolba {predvolba}? > stat\n';
+for(const c of S){const s=c.idd.suffixes||[];if(c.idd.root=='+1'||!s.length||['RU','KZ','VA'].includes(c.cca2))continue;if(s.length==1)o+=`${nm(c.cca2)}|${c.idd.root}${s[0]}\n`}
+// ---- česká města
+const rows=fs.readFileSync('obce.csv','utf8').trim().split(/\r?\n/).slice(1).map(l=>{const p=l.split(',');return{n:p[0],ok:p[2],kr:p[4],lat:+p[7],lon:+p[8]}});
+const cnt={};rows.forEach(r=>cnt[r.n]=(cnt[r.n]||0)+1);
+const cz=Object.values(JSON.parse(fs.readFileSync('gn/x/geonamescache/data/cities5000.json','utf8'))).filter(v=>v.countrycode=='CZ');
+const pop={};const alias={Prague:'Praha',Pilsen:'Plzeň'};
+for(const v of cz){const n=alias[v.name]||v.name;const r=rows.find(r=>r.n==n&&Math.hypot(r.lat-v.latitude,(r.lon-v.longitude)*.64)<.06);if(r&&!pop[n])pop[n]={r,p:v.population}}
+const T=Object.entries(pop).filter(([n])=>cnt[n]==1||pop[n].p>9000);
+console.error('mest',T.length,T.slice(0,5).map(x=>x[0]));
+o+='== ceska-mesta | Česká města\n@ mesto|kraj\n? Ve kterém kraji leží {mesto}? > kraj\n? Které z těchto měst leží v tomto kraji: {kraj}? > mesto\n';
+const kr=k=>k.replace(/^Hlavní město Praha$/,'Praha');
+for(const[n,{r}]of T)if(n!='Praha')o+=`${n}|${kr(r.kr)}\n`;
+o+='@ mesto|okres\n? Ve kterém okrese leží {mesto}? > okres\n? Které z těchto měst patří do okresu {okres}? > mesto\n';
+for(const[n,{r}]of T)if(n!='Praha'&&!n.startsWith(r.ok)&&!r.ok.startsWith(n))o+=`${n}|${r.ok}\n`;
+o+='== mapa-ceska | Mapa Česka\n@ mesto|lidi\n> Které z těchto měst má nejvíc obyvatel? > mesto lidi 1.35 1\n< Které z těchto měst má nejméně obyvatel? > mesto lidi 1.35 1\ns Seřaď česká města od nejmenšího po největší. > mesto lidi\n';
+for(const[n,{p}]of T)if(p>7000)o+=`${n}|${p}\n`;
+o+='@ mesto|sirka\n> Které z těchto měst leží nejseverněji? > mesto sirka +0.15 1\n< Které z těchto měst leží nejjižněji? > mesto sirka +0.15 2\n';
+for(const[n,{r}]of T)o+=`${n}|${r.lat.toFixed(3)}\n`;
+o+='@ mesto|delka\n> Které z těchto měst leží nejvýchodněji? > mesto delka +0.25 1\n< Které z těchto měst leží nejzápadněji? > mesto delka +0.25 2\n';
+for(const[n,{r}]of T)o+=`${n}|${r.lon.toFixed(3)}\n`;
+o+='@ mesto|sirka|delka\nN Které z těchto měst je vzdušnou čarou nejblíž k městu {mesto}? > mesto sirka delka 3\n';
+for(const[n,{r}]of T)o+=`${n}|${r.lat.toFixed(3)}|${r.lon.toFixed(3)}\n`;
+fs.writeFileSync('/home/claude/bzum/fakta/zeme-a-mesta.txt',o);
