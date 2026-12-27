@@ -12,7 +12,7 @@
     "TTS_DAILY_CHARS": "15000",
     "ELEVENLABS_MODEL": "eleven_v3",
     "ELEVENLABS_VOICE_ID": "JBFqnCBsd6RMkjVDRZzb",
-    "AZURE_SPEECH_REGION": "westeurope",
+    "AZURE_SPEECH_REGION": "swedencentral",
     "AZURE_VOICE": "cs-CZ-Grant:MAI-Voice-2.1"
   }
 }
