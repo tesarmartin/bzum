@@ -160,6 +160,7 @@ QR kód obsahuje adresu, kterou má otevřenou televize. Při domácím zkoušen
     src/game/bots.ts       úrovně počítačových soupeřů
     src/net/link.ts        spojení přes internet a uvnitř dema
     src/net/bot.ts         počítačoví soupeři
+    src/audio/crowd.ts     publikum (potlesk, jásot, smích), počítá se v prohlížeči
     src/audio/             zvuky, hudba, hlas (far.ts = zvuk v mobilu na dálku)
     src/ui/                televize, studio, moderátor, mobil, demo, kostýmy
     src/data/questions.json  ručně psané otázky

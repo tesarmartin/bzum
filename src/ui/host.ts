@@ -4,7 +4,7 @@ import { HostVoice } from '../audio/speaker.ts';
 import { LOCAL } from '../net/link.ts';
 import { BotCrew } from '../net/bot.ts';
 import type { Cue } from '../game/types.ts';
-import { sounds } from '../audio/sounds.ts';
+import { sounds, warmCrowd } from '../audio/sounds.ts';
 
 export interface Host { game: Game; voice: HostVoice; stop(): void }
 
@@ -54,6 +54,8 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
     for (const p of game.online()) if (p.canSpeak) link.send(p.pid, { t: 'hush' });
   };
   game.onSaid = (id) => waiting.get(id)?.();
+
+  warmCrowd();
 
   let last = performance.now();
   const timer = setInterval(() => { const now = performance.now(); game.tick(now - last); last = now; }, 50);

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { LinkStatus, PlayerLink } from '../net/link.ts';
 import { AVATARS, BUZZERS, FLAGS, FX, MAX_PLAYERS, type Fx, type PhoneScreen, type PhoneView } from '../game/types.ts';
 import { points } from '../game/lines.ts';
-import { playBuzz } from '../audio/sounds.ts';
+import { playBuzz, SAMPLES, sounds } from '../audio/sounds.ts';
 import { unlockAudio } from '../audio/ctx.ts';
 import { audioStuck, setLoud as setPageLoud } from '../audio/ctx.ts';
 import { type HostVoice, browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
@@ -180,6 +180,8 @@ function VoicePick({ voice, onDone }: { voice: HostVoice; onDone: () => void }) 
         {czechVoice() && <button aria-pressed={voice.source() === 'browser'} onClick={() => pick(() => { voice.mode = 'browser'; })}>Hlas prohlížeče</button>}
         <button aria-pressed={voice.source() === 'off'} onClick={() => pick(() => { voice.mode = 'off'; })}>Jen titulky</button>
       </div>
+      <h2>Publikum a efekty</h2>
+      <div className="vlist three">{SAMPLES.map(([k, t]) => <button key={k} onClick={() => sounds.play(k)}>{t}</button>)}</div>
       <button className="btn red" onClick={onDone}>Hotovo</button>
     </div>
   );
@@ -215,7 +217,7 @@ function Screen({ s, link, view, remote, solo, onVoices, onRemote, onEdit, onRou
         <button className="btn ghost" onClick={onEdit}>{solo ? 'Kostým a jméno' : 'Změnit kostým nebo jméno'}</button>
         {view.counts && <button className="btn ghost" onClick={onRounds}>Nastavit kola</button>}
         {view.bots && <button className="btn ghost" onClick={onBots}>{view.bots.length ? `Soupeři: ${view.bots.length}` : solo ? 'Přidat soupeře' : 'Přidat počítačového soupeře'}</button>}
-        {solo && <button className="btn ghost" onClick={onVoices}>Hlas moderátora</button>}
+        {solo && <button className="btn ghost" onClick={onVoices}>Hlas a zvuky</button>}
         {solo && <button className="btn ghost" onClick={solo.onLeave}>Zpět na úvod</button>}
         </div>
       </div>

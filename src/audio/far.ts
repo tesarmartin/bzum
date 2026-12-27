@@ -1,7 +1,7 @@
 // Zvuk studia v mobilu hráče, který hraje na dálku. Televize hlásí, co zrovna hraje, a mobil to pustí taky.
 import type { Cue } from '../game/types.ts';
 import { audio, duck, unlockAudio } from './ctx.ts';
-import { sounds } from './sounds.ts';
+import { sounds, warmCrowd } from './sounds.ts';
 import { browserHush, browserSpeak, czechVoice, unlockSpeech } from './speaker.ts';
 
 export class FarSound {
@@ -31,7 +31,7 @@ export class FarSound {
   };
   set(on: boolean) {
     this.on = on;
-    if (on) { this.touch(); sounds.music(this.music); } else this.stop();
+    if (on) { warmCrowd(); this.touch(); sounds.music(this.music); } else this.stop();
   }
   /** Spojení spadlo nebo hráč zvuk vypnul. */
   stop() { this.quiet(); sounds.music(null); }

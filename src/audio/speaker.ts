@@ -79,7 +79,7 @@ export class HostVoice implements Speaker {
   voices: { id: string; name: string }[] = [];
   voice = '';
   private auth: { code: string; key: string } | null = null;
-  private clips = new Map<string, Promise<AudioBuffer | null>>();
+  private clips = new Map<string, Promise<ArrayBuffer | null>>();
   private queue: string[] = [];
   private busy = 0;
   private src: AudioBufferSourceNode | null = null;
@@ -155,11 +155,11 @@ export class HostVoice implements Speaker {
 
   prefetch(texts: string[]) {
     if (this.source() !== 'cloud') return;
-    this.queue.push(...texts.filter((t) => !this.clips.has(t)));
+    this.queue = [...new Set([...texts, ...this.queue])].filter((t) => !this.clips.has(t)); // nejnovější přání má přednost
     this.pump();
   }
   private pump() {
-    while (this.busy < 2 && this.queue.length) {
+    while (this.busy < 3 && this.queue.length) {
       this.busy++;
       void this.clip(this.queue.shift()!).then(() => { this.busy--; this.pump(); });
     }
@@ -173,7 +173,7 @@ export class HostVoice implements Speaker {
     }
     return c;
   }
-  private async load(text: string): Promise<AudioBuffer | null> {
+  private async load(text: string): Promise<ArrayBuffer | null> {
     const id = new Request(`/hlas/${encodeURIComponent(this.voice)}/${encodeURIComponent(text)}`);
     const store = 'caches' in window ? await caches.open('bzum-hlas-2').catch(() => null) : null;
     let res = await store?.match(id);
@@ -185,12 +185,13 @@ export class HostVoice implements Speaker {
       // Náhradní hlas si natrvalo neukládáme, příště se zase zkusí ten zvolený.
       if (res.headers.get('x-voice') === this.voice) await store?.put(id, res.clone()).catch(() => {});
     }
-    const data = await res.arrayBuffer();
-    return new Promise((ok, no) => audio().ctx.decodeAudioData(data, ok, no));
+    // Rozbalená nahrávka má v paměti přes megabajt, proto se dekóduje až těsně před hraním.
+    return res.arrayBuffer();
   }
   private async playClip(text: string, me: number): Promise<boolean> {
     // Když se nahrávka nestihne do 6 sekund, řekne větu prohlížeč a hra nečeká.
-    const buf = await Promise.race([this.clip(text), wait(6000).then(() => null)]);
+    const data = await Promise.race([this.clip(text), wait(6000).then(() => null)]);
+    const buf = data && (await new Promise<AudioBuffer | null>((ok) => audio().ctx.decodeAudioData(data.slice(0), ok, () => ok(null))));
     if (me !== this.turn) return true;
     if (!buf) return false;
     const { ctx, voice } = audio();

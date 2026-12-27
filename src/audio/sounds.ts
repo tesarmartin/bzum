@@ -1,5 +1,6 @@
 // Zvuky studia, bzučáky a hudba. Všechno se skládá za běhu přes Web Audio API, takže není co stahovat.
 import { audio } from './ctx.ts';
+import { CROWD, RATE } from './crowd.ts';
 import type { Sounds } from '../game/engine.ts';
 
 type Wave = OscillatorType;
@@ -64,7 +65,16 @@ const PLAY: Record<string, () => void> = {
     m.forEach(([n, t, l]) => chord([n, n - 5, n - 12], t, l, 'sawtooth', 0.1, 3200));
     noise(0.9, 0.9, { type: 'highpass', f: 6000, vol: 0.12 });
   },
-  applause: () => { for (let i = 0; i < 150; i++) noise(Math.pow(Math.random(), 1.4) * 3, 0.05, { f: 900 + Math.random() * 1700, q: 1.3, vol: 0.05 + Math.random() * 0.08 }); },
+  /** Hodiny v posledních vteřinách. */
+  clock: () => { noise(0, 0.03, { f: 2600, q: 4, vol: 0.5 }); tone(1250, 0, 0.05, { wave: 'square', cut: 3000, vol: 0.1 }); },
+  /** Pokladna u sázek a lupu. */
+  cash: () => { noise(0, 0.05, { f: 3200, q: 2, vol: 0.4 }); noise(0.09, 0.05, { f: 2400, q: 2, vol: 0.4 }); [2093, 2637, 4186].forEach((f, i) => tone(f, 0.17, 0.75 - i * 0.15, { wave: 'sine', vol: 0.16 / (i + 1) })); },
+  /** Cvrčci, když nikdo nic neví. */
+  crickets: () => { for (let k = 0; k < 4; k++) for (let i = 0; i < 4; i++) tone(4300 + (k % 2) * 240, k * 0.55 + i * 0.045, 0.03, { wave: 'sine', vol: 0.11 }); },
+  /** Smutný pozoun. */
+  trombone: () => [[58, 0, 0.32], [57, 0.36, 0.32], [56, 0.72, 0.32], [55, 1.08, 1.1]].forEach(([n, t, l], i) => tone(mtof(n!), t!, l!, { wave: 'sawtooth', cut: 950, vol: 0.3, vib: i === 3 ? [5.5, 7] : undefined })),
+  /** Napětí před vyhlášením. */
+  riser: () => { noise(0, 1.5, { f: 300, to: 5200, q: 1.5, vol: 0.2 }); tone(110, 0, 1.5, { wave: 'sawtooth', to: 440, cut: 1600, vol: 0.14 }); },
   drum: () => { for (let i = 0; i < 24; i++) noise(i * 0.045, 0.06, { f: 260, q: 0.6, vol: 0.1 + i * 0.009 }); },
   boom: () => { noise(0, 1.6, { type: 'lowpass', f: 2400, to: 60, vol: 1 }); tone(120, 0, 1.1, { wave: 'sine', to: 28, vol: 0.9 }); noise(0.05, 0.5, { type: 'highpass', f: 3000, vol: 0.25 }); },
   run: () => { for (let i = 0; i < 9; i++) noise(i * 0.09, 0.05, { type: 'lowpass', f: 500, vol: 0.28 }); },
@@ -119,8 +129,39 @@ function setMusic(kind: keyof typeof TRACKS | null) {
   }, 60);
 }
 
+// ---------- publikum ----------
+const crowds = new Map<string, AudioBuffer[]>();
+/** Spočítá jednu verzi ohlasu. Trvá to až půl vteřiny, proto se to dělá předem v lobby. */
+function render(name: string) {
+  const [l, r] = CROWD[name]!(), b = audio().ctx.createBuffer(2, l.length, RATE);
+  b.getChannelData(0).set(l); b.getChannelData(1).set(r);
+  crowds.set(name, [...(crowds.get(name) ?? []), b]);
+}
+function crowdBuffer(name: string): AudioBuffer {
+  if (!crowds.has(name)) render(name);
+  const list = crowds.get(name)!;
+  return list[Math.floor(Math.random() * list.length)]!;
+}
+/** Připraví publikum po kouscích, ať se hra při prvním potlesku nezadrhne. Na počítači od každého ohlasu dvě verze. */
+let warming = false;
+export function warmCrowd() {
+  if (warming) return;
+  warming = true;
+  const names = Object.keys(CROWD), todo = small ? names : [...names, ...names];
+  const next = () => { const k = todo.shift(); if (!k) return; render(k); setTimeout(next, 150); };
+  setTimeout(next, 600);
+}
+function playCrowd(name: string) {
+  const { ctx, crowd } = audio(), s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = crowdBuffer(name); s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = 0.85 + Math.random() * 0.3;
+  s.connect(g); g.connect(crowd); s.start();
+}
+
+/** Ukázky do nastavení. */
+export const SAMPLES: [string, string][] = [['clap', 'Potlesk'], ['cheer', 'Jásot'], ['laugh', 'Smích'], ['aww', 'Zklamání'], ['ooh', 'Údiv'], ['gasp', 'Leknutí'], ['crickets', 'Cvrčci'], ['trombone', 'Pozoun'], ['cash', 'Pokladna']];
+
 export const sounds: Sounds = {
-  play: (n) => PLAY[n]?.(),
+  play: (n) => { if (n in CROWD) playCrowd(n); else PLAY[n]?.(); },
   buzz: playBuzz,
   tick: (heat) => tone(900 + heat * 700, 0, 0.05, { wave: 'square', vol: 0.12 + heat * 0.12 }),
   music: setMusic,
