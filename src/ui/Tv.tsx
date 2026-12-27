@@ -25,7 +25,7 @@ type S<K extends Scene['k']> = Extract<Scene, { k: K }>;
 const num = (n: number) => n.toLocaleString('cs-CZ');
 const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n));
 
-export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; onLeave?: () => void; demo?: boolean }) {
+export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; onLeave?: () => void; demo?: 'one' | 'two' }) {
   const s = useSyncExternalStore(host.game.subscribe, host.game.getState);
   const { scene, say } = s;
   const [calm, setCalm] = useCalm();
@@ -33,7 +33,7 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
   const bubble = say.text && !('q' in scene && scene.q && say.text.startsWith(scene.q));
   return (
     <Fit w={1920} h={1080} className="tv">
-      <div className={`studio ${calm ? 'calm' : ''} lt-${lightFor(scene)} sc-${scene.k} ${scene.k === 'bomb' && scene.phase === 'boom' ? 'quake' : ''}`}>
+      <div className={`studio ${calm || demo === 'one' ? 'calm' : ''} lt-${lightFor(scene)} sc-${scene.k} ${scene.k === 'bomb' && scene.phase === 'boom' ? 'quake' : ''}`}>
         <Studio crowd={['lobby', 'intro', 'podium'].includes(scene.k)} />
         <Bug host={host} scene={scene} />
         <div className={`host-spot `}><Moderator mood={say.mood} talking={say.talking} level={levelOf(host)} /></div>
@@ -115,7 +115,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
             <p className="code">{code}</p>
           </div>
         </div>
-      ) : <div className="join plain"><p className="site">Demo na jedné obrazovce</p><p>Dole jsou dva mobily. Vyber kostým, klepni na „Do studia“ a spusť hru. Dva soupeře hraje počítač.</p></div>}
+      ) : <div className="join plain"><p className="site">Demo na jedné obrazovce</p><p>Dole máš ovladač jako na mobilu. Vyber kostým, klepni na „Do studia“ a spusť hru. Soupeře hraje počítač.</p></div>}
       <div className="launch">
       <button className="go" disabled={!ready} onClick={() => host.game.start()}>{ready ? 'Spustit hru' : n - crew.length < 1 ? 'Připoj se mobilem' : 'Čekáme na soupeře'}</button>
       <button className="addbot" aria-expanded={bots} onClick={() => setBots(!bots)}>{crew.length ? `Počítačoví soupeři: ${crew.length}` : 'Přidat počítačového soupeře'}</button>
@@ -477,7 +477,7 @@ function Podium({ s, p }: { s: GameState; p: S<'podium'> }) {
 
 // ---------- ovládání na TV ----------
 const MODES: [VoiceMode, string][] = [['auto', 'automaticky'], ['cloud', 'studiový (AI)'], ['browser', 'z prohlížeče'], ['phone', 'z mobilu'], ['off', 'jen titulky']];
-function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: GameState; onLeave?: () => void; demo?: boolean; calm: boolean; setCalm: (v: boolean) => void }) {
+function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: GameState; onLeave?: () => void; demo?: 'one' | 'two'; calm: boolean; setCalm: (v: boolean) => void }) {
   const [rounds, setRounds] = useState(false);
   const [open, setOpen] = useState(false);
   const [sfx, setSfx] = useState(true);

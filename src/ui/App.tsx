@@ -20,13 +20,15 @@ export interface Saved { /** Hra bez televize. */ solo?: boolean; /** Po výběr
 export function App() {
   const code = location.pathname.match(/^\/(\d{4})\/?$/)?.[1];
   const [mode, setMode] = useState<'home' | 'demo' | 'tv'>(location.pathname === '/demo' ? 'demo' : 'home');
+  // Ukázka má vlastní adresu, takže ji neztratí ani nové načtení stránky a tlačítko Zpět vede na úvod.
+  useEffect(() => { const back = () => setMode(location.pathname === '/demo' ? 'demo' : 'home'); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
   const [saved, setSaved] = useState<Saved | null>(null);
   if (import.meta.env.VITE_DEMO_ONLY) return <Demo />;
   if (/^\/statistiky\/?$/.test(location.pathname)) return <Statistics />;
   if (code) return <RemotePhone code={code} />;
-  if (mode === 'demo') return <Demo onLeave={() => setMode('home')} />;
+  if (mode === 'demo') return <Demo onLeave={() => { history.replaceState(null, '', '/'); setMode('home'); }} />;
   if (mode === 'tv' && saved) return <TvHost saved={saved} onLeave={() => { store.set('tv', null); setMode('home'); }} />;
-  return <Home onDemo={() => setMode('demo')} onTv={(s) => { setSaved(s); setMode('tv'); }} />;
+  return <Home onDemo={() => { history.pushState(null, '', '/demo'); setMode('demo'); }} onTv={(s) => { setSaved(s); setMode('tv'); }} />;
 }
 
 function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
