@@ -1,0 +1,155 @@
+# Bzum! Kvízová show
+
+Párty kvíz pro 2 až 12 lidí. Televize nebo notebook ukazuje studio s moderátorem, každý hráč má bzučák ve svém mobilu. Nic se neinstaluje, stačí prohlížeč.
+
+## Nasazení na internet (zdarma, asi 10 minut)
+
+Potřebuješ [Node.js](https://nodejs.org) (verze 22 nebo novější) a bezplatný účet na [Cloudflare](https://dash.cloudflare.com/sign-up). Kartu nechtějí.
+
+1. Rozbal projekt, otevři v jeho složce příkazový řádek a spusť `npm install`.
+2. Spusť `npx wrangler login`. Otevře se prohlížeč, potvrď přihlášení.
+3. Spusť `npm run deploy`. Poprvé se zeptá na název tvé adresy.
+4. Hotovo. Na konci vypíše adresu, třeba `https://bzum.tvujnazev.workers.dev`. Tu otevři na televizi.
+
+Po každé úpravě stačí znovu `npm run deploy`. Vlastní doménu přidáš v Cloudflare: Workers & Pages → bzum → Settings → Domains & Routes.
+
+## Jak se hraje
+
+1. Na televizi klikni na **Založit novou hru**.
+2. Hráči naskenují QR kód, nebo otevřou adresu a zadají čtyřmístné číslo.
+3. Kdo se připojí první, má na mobilu i tlačítka **Spustit hru**, **Pauza** a **Přeskočit řeč**.
+
+Když se televize omylem zavře, otevři adresu znovu a zvol **Pokračovat ve hře**. Rozehrané kolo začne od začátku, body z předchozích kol zůstanou. Mobily se po výpadku připojí samy.
+
+## Hlas moderátora
+
+Hra si vybere první možnost, která funguje. Titulky běží vždy.
+
+| Pořadí | Zdroj | Jak zní | Co je potřeba |
+|---|---|---|---|
+| 1 | Studiový AI hlas (Azure nebo ElevenLabs) | jako živý člověk | klíč na serveru |
+| 2 | Hlas prohlížeče na televizi | v Microsoft Edge přirozeně, jinde spíš jako robot | nic |
+| 3 | Hlas z mobilu prvního hráče, který česky umí | podle telefonu | nic |
+
+**Zdarma a hned:** otevři hru na notebooku v Microsoft Edge, který mívá přirozený český hlas Antonín.
+
+### Studiový hlas přes Azure (doporučeno)
+
+Nejdřív hru nasaď (`npm run deploy`), klíč se ukládá k nasazenému serveru.
+
+1. Přihlas se na https://portal.azure.com. Nový účet chce ověření platební kartou.
+2. Nahoře do hledání napiš **Speech service**, otevři ji a dej **Create**.
+3. Vyplň: *Resource group* nová (třeba `bzum`), *Region* **West Europe**, *Name* cokoli, *Pricing tier* podle tabulky níž. Pak **Review + create** a **Create**.
+4. Klepni na **Go to resource** a vlevo na **Keys and Endpoint**. Zkopíruj **KEY 1**.
+5. Ve složce projektu spusť `npx wrangler secret put AZURE_SPEECH_KEY`, vlož klíč a potvrď Enterem. Při vkládání se nic nezobrazuje.
+6. Na televizi obnov stránku, otevři **Zvuk a hlas** a v části **Kdo moderuje** si hlasy poslechni a vyber.
+
+| Tarif | Hlasy | Cena |
+|---|---|---|
+| Free F0 | Antonín, Vlasta | 500 000 znaků měsíčně zdarma, pak se hlas do konce měsíce vypne |
+| Standard S0 | i Grant a Harper, nejpřirozenější | Grant asi 22 dolarů za milion znaků, Antonín asi 15 |
+
+Jedna hra má zhruba 8 až 10 tisíc znaků, s Grantem tedy vyjde asi na 5 Kč. Opakované věty se berou z paměti a nic nestojí. Grant je zatím ve verzi preview. Zda jde i v tarifu F0, Microsoft výslovně neuvádí; když nejde, hra sama použije Antonína.
+
+Jinou oblast než West Europe zapiš do `AZURE_SPEECH_REGION` ve `wrangler.jsonc` (třeba `swedencentral`) a znovu nasaď. Klíč platí jen pro svou oblast.
+
+Hlas mlčí nebo mluví prohlížeč? Zkontroluj, že oblast sedí s klíčem, že je klíč vložený celý (`npx wrangler secret list` ho musí vypsat jménem) a případnou chybu ukáže `npx wrangler tail`.
+
+### Studiový hlas přes ElevenLabs
+
+    npx wrangler secret put ELEVENLABS_API_KEY
+
+V nabídce se objeví hlasy z tvého účtu. Používá se model `eleven_v3`, kterému hra u výbuchů a výher dává pokyn k nadšení. Hlasy z veřejné knihovny přes API v bezplatném tarifu nefungují.
+
+### Dobré vědět
+
+Klíče zůstávají na serveru. Každá věta se nahraje jednou a uloží se na serveru i v prohlížeči televize. Otázky kola se stahují předem během úvodu. `TTS_DAILY_CHARS` omezuje, kolik nových znaků se smí za den nahrát; po vyčerpání převezme slovo hlas prohlížeče.
+
+Schválně tu není OpenAI (hlasové modely končí 6. ledna 2027) ani Gemini (denní limit požadavků nevystačí na jedinou hru).
+
+## Kola a počty otázek
+
+| Kolo | Výchozí počet | O co jde |
+|---|---|---|
+| 1. Rychlé prsty | 5 otázek | rychlejší správná odpověď = víc bodů |
+| 2. Pravda, nebo lež | 6 otázek | je tvrzení pravdivé? |
+| 3. Souboj bzučáků | 5 otázek | kdo zabzučí první, odpovídá |
+| 4. Horká brambora | 2 bomby | jde po řadě: správná odpověď ji předá dalšímu, špatná ji nechá v ruce |
+| 5. Vsaď si | 3 otázky | sázka jen podle tématu |
+| 6. Tipni číslo | 3 otázky | nejbližší odhad bere nejvíc |
+| 7. Sabotáže | 4 otázky | led, barva, zrcadlo, tma |
+| 8. Zlodějna | 4 otázky | nejrychlejší okrade soupeře |
+| 9. Seřaď to | 2 zadání | čtyři položky ve správném pořadí |
+| 10. Finálový sprint | nejvýš 12 otázek | body = náskok, vyhrává první v cíli |
+
+Počty změníš před hrou tlačítkem **Nastavit kola** na televizi nebo na mobilu prvního hráče. Nula kolo vynechá. Televize si nastavení pamatuje. Trvalé výchozí hodnoty jsou v `src/game/rounds.ts`.
+
+## Otázky
+
+Banka je v `public/otazky.json`. Skládá ji příkaz `npm run otazky` ze dvou zdrojů:
+
+- **tipy na číslo** v `src/data/guesses.json` a **zadání Seřaď to** v `src/data/questions.json` (část `orders`),
+- otázky s vlastním zněním, třeba `fakta/zz-parta.txt`: jeden řádek = otázka, správná a tři špatné odpovědi,
+- řádek `* 18 a;b;c` v tabulce omezí srovnávací otázky (nejstarší, nejtěžší) na 18 a jen na vyjmenované položky,
+- **tvrzení** pro kolo Pravda, nebo lež: ručně psaná v `src/data/claims.json` (téma, 1 = pravda / 0 = lež, věta, správné znění) a k nim další z tabulek, řádky začínající `!`,
+- **skloňování** v `fakta/tvary.md`: `{zeme:z}` v šabloně vloží „z Itálie“. Když tvar chybí, `npm run otazky` skončí chybou a vypíše který,
+- **tabulky faktů** ve složce `fakta/`, například řádek `Pelíšky|Jan Hřebejk|1999`, ze kterého vznikne několik otázek,
+- **ručně psané otázky** v `src/data/questions.json`; správná odpověď je tam vždy první.
+
+Chybu opravíš v příslušném řádku a spustíš `npm run otazky`. Stejně přidáš fakta nebo celé téma, zápis je popsaný na začátku `scripts/otazky.ts`. Generátor hlídá, aby se správná odpověď neopakovala mezi špatnými, aby se neprozradila v otázce a aby se otázky nezdvojily.
+
+Data o státech, městech a svátcích pocházejí z otevřených zdrojů: world-countries (ODbL), GeoNames (CC BY 4.0), Unicode CLDR, namedays-cs (MIT) a databáze obcí 33bcdd/souradnice-mest (stav k roku 2018). Počty obyvatel jsou přibližné. Když web zveřejníš, nech tuhle zmínku o zdrojích v projektu.
+
+## Vyzkoušení doma
+
+| Příkaz | Co udělá |
+|---|---|
+| `npm run local` | celá hra na `http://localhost:8787`; mobily ve stejné Wi-Fi použijí IP adresu počítače místo `localhost` |
+| `npm run demo` | zabalí demo do složky `dist-demo` |
+| `npm run otazky` | znovu sestaví banku otázek |
+| `npm test` | odehraje 14 her s boty a zkontroluje pravidla |
+
+QR kód obsahuje adresu, kterou má otevřenou televize. Při domácím zkoušení proto i na ní otevři IP adresu, ne `localhost`.
+
+## Struktura projektu
+
+    worker/index.ts        server: místnosti, přeposílání zpráv, hlas s mezipamětí
+    src/game/engine.ts     pravidla a průběh celé show
+    src/game/rounds.ts     pořadí kol a výchozí počty otázek
+    src/game/views.ts      co smí vidět mobil
+    src/game/lines.ts      hlášky moderátora
+    src/game/names.ts      skloňování jmen
+    src/game/bank.ts       výběr otázek bez opakování
+    src/game/types.ts      datový model
+    src/net/link.ts        spojení přes internet a uvnitř dema
+    src/net/bot.ts         počítačoví soupeři
+    src/audio/             zvuky, hudba, hlas
+    src/ui/                televize, studio, moderátor, mobil, demo, kostýmy
+    src/data/questions.json  ručně psané otázky
+    fakta/                 tabulky, ze kterých vznikají otázky
+    scripts/otazky.ts      generátor banky
+    public/otazky.json     hotová banka
+
+## Jak to funguje
+
+    mobil ──klepnutí──▶ místnost na Cloudflare ──▶ televize (pravidla, body, správné odpovědi)
+    mobil ◀──co ukázat── místnost na Cloudflare ◀── televize
+
+Hru řídí televize. Server zprávy jen přeposílá a mobil dostane pouze svou obrazovku, takže správnou odpověď nezná, dokud se neodhalí. Rychlost odpovědi měří mobil od chvíle, kdy se mu rozsvítí tlačítka, aby pomalejší připojení neznamenalo méně bodů.
+
+### Datový model
+
+- **GameState** (televize): `scene` (právě běžící obrazovka), `players`, `say` (hláška a nálada moderátora), `timer`, `paused`
+- **Player**: `seat`, tajné `pid` mobilu, `name`, `avatar`, `buzz`, `score`, `pos` (metry ve finále), `joker`, `fxLeft` (zbylé sabotáže), `stats` (podklady pro ceny večera)
+- **PhoneView** (mobil): `screen`, `me`, `timer`, `chief` (ovládá hru)
+- **Server** ukládá jen klíč místnosti a nahrávky hlasu. Místnost se zruší po třech hodinách, pokud u ní není televize. Jména hráčů se do nahrávek dostanou jen při zapnutém AI hlasu.
+
+### Proč ne Vercel a Supabase
+
+Supabase projekt na bezplatném tarifu po týdnu malé aktivity uspí a párty hra se hraje jednou za měsíc. Cloudflare neusíná a web, místnosti i hlas jsou tu jedno nasazení. Kdybys přesto chtěl přejít, vyměň `RemoteHost` a `remotePhone` v `src/net/link.ts`; zbytek hry o síti neví.
+
+## Dobré vědět
+
+- iPhone web nenechá vibrovat. Hra tam místo toho zatřese obrazem.
+- Starší televize mají zastaralý prohlížeč. Když se hra nenačte, připoj notebook přes HDMI.
+- Zvuk se spustí až po prvním kliknutí, takže hru zakládej přímo na televizi.
