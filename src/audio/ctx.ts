@@ -16,7 +16,15 @@ export function audio() {
   }
   return { ctx, master, music, voice, analyser };
 }
-export function unlockAudio() { const a = audio(); if (a.ctx.state !== 'running') void a.ctx.resume(); }
+export function unlockAudio() {
+  const a = audio();
+  // Na novějším iPhonu zvuk hraje i s vypnutým vyzváněním, stejně jako video.
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = 'playback';
+  if (a.ctx.state !== 'running') void a.ctx.resume();
+}
+/** Ztlumí celou stránku včetně moderátora. */
+export function setLoud(on: boolean) { const a = audio(); a.master.gain.value = on ? 0.8 : 0; a.voice.gain.value = on ? 1.3 : 0; }
 /** Ztlumí hudbu, když moderátor mluví. */
 export function duck(on: boolean) { const a = audio(); a.music.gain.setTargetAtTime(on ? 0.14 : 0.5, a.ctx.currentTime, 0.12); }
 export function setSfxVolume(on: boolean) { audio().master.gain.value = on ? 0.8 : 0; }

@@ -23,9 +23,6 @@ export class FarSound {
     if (!this.spoken) { this.spoken = true; unlockSpeech(); }
     if (this.ready) return;
     unlockAudio();
-    // Na iPhonu zvuk hraje i s vypnutým vyzváněním, stejně jako video.
-    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
-    if (session) session.type = 'playback';
   };
   /** Se zhasnutým displejem nemá mobil co hrát. */
   private look = () => {

@@ -23,6 +23,12 @@ Po každé úpravě stačí znovu `npm run deploy`. Vlastní doménu přidáš v
 
 V lobby je na televizi i na mobilu prvního hráče tlačítko **Přidat počítačového soupeře**. Úrovně jde míchat: **Začátečník**, **Pohodář**, **Zkušený** a **Génius**. Stačí jeden člověk a jeden soupeř. O tématu hlasují jen lidé a soupeři nepoužívají žolíka. Když je plno a přijde další člověk, soupeř mu v lobby uvolní místo. Obtížnost se ladí v `src/game/bots.ts`.
 
+### Hra bez televize
+
+Na úvodní stránce zvol **Hrát bez televize**. Mobil nebo počítač pak ukazuje otázky i ovladač zároveň a sám hru vede. Přidej počítačové soupeře, nebo pozvi další hráče číslem místnosti; ti uvidí a uslyší všechno u sebe. Na počítači je bzučák mezerník a odpovědi klávesy 1 až 4.
+
+Když hráč, který hru založil, přepne na jinou aplikaci nebo zhasne displej, hra se všem pozastaví a po návratu pokračuje.
+
 ### Hra na dálku
 
 Kdo není u televize, zapne si na mobilu **Hraju na dálku** (během hry tlačítkem nahoře). Uvidí otázky, správné odpovědi, hlášky moderátora i pořadí. Moderátor, zvuky i hudba hrají také v mobilu, vypíná je reproduktor nahoře. Připojí se adresou hry a číslem místnosti. Stránka televize musí být po celou hru někde otevřená a viditelná, třeba na notebooku: běží v ní celá hra.

@@ -63,6 +63,8 @@ export class HostVoice implements Speaker {
   /** Ohlásí, co moderátor právě začal říkat (`voice` jen u nahrávky ze serveru), nebo že ho někdo utnul. */
   onSay: (text: string, voice: string | null) => void = () => {};
   onHush: () => void = () => {};
+  /** Hráč si zvuk ztlumil; hra běží dál stejným tempem. */
+  mute = false;
   private cloud = false;
   /** Hlasy z nabídky serveru a ten zvolený. */
   voices: { id: string; name: string }[] = [];
@@ -109,6 +111,7 @@ export class HostVoice implements Speaker {
       if (me !== this.turn) return;
       if (this.mode !== 'off') this.onSay(text, null);
       if (src === 'phone') { await (this.viaPhone(text) ?? wait(readingTime(text))); return; }
+      if (this.mute) { await wait(readingTime(text)); return; }
       if (src === 'browser' || (src === 'cloud' && czechVoice())) { await browserSpeak(text); return; }
       await wait(readingTime(text));
     } finally {

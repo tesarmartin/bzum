@@ -1,6 +1,7 @@
 // Spojí herní jádro s hlasem, zvuky a hodinami. Používá TV i demo.
 import { Game, type GameOptions, type HostLink } from '../game/engine.ts';
 import { HostVoice } from '../audio/speaker.ts';
+import { LOCAL } from '../net/link.ts';
 import { BotCrew } from '../net/bot.ts';
 import type { Cue } from '../game/types.ts';
 import { sounds } from '../audio/sounds.ts';
@@ -12,7 +13,7 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
   const crew = new BotCrew(outside), link = crew.host;
   // Hráčům na dálku se posílá i zvuk studia.
   let music: Extract<Cue, { music: unknown }> = { music: null };
-  const far = () => game.online().filter((p) => p.remote);
+  const far = () => game.online().filter((p) => (p.remote || game.noTv) && p.pid !== LOCAL && !p.pid.startsWith('#'));
   const cue = (c: Cue) => { for (const p of far()) link.send(p.pid, { t: 'cue', c }); };
   const game: Game = new Game(link, voice, {
     play: (n) => { sounds.play(n); cue({ play: n }); },
@@ -34,7 +35,7 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
   if (opt.snapshot) crew.revive(opt.snapshot.players.filter((p) => p.connected).map((p) => p.pid));
   const waiting = new Map<number, () => void>();
   let no = 0;
-  const speakerPhone = () => game.online().find((p) => p.canSpeak && !p.remote);
+  const speakerPhone = () => game.online().find((p) => p.canSpeak && !p.remote && !game.noTv);
   voice.hasPhone = () => !!speakerPhone();
   voice.viaPhone = (text) => {
     const p = speakerPhone();

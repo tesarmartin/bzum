@@ -26,6 +26,28 @@ export class LocalHub implements HostLink {
   }
 }
 
+// ---------- hra bez televize: hráč, který hru vede, sedí ve stejné stránce ----------
+/** Zavináč server nepustí, takže se za tohoto hráče nikdo z internetu nevydá. */
+export const LOCAL = '@host';
+export class WithLocal implements HostLink {
+  onMsg: HostLink['onMsg'] = () => {};
+  onPresence: HostLink['onPresence'] = () => {};
+  readonly me: PlayerLink;
+  private net: HostLink;
+  constructor(net: HostLink) {
+    this.net = net;
+    net.onMsg = (pid, m) => this.onMsg(pid, m);
+    net.onPresence = (pid, on) => this.onPresence(pid, on);
+    this.me = { onMsg: () => {}, onStatus: () => {}, close: () => {}, send: (m) => this.onMsg(LOCAL, JSON.parse(JSON.stringify(m))) };
+  }
+  send(pid: string, msg: ToPhone) {
+    if (pid !== LOCAL) return this.net.send(pid, msg);
+    const json = JSON.stringify(msg);
+    queueMicrotask(() => this.me.onMsg(JSON.parse(json)));
+  }
+  close() { this.net.close(); }
+}
+
 // ---------- internet ----------
 const wsUrl = (path: string) => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}`;
 
@@ -98,6 +120,8 @@ export class RemoteHost implements HostLink {
       else if (d.from) this.onMsg(d.from, d.d);
     }, onState);
   }
+  /** Kdo se ohlásil dřív, než se hra stihla načíst. */
+  replay() { for (const p of this.here) this.onPresence(p, true); }
   send(pid: string, msg: ToPhone) { this.sock.send({ to: pid, d: msg }); }
   close() { this.sock.close(); }
 }

@@ -58,6 +58,7 @@ function Now({ v }: { v: View }) {
 function Strip({ v, me }: { v: View; me: number }) {
   const s = v.scene;
   if (s.k === 'podium') return null;
+  const lobby = s.k === 'lobby';
   const race = s.k === 'question' && s.mode === 'race';
   const gain = (seat: number): number => (s.k === 'scores' ? s.rows.find((r) => r.seat === seat)?.delta : (s.k === 'question' || s.k === 'guess' || s.k === 'order') ? s.reveal?.out[seat]?.delta : 0) ?? 0;
   const done = s.k === 'question' ? s.answered : s.k === 'guess' || s.k === 'order' ? s.done : s.k === 'bet' || s.k === 'sabotage' ? s.ready : s.k === 'bomb' ? [s.holder] : s.k === 'buzzer' && s.holder ? [s.holder] : s.k === 'vote' ? Object.keys(s.votes).map(Number) : [];
@@ -65,7 +66,7 @@ function Strip({ v, me }: { v: View; me: number }) {
   return (
     <ol className="strip">{rows.map((p) => {
       const d = gain(p.seat);
-      return <li key={p.seat} className={`${p.seat === me ? 'mine' : ''} ${done.includes(p.seat) ? 'lit' : ''} ${p.connected ? '' : 'off'}`}><Avatar kind={p.avatar} size={26} /><span>{p.name}</span>{d !== 0 && <em className={d > 0 ? 'up' : 'down'}>{sign(d, race ? ' m' : '')}</em>}<b>{race ? `${p.pos} m` : num(p.score)}</b></li>;
+      return <li key={p.seat} className={`${p.seat === me ? 'mine' : ''} ${done.includes(p.seat) ? 'lit' : ''} ${p.connected ? '' : 'off'}`}><Avatar kind={p.avatar} size={26} /><span>{p.name}</span>{d !== 0 && <em className={d > 0 ? 'up' : 'down'}>{sign(d, race ? ' m' : '')}</em>}{!lobby && <b>{race ? `${p.pos} m` : num(p.score)}</b>}</li>;
     })}<li className="sr">{plural(rows.length, 'hráč', 'hráči', 'hráčů')}</li></ol>
   );
 }

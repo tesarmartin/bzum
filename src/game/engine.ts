@@ -22,7 +22,7 @@ export interface Sounds {
 }
 
 export interface Snapshot { step: number; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
-export interface GameOptions { data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
+export interface GameOptions { /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
 
 const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, steal: 15000, stealPick: 8000, guess: 25000 };
@@ -57,6 +57,7 @@ export class Game {
   private speaker: Speaker;
   private sfx: Sounds;
   private opt: GameOptions;
+  get noTv() { return !!this.opt.noTv; }
 
   constructor(link: HostLink, speaker: Speaker, sfx: Sounds, opt: GameOptions = {}) {
     this.link = link; this.speaker = speaker; this.sfx = sfx; this.opt = opt;

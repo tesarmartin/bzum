@@ -5,7 +5,8 @@ import { AVATARS, BUZZERS, FX, MAX_PLAYERS, type Fx, type PhoneScreen, type Phon
 import { points } from '../game/lines.ts';
 import { playBuzz } from '../audio/sounds.ts';
 import { unlockAudio } from '../audio/ctx.ts';
-import { browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
+import { setLoud as setPageLoud } from '../audio/ctx.ts';
+import { type HostVoice, browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
 import { FarSound } from '../audio/far.ts';
 import { Stage } from './Stage.tsx';
 import { Bots } from './Bots.tsx';
@@ -17,14 +18,19 @@ import { FxIcon, LETTERS, store, useLeft } from './common.tsx';
 export interface Me { name: string; avatar: number; buzz: number }
 type P<K extends PhoneScreen['k']> = Extract<PhoneScreen, { k: K }>;
 
-export function Phone({ link, who, initial, onView, demo }: { link: PlayerLink; /** Čím se mobil prokáže, když si říká o nahrávku hlasu. */ who?: { code: string; pid: string }; initial?: Me; onView?: (v: PhoneView) => void; demo?: boolean }) {
+/** Hráč, který vede hru bez televize: stará se i o zvuk, pozvánku a konec. */
+export interface Solo { code: string; voice: HostVoice; onLeave: () => void }
+
+export function Phone({ link, who, solo, initial, onView, demo }: { link: PlayerLink; solo?: Solo; /** Čím se mobil prokáže, když si říká o nahrávku hlasu. */ who?: { code: string; pid: string }; initial?: Me; onView?: (v: PhoneView) => void; demo?: boolean }) {
   const [view, setView] = useState<PhoneView | null>(null);
-  const [status, setStatus] = useState<LinkStatus>(demo ? 'online' : 'connecting');
+  const [status, setStatus] = useState<LinkStatus>(demo || solo ? 'online' : 'connecting');
   const [offset, setOffset] = useState(0);
   const [edit, setEdit] = useState(false);
   const [rounds, setRounds] = useState(false);
   const [bots, setBots] = useState(false);
-  const [remote, setRemote] = useState(() => (demo ? false : store.get<boolean>('remote') ?? false));
+  const [voices, setVoices] = useState(false);
+  const [wants, setRemote] = useState(() => (demo ? false : store.get<boolean>('remote') ?? false));
+  const remote = wants || !!view?.noTv;
   const [loud, setLoud] = useState(() => store.get<boolean>('loud') ?? true);
   const sound = useRef<FarSound | null>(null);
   const [shake, setShake] = useState(0);
@@ -41,22 +47,24 @@ export function Phone({ link, who, initial, onView, demo }: { link: PlayerLink; 
       if (m.t === 'hush') browserHush();
       if (m.t === 'cue') sound.current?.cue(m.c);
     };
-    if (demo) link.send({ t: 'hello' });
+    if (demo || solo) link.send({ t: 'hello' });
   }, [link]);
   useEffect(() => {
     if (!who) return;
     const s = (sound.current = new FarSound(who));
     return () => { s.close(); sound.current = null; };
   }, [who]);
+  useEffect(() => { if (solo) { solo.voice.mute = !loud; setPageLoud(loud); } }, [solo, loud]);
+  useKeys(!demo);
   useEffect(() => { sound.current?.set(remote && loud); }, [remote, loud, who]);
   useEffect(() => { if (status !== 'online') sound.current?.stop(); }, [status]);
   // Po návratu z výpadku připomeň televizi, jestli umíme mluvit česky.
-  useEffect(() => { if (status === 'online' && view?.me && !demo) link.send({ t: 'hello', canSpeak: !!czechVoice(), remote }); }, [status, !!view?.me]);
+  useEffect(() => { if (status === 'online' && view?.me && !demo) link.send({ t: 'hello', canSpeak: !!czechVoice(), remote: wants }); }, [status, !!view?.me]);
 
   const left = useLeft(view?.timer ?? null, view?.paused, offset);
-  if (status === 'noroom') return <div className="phone"><Note title="Místnost neexistuje" text="Zkontroluj číslo na televizi." /><a className="btn" href="/">Zadat jiné číslo</a></div>;
+  if (status === 'noroom') return <div className="phone"><Note title="Místnost neexistuje" text="Zkontroluj číslo, nebo si řekni o nové." /><a className="btn" href="/">Zadat jiné číslo</a></div>;
   if (status === 'replaced') return <div className="phone"><Note title="Hraješ v jiném okně" text="Ovladač je otevřený na druhé záložce." /><button className="btn" onClick={() => location.reload()}>Hrát tady</button></div>;
-  if (!view) return <div className="phone"><Note title={status === 'nohost' ? 'Televize je odpojená' : 'Připojuji…'} text={status === 'nohost' ? 'Čekám, až se vrátí.' : ''} /></div>;
+  if (!view) return <div className="phone"><Note title={status === 'nohost' ? 'Hra je odpojená' : 'Připojuji…'} text={status === 'nohost' ? 'Čekám, až se vrátí.' : ''} /></div>;
 
   const { screen: s, me } = view;
   const far = (on: boolean) => { setRemote(on); if (!demo) store.set('remote', on); link.send({ t: 'hello', remote: on }); };
@@ -71,28 +79,31 @@ export function Phone({ link, who, initial, onView, demo }: { link: PlayerLink; 
             <Avatar kind={me.avatar} size={38} /><b>{me.name}</b>
             <span>{points(me.score)}</span>
             {remote && !demo && <button className="loudbtn" aria-pressed={loud} aria-label="Zvuk v mobilu" onClick={() => { store.set('loud', !loud); setLoud(!loud); }}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />{loud ? <path d="M16 8.5q3 3.5 0 7M18.500 5.500q6 6.500 0 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M16 9.500l5 5m0-5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}</svg></button>}
-            {view.running && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez televize' : 'S televizí'}</button>}
+            {view.running && !view.noTv && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez televize' : 'S televizí'}</button>}
           </header>
         )}
-        {status !== 'online' && <p className="lost">{status === 'nohost' ? 'Televize se připojuje…' : 'Obnovuji spojení…'}</p>}
+        {status !== 'online' && <p className="lost">{status === 'nohost' ? view.noTv ? 'Čekám na hráče, který hru vede…' : 'Televize se připojuje…' : 'Obnovuji spojení…'}</p>}
         {left && !view.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}
         {view.paused ? <Note title="Pauza" text="Hra za chvíli pokračuje." /> : joining ? (
           <Join me={me ?? first.current} taken={view.taken} full={s.k === 'join' && s.full} known={!!me} demo={demo} onJoin={(m) => {
             if (!demo) store.set('me', m);
             first.current = m;
             unlockAudio(); if (!demo) unlockSpeech();
-            link.send({ t: 'hello', ...m, canSpeak: !demo && !!czechVoice(), remote });
+            link.send({ t: 'hello', ...m, canSpeak: !demo && !!czechVoice(), remote: wants });
             // Android načítá seznam hlasů až po chvíli.
             if (!demo) setTimeout(() => { if (czechVoice()) link.send({ t: 'hello', canSpeak: true }); }, 2500);
             setEdit(false);
           }} />
+        ) : voices && solo && s.k === 'lobby' ? (
+          <VoicePick voice={solo.voice} onDone={() => setVoices(false)} />
         ) : bots && view.bots ? (
           <div className="roundsheet"><h2>Počítačoví soupeři</h2><Bots list={view.bots} full={view.taken.length + 1 >= MAX_PLAYERS} onAdd={(add) => link.send({ t: 'bot', add })} onRemove={(remove) => link.send({ t: 'bot', remove })} /><button className="btn red" onClick={() => setBots(false)}>Hotovo</button></div>
         ) : rounds && view.counts ? (
           <div className="roundsheet"><h2>Počty otázek</h2><RoundSettings counts={view.counts} onChange={(counts) => link.send({ t: 'counts', counts })} /><button className="btn red" onClick={() => setRounds(false)}>Hotovo</button></div>
-        ) : <Screen key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} remote={remote} onRemote={far} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} onBots={() => setBots(true)} />}
-        {view.stage && me && !view.paused && !joining && <Stage v={view.stage} me={me.seat} full={passive} />}
-        {view.chief && me && !joining && !((rounds || bots) && view.counts) && <Chief view={view} link={link} />}
+        ) : <Screen key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} remote={remote} solo={solo} onVoices={() => setVoices(true)} onRemote={far} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} onBots={() => setBots(true)} />}
+        {view.stage && me && !view.paused && !joining && !(s.k === 'lobby' && (rounds || bots || voices)) && <Stage v={view.stage} me={me.seat} full={passive} />}
+        {view.chief && me && !joining && !((rounds || bots || voices) && view.counts) && <Chief view={view} link={link} />}
+        {solo && (view.paused || s.k === 'end') && <button className="btn ghost quit" onClick={solo.onLeave}>Ukončit hru</button>}
       </div>
     </div>
   );
@@ -123,21 +134,69 @@ function Join({ me, taken, full, known, onJoin, demo }: { me: Me; taken: number[
   );
 }
 
-function Dome({ onPress, label }: { onPress: () => void; label: string }) {
-  return <button className="bigdome" onPointerDown={() => { navigator.vibrate?.(40); onPress(); }} aria-label={label}><i /></button>;
+/** Na počítači: mezerník je bzučák, 1 až 4 nebo A až D jsou tlačítka. Podle polohy klávesy, čísla tak jdou i na české klávesnici. */
+function useKeys(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).tagName === 'INPUT') return;
+      const n = e.code.match(/^(?:Digit|Numpad)([1-4])$/), l = e.code.match(/^Key([A-D])$/);
+      const el = e.code === 'Space' ? document.querySelector<HTMLElement>('.bigdome') : n || l ? document.querySelectorAll<HTMLElement>('.pads .pad')[n ? +n[1]! - 1 : l![1]!.charCodeAt(0) - 65] : null;
+      if (el) { e.preventDefault(); el.click(); }
+    };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [on]);
 }
 
-function Screen({ s, link, view, remote, onRemote, onEdit, onRounds, onBots }: { s: PhoneScreen; link: PlayerLink; view: PhoneView; remote: boolean; onRemote: (on: boolean) => void; onEdit: () => void; onRounds: () => void; onBots: () => void }) {
+function VoicePick({ voice, onDone }: { voice: HostVoice; onDone: () => void }) {
+  const [, redraw] = useState(0);
+  const pick = (f: () => void) => { f(); voice.cancel(); void voice.speak('Dobrý večer, dámy a pánové! Vítejte u kvízu.'); redraw((x) => x + 1); };
+  return (
+    <div className="roundsheet"><h2>Hlas moderátora</h2>
+      <div className="vlist">
+        {voice.hasCloud && voice.voices.map((v) => <button key={v.id} aria-pressed={voice.mode !== 'off' && voice.source() === 'cloud' && voice.voice === v.id} onClick={() => pick(() => { voice.mode = 'auto'; voice.setVoice(v.id); store.set('voice', v.id); })}>{v.name}</button>)}
+        {czechVoice() && <button aria-pressed={voice.source() === 'browser'} onClick={() => pick(() => { voice.mode = 'browser'; })}>Hlas prohlížeče</button>}
+        <button aria-pressed={voice.source() === 'off'} onClick={() => pick(() => { voice.mode = 'off'; })}>Jen titulky</button>
+      </div>
+      <button className="btn red" onClick={onDone}>Hotovo</button>
+    </div>
+  );
+}
+
+/** Kód pro spoluhráče, když číslo neukazuje televize. */
+function Invite({ code }: { code: string }) {
+  const [sent, setSent] = useState(false);
+  const url = `${location.origin}/${code}`;
+  const share = async () => {
+    try {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Bzum!', text: `Pojď si zahrát kvíz Bzum! Číslo místnosti je ${code}.`, url });
+      else { await navigator.clipboard.writeText(url); setSent(true); setTimeout(() => setSent(false), 2500); }
+    } catch { /* hráč sdílení zavřel */ }
+  };
+  return <div className="invite"><span><small>Číslo místnosti pro ostatní</small><b>{code}</b></span><button onClick={() => void share()}>{sent ? 'Zkopírováno' : 'Pozvat hráče'}</button></div>;
+}
+
+function Dome({ onPress, label }: { onPress: () => void; label: string }) {
+  return <button className="bigdome" onPointerDown={() => { navigator.vibrate?.(40); onPress(); }} onClick={(e) => { if (!e.detail) onPress(); }} aria-label={label}><i /></button>;
+}
+
+function Screen({ s, link, view, remote, solo, onVoices, onRemote, onEdit, onRounds, onBots }: { s: PhoneScreen; link: PlayerLink; view: PhoneView; remote: boolean; solo?: Solo; onVoices: () => void; onRemote: (on: boolean) => void; onEdit: () => void; onRounds: () => void; onBots: () => void }) {
   switch (s.k) {
     case 'join': return null;
     case 'lobby': return (
-      <div className="plobby">
+      <div className={`plobby ${solo ? 'solobby' : ''}`}>
         <Dome label="Zabzučet" onPress={() => link.send({ t: 'buzz' })} />
-        <p>Zkus si bzučák. Ozve se {remote ? 'v mobilu i ' : ''}na televizi.</p>
-        <button className="switch" role="switch" aria-checked={remote} onClick={() => onRemote(!remote)}><span><b>Hraju na dálku</b><small>Otázky, pořadí i zvuk budeš mít v mobilu.</small></span><i /></button>
-        <button className="btn ghost" onClick={onEdit}>Změnit kostým nebo jméno</button>
+        <p>Zkus si bzučák.{view.noTv ? '' : ` Ozve se ${remote ? 'v mobilu i ' : ''}na televizi.`}<span className="keys"> Na klávesnici je to mezerník, odpovědi jsou 1 až 4.</span></p>
+        {solo && <Invite code={solo.code} />}
+        {!view.noTv && <button className="switch" role="switch" aria-checked={remote} onClick={() => onRemote(!remote)}><span><b>Hraju na dálku</b><small>Otázky, pořadí i zvuk budeš mít v mobilu.</small></span><i /></button>}
+        <div className="lobbybtns">
+        <button className="btn ghost" onClick={onEdit}>{solo ? 'Kostým a jméno' : 'Změnit kostým nebo jméno'}</button>
         {view.counts && <button className="btn ghost" onClick={onRounds}>Nastavit kola</button>}
-        {view.bots && <button className="btn ghost" onClick={onBots}>{view.bots.length ? `Soupeři: ${view.bots.length}` : 'Přidat počítačového soupeře'}</button>}
+        {view.bots && <button className="btn ghost" onClick={onBots}>{view.bots.length ? `Soupeři: ${view.bots.length}` : solo ? 'Přidat soupeře' : 'Přidat počítačového soupeře'}</button>}
+        {solo && <button className="btn ghost" onClick={onVoices}>Hlas moderátora</button>}
+        {solo && <button className="btn ghost" onClick={solo.onLeave}>Zpět na úvod</button>}
+        </div>
       </div>
     );
     case 'wait': return <Note title={s.title} text={view.stage ? (s.text === 'Sleduj televizi.' || ('q' in view.stage.scene && s.text === view.stage.scene.q) || view.stage.scene.k === 'intro' ? '' : s.text.replace('Správná odpověď je na televizi.', 'Správnou odpověď vidíš níž.')) : s.text} />;

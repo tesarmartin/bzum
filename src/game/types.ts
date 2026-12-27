@@ -91,7 +91,9 @@ export interface Target { seat: number; name: string; avatar: number }
 export interface Stage { scene: Scene; say: string; players: { seat: number; name: string; avatar: number; score: number; pos: number; connected: boolean }[] }
 
 export interface PhoneView {
-  /** Jen pro hráče, který si zapnul hru na dálku. */
+  /** Hra běží bez televize: vede ji mobil nebo počítač jednoho z hráčů a všichni vidí dění u sebe. */
+  noTv: boolean;
+  /** Jen pro hráče, který si zapnul hru na dálku nebo hraje bez televize. */
   stage: Stage | null;
   screen: PhoneScreen;
   me: { seat: number; name: string; avatar: number; buzz: number; score: number; pos: number; joker: boolean } | null;
