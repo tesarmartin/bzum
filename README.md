@@ -95,6 +95,7 @@ Schválně tu není OpenAI (hlasové modely končí 6. ledna 2027) ani Gemini (d
 
 Na adrese hry s `/statistiky` na konci (třeba `https://bzum.tvujnazev.workers.dev/statistiky`) je po zadání hesla `ADMIN_PASSWORD` přehled všech her: počet her a hráčů, body, úspěšnost každé otázky, tématu i kola, co lidé volili špatně, kde hru opouštějí, jak si nastavují počty otázek a výsledky jednotlivých her. Otázky jdou stáhnout do CSV pro Excel.
 
+- Hráči můžou po vyhodnocení otázky klepnout na **Nahlásit chybu v otázce**. Hlášení se ukážou nahoře na stránce statistik, tlačítko **Vyřízeno** je odklidí.
 - Počítají se jen lidé. Demo a výsledky počítačových soupeřů se nezapisují.
 - Hra hlásí výsledky po každém kole, takže jsou vidět i nedohrané hry.
 - Různí hráči se počítají podle zařízení, jeho klíč se ukládá jen jako otisk. Přezdívky se po 90 dnech mažou; hráče na ukládání upozorňuje úvodní i přihlašovací obrazovka.

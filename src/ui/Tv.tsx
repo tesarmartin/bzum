@@ -438,7 +438,7 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
       {rounds && !game.running && <div className="sheet"><h3>Počty otázek v kolech</h3><RoundSettings counts={game.counts} onChange={(c) => game.setCounts(c)} /></div>}
       {open && (
         <div className="sheet">
-          <h3>Hlas moderátora</h3><p>{now}</p>
+          <h3>Hlas moderátora</h3><p>{now}</p>{voice.trouble && <p className="trouble">{voice.trouble}</p>}
           {MODES.map(([m, label]) => <button key={m} aria-pressed={voice.mode === m} disabled={(m === 'cloud' && !voice.hasCloud) || (m === 'phone' && !voice.hasPhone())} onClick={() => { voice.mode = m; voice.cancel(); void voice.speak('Zkouška mikrofonu. Raz, dva, tři.'); redraw((x) => x + 1); }}>{label}</button>)}
           {voice.voices.length > 1 && src === 'cloud' && <><h3>Kdo moderuje</h3><div className="voices">{voice.voices.map((v) => <button key={v.id} aria-pressed={voice.voice === v.id} onClick={() => { voice.setVoice(v.id); store.set('voice', v.id); void voice.speak('Dobrý večer, dámy a pánové! Vítejte u kvízu. Kdo má dneska rychlejší prsty než ostatní?'); redraw((x) => x + 1); }}>{v.name}</button>)}</div></>}
           {src === 'cloud' && !demo && !game.running && <Prerecord key={voice.voice} voice={voice.voice} name={voice.voices.find((v) => v.id === voice.voice)?.name.split(',')[0] ?? ''} />}

@@ -13,10 +13,30 @@ export function audio() {
     voice = ctx.createGain(); voice.gain.value = 1.3;
     analyser = ctx.createAnalyser(); analyser.fftSize = 512;
     voice.connect(analyser); analyser.connect(limiter);
+    guard(ctx);
   }
   return { ctx, master, music, voice, analyser };
 }
+let wanted = false, last = -1, stuck = 0;
+/** Telefon zvuk občas přeruší (hovor, čtení textu, sdílení, jiná aplikace) a sám ho nevrátí. Tohle ho hlídá a rozběhne. */
+function guard(c: AudioContext) {
+  const wake = () => { if (wanted && document.visibilityState === 'visible' && c.state !== 'running') void c.resume().catch(() => {}); };
+  c.addEventListener('statechange', wake);
+  for (const e of ['touchend', 'click', 'keydown']) document.addEventListener(e, wake, true);
+  setInterval(() => {
+    if (!wanted || document.visibilityState !== 'visible') return;
+    // Safari někdy tvrdí, že hraje, ale čas zvuku stojí.
+    stuck = c.state !== 'running' || c.currentTime === last ? stuck + 1 : 0;
+    last = c.currentTime;
+    if (c.state !== 'running') wake();
+    else if (stuck >= 2) void c.suspend().then(() => c.resume()).catch(() => {});
+  }, 1000);
+}
+/** Zvuk má hrát, ale telefon ho nepouští; pomůže klepnutí. */
+export const audioStuck = () => wanted && stuck >= 2;
+
 export function unlockAudio() {
+  wanted = true;
   const a = audio();
   // Na novějším iPhonu zvuk hraje i s vypnutým vyzváněním, stejně jako video.
   const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;

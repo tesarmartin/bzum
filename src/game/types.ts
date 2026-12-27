@@ -93,6 +93,8 @@ export interface Stage { scene: Scene; say: string; players: { seat: number; nam
 export interface PhoneView {
   /** Hra běží bez televize: vede ji mobil nebo počítač jednoho z hráčů a všichni vidí dění u sebe. */
   noTv: boolean;
+  /** Poslední vyhodnocená otázka, kterou jde nahlásit jako chybnou. */
+  flag: { id: number; q: string; right: string } | null;
   /** Jen pro hráče, který si zapnul hru na dálku nebo hraje bez televize. */
   stage: Stage | null;
   screen: PhoneScreen;
@@ -137,6 +139,8 @@ export type FromPhone =
   | { t: 'counts'; counts: Counts }
   | { t: 'chief'; cmd: 'start' | 'skip' | 'pause' | 'again' }
   | { t: 'said'; id: number }
+  /** Nahlášení chyby v otázce; `why` je pořadí důvodu ve FLAGS. */
+  | { t: 'flag'; id: number; why: number }
   /** Řídící hráč přidá soupeře dané úrovně, nebo ho podle místa odebere. */
   | { t: 'bot'; add?: string; remove?: number };
 
@@ -150,6 +154,8 @@ export const FX: Record<Fx, { name: string; hint: string }> = {
 export const AVATARS = ['Astronaut', 'Král', 'Dinosaurus', 'Rocker', 'Detektiv', 'Čarodějnice', 'Robot', 'Pirát', 'Hasič', 'Kuchař', 'Upír', 'Kovboj'];
 export const COLORS = ['#f4f1e8', '#8e5bd0', '#57b847', '#2b2b33', '#b98a4e', '#5a3d8f', '#8fb0bd', '#d8433b', '#e4572e', '#ffffff', '#7a1730', '#c08a3e'];
 export const BUZZERS = ['Klakson', 'Fanfára', 'Koza', 'Laser', 'Kachna', 'Zvonek', 'Siréna', 'Pružina'];
+
+export const FLAGS = ['Správná odpověď je špatně', 'Správných odpovědí je víc', 'Nejasné nebo divné zadání', 'Překlep', 'Neaktuální údaj'];
 
 export const MAX_PLAYERS = 12;
 /** Délka finálové dráhy; body dávají náskok 0–100 m. */

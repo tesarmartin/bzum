@@ -20,11 +20,20 @@ globalThis.setTimeout = ((f: () => void, ms = 0) => { jobs.set(++no, { at: now +
 globalThis.clearTimeout = ((id: number) => { jobs.delete(id); }) as never;
 
 const stats: GameStat[] = [];
+let flagId = -1, flags = 0, repeats = 0, reported = 0;
 let seenOpen = 0, seenReveal = 0;
 /** Hráč na dálku nesmí dostat možnosti ani řešení dřív než televize. */
 function check(v: PhoneView) {
   const s = v.stage?.scene;
   if (JSON.stringify(v).includes('0123456789')) fail('mobil dostal cizí tajný klíč');
+  // Nahlásit jde jen otázka, která už je vyhodnocená.
+  if (v.flag) {
+    flags++;
+    const live = s && ((s.k === 'question' && !s.reveal) || (s.k === 'buzzer' && ['listen', 'answer', 'wrong'].includes(s.phase)) || (s.k === 'bomb' && s.phase === 'answer') || ((s.k === 'guess' || s.k === 'order') && !s.reveal));
+    // Nová otázka k nahlášení se smí objevit až s jejím řešením.
+    if (v.flag.id !== flagId && live) repeats++;
+    flagId = v.flag.id;
+  }
   if (!s) return;
   if (s.k === 'question') {
     if (!s.reveal && v.screen.k === 'wait' && !s.open && !s.answered.length && s.opts.length) fail('možnosti před otevřením');
@@ -41,12 +50,12 @@ const wins: Record<string, number> = {}, right: Record<string, [number, number]>
 for (let g = 0; g < GAMES; g++) {
   const hub = new LocalHub(), crew = new BotCrew(hub);
   let snap: any = null;
-  const game = new Game(crew.host, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, { data, onSnapshot: (s) => { snap = s ?? snap; }, onStat: (x) => stats.push(JSON.parse(JSON.stringify(x))) });
+  const game = new Game(crew.host, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, { data, onSnapshot: (s) => { snap = s ?? snap; }, onFlag: () => { reported++; }, onStat: (x) => stats.push(JSON.parse(JSON.stringify(x))) });
   crew.attach(game);
   game.onBot = (l, n, a) => crew.add(l, n, a);
   const me = hub.phone('clovek-0123456789'), human = new Bot(me, game.peekCorrect, 0.4, 1, 0.6, game.peekOrder);
-  let view: PhoneView | null = null, voted = false;
-  me.onMsg = (m) => { if (m.t === 'view') { view = m.v; if (m.v.screen.k === 'vote') voted = true; human.see(m.v); check(m.v); } };
+  let lastFlag = -1, view: PhoneView | null = null, voted = false;
+  me.onMsg = (m) => { if (m.t === 'view') { view = m.v; if (m.v.screen.k === 'vote') voted = true; human.see(m.v); if (m.v.flag && m.v.flag.id !== lastFlag) { lastFlag = m.v.flag.id; me.send({ t: 'flag', id: lastFlag, why: 1 }); me.send({ t: 'flag', id: lastFlag, why: 2 }); me.send({ t: 'flag', id: lastFlag + 1, why: 0 }); } check(m.v); } };
   me.send({ t: 'hello', name: 'Martin', avatar: 0, buzz: 1, remote: true });
   await flush();
   if (game.state.players[0]!.buzz !== 1) fail('ztratil se zvolený bzučák');
@@ -112,6 +121,8 @@ const asked = stats.flatMap((x) => x.questions).filter((q) => !['guess', 'order'
 if (asked.length !== stats.filter((x) => x.finished).reduce((s, x) => s + x.people[0]!.answered, 0)) fail('počet odpovědí nesedí se hrou');
 if (hits.length !== stats.filter((x) => x.finished).reduce((s, x) => s + x.people[0]!.correct, 0)) fail('počet správných nesedí se hrou');
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(stats));
+console.log('nahlášeno:', reported, 'z', stats.flatMap((x) => x.questions).length);
+if (!flags || repeats || !reported) fail(`nahlášení nesedí (${repeats} před vyhodnocením)`);
 if (!seenOpen || !seenReveal) fail('hráč na dálku nic neviděl');
 console.log('Soupeři i hra na dálku v pořádku.');
 process.exit(0);

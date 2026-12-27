@@ -1,6 +1,6 @@
 // Server: statické soubory + místnosti (Durable Object) + hlas moderátora s mezipamětí.
 import { DurableObject } from 'cloudflare:workers';
-import type { GameStat } from '../src/game/stats.ts';
+import type { FlagStat, GameStat } from '../src/game/stats.ts';
 import { Stats, type Ask } from './stats.ts';
 import { price, script, type BankFile } from './batch.ts';
 
@@ -85,9 +85,10 @@ export default {
     if (url.pathname === '/api/stat' && req.method === 'POST') {
       const raw = await req.text();
       if (raw.length > 120_000) return json({ error: 'Moc dat.' }, 413);
-      let b: { code?: unknown; key?: unknown; game?: unknown } | null = null;
+      let b: { code?: unknown; key?: unknown; game?: unknown; flag?: unknown } | null = null;
       try { b = JSON.parse(raw); } catch { /* nesmysl */ }
       if (!b || !/^\d{4}$/.test(String(b.code)) || typeof b.key !== 'string' || !(await env.ROOMS.getByName(String(b.code)).owns(b.key))) return json({ error: 'Neplatná místnost.' }, 403);
+      if (b.flag) return json({ ok: await env.STATS.getByName('all').flag(b.flag as FlagStat) });
       return json({ ok: await env.STATS.getByName('all').add(b.game as GameStat) });
     }
     if (url.pathname === '/api/statistiky' && req.method === 'POST') {
@@ -105,7 +106,7 @@ export default {
       const room = env.ROOMS.getByName(String(b.code)), host = typeof b.key === 'string' && (await room.owns(b.key));
       if (!host && !(typeof b.pid === 'string' && (await room.joined(b.pid)))) return json({ error: 'Neplatná místnost.' }, 403);
       const mp3 = await env.VOICE.getByName('cs').get(b.text.trim(), typeof b.voice === 'string' ? b.voice : '', host);
-      if (!mp3) return json({ error: 'Hlas teď není dostupný.' }, 503);
+      if (!mp3) return json({ error: (await env.VOICE.getByName('cs').limited()) ? 'Denní limit nových nahrávek je vyčerpaný. Pomůže namluvit všechno dopředu, nebo počkat do zítřka.' : 'Služba s hlasem teď neodpovídá.' }, 503);
       return new Response(mp3.data, { headers: { 'content-type': 'audio/mpeg', 'x-voice': mp3.voice } });
     }
     return json({ error: 'Nenalezeno.' }, 404);
@@ -229,6 +230,9 @@ export class Voice extends DurableObject<Env> {
   private pending = new Map<string, Promise<ArrayBuffer | null>>();
   private texts: string[] | null = null;
   private misses: number[] = [];
+  private empty = '';
+  /** Den, kdy došel denní limit nových nahrávek. */
+  limited() { return this.empty === new Date().toISOString().slice(0, 10); }
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -268,7 +272,7 @@ export class Voice extends DurableObject<Env> {
     const day = new Date().toISOString().slice(0, 10);
     const sql = this.ctx.storage.sql;
     const spent = sql.exec<{ chars: number }>('SELECT chars FROM usage WHERE day = ?', day).toArray()[0]?.chars ?? 0;
-    if (spent + text.length > Number(this.env.TTS_DAILY_CHARS || 15000)) { console.warn('Denní limit znaků je vyčerpaný.'); return null; }
+    if (spent + text.length > Number(this.env.TTS_DAILY_CHARS || 15000)) { this.empty = day; console.warn('Denní limit znaků je vyčerpaný.'); return null; }
     const name = voice.slice(3);
     const res = await (voice.startsWith('el:') ? this.eleven(name, text) : this.azure(name, text));
     if (!res.ok) { console.error('TTS', voice, res.status, (await res.text()).slice(0, 300)); return null; }

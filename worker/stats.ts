@@ -1,6 +1,6 @@
 // Soukromé statistiky: hra je posílá po každém kole, číst je jde jen s heslem správce.
 import { DurableObject } from 'cloudflare:workers';
-import type { GameStat } from '../src/game/stats.ts';
+import type { FlagStat, GameStat } from '../src/game/stats.ts';
 import type { Env } from './index.ts';
 
 const DAY = 86400_000;
@@ -27,7 +27,20 @@ export class Stats extends DurableObject<Env> {
     sql.exec(`CREATE TABLE IF NOT EXISTS players (game TEXT, who TEXT, name TEXT, score INTEGER, place INTEGER, answered INTEGER, correct INTEGER, ms INTEGER, chief INTEGER, far INTEGER, PRIMARY KEY (game, who)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY, kind TEXT, cat TEXT, q TEXT, ans TEXT, shown INTEGER, seen INTEGER, answered INTEGER, points REAL, ms INTEGER, picks TEXT) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS rounds (kind TEXT PRIMARY KEY, shown INTEGER, seen INTEGER, answered INTEGER, points REAL, ms INTEGER) WITHOUT ROWID`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS flags (id TEXT PRIMARY KEY, cat TEXT, q TEXT, ans TEXT, opts TEXT, why TEXT, n INTEGER, at INTEGER) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS votes (cat TEXT PRIMARY KEY, offered INTEGER, won INTEGER) WITHOUT ROWID`);
+  }
+
+  async flag(f: FlagStat): Promise<boolean> {
+    const q = str(f?.q, 300), why = str(f?.why, 60);
+    if (!q || !why || !KINDS.has(f.kind)) return false;
+    const id = await digest(`${q}|${f.kind === 'order' ? '' : str(f.right, 200)}`), sql = this.ctx.storage.sql;
+    const old = sql.exec<{ why: string }>('SELECT why FROM flags WHERE id = ?', id).toArray()[0];
+    if (!old && (sql.exec<{ n: number }>('SELECT count(*) AS n FROM flags').toArray()[0]?.n ?? 0) >= 2000) return false;
+    const all: Record<string, number> = old ? JSON.parse(old.why) : {};
+    if (why in all || Object.keys(all).length < 10) all[why] = (all[why] ?? 0) + 1;
+    sql.exec('INSERT INTO flags VALUES (?,?,?,?,?,?,1,?) ON CONFLICT(id) DO UPDATE SET why = excluded.why, n = n + 1, at = excluded.at', id, str(f.cat, 60), q, str(f.right, 300), JSON.stringify(arr(f.opts, 4).map((o) => str(o, 120))), JSON.stringify(all), Date.now());
+    return true;
   }
 
   async add(g: GameStat): Promise<boolean> {
@@ -67,7 +80,8 @@ export class Stats extends DurableObject<Env> {
     if (this.misses.length >= 10) return { error: 'Příliš mnoho pokusů. Zkus to za deset minut.' };
     if (!ok) { this.misses.push(Date.now()); return { error: 'Heslo nesedí.' }; }
     const sql = this.ctx.storage.sql, all = (q: string, ...v: (string | number)[]) => sql.exec(q, ...v).toArray();
-    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
+    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
+    if (b.action === 'solved') { sql.exec('DELETE FROM flags WHERE id = ?', str(b.text, 40)); return { ok: true }; }
     if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions ORDER BY cat, q') };
     if (b.action === 'questions') {
       const order = { hard: 'points / answered ASC, answered DESC', easy: 'points / answered DESC, answered DESC', most: 'seen DESC', slow: 'ms / answered DESC', skip: '(seen - answered) * 1.0 / seen DESC, seen DESC' }[String(b.sort)] ?? 'seen DESC';
@@ -83,6 +97,7 @@ export class Stats extends DurableObject<Env> {
       total: all('SELECT count(*) AS games, coalesce(sum(finished), 0) AS finished, coalesce(sum(people), 0) AS seats, coalesce(sum(notv), 0) AS notv, coalesce(sum(skips), 0) AS skips, coalesce(avg(CASE WHEN finished THEN ms END), 0) AS ms, coalesce(sum(CASE WHEN finished AND bots != \'[]\' THEN 1 END), 0) AS vsbots, coalesce(sum(CASE WHEN finished THEN botwin END), 0) AS botwins FROM games')[0],
       people: all('SELECT count(*) AS people, coalesce(sum(n > 1), 0) AS back FROM (SELECT count(*) AS n FROM players GROUP BY who)')[0],
       scores: all('SELECT coalesce(avg(p.score), 0) AS avg, coalesce(max(p.score), 0) AS max FROM players p JOIN games g ON g.id = p.game WHERE g.finished = 1')[0],
+      flags: all('SELECT f.*, q.answered, q.points FROM flags f LEFT JOIN questions q ON q.id = f.id ORDER BY f.n DESC, f.at DESC LIMIT 200'),
       starts: all('SELECT at FROM games ORDER BY at DESC LIMIT 5000').map((r) => r.at),
       left: all('SELECT step, count(*) AS n FROM games WHERE finished = 0 GROUP BY step'),
       settings: all('SELECT counts, count(*) AS n FROM games GROUP BY counts ORDER BY n DESC LIMIT 400'),

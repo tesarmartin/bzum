@@ -28,7 +28,8 @@ export const czechVoice = () => czech ?? findVoice();
 export function browserSpeak(text: string): Promise<void> {
   return new Promise((done) => {
     if (!synth) return done();
-    synth.cancel();
+    browserHush();
+    recorded = false; // nahrávka nepřišla, od teď se hlas prohlížeče smí odemknout
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'cs-CZ';
     const v = czechVoice();
@@ -43,10 +44,15 @@ export function browserSpeak(text: string): Promise<void> {
     synth.speak(u);
   });
 }
-export const browserHush = () => synth?.cancel();
+// Zbytečné zrušení umí na iPhonu utnout i ostatní zvuk stránky.
+export const browserHush = () => { if (synth?.speaking || synth?.pending) synth.cancel(); };
+/** Když mluví nahrávky ze serveru, hlas prohlížeče se vůbec nebudí: na iPhonu by přerušil hudbu i nahrávky. */
+let recorded = false, primed = false;
+export const useRecorded = (on: boolean) => { recorded = on; };
 /** iOS a Android pustí hlas až po dotyku. */
 export function unlockSpeech() {
-  if (!synth) return;
+  if (!synth || recorded || primed) return;
+  primed = true;
   const u = new SpeechSynthesisUtterance(' ');
   u.volume = 0; u.lang = 'cs-CZ';
   synth.speak(u);
@@ -66,6 +72,9 @@ export class HostVoice implements Speaker {
   /** Hráč si zvuk ztlumil; hra běží dál stejným tempem. */
   mute = false;
   private cloud = false;
+  /** Proč server naposledy nahrávku nevydal. */
+  trouble = '';
+  private troubleAt = 0;
   /** Hlasy z nabídky serveru a ten zvolený. */
   voices: { id: string; name: string }[] = [];
   voice = '';
@@ -82,6 +91,7 @@ export class HostVoice implements Speaker {
     try {
       const c = (await (await fetch('/api/config')).json()) as { tts?: boolean; voices?: { id: string; name: string }[] };
       this.cloud = c.tts === true;
+      useRecorded(this.cloud);
       this.voices = c.voices ?? [];
       if (!this.voices.some((v) => v.id === this.voice)) this.voice = this.voices[0]?.id ?? '';
     } catch { this.cloud = false; }
@@ -169,7 +179,9 @@ export class HostVoice implements Speaker {
     let res = await store?.match(id);
     if (!res) {
       res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, voice: this.voice, ...this.auth }) });
-      if (!res.ok) return null;
+      if (!res.ok) { this.trouble = ((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? ''; this.troubleAt = Date.now(); return null; }
+      // Starší věty z paměti jdou dál, proto upozornění chvíli nech.
+      if (Date.now() - this.troubleAt > 180000) this.trouble = '';
       // Náhradní hlas si natrvalo neukládáme, příště se zase zkusí ten zvolený.
       if (res.headers.get('x-voice') === this.voice) await store?.put(id, res.clone()).catch(() => {});
     }

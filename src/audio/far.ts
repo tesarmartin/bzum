@@ -10,7 +10,6 @@ export class FarSound {
   private turn = 0;
   private music: Parameters<typeof sounds.music>[0] = null;
   private who: { code: string; pid: string };
-  private spoken = false;
   constructor(who: { code: string; pid: string }) {
     this.who = who;
     // Prohlížeč pustí zvuk až po dotyku. iPhone uznává jen konec dotyku nebo klepnutí.
@@ -20,7 +19,7 @@ export class FarSound {
   get ready() { return audio().ctx.state === 'running'; }
   private touch = () => {
     if (!this.on) return;
-    if (!this.spoken) { this.spoken = true; unlockSpeech(); }
+    unlockSpeech();
     if (this.ready) return;
     unlockAudio();
   };

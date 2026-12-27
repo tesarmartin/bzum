@@ -8,10 +8,11 @@ interface Sum { seen: number; answered: number; points: number; ms: number }
 interface QRow extends Sum { kind: string; cat: string; q: string; ans: string; shown: number; picks: string }
 interface PRow { name: string; score: number; place: number; answered: number; correct: number; ms: number; chief: number; far: number }
 interface GRow { id: string; at: number; ms: number; notv: number; counts: Counts; step: string; finished: number; skips: number; bots: string[]; people: number; players: PRow[] }
+interface FRow { id: string; cat: string; q: string; ans: string; opts: string; why: string; n: number; at: number; answered: number | null; points: number | null }
 interface Data {
   total: { games: number; finished: number; seats: number; notv: number; skips: number; ms: number; vsbots: number; botwins: number };
   people: { people: number; back: number }; scores: { avg: number; max: number };
-  starts: number[]; left: { step: string; n: number }[]; settings: { counts: string; n: number }[];
+  flags: FRow[]; starts: number[]; left: { step: string; n: number }[]; settings: { counts: string; n: number }[];
   rounds: (Sum & { kind: string; shown: number })[]; topics: (Sum & { cat: string; qs: number })[]; votes: { cat: string; offered: number; won: number }[]; games: GRow[];
 }
 
@@ -57,6 +58,7 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
   return (
     <div className="st"><div className="st-in">
       <header><h1>Statistiky</h1><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={leave}>Odhlásit</button></header>
+      {d.flags.length > 0 && <Flags list={d.flags} pass={pass} />}
       {!t.games ? <p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p> : <>
         <dl className="tiles">
           <Tile name="Her" value={n(t.games)} note={`${pct(t.finished, t.games)} dohraných`} />
@@ -77,6 +79,15 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
       <footer><p>Počítají se jen lidé. Přezdívky se po 90 dnech smažou, výsledky zůstanou. Různí hráči se počítají podle zařízení.</p><button onClick={() => void reset()}>Smazat všechny statistiky</button></footer>
     </div></div>
   );
+}
+function Flags({ list, pass }: { list: FRow[]; pass: string }) {
+  const [gone, setGone] = useState<string[]>([]);
+  const rows = list.filter((f) => !gone.includes(f.id));
+  const solve = async (id: string) => { try { await ask(pass, { action: 'solved', text: id }); setGone((g) => [...g, id]); } catch (e) { alert((e as Error).message); } };
+  return <section className="flags"><h2>Nahlášené chyby v otázkách</h2>{rows.length === 0 && <p>Všechno vyřízeno.</p>}<ul>{rows.map((f) => (
+    <li key={f.id}><div><b>{f.q}</b><p>Správně: {f.ans}{f.cat ? `. Téma: ${f.cat}` : ''}. {(JSON.parse(f.opts) as string[]).length > 2 ? `Možnosti: ${(JSON.parse(f.opts) as string[]).join(', ')}.` : ''}</p>
+      <p><strong>{Object.entries(JSON.parse(f.why) as Record<string, number>).map(([k, v]) => `${k} ${v}×`).join(', ')}</strong>{f.answered ? `. Úspěšnost ${pct(f.points ?? 0, f.answered)} z ${plural(f.answered, 'odpovědi', 'odpovědí', 'odpovědí')}.` : ''}</p></div>
+      <button onClick={() => void solve(f.id)}>Vyřízeno</button></li>))}</ul></section>;
 }
 const Tile = ({ name, value, note }: { name: string; value: string; note: string }) => <div><dt>{name}</dt><dd>{value}<small>{note}</small></dd></div>;
 const Scroll = ({ children }: { children: ReactNode }) => <div className="scroll" tabIndex={0}>{children}</div>;

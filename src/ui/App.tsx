@@ -8,6 +8,7 @@ import { Demo } from './Demo.tsx';
 import { store, useAwake } from './common.tsx';
 import { createRoom, LOCAL, RemoteHost, remotePhone, WithLocal, type Room } from '../net/link.ts';
 import type { Snapshot } from '../game/engine.ts';
+import { useRecorded } from '../audio/speaker.ts';
 import { audio, unlockAudio } from '../audio/ctx.ts';
 import type { GameStat } from '../game/stats.ts';
 import { loadBank } from '../game/bank.ts';
@@ -87,6 +88,7 @@ function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
       snapshot: snap, usedQuestions: store.get<string[]>('used') ?? [],
       onSnapshot: (s) => store.set('tv', { solo, room, snap: s, at: Date.now() } satisfies Saved),
       onStat: report(room),
+      onFlag: (flag) => void fetch('/api/stat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...room, flag }) }).catch(() => {}),
       onHistory: (keys) => store.set('used', keys),
     });
       const host = h;
@@ -152,5 +154,6 @@ function RemotePhone({ code }: { code: string }) {
     const pid = deviceId();
     return { code, pid, line: remotePhone(code, pid) };
   }, [code]);
+  useEffect(() => { void fetch('/api/config').then((r) => r.json()).then((c: { tts?: boolean }) => useRecorded(!!c.tts), () => {}); }, []);
   return <div className="full"><Phone link={link.line} who={link} /></div>;
 }

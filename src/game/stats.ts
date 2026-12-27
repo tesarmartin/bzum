@@ -5,6 +5,7 @@ export type AskKind = 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | '
 /** `part` je úspěch 0–1: u běžné otázky 0 nebo 1, u Tipni číslo blízkost tipu, u Seřaď to podíl položek na místě. */
 export interface AnswerStat { part: number; ms: number | null; /** Co hráč zvolil; null = nestihl. */ pick: string | null }
 export interface QuestionStat { kind: AskKind; cat: string; q: string; right: string; answers: AnswerStat[] }
+export interface FlagStat { kind: AskKind; cat: string; q: string; right: string; opts: string[]; why: string }
 export interface VoteStat { offered: string[]; won: string; joker: boolean }
 export interface PersonStat { pid: string; name: string; score: number; place: number; answered: number; correct: number; ms: number; chief: boolean; far: boolean }
 export interface GameStat {

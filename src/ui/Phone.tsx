@@ -1,11 +1,11 @@
 // Mobilní ovladač. Ukazuje, co mu televize poslala, a vrací jen klepnutí hráče.
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { LinkStatus, PlayerLink } from '../net/link.ts';
-import { AVATARS, BUZZERS, FX, MAX_PLAYERS, type Fx, type PhoneScreen, type PhoneView } from '../game/types.ts';
+import { AVATARS, BUZZERS, FLAGS, FX, MAX_PLAYERS, type Fx, type PhoneScreen, type PhoneView } from '../game/types.ts';
 import { points } from '../game/lines.ts';
 import { playBuzz } from '../audio/sounds.ts';
 import { unlockAudio } from '../audio/ctx.ts';
-import { setLoud as setPageLoud } from '../audio/ctx.ts';
+import { audioStuck, setLoud as setPageLoud } from '../audio/ctx.ts';
 import { type HostVoice, browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
 import { FarSound } from '../audio/far.ts';
 import { Stage } from './Stage.tsx';
@@ -32,6 +32,10 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
   const [wants, setRemote] = useState(() => (demo ? false : store.get<boolean>('remote') ?? false));
   const remote = wants || !!view?.noTv;
   const [loud, setLoud] = useState(() => store.get<boolean>('loud') ?? true);
+  const [flagging, setFlagging] = useState<Asked | null>(null);
+  const [flagged, setFlagged] = useState(0);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => { if (demo) return; const i = setInterval(() => setStuck(audioStuck()), 1000); return () => clearInterval(i); }, []);
   const sound = useRef<FarSound | null>(null);
   const [shake, setShake] = useState(0);
   const seen = useRef(onView);
@@ -82,6 +86,8 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
             {view.running && !view.noTv && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez televize' : 'S televizí'}</button>}
           </header>
         )}
+        {stuck && remote && loud && <button className="wakeup" onClick={() => unlockAudio()}>Telefon zastavil zvuk. Klepni a pustí se znovu.</button>}
+        {solo?.voice.trouble && loud && passive && <p className="trouble">{solo.voice.trouble}</p>}
         {status !== 'online' && <p className="lost">{status === 'nohost' ? view.noTv ? 'Čekám na hráče, který hru vede…' : 'Televize se připojuje…' : 'Obnovuji spojení…'}</p>}
         {left && !view.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}
         {view.paused ? <Note title="Pauza" text="Hra za chvíli pokračuje." /> : joining ? (
@@ -102,6 +108,9 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
           <div className="roundsheet"><h2>Počty otázek</h2><RoundSettings counts={view.counts} onChange={(counts) => link.send({ t: 'counts', counts })} /><button className="btn red" onClick={() => setRounds(false)}>Hotovo</button></div>
         ) : <Screen key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} remote={remote} solo={solo} onVoices={() => setVoices(true)} onRemote={far} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} onBots={() => setBots(true)} />}
         {view.stage && me && !view.paused && !joining && !(s.k === 'lobby' && (rounds || bots || voices)) && <Stage v={view.stage} me={me.seat} full={passive} />}
+        {me && !view.paused && !joining && passive && view.running && (flagging
+          ? <Flag f={flagging} onSend={(id, why) => { if (why >= 0) { link.send({ t: 'flag', id, why }); setFlagged(id); } setFlagging(null); }} />
+          : view.flag && (flagged === view.flag.id ? <p className="flagged">Díky, chyba je nahlášená.</p> : <button className="flagbtn" onClick={() => setFlagging(view.flag)}>Nahlásit chybu v otázce</button>))}
         {view.chief && me && !joining && !((rounds || bots || voices) && view.counts) && <Chief view={view} link={link} />}
         {solo && (view.paused || s.k === 'end') && <button className="btn ghost quit" onClick={solo.onLeave}>Ukončit hru</button>}
       </div>
@@ -148,6 +157,17 @@ function useKeys(on: boolean) {
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
   }, [on]);
+}
+
+type Asked = NonNullable<PhoneView['flag']>;
+/** Nahlášení chyby v poslední otázce. Rozepsané hlášení počká, i když mezitím začne další otázka. */
+function Flag({ f, onSend }: { f: Asked; onSend: (id: number, why: number) => void }) {
+  return (
+    <div className="flagbox"><p><b>{f.q}</b><br />Správně: {f.right}</p>
+      {FLAGS.map((t, i) => <button key={t} onClick={() => onSend(f.id, i)}>{t}</button>)}
+      <button className="no" onClick={() => onSend(f.id, -1)}>Zpět</button>
+    </div>
+  );
 }
 
 function VoicePick({ voice, onDone }: { voice: HostVoice; onDone: () => void }) {

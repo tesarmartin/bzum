@@ -1,13 +1,13 @@
 // Herní jádro. Běží na TV (hostiteli) a jako jediné zná správné odpovědi.
 // Celá show je obyčejný scénář s `await`: řekni, počkej na odpovědi, vyhodnoť.
-import type { AnswerStat, AskKind, GameStat, QuestionStat, VoteStat } from './stats.ts';
+import type { AnswerStat, AskKind, FlagStat, GameStat, QuestionStat, VoteStat } from './stats.ts';
 import { botLevel, BOT_NAMES, isBot, LEVELS } from './bots.ts';
 import { Clock, Cancelled } from './clock.ts';
 import { Bank, shuffle, type BankData, type Question } from './bank.ts';
 import { cleanCounts, plan, type Counts, type Step } from './rounds.ts';
 import { L, STATIC, pick, points } from './lines.ts';
 import { betAmounts, phoneView } from './views.ts';
-import { AVATARS, BUZZERS, FX, HEAD_START, MAX_PLAYERS, TRACK } from './types.ts';
+import { AVATARS, BUZZERS, FX, HEAD_START, FLAGS, MAX_PLAYERS, TRACK } from './types.ts';
 import type { FromPhone, Fx, GameState, Mode, Mood, Outcome, Pick, Player, Scene, ToPhone } from './types.ts';
 
 export interface HostLink {
@@ -23,7 +23,7 @@ export interface Sounds {
 }
 
 export interface Snapshot { gid?: string; started?: number; sent?: number; skips?: number; step: number; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
-export interface GameOptions { /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
+export interface GameOptions { /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
 
 const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, steal: 15000, stealPick: 8000, guess: 25000 };
@@ -199,6 +199,7 @@ export class Game {
       if (m.cmd === 'again' && this.state.scene.k === 'podium') this.toLobby();
       return;
     }
+    if (m.t === 'flag') return this.flag(p, m.id, m.why);
     if (m.t === 'bot') {
       if (this.chief() !== p || this.running) return;
       if (typeof m.add === 'string') this.addBot(m.add);
@@ -224,6 +225,7 @@ export class Game {
   }
   start(from = 0) {
     this.bank.newGame();
+    this.seen = [];
     this.gid = crypto.randomUUID(); this.started = Date.now(); this.batch = this.skips = 0;
     this.speaker.prefetch([...STATIC.fast, ...STATIC.bomb, ...STATIC.sabotage, ...STATIC.order, ...STATIC.race, ...STATIC.vote, ...STATIC.truth, ...STATIC.buzzer, ...STATIC.bet, ...STATIC.guess, ...STATIC.steal, ...STATIC.allRight, ...STATIC.noneRight, ...STATIC.someRight, ...STATIC.sabotagePick, ...STATIC.podium, ...STATIC.awards, ...STATIC.bye]);
     void this.run(from);
@@ -282,6 +284,19 @@ export class Game {
     const people = answers.filter((a) => !isBot(a.p.pid)).map(({ part, ms, pick }) => ({ part, ms, pick }));
     if (people.length) this.asked.push({ kind, cat, q, right, answers: people });
   }
+  // ---------- nahlášení chybné otázky ----------
+  private seenNo = Math.floor(Math.random() * 1e6);
+  private seen: (Omit<FlagStat, 'why'> & { id: number; by: Set<number> })[] = [];
+  /** Volá se až ve chvíli, kdy se správná odpověď ukazuje všem. */
+  private shown(kind: AskKind, cat: string, q: string, right: string, opts: string[]) { this.seen = [{ id: ++this.seenNo, kind, cat, q, right, opts, by: new Set<number>() }, ...this.seen].slice(0, 12); }
+  flaggable() { const s = this.seen[0]; return this.opt.onFlag && s ? { id: s.id, q: s.q, right: s.right } : null; }
+  private flag(p: Player, id: unknown, why: unknown) {
+    const s = this.seen.find((x) => x.id === id);
+    if (!s || s.by.has(p.seat) || !isInt(why, FLAGS.length)) return;
+    s.by.add(p.seat);
+    this.opt.onFlag?.({ kind: s.kind, cat: s.cat, q: s.q, right: s.right, opts: s.opts, why: FLAGS[why]! });
+  }
+
   private report(finished: boolean) {
     const people = this.state.players.filter((p) => !isBot(p.pid)), rank = this.ranking(), chief = this.chief();
     if (!this.opt.onStat || !this.gid || !people.length) return;
@@ -447,6 +462,7 @@ export class Game {
     this.log(mode, q.cat, q.q, q.opts[q.correct]!, this.state.players.filter((p) => p.connected || this.picks.has(p.seat)).map((p) => { const a = this.picks.get(p.seat); return { p, part: a?.i === q.correct ? 1 : 0, ms: a?.ms ?? null, pick: a ? q.opts[a.i]! : null }; }));
     const right = this.online().filter((p) => out[p.seat]!.ok);
     this.sfx.play(right.length ? 'right' : 'wrong');
+    this.shown(mode, q.cat, q.q, q.opts[q.correct]!, q.opts);
     this.patch({ reveal: { correct: q.correct, out } });
     for (const p of this.online()) this.vibe(p.seat, out[p.seat]!.ok ? [40, 60, 40] : [250]);
     return { out, right };
@@ -560,6 +576,7 @@ export class Game {
         this.picks.clear();
         this.patch({ phase: 'listen', holder: null });
       }
+      this.shown('buzzer', q.cat, q.q, q.opts[q.correct]!, q.opts);
       if (winner) await this.say(L.fastest(winner.name), 'radost');
       else { this.sfx.play('gong'); this.patch({ phase: 'nobody', holder: null, correct: q.correct }); await this.say(pick(STATIC.nobody), 'sok'); }
       await this.clock.sleep(1300);
@@ -638,6 +655,7 @@ export class Game {
       this.sfx.play('drum');
       await this.clock.sleep(1000);
       this.sfx.play('reveal');
+      this.shown('guess', '', t.q, `${t.value} ${t.unit}`.trim(), []);
       this.patch({ open: false, reveal: { value: t.value, out } });
       const best = [...got.keys()].filter((x) => miss(x) === distances[0]).map((x) => this.name(x));
       await this.say(!best.length ? pick(STATIC.nobody) : distances[0] === 0 ? L.bullseye(best[0]!) : L.closest(best.join(' a ')), 'radost');
@@ -711,6 +729,7 @@ export class Game {
       this.sfx.play(ok ? 'right' : 'wrong');
       this.vibe(h.seat, ok ? [40] : [200]);
       if (ok) this.add(this.bySeat(h.seat), 100);
+      this.shown('bomb', q.cat, q.q, q.opts[q.correct]!, q.opts);
       this.patch({ phase: ok ? 'right' : 'wrong', picked: a?.i ?? null, correct: q.correct });
       await this.clock.until(exploded, ok ? 600 : 1500);
       if (exploded()) break;
@@ -850,6 +869,7 @@ export class Game {
       this.log('order', '', t.q, right.join(', '), this.state.players.filter((p) => p.connected || got.has(p.seat)).map((p) => ({ p, part: out[p.seat]!.hits / 4, ms: got.get(p.seat)?.ms ?? null, pick: got.has(p.seat) ? '' : null })));
       await this.clock.sleep(500);
       this.sfx.play('reveal');
+      this.shown('order', '', t.q, t.items.map((x) => x.filter(Boolean).join(' – ')).join(', '), []);
       this.patch({ open: false, reveal: { items: t.items, out } });
       const perfect = this.online().filter((p) => out[p.seat]!.hits === 4);
       await this.say(perfect.length ? (perfect.length === this.online().length ? pick(STATIC.allRight) : L.fastest([...perfect].sort((a, b) => got.get(a.seat)!.ms - got.get(b.seat)!.ms)[0]!.name)) : pick(STATIC.noneRight), perfect.length ? 'radost' : 'sok');

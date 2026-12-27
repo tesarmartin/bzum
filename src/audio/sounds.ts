@@ -95,6 +95,8 @@ const TRACKS = {
 };
 let loop: ReturnType<typeof setInterval> | null = null;
 let current: string | null = null;
+/** Reproduktor telefonu hluboké tóny nezahraje, proto tam hudba hraje o dvě oktávy výš a melodie hlasitěji. */
+const small = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
 function setMusic(kind: keyof typeof TRACKS | null) {
   if (kind === current) return;
   current = kind;
@@ -108,8 +110,8 @@ function setMusic(kind: keyof typeof TRACKS | null) {
     while (next < ctx.currentTime + 0.25) {
       const at = Math.max(0, next - ctx.currentTime), k = i % 16;
       const b = tr.bass[k]!, l = tr.lead[k]!;
-      if (b) tone(mtof(b), at, step * 0.9, { wave: 'sawtooth', cut: 420, vol: 0.32, out: music });
-      if (l) tone(mtof(l), at, step * 0.7, { wave: 'square', cut: 1500, vol: 0.06, out: music });
+      if (b) tone(mtof(small ? b + 24 : b), at, step * 0.9, { wave: 'sawtooth', cut: small ? 1400 : 420, vol: small ? 0.2 : 0.32, out: music });
+      if (l) tone(mtof(l), at, step * 0.7, { wave: 'square', cut: 1500, vol: small ? 0.13 : 0.06, out: music });
       if (k % tr.hat === 0) noise(at, 0.04, { type: 'highpass', f: 7000, vol: 0.07, out: music });
       if (k % 8 === 4 && kind !== 'think') noise(at, 0.12, { f: 1800, vol: 0.14, out: music });
       next += step; i++;
