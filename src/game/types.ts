@@ -108,12 +108,16 @@ export interface PhoneView {
   timer: { end: number; dur: number } | null;
 }
 
+/** Zvuk ze studia pro hráče na dálku. `voice` je hlas nahrávky na serveru, null = přečte to prohlížeč mobilu. */
+export type Cue = { play: string } | { buzz: number } | { tick: number } | { music: 'lobby' | 'think' | 'race' | null } | { say: string; voice: string | null } | { hush: true };
+
 /** TV → mobil */
 export type ToPhone =
   | { t: 'view'; v: PhoneView; now: number }
   | { t: 'vibe'; p: number[] }
   | { t: 'say'; id: number; text: string }
-  | { t: 'hush' };
+  | { t: 'hush' }
+  | { t: 'cue'; c: Cue };
 
 /** Mobil → TV */
 export type FromPhone =

@@ -6,6 +6,7 @@ import { points } from '../game/lines.ts';
 import { playBuzz } from '../audio/sounds.ts';
 import { unlockAudio } from '../audio/ctx.ts';
 import { browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
+import { FarSound } from '../audio/far.ts';
 import { Stage } from './Stage.tsx';
 import { Bots } from './Bots.tsx';
 import { Avatar } from './Avatar.tsx';
@@ -16,7 +17,7 @@ import { FxIcon, LETTERS, store, useLeft } from './common.tsx';
 export interface Me { name: string; avatar: number; buzz: number }
 type P<K extends PhoneScreen['k']> = Extract<PhoneScreen, { k: K }>;
 
-export function Phone({ link, initial, onView, demo }: { link: PlayerLink; initial?: Me; onView?: (v: PhoneView) => void; demo?: boolean }) {
+export function Phone({ link, who, initial, onView, demo }: { link: PlayerLink; /** Čím se mobil prokáže, když si říká o nahrávku hlasu. */ who?: { code: string; pid: string }; initial?: Me; onView?: (v: PhoneView) => void; demo?: boolean }) {
   const [view, setView] = useState<PhoneView | null>(null);
   const [status, setStatus] = useState<LinkStatus>(demo ? 'online' : 'connecting');
   const [offset, setOffset] = useState(0);
@@ -24,6 +25,8 @@ export function Phone({ link, initial, onView, demo }: { link: PlayerLink; initi
   const [rounds, setRounds] = useState(false);
   const [bots, setBots] = useState(false);
   const [remote, setRemote] = useState(() => (demo ? false : store.get<boolean>('remote') ?? false));
+  const [loud, setLoud] = useState(() => store.get<boolean>('loud') ?? true);
+  const sound = useRef<FarSound | null>(null);
   const [shake, setShake] = useState(0);
   const seen = useRef(onView);
   seen.current = onView;
@@ -36,9 +39,17 @@ export function Phone({ link, initial, onView, demo }: { link: PlayerLink; initi
       if (m.t === 'vibe') { if (!demo) navigator.vibrate?.(m.p); if (Math.max(...m.p) >= 200) setShake((x) => x + 1); }
       if (m.t === 'say') void browserSpeak(m.text).then(() => link.send({ t: 'said', id: m.id }));
       if (m.t === 'hush') browserHush();
+      if (m.t === 'cue') sound.current?.cue(m.c);
     };
     if (demo) link.send({ t: 'hello' });
   }, [link]);
+  useEffect(() => {
+    if (!who) return;
+    const s = (sound.current = new FarSound(who));
+    return () => { s.close(); sound.current = null; };
+  }, [who]);
+  useEffect(() => { sound.current?.set(remote && loud); }, [remote, loud, who]);
+  useEffect(() => { if (status !== 'online') sound.current?.stop(); }, [status]);
   // Po návratu z výpadku připomeň televizi, jestli umíme mluvit česky.
   useEffect(() => { if (status === 'online' && view?.me && !demo) link.send({ t: 'hello', canSpeak: !!czechVoice(), remote }); }, [status, !!view?.me]);
 
@@ -59,6 +70,7 @@ export function Phone({ link, initial, onView, demo }: { link: PlayerLink; initi
           <header>
             <Avatar kind={me.avatar} size={38} /><b>{me.name}</b>
             <span>{points(me.score)}</span>
+            {remote && !demo && <button className="loudbtn" aria-pressed={loud} aria-label="Zvuk v mobilu" onClick={() => { store.set('loud', !loud); setLoud(!loud); }}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />{loud ? <path d="M16 8.5q3 3.5 0 7M18.500 5.500q6 6.500 0 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M16 9.500l5 5m0-5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}</svg></button>}
             {view.running && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez televize' : 'S televizí'}</button>}
           </header>
         )}
@@ -121,8 +133,8 @@ function Screen({ s, link, view, remote, onRemote, onEdit, onRounds, onBots }: {
     case 'lobby': return (
       <div className="plobby">
         <Dome label="Zabzučet" onPress={() => link.send({ t: 'buzz' })} />
-        <p>Zkus si bzučák. Ozve se na televizi.</p>
-        <button className="switch" role="switch" aria-checked={remote} onClick={() => onRemote(!remote)}><span><b>Hraju na dálku</b><small>Otázky, odpovědi i pořadí uvidíš na mobilu.</small></span><i /></button>
+        <p>Zkus si bzučák. Ozve se {remote ? 'v mobilu i ' : ''}na televizi.</p>
+        <button className="switch" role="switch" aria-checked={remote} onClick={() => onRemote(!remote)}><span><b>Hraju na dálku</b><small>Otázky, pořadí i zvuk budeš mít v mobilu.</small></span><i /></button>
         <button className="btn ghost" onClick={onEdit}>Změnit kostým nebo jméno</button>
         {view.counts && <button className="btn ghost" onClick={onRounds}>Nastavit kola</button>}
         {view.bots && <button className="btn ghost" onClick={onBots}>{view.bots.length ? `Soupeři: ${view.bots.length}` : 'Přidat počítačového soupeře'}</button>}

@@ -2,6 +2,7 @@
 import { Game, type GameOptions, type HostLink } from '../game/engine.ts';
 import { HostVoice } from '../audio/speaker.ts';
 import { BotCrew } from '../net/bot.ts';
+import type { Cue } from '../game/types.ts';
 import { sounds } from '../audio/sounds.ts';
 
 export interface Host { game: Game; voice: HostVoice; stop(): void }
@@ -9,7 +10,25 @@ export interface Host { game: Game; voice: HostVoice; stop(): void }
 export function createHost(outside: HostLink, opt: GameOptions): Host {
   const voice = new HostVoice();
   const crew = new BotCrew(outside), link = crew.host;
-  const game = new Game(link, voice, sounds, opt);
+  // Hráčům na dálku se posílá i zvuk studia.
+  let music: Extract<Cue, { music: unknown }> = { music: null };
+  const far = () => game.online().filter((p) => p.remote);
+  const cue = (c: Cue) => { for (const p of far()) link.send(p.pid, { t: 'cue', c }); };
+  const game: Game = new Game(link, voice, {
+    play: (n) => { sounds.play(n); cue({ play: n }); },
+    buzz: (k) => { sounds.buzz(k); cue({ buzz: k }); },
+    tick: (h) => { sounds.tick(h); cue({ tick: h }); },
+    music: (m) => { sounds.music(m); if (m !== music.music) { music = { music: m }; cue(music); } },
+  }, opt);
+  voice.onSay = (say, v) => cue({ say, voice: v });
+  voice.onHush = () => cue({ hush: true });
+  // Kdo se připojí nebo přepne uprostřed, dostane hudbu, která už hraje.
+  let had = new Set<string>();
+  const greet = game.subscribe(() => {
+    const now = far().map((p) => p.pid);
+    for (const pid of now) if (!had.has(pid)) link.send(pid, { t: 'cue', c: music });
+    had = new Set(now);
+  });
   crew.attach(game);
   game.onBot = (level, name, avatar) => crew.add(level, name, avatar);
   if (opt.snapshot) crew.revive(opt.snapshot.players.filter((p) => p.connected).map((p) => p.pid));
@@ -37,5 +56,5 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
 
   let last = performance.now();
   const timer = setInterval(() => { const now = performance.now(); game.tick(now - last); last = now; }, 50);
-  return { game, voice, stop() { clearInterval(timer); game.stop(); link.close(); } };
+  return { game, voice, stop() { clearInterval(timer); greet(); game.stop(); link.close(); } };
 }

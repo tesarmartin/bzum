@@ -79,11 +79,12 @@ export default {
 
     if (url.pathname === '/api/tts' && req.method === 'POST') {
       if (!hasVoice(env)) return json({ error: 'Hlas není nastavený.' }, 501);
-      const b = (await req.json().catch(() => null)) as { text?: unknown; code?: unknown; key?: unknown; voice?: unknown } | null;
+      const b = (await req.json().catch(() => null)) as { text?: unknown; code?: unknown; key?: unknown; pid?: unknown; voice?: unknown } | null;
       if (!b || typeof b.text !== 'string' || !b.text.trim() || b.text.length > 300 || !/^\d{4}$/.test(String(b.code))) return json({ error: 'Špatný požadavek.' }, 400);
-      // Hlas smí objednat jen televize s klíčem od živé místnosti.
-      if (!(await env.ROOMS.getByName(String(b.code)).owns(String(b.key)))) return json({ error: 'Neplatná místnost.' }, 403);
-      const mp3 = await env.VOICE.getByName('cs').get(b.text.trim(), typeof b.voice === 'string' ? b.voice : '');
+      // Hlas smí objednat jen televize s klíčem od živé místnosti. Připojený mobil dostane jen to, co už je nahrané.
+      const room = env.ROOMS.getByName(String(b.code)), host = typeof b.key === 'string' && (await room.owns(b.key));
+      if (!host && !(typeof b.pid === 'string' && (await room.joined(b.pid)))) return json({ error: 'Neplatná místnost.' }, 403);
+      const mp3 = await env.VOICE.getByName('cs').get(b.text.trim(), typeof b.voice === 'string' ? b.voice : '', host);
       if (!mp3) return json({ error: 'Hlas teď není dostupný.' }, 503);
       return new Response(mp3.data, { headers: { 'content-type': 'audio/mpeg', 'x-voice': mp3.voice } });
     }
@@ -111,6 +112,8 @@ export class Room extends DurableObject<Env> {
     return true;
   }
   async owns(key: string) { return (await this.ctx.storage.get('key')) === key; }
+
+  joined(pid: string) { return this.phones().some((p) => p.pid === pid); }
 
   /** Místnost bez televize po třech hodinách zanikne a kód se uvolní. */
   async alarm() {
@@ -214,7 +217,7 @@ export class Voice extends DurableObject<Env> {
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS job (id INTEGER PRIMARY KEY, state TEXT NOT NULL)');
   }
 
-  async get(text: string, want: string): Promise<{ data: ArrayBuffer; voice: string } | null> {
+  async get(text: string, want: string, buy: boolean): Promise<{ data: ArrayBuffer; voice: string } | null> {
     const list = await voices(this.env);
     const first = list.find((v) => v.id === want)?.id ?? list[0]?.id;
     if (!first) return null;
@@ -222,17 +225,18 @@ export class Voice extends DurableObject<Env> {
     const spare = list.find((v) => v.id === 'az:cs-CZ-AntoninNeural')?.id;
     for (const voice of new Set([first, spare])) {
       if (!voice) continue;
-      const data = await this.clip(voice, text);
+      const data = await this.clip(voice, text, buy);
       if (data) return { data, voice };
     }
     return null;
   }
 
-  private clip(voice: string, text: string): Promise<ArrayBuffer | null> {
+  private clip(voice: string, text: string, buy: boolean): Promise<ArrayBuffer | null> {
     const id = this.id(voice, text);
     const hit = this.ctx.storage.sql.exec<{ mp3: ArrayBuffer }>('SELECT mp3 FROM clips WHERE id = ?', id).toArray()[0];
     if (hit) return Promise.resolve(hit.mp3);
     let job = this.pending.get(id);
+    if (!job && !buy) return Promise.resolve(null);
     if (!job) {
       job = this.make(id, voice, text).catch((err) => { console.error('TTS', err); return null; }).finally(() => this.pending.delete(id));
       this.pending.set(id, job);

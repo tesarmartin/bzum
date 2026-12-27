@@ -60,6 +60,9 @@ export class HostVoice implements Speaker {
   viaPhone: (text: string) => Promise<void> | null = () => null;
   hushPhone: () => void = () => {};
   hasPhone: () => boolean = () => false;
+  /** Ohlásí, co moderátor právě začal říkat (`voice` jen u nahrávky ze serveru), nebo že ho někdo utnul. */
+  onSay: (text: string, voice: string | null) => void = () => {};
+  onHush: () => void = () => {};
   private cloud = false;
   /** Hlasy z nabídky serveru a ten zvolený. */
   voices: { id: string; name: string }[] = [];
@@ -104,6 +107,7 @@ export class HostVoice implements Speaker {
       const src = this.source();
       if (src === 'cloud' && (await this.playClip(text, me))) return;
       if (me !== this.turn) return;
+      if (this.mode !== 'off') this.onSay(text, null);
       if (src === 'phone') { await (this.viaPhone(text) ?? wait(readingTime(text))); return; }
       if (src === 'browser' || (src === 'cloud' && czechVoice())) { await browserSpeak(text); return; }
       await wait(readingTime(text));
@@ -112,6 +116,7 @@ export class HostVoice implements Speaker {
     }
   }
   cancel() {
+    if (this.talking) this.onHush();
     this.turn++;
     this.talking = false;
     duck(false);
@@ -176,6 +181,7 @@ export class HostVoice implements Speaker {
     const { ctx, voice } = audio();
     const s = (this.src = ctx.createBufferSource());
     s.buffer = buf; s.connect(voice);
+    this.onSay(text, this.voice);
     await new Promise<void>((done) => { s.onended = () => done(); s.start(); setTimeout(done, buf.duration * 1000 + 800); });
     if (this.src === s) this.src = null;
     return true;

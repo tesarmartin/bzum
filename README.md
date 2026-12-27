@@ -25,7 +25,7 @@ V lobby je na televizi i na mobilu prvního hráče tlačítko **Přidat počít
 
 ### Hra na dálku
 
-Kdo není u televize, zapne si na mobilu **Hraju na dálku** (během hry tlačítkem nahoře). Uvidí otázky, správné odpovědi, hlášky moderátora i pořadí. Zvuk se na mobil nepřenáší. Připojí se adresou hry a číslem místnosti. Stránka televize musí být po celou hru někde otevřená a viditelná, třeba na notebooku: běží v ní celá hra.
+Kdo není u televize, zapne si na mobilu **Hraju na dálku** (během hry tlačítkem nahoře). Uvidí otázky, správné odpovědi, hlášky moderátora i pořadí. Moderátor, zvuky i hudba hrají také v mobilu, vypíná je reproduktor nahoře. Připojí se adresou hry a číslem místnosti. Stránka televize musí být po celou hru někde otevřená a viditelná, třeba na notebooku: běží v ní celá hra.
 
 Když se televize omylem zavře, otevři adresu znovu a zvol **Pokračovat ve hře**. Rozehrané kolo začne od začátku, body z předchozích kol zůstanou. Mobily se po výpadku připojí samy.
 
@@ -143,7 +143,7 @@ QR kód obsahuje adresu, kterou má otevřenou televize. Při domácím zkoušen
     src/game/bots.ts       úrovně počítačových soupeřů
     src/net/link.ts        spojení přes internet a uvnitř dema
     src/net/bot.ts         počítačoví soupeři
-    src/audio/             zvuky, hudba, hlas
+    src/audio/             zvuky, hudba, hlas (far.ts = zvuk v mobilu na dálku)
     src/ui/                televize, studio, moderátor, mobil, demo, kostýmy
     src/data/questions.json  ručně psané otázky
     fakta/                 tabulky, ze kterých vznikají otázky

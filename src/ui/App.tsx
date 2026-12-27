@@ -97,7 +97,7 @@ function RemotePhone({ code }: { code: string }) {
   const link = useMemo(() => {
     let pid = store.get<string>('pid');
     if (!pid) { pid = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''); store.set('pid', pid); }
-    return remotePhone(code, pid);
+    return { code, pid, line: remotePhone(code, pid) };
   }, [code]);
-  return <div className="full"><Phone link={link} /></div>;
+  return <div className="full"><Phone link={link.line} who={link} /></div>;
 }

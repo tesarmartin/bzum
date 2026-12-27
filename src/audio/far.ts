@@ -1,0 +1,89 @@
+// Zvuk studia v mobilu hráče, který hraje na dálku. Televize hlásí, co zrovna hraje, a mobil to pustí taky.
+import type { Cue } from '../game/types.ts';
+import { audio, duck, unlockAudio } from './ctx.ts';
+import { sounds } from './sounds.ts';
+import { browserHush, browserSpeak, czechVoice, unlockSpeech } from './speaker.ts';
+
+export class FarSound {
+  on = false;
+  private src: AudioBufferSourceNode | null = null;
+  private turn = 0;
+  private music: Parameters<typeof sounds.music>[0] = null;
+  private who: { code: string; pid: string };
+  private spoken = false;
+  constructor(who: { code: string; pid: string }) {
+    this.who = who;
+    // Prohlížeč pustí zvuk až po dotyku. iPhone uznává jen konec dotyku nebo klepnutí.
+    for (const e of ['pointerup', 'touchend', 'click']) document.addEventListener(e, this.touch, true);
+    document.addEventListener('visibilitychange', this.look);
+  }
+  get ready() { return audio().ctx.state === 'running'; }
+  private touch = () => {
+    if (!this.on) return;
+    if (!this.spoken) { this.spoken = true; unlockSpeech(); }
+    if (this.ready) return;
+    unlockAudio();
+    // Na iPhonu zvuk hraje i s vypnutým vyzváněním, stejně jako video.
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = 'playback';
+  };
+  /** Se zhasnutým displejem nemá mobil co hrát. */
+  private look = () => {
+    if (!this.on) return;
+    if (document.visibilityState === 'hidden') { this.quiet(); sounds.music(null); void audio().ctx.suspend(); }
+    else { unlockAudio(); sounds.music(this.music); }
+  };
+  set(on: boolean) {
+    this.on = on;
+    if (on) { this.touch(); sounds.music(this.music); } else this.stop();
+  }
+  /** Spojení spadlo nebo hráč zvuk vypnul. */
+  stop() { this.quiet(); sounds.music(null); }
+  close() {
+    this.on = false; this.stop();
+    for (const e of ['pointerup', 'touchend', 'click']) document.removeEventListener(e, this.touch, true);
+    document.removeEventListener('visibilitychange', this.look);
+  }
+  cue(c: Cue) {
+    if ('music' in c) this.music = c.music;
+    if (!this.on || document.visibilityState === 'hidden') return;
+    if ('music' in c) return sounds.music(c.music);
+    if ('hush' in c) return this.quiet();
+    if ('say' in c) return void this.speak(c.say, c.voice);
+    if (!this.ready) return; // jinak by se zvuky nahromadily a spustily všechny najednou
+    if ('play' in c) sounds.play(c.play);
+    if ('buzz' in c) sounds.buzz(c.buzz);
+    if ('tick' in c) sounds.tick(c.tick);
+  }
+  private quiet() {
+    this.turn++;
+    try { this.src?.stop(); } catch { /* už dohrálo */ }
+    this.src = null; browserHush(); duck(false);
+  }
+  private async speak(text: string, voice: string | null) {
+    this.quiet();
+    const me = this.turn;
+    const buf = voice ? await this.load(text, voice).catch(() => null) : null;
+    if (me !== this.turn || !this.on) return;
+    duck(true);
+    if (buf) {
+      if (!this.ready) return duck(false);
+      const { ctx, voice: out } = audio(), s = (this.src = ctx.createBufferSource());
+      s.buffer = buf; s.connect(out);
+      s.onended = () => { if (me === this.turn) { this.src = null; duck(false); } };
+      s.start();
+    } else {
+      if (czechVoice()) await browserSpeak(text);
+      if (me === this.turn) duck(false);
+    }
+  }
+  private async load(text: string, voice: string): Promise<AudioBuffer | null> {
+    const stop = new AbortController(), guard = setTimeout(() => stop.abort(), 5000);
+    try {
+      const res = await fetch('/api/tts', { method: 'POST', signal: stop.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, voice, ...this.who }) });
+      if (!res.ok) return null;
+      const data = await res.arrayBuffer();
+      return await new Promise((ok, no) => audio().ctx.decodeAudioData(data, ok, no));
+    } finally { clearTimeout(guard); }
+  }
+}
