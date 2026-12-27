@@ -119,7 +119,7 @@ Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint
 | Bod varu | nejvýš 8 otázek | správné odpovědi zvedají teplotu, první na pátém stupni bere 500 |
 | Hoď to na druhého | nejméně 6 otázek | jeden vybírá, kdo odpoví; když se splete, má body on |
 | Postřeh | 4 otázky | možnosti naskakují po jedné, bzučí se na správnou |
-| Odkrývačka | 4 otázky | otázka se objevuje po písmenkách, body ubývají |
+| Odkrývačka | 4 otázky | odpovědi se odkrývají po písmenkách, první správné klepnutí bere 500 až 200 bodů |
 | Finálový sprint (poslední) | nejvýš 12 otázek | body = náskok, vyhrává první v cíli |
 
 Počet kol ve hře i počty otázek změníš tlačítkem **Nastavit kola** na televizi nebo na mobilu prvního hráče. Kolo s nulou se nelosuje. Televize si nastavení pamatuje. Trvalé výchozí hodnoty jsou v `src/game/rounds.ts`.

@@ -101,7 +101,9 @@ function screenFor(g: Game, p: Player): PhoneScreen {
     }
     case 'hunt': {
       const mine = s.holder === p.seat;
-      if (s.phase === 'ready') return wait('Poslouchej otázku', 'Pak hlídej, až naskočí správná odpověď.');
+      if (s.phase === 'ready') return wait('Poslouchej otázku', s.mode === 'snap' ? 'Pak hlídej, až naskočí správná odpověď.' : 'Odpovědi se pak odkryjí po písmenkách.');
+      if (s.mode === 'slow' && s.out.includes(p.seat) && s.phase !== 'right' && s.phase !== 'nobody') return { k: 'result', ok: false, title: 'Špatně', text: 'Až −150 bodů' };
+      if (s.mode === 'slow' && s.phase === 'listen') return { k: 'answer', slow: true, id: s.id, q: s.q, opts: s.opts, picked: g.picks.get(p.seat)?.i ?? null, fx: [], bomb: false };
       if (s.phase === 'listen') return { k: 'buzzer', id: s.id, q: s.q, locked: s.out.includes(p.seat), ...(s.show ? { show: s.show } : {}) };
       if (s.phase === 'nobody') return wait('Nikdo to nedal', 'Správná odpověď je na televizi.');
       if (!mine) return wait(s.phase === 'answer' ? `Bzučí ${g.name(s.holder!)}` : s.phase === 'right' ? `${g.name(s.holder!)} bere body` : `${g.name(s.holder!)} se plete`, s.phase === 'wrong' && !s.out.includes(p.seat) ? 'Prst na bzučák, hraje se dál!' : 'Sleduj televizi.');

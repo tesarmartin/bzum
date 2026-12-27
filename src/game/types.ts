@@ -64,7 +64,7 @@ export type Scene =
       phase: 'pick' | 'answer' | 'right' | 'wrong'; picked: number | null; correct: number | null;
     }
   | {
-      /** Postřeh (snap): možnosti naskakují po jedné v `show`. Odkrývačka (slow): v `q` jsou skrytá písmena jako _. */
+      /** Postřeh (snap): možnosti naskakují po jedné v `show`. Odkrývačka (slow): v `opts` jsou ještě skrytá písmena jako _. */
       k: 'hunt'; mode: 'snap' | 'slow'; id: number; no: number; of: number; cat: string; q: string; show: string | null; opts: string[]; worth: number;
       phase: 'ready' | 'listen' | 'answer' | 'right' | 'wrong' | 'nobody'; holder: number | null; out: number[]; picked: number | null; correct: number | null;
     }
@@ -89,7 +89,8 @@ export type PhoneScreen =
   | { k: 'lobby'; count: number }
   | { k: 'wait'; title: string; text: string }
   | { k: 'vote'; cats: Category[]; picked: number | null; joker: boolean }
-  | { k: 'answer'; id: number; q: string; opts: string[]; picked: number | null; fx: Fx[]; bomb: boolean }
+  /** `slow`: možnosti se teprve odkrývají, chybějící písmena jsou _. */
+  | { k: 'answer'; slow?: boolean; id: number; q: string; opts: string[]; picked: number | null; fx: Fx[]; bomb: boolean }
   | { k: 'target'; title: string; targets: Target[] }
   /** `show` je možnost, která zrovna svítí v kole Postřeh. */
   | { k: 'buzzer'; id: number; q: string; locked: boolean; show?: string }

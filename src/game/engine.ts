@@ -1105,67 +1105,66 @@ export class Game {
     await this.showScores('Po postřehu', before);
   }
 
-  // ---------- Odkrývačka: otázka se objevuje po písmenkách ----------
+  // ---------- Odkrývačka: otázka je celá, odpovědi se objevují po písmenkách ----------
   async slow() {
-    const n = this.counts.slow;
-    // Dlouhá otázka by se luštila celou věčnost.
-    const qs = this.bank.take(n * 3, null).sort((a, b) => +(a.q.length > 70) - +(b.q.length > 70)).slice(0, n);
-    this.speaker.prefetch(STATIC.nobody);
+    const n = this.counts.slow, steps = 26;
+    // Jednoslabičné odpovědi by se odkryly naráz, přednost mají delší.
+    const long = (q: Question) => Math.min(...q.opts.map((o) => o.length));
+    const qs = this.bank.take(n * 3, null, true).sort((a, b) => +(long(a) < 5) - +(long(b) < 5)).slice(0, n);
+    this.speaker.prefetch([...qs.map((q) => q.q), ...STATIC.nobody]);
     const before = this.scores();
-    await this.intro('Odkrývačka', ['Otázka se odkrývá po písmenkách', 'Zabzuč, až ji rozluštíš', 'Správně: 200 až 500 bodů, čím dřív, tím víc', 'Špatně: minus 150'], pick(STATIC.slow));
+    await this.intro('Odkrývačka', ['Odpovědi se odkrývají po písmenkách', 'Klepni na správnou, jakmile ji poznáš', 'První správná: 500 až 200 bodů, čím dřív, tím víc', 'Špatně: minus 150 a konec pokusů'], pick(STATIC.slow));
     for (const [i, q] of qs.entries()) {
-      const id = ++this.qid, out: number[] = [], chars = [...q.q];
-      const hidden = shuffle(chars.map((_, k) => k).filter((k) => /[\p{L}\p{N}]/u.test(chars[k]!))), all = hidden.length, step = Math.max(1, Math.ceil(all / 30));
-      hidden.splice(0, Math.ceil(all * 0.12));
-      const text = () => chars.map((c, k) => (hidden.includes(k) ? '_' : c)).join('');
-      const worth = () => 200 + Math.round((hidden.length / all) * 34) * 10;
+      const id = ++this.qid, out: number[] = [], right = q.opts[q.correct]!;
+      const letters = q.opts.map((o) => { const c = [...o]; return shuffle(c.map((_, k) => k).filter((k) => /[\p{L}\p{N}]/u.test(c[k]!))); });
+      let step = 0;
+      // Všechny odpovědi se odkrývají stejným tempem, ať délka nic neprozradí.
+      const text = () => q.opts.map((o, x) => { const hide = new Set(letters[x]!.slice(Math.floor((letters[x]!.length * step) / steps))); return [...o].map((c, k) => (hide.has(k) ? '_' : c)).join(''); });
+      const worth = () => 500 - Math.round((30 * step) / steps) * 10;
       this.correct = q.correct;
       this.picks.clear();
       this.sfx.play('whoosh');
+      this.set({ k: 'hunt', mode: 'slow', id, no: i + 1, of: n, cat: q.cat, q: q.q, show: null, opts: [], worth: 500, phase: 'ready', holder: null, out, picked: null, correct: null });
+      await this.say(q.q, 'napeti');
+      const done = new Set<number>(), free = () => this.online().some((p) => !this.picks.has(p.seat));
+      const fresh = () => [...this.picks.keys()].filter((s) => !done.has(s));
+      this.collect(id, 4, () => true, (p) => this.sfx.buzz(p.buzz));
       this.sfx.music('think');
-      this.set({ k: 'hunt', mode: 'slow', id, no: i + 1, of: n, cat: q.cat, q: text(), show: null, opts: [], worth: worth(), phase: 'listen', holder: null, out, picked: null, correct: null });
-      const free = () => this.online().some((p) => !out.includes(p.seat));
-      let winner: Player | null = null;
-      while (free()) {
-        const t0 = this.clock.now, pressed = new Map<number, number>();
-        this.handlers = { press: (p, m) => { if (m.id === id && !out.includes(p.seat) && !pressed.has(p.seat)) pressed.set(p.seat, this.clock.now - t0); } };
-        while (!pressed.size && free() && hidden.length) {
-          await this.clock.until(() => pressed.size > 0 || !free(), 550);
-          if (pressed.size) break;
-          hidden.splice(0, step);
-          this.patch({ q: text(), worth: worth() });
+      this.vibe(null, [40]);
+      this.patch({ phase: 'listen', opts: text() });
+      let winner: Player | null = null, value = 0;
+      while (!winner) {
+        if (step < steps) await this.clock.until(() => fresh().length > 0 || !free(), 520);
+        else if (free()) { if (!this.state.timer) { this.setTimer(T.slowEnd); this.emit(); } const left = this.state.timer!.end - Date.now(); if (left <= 0) break; await this.clock.until(() => fresh().length > 0 || !free(), Math.min(520, left)); }
+        const now = fresh();
+        if (now.length) {
+          value = worth();
+          if (now.some((s) => this.picks.get(s)!.i === q.correct)) await this.clock.sleep(250); // dojdou i odpovědi z pomalejšího připojení
+          const all = fresh().sort((a, b) => this.picks.get(a)!.ms - this.picks.get(b)!.ms);
+          for (const seat of all) {
+            done.add(seat);
+            const a = this.picks.get(seat)!, ok = a.i === q.correct, p = this.bySeat(seat);
+            this.note(p, ok, a.ms, 15000);
+            this.log('slow', q.cat, q.q, right, [{ p, part: ok ? 1 : 0, ms: a.ms, pick: q.opts[a.i]! }]);
+            if (ok) { winner ??= p; continue; }
+            out.push(seat);
+            this.add(p, -150);
+            this.vibe(seat, [250]);
+          }
+          if (!winner) { this.sfx.play('wrong'); this.sfx.play('aww'); this.patch({ out: [...out] }); }
         }
-        if (!pressed.size && free()) { this.setTimer(T.slowEnd); this.emit(); await this.clock.until(() => pressed.size > 0 || !free(), T.slowEnd); }
-        this.handlers = {}; this.setTimer(null);
-        if (!pressed.size) break;
-        const h = this.bySeat([...pressed.keys()][0]!), value = worth();
-        this.sfx.music(null);
-        this.sfx.buzz(h.buzz);
-        this.vibe(h.seat, [80]);
-        this.collect(id, 4, (x) => x === h.seat, () => this.sfx.play('pop'));
-        this.setTimer(T.buzzAnswer);
-        this.patch({ phase: 'answer', holder: h.seat, opts: q.opts });
-        this.saySoon(L.buzzes(h.name));
-        await this.clock.until(() => this.picks.has(h.seat) || !this.isOnline(h.seat), T.buzzAnswer);
-        this.handlers = {}; this.setTimer(null);
-        const a = this.picks.get(h.seat), ok = a?.i === q.correct, p = this.bySeat(h.seat);
-        this.note(p, ok, a?.ms ?? T.buzzAnswer, T.buzzAnswer);
-        this.log('slow', q.cat, q.q, q.opts[q.correct]!, [{ p, part: ok ? 1 : 0, ms: a?.ms ?? null, pick: a ? q.opts[a.i]! : null }]);
-        this.add(p, ok ? value : -150);
-        this.sfx.play(ok ? 'right' : 'wrong'); this.sfx.play(ok ? 'clap' : 'aww');
-        this.vibe(h.seat, ok ? [40, 60, 40] : [250]);
-        if (ok) { winner = p; hidden.length = 0; this.shown('slow', q.cat, q.q, q.opts[q.correct]!, q.opts); this.patch({ phase: 'right', q: q.q, worth: value, picked: a!.i, correct: q.correct }); break; }
-        out.push(h.seat);
-        this.patch({ phase: 'wrong', picked: a?.i ?? null, out: [...out] });
-        await this.clock.sleep(1300);
-        if (!free()) break;
-        this.picks.clear();
-        this.patch({ phase: 'listen', holder: null, opts: [], picked: null });
-        this.sfx.music('think');
+        if (winner || !free()) break;
+        if (step < steps) { step++; this.patch({ opts: text(), worth: worth() }); }
       }
-      this.sfx.music(null);
-      if (winner) await this.say(L.fastest(winner.name), 'radost');
-      else { this.sfx.play('gong'); this.shown('slow', q.cat, q.q, q.opts[q.correct]!, q.opts); this.patch({ phase: 'nobody', q: q.q, opts: q.opts, holder: null, picked: null, correct: q.correct }); await this.say(pick(STATIC.nobody), 'sok'); }
+      this.handlers = {}; this.setTimer(null); this.sfx.music(null);
+      this.shown('slow', q.cat, q.q, right, q.opts);
+      if (winner) {
+        this.add(this.bySeat(winner.seat), value);
+        this.vibe(winner.seat, [40, 60, 40]);
+        this.sfx.play('right'); this.sfx.play('clap');
+        this.patch({ phase: 'right', holder: winner.seat, opts: q.opts, worth: value, picked: q.correct, correct: q.correct });
+        await this.say(L.fastest(winner.name), 'radost');
+      } else { this.sfx.play('gong'); this.patch({ phase: 'nobody', opts: q.opts, correct: q.correct }); await this.say(pick(out.length ? STATIC.noneRight : STATIC.nobody), 'sok'); }
       await this.clock.sleep(1300);
     }
     await this.showScores('Po odkrývačce', before);

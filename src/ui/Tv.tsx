@@ -191,7 +191,7 @@ function Options({ opts, visible, correct, picks, picked }: { opts: string[]; vi
     <div className={`opts ${visible ? 'on' : ''} ${opts.some((o) => o.length > 42) ? 'tiny' : opts.some((o) => o.length > 21) ? 'small' : ''}`}>
       {opts.map((o, i) => (
         <div key={i} className={`opt c${i} ${correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}>
-          <b>{LETTERS[i]}</b><span>{o}</span>
+          <b>{LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}</span>
           <div className="faces">{picks.filter((x) => x.i === i).map(({ p }) => <Avatar key={p.seat} kind={p.avatar} face={correct === i ? 'radost' : 'smutek'} />)}</div>
         </div>
       ))}
@@ -301,7 +301,7 @@ function Hunt({ s, h }: { s: GameState; h: S<'hunt'> }) {
   return (
     <div className={`question hunt ${h.mode}`}>
       <Bar title={title} s={s} right={<small>{h.cat}, otázka {h.no} z {h.of}</small>} />
-      <h2 className={`${size(h.q)} ${snap ? '' : 'masked'}`}>{snap ? h.q : <Masked q={h.q} />}</h2>
+      <h2 className={size(h.q)}>{h.q}</h2>
       {h.opts.length > 0 ? <div className={p ? 'duel' : ''}>{face}<Options opts={h.opts} visible correct={h.phase === 'wrong' ? null : h.correct} picks={[]} picked={h.picked} /></div>
         : snap && h.show ? <div className={`flashcard ${h.phase === 'wrong' ? 'miss' : ''}`} key={h.show}>{h.phase === 'wrong' && face}<b>{h.show}</b></div> : null}
     </div>

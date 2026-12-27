@@ -281,3 +281,5 @@ fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-column
 .rset .total { margin-bottom: 14px; } .rset .total li { background: rgba(255, 197, 61, .22); }
 @media (prefers-reduced-motion: reduce) { .throw { animation: none; opacity: 0; } .splat, .flashcard, .flashopt { animation: none !important; } }
 .letters { display: block; } .strip .heat { right: auto; bottom: auto; left: auto; top: auto; } .handover { height: 330px; } .handover > div > svg { width: 180px; } .hunt.slow .duel > svg { width: 150px; } .phone h2 .word { margin-right: .5em; }
+.opt .letters .word, .pad .letters .word, .sopts .letters .word { flex: none; width: auto; padding: 0; margin: 0 .34em 0 0; }
+.opt .letters .word { display: inline-block; }

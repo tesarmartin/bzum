@@ -271,9 +271,9 @@ function Answer({ s, link }: { s: P<'answer'>; link: PlayerLink }) {
     : { onPointerDown: () => send(i), onClick: () => send(i) };
   return (
     <div className="pads answer">
-      <h2 className="q">{s.bomb && <b>Držíš bombu! </b>}{s.q.includes('_') ? <Masked q={s.q} /> : s.q}</h2>
+      <h2 className="q">{s.bomb && <b>Držíš bombu! </b>}{s.q}</h2>
       <Effects fx={picked === null ? s.fx : []}>
-        {s.opts.map((o, i) => <button key={i} className={`pad c${i} ${picked === i ? 'picked' : picked !== null ? 'dim' : ''}`} {...press(i)}><b>{LETTERS[i]}</b><span>{o}</span></button>)}
+        {s.opts.map((o, i) => <button key={i} className={`pad c${i} ${picked === i ? 'picked' : picked !== null ? 'dim' : ''}`} {...press(i)}><b>{LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}</span></button>)}
       </Effects>
     </div>
   );
@@ -287,7 +287,7 @@ function Buzz({ s, link }: { s: P<'buzzer'>; link: PlayerLink }) {
   if (s.locked) return <Note title="Tentokrát pauza" text="Špatná odpověď tě z téhle otázky vyřadila." />;
   return (
     <div className="plobby">
-      <h2 className="q">{s.show || !s.q.includes('_') ? s.q : <Masked q={s.q} />}</h2>
+      <h2 className="q">{s.q}</h2>
       {s.show && <p className="flashopt" key={s.show}>{s.show}</p>}
       <Dome label="Zabzučet" onPress={() => { if (!sent) { setSent(true); link.send({ t: 'press', id: s.id, ms: Math.round(performance.now() - t0.current) }); } }} />
       <p>{sent ? 'Bzuk!' : s.show ? 'Zabzuč, až naskočí správná odpověď.' : 'Víš to? Zabzuč, možnosti uvidíš až potom.'}</p>
