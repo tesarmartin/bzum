@@ -43,7 +43,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
         {old && <div className="resume"><p><b>Máš rozehranou hru {old.room.code}.</b> Můžeš v ní pokračovat.</p><button className="btn gold" onClick={() => { unlockAudio(); onTv(old); }}>Pokračovat ve hře</button></div>}
         <h2>Založ novou hru</h2>
         <div className="ways">
-          <Way kind="tv" title="Spolu u televize" text="Televize ukazuje studio a otázky, každý odpovídá na svém mobilu." need="Potřebujete: televizi nebo notebook a mobil pro každého"
+          <Way kind="tv" title="Spolu u televize" text="Hru spusť na televizi nebo notebooku. Pak každý mobilem naskenuje kód z obrazovky a odpovídá na něm." need="Potřebujete: televizi nebo notebook a mobil pro každého"
             art={<><img className="shot-tv" src={tvShot} alt="Televize s otázkou a čtyřmi odpověďmi" /><img className="shot-phone" src={phoneShot} alt="Mobil hráče s tlačítky A až D" /></>}>
             {onPhone
               ? <div className="ontv"><p>Tuhle stránku otevři na televizi nebo notebooku:</p><b>{location.host}</b><button onClick={() => void open('tv')} disabled={!!busy}>{label('tv', 'Založit přesto tady')}</button></div>
