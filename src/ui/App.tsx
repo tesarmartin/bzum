@@ -47,6 +47,7 @@ function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
       snapshot: snap, usedQuestions: store.get<string[]>('used') ?? [],
       onSnapshot: (s) => store.set('tv', { solo, room, snap: s, at: Date.now() } satisfies Saved),
       onStat: report(room),
+      onRate: (r) => void fetch('/api/stat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...room, rating: r.pid === LOCAL ? { ...r, pid: deviceId() } : r }) }).catch(() => {}),
       onFlag: (flag) => void fetch('/api/stat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...room, flag }) }).catch(() => {}),
       onHistory: (keys) => store.set('used', keys),
     });

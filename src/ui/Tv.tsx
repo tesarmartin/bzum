@@ -55,7 +55,7 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
           {scene.k === 'sabotage' && <Sabotage s={s} x={scene} />}
           {scene.k === 'order' && <Order s={s} o={scene} />}
           {scene.k === 'scores' && <Scores s={s} x={scene} />}
-          {scene.k === 'podium' && <Podium s={s} p={scene} />}
+          {scene.k === 'podium' && <Podium ask={!demo} s={s} p={scene} />}
         </main>
         {!['lobby', 'scores', 'podium'].includes(scene.k) && <Desks s={s} />}
         <Controls host={host} s={s} onLeave={onLeave} demo={demo} calm={calm} setCalm={setCalm} />
@@ -453,7 +453,7 @@ function Scores({ s, x }: { s: GameState; x: S<'scores'> }) {
     </div>
   );
 }
-function Podium({ s, p }: { s: GameState; p: S<'podium'> }) {
+function Podium({ s, p, ask }: { s: GameState; p: S<'podium'>; /** Připomenout hráčům zpětnou vazbu. */ ask: boolean }) {
   const all = Math.min(3, p.order.length);
   const won = p.shown >= all;
   return (
@@ -466,6 +466,7 @@ function Podium({ s, p }: { s: GameState; p: S<'podium'> }) {
           return <div key={place} className={`step p${place} ${on ? 'on' : ''}`}>{on && <><Avatar kind={who(s, seat).avatar} face="radost" /><span>{who(s, seat).name}</span></>}<div><b>{place}</b></div></div>;
         })}
       </div>
+      {p.awardsShown > 0 && ask && <p className="asktv">Na mobilu nám můžeš říct, jak se ti hra líbila.</p>}
       {p.awardsShown > 0 && (
         <ul className="awards">
           {p.awards.slice(0, p.awardsShown).map((a) => <li key={a.title}><Avatar kind={who(s, a.seat).avatar} /><div><h3>{a.title}</h3><p><b>{who(s, a.seat).name}</b>, {a.why}</p></div></li>)}

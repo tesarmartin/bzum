@@ -95,6 +95,7 @@ Schválně tu není OpenAI (hlasové modely končí 6. ledna 2027) ani Gemini (d
 
 Na adrese hry s `/statistiky` na konci (třeba `https://bzum.tvujnazev.workers.dev/statistiky`) je po zadání hesla `ADMIN_PASSWORD` přehled všech her: počet her a hráčů, body, úspěšnost každé otázky, tématu i kola, co lidé volili špatně, kde hru opouštějí, jak si nastavují počty otázek a výsledky jednotlivých her. Otázky jdou stáhnout do CSV pro Excel.
 
+- Po konci hry se hráčům na mobilu ukáže **Jak se ti hra líbila?** (hvězdičky, co se povedlo, co zlepšit, nejlepší a nejslabší kolo, vzkaz). Výsledky jsou na stejné stránce v části **Zpětná vazba**. Otázky formuláře jsou v `src/ui/Feedback.tsx` a `src/game/stats.ts`.
 - Hráči můžou po vyhodnocení otázky klepnout na **Nahlásit chybu v otázce**. Hlášení se ukážou nahoře na stránce statistik, tlačítko **Vyřízeno** je odklidí.
 - Počítají se jen lidé. Demo a výsledky počítačových soupeřů se nezapisují.
 - Hra hlásí výsledky po každém kole, takže jsou vidět i nedohrané hry.

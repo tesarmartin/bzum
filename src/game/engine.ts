@@ -1,11 +1,12 @@
 // Herní jádro. Běží na TV (hostiteli) a jako jediné zná správné odpovědi.
 // Celá show je obyčejný scénář s `await`: řekni, počkej na odpovědi, vyhodnoť.
 import { aimed, hop } from './aim.ts';
+import { ASPECTS, type Rating, type RatingStat } from './stats.ts';
 import type { AnswerStat, AskKind, FlagStat, GameStat, QuestionStat, VoteStat } from './stats.ts';
 import { botLevel, BOT_NAMES, isBot, LEVELS } from './bots.ts';
 import { Clock, Cancelled } from './clock.ts';
 import { Bank, shuffle, type BankData, type Question } from './bank.ts';
-import { cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step } from './rounds.ts';
+import { cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
 import { L, STATIC, pick, points } from './lines.ts';
 import { betAmounts, phoneView } from './views.ts';
 import { AVATARS, BUZZERS, FX, HEAD_START, FLAGS, MAX_PLAYERS, TRACK } from './types.ts';
@@ -24,7 +25,7 @@ export interface Sounds {
 }
 
 export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?: number; skips?: number; step: number; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
-export interface GameOptions { /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
+export interface GameOptions { /** Zpětná vazba hráče po hře. */ onRate?: (r: RatingStat) => void; /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
 
 const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, pie: 13000, pieThrow: 8000, boil: 13000, darePick: 9000, dareAnswer: 11000, snap: 2600, slowEnd: 5000, steal: 15000, stealPick: 8000, guess: 25000 };
@@ -208,6 +209,7 @@ export class Game {
       if (m.cmd === 'again' && this.state.scene.k === 'podium') this.toLobby();
       return;
     }
+    if (m.t === 'rate') return this.rate(p, m);
     if (m.t === 'flag') return this.flag(p, m.id, m.why);
     if (m.t === 'bot') {
       if (this.chief() !== p || this.running) return;
@@ -297,6 +299,22 @@ export class Game {
     const people = answers.filter((a) => !isBot(a.p.pid)).map(({ part, ms, pick }) => ({ part, ms, pick }));
     if (people.length) this.asked.push({ kind, cat, q, right, answers: people });
   }
+  // ---------- zpětná vazba ----------
+  private ended: { id: string; rounds: { id: RoundId; name: string }[]; people: number; by: Set<string> } | null = null;
+  /** Hru jde ohodnotit od vyhlášení až do konce další hry, i po návratu do lobby. */
+  rateable(p: Player) {
+    const e = this.ended, s = this.state.scene;
+    return this.opt.onRate && e && !isBot(p.pid) && !e.by.has(p.pid) && (s.k === 'lobby' || (s.k === 'podium' && s.shown >= Math.min(3, s.order.length))) ? { id: e.id, rounds: e.rounds } : null;
+  }
+  private rate(p: Player, m: Rating) {
+    const e = this.ended;
+    if (!e || m.id !== e.id || !this.rateable(p) || !Number.isInteger(m.stars) || m.stars < 1 || m.stars > 5) return;
+    e.by.add(p.pid);
+    const list = (v: unknown) => (Array.isArray(v) ? [...new Set(v)].filter((x): x is number => isInt(x, ASPECTS.length)) : []), round = (v: unknown) => e.rounds.find((r) => r.id === v)?.id;
+    this.opt.onRate?.({ id: e.id, pid: p.pid, stars: m.stars, good: list(m.good), bad: list(m.bad), best: round(m.best), worst: round(m.worst), note: typeof m.note === 'string' ? m.note.trim().slice(0, 500) : '', noTv: this.noTv, people: e.people });
+    this.emit();
+  }
+
   // ---------- nahlášení chybné otázky ----------
   private seenNo = Math.floor(Math.random() * 1e6);
   private seen: (Omit<FlagStat, 'why'> & { id: number; by: Set<number> })[] = [];
@@ -1219,6 +1237,7 @@ export class Game {
   // ---------- Vyhlášení ----------
   async podium() {
     this.state.marks = null;
+    this.ended = { id: this.gid, rounds: this.show.flatMap((x) => { const r = ROUNDS.find((y) => y.id === x); return r ? [{ id: r.id, name: r.name }] : []; }), people: this.people().length, by: new Set() };
     const order = this.ranking();
     const awards = this.awards();
     this.set({ k: 'podium', order: order.map((p) => p.seat), shown: 0, awards, awardsShown: 0 });

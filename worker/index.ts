@@ -1,6 +1,6 @@
 // Server: statické soubory + místnosti (Durable Object) + hlas moderátora s mezipamětí.
 import { DurableObject } from 'cloudflare:workers';
-import type { FlagStat, GameStat } from '../src/game/stats.ts';
+import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { Stats, type Ask } from './stats.ts';
 import { price, script, type BankFile } from './batch.ts';
 
@@ -85,9 +85,10 @@ export default {
     if (url.pathname === '/api/stat' && req.method === 'POST') {
       const raw = await req.text();
       if (raw.length > 120_000) return json({ error: 'Moc dat.' }, 413);
-      let b: { code?: unknown; key?: unknown; game?: unknown; flag?: unknown } | null = null;
+      let b: { code?: unknown; key?: unknown; game?: unknown; flag?: unknown; rating?: unknown } | null = null;
       try { b = JSON.parse(raw); } catch { /* nesmysl */ }
       if (!b || !/^\d{4}$/.test(String(b.code)) || typeof b.key !== 'string' || !(await env.ROOMS.getByName(String(b.code)).owns(b.key))) return json({ error: 'Neplatná místnost.' }, 403);
+      if (b.rating) return json({ ok: await env.STATS.getByName('all').rate(b.rating as RatingStat) });
       if (b.flag) return json({ ok: await env.STATS.getByName('all').flag(b.flag as FlagStat) });
       return json({ ok: await env.STATS.getByName('all').add(b.game as GameStat) });
     }

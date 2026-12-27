@@ -1,6 +1,7 @@
 // Soukromá stránka /statistiky. Bez hesla správce server nic nevydá.
 import { useEffect, useState, type ReactNode } from 'react';
 import { DEFAULT_COUNTS, ROUNDS, type Counts } from '../game/rounds.ts';
+import { ASPECTS } from '../game/stats.ts';
 import { LEVELS } from '../game/bots.ts';
 import { plural } from '../game/lines.ts';
 
@@ -8,11 +9,13 @@ interface Sum { seen: number; answered: number; points: number; ms: number }
 interface QRow extends Sum { kind: string; cat: string; q: string; ans: string; shown: number; picks: string }
 interface PRow { name: string; score: number; place: number; answered: number; correct: number; ms: number; chief: number; far: number }
 interface GRow { id: string; at: number; ms: number; notv: number; counts: Counts; step: string; finished: number; skips: number; bots: string[]; people: number; players: PRow[] }
+interface Tally { n: number }
+interface Ratings { stars: (Tally & { stars: number })[]; good: (Tally & { i: number })[]; bad: (Tally & { i: number })[]; best: (Tally & { id: string })[]; worst: (Tally & { id: string })[]; notes: { at: number; stars: number; note: string; notv: number; people: number }[] }
 interface FRow { id: string; cat: string; q: string; ans: string; opts: string; why: string; n: number; at: number; answered: number | null; points: number | null }
 interface Data {
   total: { games: number; finished: number; seats: number; notv: number; skips: number; ms: number; vsbots: number; botwins: number };
   people: { people: number; back: number }; scores: { avg: number; max: number };
-  flags: FRow[]; starts: number[]; left: { step: string; n: number }[]; settings: { counts: string; n: number }[];
+  ratings: Ratings; flags: FRow[]; starts: number[]; left: { step: string; n: number }[]; settings: { counts: string; n: number }[];
   rounds: (Sum & { kind: string; shown: number })[]; topics: (Sum & { cat: string; qs: number })[]; votes: { cat: string; offered: number; won: number }[]; games: GRow[];
 }
 
@@ -69,6 +72,7 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
           <Tile name="Délka hry" value={t.finished ? `${n(t.ms / 60000)} min` : '–'} note={`${n(t.skips / t.games, 1)}× přeskočená řeč`} />
           <Tile name="Proti botům" value={n(t.vsbots)} note={t.vsbots ? `bot vyhrál ${pct(t.botwins, t.vsbots)}` : 'dohraných her'} />
         </dl>
+        <Voices r={d.ratings} />
         <Days starts={d.starts} />
         <section><h2>Kola</h2><RoundTable d={d} /></section>
         <section><h2>Nastavené počty otázek</h2><Settings d={d} /></section>
@@ -80,6 +84,25 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
     </div></div>
   );
 }
+/** Zpětná vazba od hráčů. */
+function Voices({ r }: { r: Ratings }) {
+  const sum = r.stars.reduce((s, x) => s + x.n, 0);
+  if (!sum) return <section><h2>Zpětná vazba</h2><p>Zatím nikdo hru neohodnotil. Formulář se hráčům ukáže na mobilu po konci hry.</p></section>;
+  const avg = r.stars.reduce((s, x) => s + x.n * x.stars, 0) / sum, top = Math.max(...r.stars.map((x) => x.n)), of = (l: { n: number }[] , f: (x: any) => boolean) => l.find(f)?.n ?? 0;
+  const rounds = ROUNDS.map((x) => ({ x, best: of(r.best, (y) => y.id === x.id), worst: of(r.worst, (y) => y.id === x.id) })).filter((x) => x.best || x.worst).sort((a, b) => b.best - b.worst - (a.best - a.worst));
+  return (
+    <section><h2>Zpětná vazba</h2>
+      <p className="avg"><b>{n(avg, 1)}</b> z 5, {plural(sum, 'hodnocení', 'hodnocení', 'hodnocení')}</p>
+      <ul className="stbars">{[5, 4, 3, 2, 1].map((k) => { const c = of(r.stars, (y) => y.stars === k); return <li key={k}><span>{k}</span><div><i style={{ width: `${(c / top) * 100}%` }} /></div><b>{c}</b></li>; })}</ul>
+      <div className="pair">
+        <Scroll><table><thead><tr><th>Co hráči řeší</th><th>Povedlo se</th><th>Zlepšit</th></tr></thead><tbody>{ASPECTS.map((a, i) => <tr key={a}><th>{a}</th><td>{of(r.good, (y) => y.i === i)}</td><td>{of(r.bad, (y) => y.i === i)}</td></tr>)}</tbody></table></Scroll>
+        {rounds.length > 0 && <Scroll><table><thead><tr><th>Kolo</th><th>Nejlepší</th><th>Nejslabší</th></tr></thead><tbody>{rounds.map(({ x, best, worst }) => <tr key={x.id}><th>{x.name}</th><td>{best}</td><td>{worst}</td></tr>)}</tbody></table></Scroll>}
+      </div>
+      {r.notes.length > 0 && <><h3>Vzkazy</h3><ul className="notes">{r.notes.map((x, i) => <li key={i}><p>{x.note}</p><small>{x.stars} z 5, {new Date(x.at).toLocaleDateString('cs-CZ')}, {x.notv ? 'bez televize' : 'u televize'}, {plural(x.people, 'člověk', 'lidé', 'lidí')}</small></li>)}</ul></>}
+    </section>
+  );
+}
+
 function Flags({ list, pass }: { list: FRow[]; pass: string }) {
   const [gone, setGone] = useState<string[]>([]);
   const rows = list.filter((f) => !gone.includes(f.id));

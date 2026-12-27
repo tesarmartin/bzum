@@ -12,6 +12,7 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
   return {
     screen,
     noTv: g.noTv,
+    rate: p ? g.rateable(p) : null,
     flag: p && g.running ? g.flaggable() : null,
     stage: p && (p.remote || g.noTv) ? stageFor(g) : null,
     me: p && { seat: p.seat, name: p.name, avatar: p.avatar, buzz: p.buzz, score: p.score, pos: p.pos, joker: p.joker },

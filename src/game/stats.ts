@@ -1,11 +1,15 @@
 // Co hra hlásí do soukromých statistik. Jen lidé, soupeře od počítače vynecháváme.
-import type { Counts, Step } from './rounds.ts';
+import type { Counts, RoundId, Step } from './rounds.ts';
 
 export type AskKind = 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | 'sabotage' | 'steal' | 'order' | 'race' | 'pie' | 'boil' | 'dare' | 'snap' | 'slow';
 /** `part` je úspěch 0–1: u běžné otázky 0 nebo 1, u Tipni číslo blízkost tipu, u Seřaď to podíl položek na místě. */
 export interface AnswerStat { part: number; ms: number | null; /** Co hráč zvolil; null = nestihl. */ pick: string | null }
 export interface QuestionStat { kind: AskKind; cat: string; q: string; right: string; answers: AnswerStat[] }
 export interface FlagStat { kind: AskKind; cat: string; q: string; right: string; opts: string[]; why: string }
+/** Na co se ptáme ve zpětné vazbě. Pořadí neměnit, ukládá se číslo; nové jen na konec. */
+export const ASPECTS = ['Otázky', 'Kola', 'Moderátor', 'Zvuky a hudba', 'Vzhled', 'Ovládání', 'Délka hry'];
+export interface Rating { /** Hra, které se hodnocení týká. */ id: string; stars: number; good: number[]; bad: number[]; best?: RoundId; worst?: RoundId; note: string }
+export interface RatingStat extends Rating { pid: string; noTv: boolean; people: number }
 export interface VoteStat { offered: string[]; won: string; joker: boolean }
 export interface PersonStat { pid: string; name: string; score: number; place: number; answered: number; correct: number; ms: number; chief: boolean; far: boolean }
 export interface GameStat {

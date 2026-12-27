@@ -1,6 +1,7 @@
 // Společné datové typy: stav hry na TV, pohled jednoho mobilu a zprávy mezi nimi.
 
-import type { Counts } from './rounds.ts';
+import type { Rating } from './stats.ts';
+import type { Counts, RoundId } from './rounds.ts';
 
 export type Fx = 'led' | 'barva' | 'zrcadlo' | 'tma';
 export type Mood = 'ok' | 'radost' | 'sok' | 'napeti';
@@ -112,6 +113,8 @@ export interface Stage { marks: Marks | null; scene: Scene; say: string; players
 export interface PhoneView {
   /** Hra běží bez televize: vede ji mobil nebo počítač jednoho z hráčů a všichni vidí dění u sebe. */
   noTv: boolean;
+  /** Po konci hry: hra, kterou jde ohodnotit, a kola, která v ní byla. Po odeslání null. */
+  rate: { id: string; rounds: { id: RoundId; name: string }[] } | null;
   /** Poslední vyhodnocená otázka, kterou jde nahlásit jako chybnou. */
   flag: { id: number; q: string; right: string } | null;
   /** Jen pro hráče, který si zapnul hru na dálku nebo hraje bez televize. */
@@ -158,6 +161,8 @@ export type FromPhone =
   | { t: 'counts'; counts: Counts }
   | { t: 'chief'; cmd: 'start' | 'skip' | 'pause' | 'again' }
   | { t: 'said'; id: number }
+  /** Zpětná vazba po hře. */
+  | ({ t: 'rate' } & Rating)
   /** Nahlášení chyby v otázce; `why` je pořadí důvodu ve FLAGS. */
   | { t: 'flag'; id: number; why: number }
   /** Řídící hráč přidá soupeře dané úrovně, nebo ho podle místa odebere. */

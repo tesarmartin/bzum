@@ -1,6 +1,6 @@
 // Soukromé statistiky: hra je posílá po každém kole, číst je jde jen s heslem správce.
 import { DurableObject } from 'cloudflare:workers';
-import type { FlagStat, GameStat } from '../src/game/stats.ts';
+import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import type { Env } from './index.ts';
 
 const DAY = 86400_000;
@@ -28,7 +28,18 @@ export class Stats extends DurableObject<Env> {
     sql.exec(`CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY, kind TEXT, cat TEXT, q TEXT, ans TEXT, shown INTEGER, seen INTEGER, answered INTEGER, points REAL, ms INTEGER, picks TEXT) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS rounds (kind TEXT PRIMARY KEY, shown INTEGER, seen INTEGER, answered INTEGER, points REAL, ms INTEGER) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS flags (id TEXT PRIMARY KEY, cat TEXT, q TEXT, ans TEXT, opts TEXT, why TEXT, n INTEGER, at INTEGER) WITHOUT ROWID`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS ratings (game TEXT, who TEXT, at INTEGER, stars INTEGER, good TEXT, bad TEXT, best TEXT, worst TEXT, note TEXT, notv INTEGER, people INTEGER, PRIMARY KEY (game, who)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS votes (cat TEXT PRIMARY KEY, offered INTEGER, won INTEGER) WITHOUT ROWID`);
+  }
+
+  async rate(r: RatingStat): Promise<boolean> {
+    const id = str(r?.id, 40), stars = num(r?.stars, 5);
+    if (!/^[\w-]{8,40}$/.test(id) || !Number.isInteger(stars) || stars < 1) return false;
+    const who = await digest(`bzum|${str(r.pid, 60)}`), sql = this.ctx.storage.sql;
+    if ((sql.exec<{ n: number }>('SELECT count(*) AS n FROM ratings').toArray()[0]?.n ?? 0) >= 20000) return false;
+    const list = (v: unknown) => JSON.stringify(arr(v, 20).filter((x) => Number.isInteger(x) && x >= 0 && x < 50)), round = (v: unknown) => (KINDS.has(String(v)) ? String(v) : '');
+    sql.exec('INSERT OR REPLACE INTO ratings VALUES (?,?,?,?,?,?,?,?,?,?,?)', id, who, Date.now(), stars, list(r.good), list(r.bad), round(r.best), round(r.worst), str(r.note, 500).trim(), r.noTv ? 1 : 0, num(r.people, 12));
+    return true;
   }
 
   async flag(f: FlagStat): Promise<boolean> {
@@ -80,7 +91,7 @@ export class Stats extends DurableObject<Env> {
     if (this.misses.length >= 10) return { error: 'Příliš mnoho pokusů. Zkus to za deset minut.' };
     if (!ok) { this.misses.push(Date.now()); return { error: 'Heslo nesedí.' }; }
     const sql = this.ctx.storage.sql, all = (q: string, ...v: (string | number)[]) => sql.exec(q, ...v).toArray();
-    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
+    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
     if (b.action === 'solved') { sql.exec('DELETE FROM flags WHERE id = ?', str(b.text, 40)); return { ok: true }; }
     if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions ORDER BY cat, q') };
     if (b.action === 'questions') {
@@ -97,6 +108,12 @@ export class Stats extends DurableObject<Env> {
       total: all('SELECT count(*) AS games, coalesce(sum(finished), 0) AS finished, coalesce(sum(people), 0) AS seats, coalesce(sum(notv), 0) AS notv, coalesce(sum(skips), 0) AS skips, coalesce(avg(CASE WHEN finished THEN ms END), 0) AS ms, coalesce(sum(CASE WHEN finished AND bots != \'[]\' THEN 1 END), 0) AS vsbots, coalesce(sum(CASE WHEN finished THEN botwin END), 0) AS botwins FROM games')[0],
       people: all('SELECT count(*) AS people, coalesce(sum(n > 1), 0) AS back FROM (SELECT count(*) AS n FROM players GROUP BY who)')[0],
       scores: all('SELECT coalesce(avg(p.score), 0) AS avg, coalesce(max(p.score), 0) AS max FROM players p JOIN games g ON g.id = p.game WHERE g.finished = 1')[0],
+      ratings: {
+        stars: all('SELECT stars, count(*) AS n FROM ratings GROUP BY stars'),
+        good: all('SELECT j.value AS i, count(*) AS n FROM ratings, json_each(ratings.good) j GROUP BY j.value'), bad: all('SELECT j.value AS i, count(*) AS n FROM ratings, json_each(ratings.bad) j GROUP BY j.value'),
+        best: all("SELECT best AS id, count(*) AS n FROM ratings WHERE best != '' GROUP BY best"), worst: all("SELECT worst AS id, count(*) AS n FROM ratings WHERE worst != '' GROUP BY worst"),
+        notes: all("SELECT at, stars, note, notv, people FROM ratings WHERE note != '' ORDER BY at DESC LIMIT 200"),
+      },
       flags: all('SELECT f.*, q.answered, q.points FROM flags f LEFT JOIN questions q ON q.id = f.id ORDER BY f.n DESC, f.at DESC LIMIT 200'),
       starts: all('SELECT at FROM games ORDER BY at DESC LIMIT 5000').map((r) => r.at),
       left: all('SELECT step, count(*) AS n FROM games WHERE finished = 0 GROUP BY step'),

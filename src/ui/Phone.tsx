@@ -11,6 +11,7 @@ import { FarSound } from '../audio/far.ts';
 import { CrosshairArt, useAim } from './Marks.tsx';
 import { Masked } from './Masked.tsx';
 import { Stage } from './Stage.tsx';
+import { emptyDraft, Feedback, Stars } from './Feedback.tsx';
 import { Bots } from './Bots.tsx';
 import { Avatar } from './Avatar.tsx';
 import { Effects } from './effects.tsx';
@@ -36,6 +37,9 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
   const [loud, setLoud] = useState(() => store.get<boolean>('loud') ?? true);
   const [flagging, setFlagging] = useState<Asked | null>(null);
   const [flagged, setFlagged] = useState(0);
+  const [draft, setDraft] = useState(emptyDraft);
+  const [rating, setRating] = useState(false);
+  const [rated, setRated] = useState('');
   const [stuck, setStuck] = useState(false);
   useEffect(() => { if (demo) return; const i = setInterval(() => setStuck(audioStuck()), 1000); return () => clearInterval(i); }, []);
   const sound = useRef<FarSound | null>(null);
@@ -102,6 +106,8 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
             if (!demo) setTimeout(() => { if (czechVoice()) link.send({ t: 'hello', canSpeak: true }); }, 2500);
             setEdit(false);
           }} />
+        ) : rating && view.rate && (s.k === 'end' || s.k === 'lobby') ? (
+          <Feedback rounds={view.rate.rounds} d={draft} onChange={setDraft} onClose={() => setRating(false)} onSend={() => { link.send({ t: 'rate', id: view.rate!.id, ...draft }); setRated(view.rate!.id); setDraft(emptyDraft); setRating(false); }} />
         ) : voices && solo && s.k === 'lobby' ? (
           <VoicePick voice={solo.voice} onDone={() => setVoices(false)} />
         ) : bots && view.bots ? (
@@ -109,7 +115,10 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
         ) : rounds && view.counts ? (
           <div className="roundsheet"><h2>Počty otázek</h2><RoundSettings counts={view.counts} onChange={(counts) => link.send({ t: 'counts', counts })} /><button className="btn red" onClick={() => setRounds(false)}>Hotovo</button></div>
         ) : <Screen key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} remote={remote} solo={solo} onVoices={() => setVoices(true)} onRemote={far} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} onBots={() => setBots(true)} />}
-        {view.stage && me && !view.paused && !joining && !(s.k === 'lobby' && (rounds || bots || voices)) && <Stage v={view.stage} me={me.seat} full={passive} />}
+        {me && !view.paused && !joining && !rating && (s.k === 'end' || (s.k === 'lobby' && !rounds && !bots && !voices)) && (view.rate && view.rate.id !== rated
+          ? <div className="ratebox"><p>{s.k === 'end' ? 'Jak se ti hra líbila?' : 'Jak se ti líbila poslední hra?'}</p><Stars value={draft.stars} onPick={(stars) => { setDraft({ ...draft, stars }); setRating(true); }} /></div>
+          : rated && s.k === 'end' ? <p className="ratebox thanks">Díky za zpětnou vazbu!</p> : null)}
+        {view.stage && me && !view.paused && !joining && !(rating && view.rate && s.k === 'end') && !(s.k === 'lobby' && (rounds || bots || voices)) && <Stage v={view.stage} me={me.seat} full={passive} />}
         {me && !view.paused && !joining && passive && view.running && (flagging
           ? <Flag f={flagging} onSend={(id, why) => { if (why >= 0) { link.send({ t: 'flag', id, why }); setFlagged(id); } setFlagging(null); }} />
           : view.flag && (flagged === view.flag.id ? <p className="flagged">Díky, chyba je nahlášená.</p> : <button className="flagbtn" onClick={() => setFlagging(view.flag)}>Nahlásit chybu v otázce</button>))}
@@ -151,7 +160,7 @@ function useKeys(on: boolean) {
   useEffect(() => {
     if (!on) return;
     const key = (e: KeyboardEvent) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).tagName === 'INPUT') return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
       const n = e.code.match(/^(?:Digit|Numpad)([1-4])$/), l = e.code.match(/^Key([A-D])$/);
       const el = e.code === 'Space' ? document.querySelector<HTMLElement>('.bigdome') : n || l ? document.querySelectorAll<HTMLElement>('.pads .pad')[n ? +n[1]! - 1 : l![1]!.charCodeAt(0) - 65] : null;
       if (el) { e.preventDefault(); el.click(); }

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { Game } from '../src/game/engine.ts';
 import { LEVELS } from '../src/game/bots.ts';
 import type { BankData } from '../src/game/bank.ts';
-import type { GameStat } from '../src/game/stats.ts';
+import type { GameStat, RatingStat } from '../src/game/stats.ts';
 import type { PhoneView } from '../src/game/types.ts';
 import { Bot, BotCrew } from '../src/net/bot.ts';
 import { LocalHub } from '../src/net/link.ts';
@@ -20,6 +20,7 @@ globalThis.setTimeout = ((f: () => void, ms = 0) => { jobs.set(++no, { at: now +
 globalThis.clearTimeout = ((id: number) => { jobs.delete(id); }) as never;
 
 const stats: GameStat[] = [];
+const ratings: RatingStat[] = [];
 let flagId = -1, flags = 0, repeats = 0, reported = 0;
 let seenOpen = 0, seenReveal = 0;
 /** Hráč na dálku nesmí dostat možnosti ani řešení dřív než televize. */
@@ -54,12 +55,12 @@ const wins: Record<string, number> = {}, right: Record<string, [number, number]>
 for (let g = 0; g < GAMES; g++) {
   const hub = new LocalHub(), crew = new BotCrew(hub);
   let snap: any = null;
-  const game = new Game(crew.host, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, { data, onSnapshot: (s) => { snap = s ?? snap; }, onFlag: () => { reported++; }, onStat: (x) => stats.push(JSON.parse(JSON.stringify(x))) });
+  const game = new Game(crew.host, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, { data, onSnapshot: (s) => { snap = s ?? snap; }, onFlag: () => { reported++; }, onRate: (r) => ratings.push(r), onStat: (x) => stats.push(JSON.parse(JSON.stringify(x))) });
   crew.attach(game);
   game.onBot = (l, n, a) => crew.add(l, n, a);
   const me = hub.phone('clovek-0123456789'), human = new Bot(me, game.peekCorrect, 0.4, 1, 0.6, game.peekOrder, game.peekShown);
   let lastFlag = -1, view: PhoneView | null = null, voted = false;
-  me.onMsg = (m) => { if (m.t === 'view') { view = m.v; if (m.v.screen.k === 'vote') voted = true; human.see(m.v); if (m.v.flag && m.v.flag.id !== lastFlag) { lastFlag = m.v.flag.id; me.send({ t: 'flag', id: lastFlag, why: 1 }); me.send({ t: 'flag', id: lastFlag, why: 2 }); me.send({ t: 'flag', id: lastFlag + 1, why: 0 }); } check(m.v); } };
+  me.onMsg = (m) => { if (m.t === 'view') { view = m.v; if (m.v.screen.k === 'vote') voted = true; human.see(m.v); if (m.v.rate) { const id = m.v.rate.id; me.send({ t: 'rate', id: 'jina-hra', stars: 5, good: [], bad: [], note: '' }); me.send({ t: 'rate', id, stars: 9, good: [], bad: [], note: '' }); me.send({ t: 'rate', id, stars: 4, good: [0, 0, 99], bad: [2], best: 'fast', worst: 'nic' as never, note: ' Super ' }); me.send({ t: 'rate', id, stars: 1, good: [], bad: [], note: '' }); } if (m.v.flag && m.v.flag.id !== lastFlag) { lastFlag = m.v.flag.id; me.send({ t: 'flag', id: lastFlag, why: 1 }); me.send({ t: 'flag', id: lastFlag, why: 2 }); me.send({ t: 'flag', id: lastFlag + 1, why: 0 }); } check(m.v); } };
   me.send({ t: 'hello', name: 'Martin', avatar: 0, buzz: 1, remote: true });
   await flush();
   if (game.state.players[0]!.buzz !== 1) fail('ztratil se zvolený bzučák');
@@ -125,6 +126,7 @@ const asked = stats.flatMap((x) => x.questions).filter((q) => !['guess', 'order'
 if (asked.length !== stats.filter((x) => x.finished).reduce((s, x) => s + x.people[0]!.answered, 0)) fail('počet odpovědí nesedí se hrou');
 if (hits.length !== stats.filter((x) => x.finished).reduce((s, x) => s + x.people[0]!.correct, 0)) fail('počet správných nesedí se hrou');
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(stats));
+if (ratings.length !== GAMES || ratings.some((r) => r.stars !== 4 || r.good.join() !== '0' || r.bad.join() !== '2' || r.best !== 'fast' || r.worst || r.note !== 'Super' || !ids.has(r.id))) fail(`zpětná vazba nesedí (${ratings.length})`);
 console.log('nahlášeno:', reported, 'z', stats.flatMap((x) => x.questions).length);
 if (!flags || repeats || !reported) fail(`nahlášení nesedí (${repeats} před vyhodnocením)`);
 if (!seenOpen || !seenReveal) fail('hráč na dálku nic neviděl');
