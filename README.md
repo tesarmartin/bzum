@@ -91,6 +91,14 @@ Klíče zůstávají na serveru. Každá věta se nahraje jednou a uloží se na
 
 Schválně tu není OpenAI (hlasové modely končí 6. ledna 2027) ani Gemini (denní limit požadavků nevystačí na jedinou hru).
 
+## Soukromé statistiky
+
+Na adrese hry s `/statistiky` na konci (třeba `https://bzum.tvujnazev.workers.dev/statistiky`) je po zadání hesla `ADMIN_PASSWORD` přehled všech her: počet her a hráčů, body, úspěšnost každé otázky, tématu i kola, co lidé volili špatně, kde hru opouštějí, jak si nastavují počty otázek a výsledky jednotlivých her. Otázky jdou stáhnout do CSV pro Excel.
+
+- Počítají se jen lidé. Demo a výsledky počítačových soupeřů se nezapisují.
+- Hra hlásí výsledky po každém kole, takže jsou vidět i nedohrané hry.
+- Různí hráči se počítají podle zařízení, jeho klíč se ukládá jen jako otisk. Přezdívky se po 90 dnech mažou; hráče na ukládání upozorňuje úvodní i přihlašovací obrazovka.
+
 ## Kola a počty otázek
 
 | Kolo | Výchozí počet | O co jde |
@@ -139,6 +147,8 @@ QR kód obsahuje adresu, kterou má otevřenou televize. Při domácím zkoušen
 
     worker/index.ts        server: místnosti, přeposílání zpráv, hlas s mezipamětí
     worker/batch.ts        seznam vět pro namluvení dopředu
+    worker/stats.ts        soukromé statistiky
+    src/ui/Statistics.tsx  stránka /statistiky
     src/game/engine.ts     pravidla a průběh celé show
     src/game/rounds.ts     pořadí kol a výchozí počty otázek
     src/game/views.ts      co smí vidět mobil
@@ -168,7 +178,7 @@ Hru řídí televize. Server zprávy jen přeposílá a mobil dostane pouze svou
 - **GameState** (televize): `scene` (právě běžící obrazovka), `players`, `say` (hláška a nálada moderátora), `timer`, `paused`
 - **Player**: `seat`, tajné `pid` mobilu, `name`, `avatar`, `buzz`, `score`, `pos` (metry ve finále), `joker`, `fxLeft` (zbylé sabotáže), `stats` (podklady pro ceny večera)
 - **PhoneView** (mobil): `screen`, `me`, `timer`, `chief` (ovládá hru)
-- **Server** ukládá jen klíč místnosti a nahrávky hlasu. Místnost se zruší po třech hodinách, pokud u ní není televize. Jména hráčů se do nahrávek dostanou jen při zapnutém AI hlasu.
+- **Server** ukládá klíč místnosti, nahrávky hlasu a statistiky. Místnost se zruší po třech hodinách, pokud u ní není televize. Jména hráčů se do nahrávek dostanou jen při zapnutém AI hlasu.
 
 ### Proč ne Vercel a Supabase
 

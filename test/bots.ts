@@ -1,8 +1,9 @@
 // Jeden člověk proti počítačovým soupeřům: celé hry ve zrychleném čase. Kontroluje, že hra doběhne a úrovně dávají smysl.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { Game } from '../src/game/engine.ts';
 import { LEVELS } from '../src/game/bots.ts';
 import type { BankData } from '../src/game/bank.ts';
+import type { GameStat } from '../src/game/stats.ts';
 import type { PhoneView } from '../src/game/types.ts';
 import { Bot, BotCrew } from '../src/net/bot.ts';
 import { LocalHub } from '../src/net/link.ts';
@@ -18,6 +19,7 @@ const jobs = new Map<number, { at: number; f: () => void }>();
 globalThis.setTimeout = ((f: () => void, ms = 0) => { jobs.set(++no, { at: now + ms, f }); return no; }) as never;
 globalThis.clearTimeout = ((id: number) => { jobs.delete(id); }) as never;
 
+const stats: GameStat[] = [];
 let seenOpen = 0, seenReveal = 0;
 /** Hráč na dálku nesmí dostat možnosti ani řešení dřív než televize. */
 function check(v: PhoneView) {
@@ -34,11 +36,12 @@ function check(v: PhoneView) {
   if (s.k === 'podium' && s.shown === 0 && s.order.slice(0, 3).some((x) => x)) fail('vítěz předem');
 }
 
+const GAMES = Number(process.env.GAMES ?? 14);
 const wins: Record<string, number> = {}, right: Record<string, [number, number]> = {};
-for (let g = 0; g < Number(process.env.GAMES ?? 14); g++) {
+for (let g = 0; g < GAMES; g++) {
   const hub = new LocalHub(), crew = new BotCrew(hub);
   let snap: any = null;
-  const game = new Game(crew.host, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, { data, onSnapshot: (s) => { snap = s ?? snap; } });
+  const game = new Game(crew.host, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, { data, onSnapshot: (s) => { snap = s ?? snap; }, onStat: (x) => stats.push(JSON.parse(JSON.stringify(x))) });
   crew.attach(game);
   game.onBot = (l, n, a) => crew.add(l, n, a);
   const me = hub.phone('clovek-0123456789'), human = new Bot(me, game.peekCorrect, 0.4, 1, 0.6, game.peekOrder);
@@ -95,6 +98,20 @@ for (let g = 0; g < Number(process.env.GAMES ?? 14); g++) {
 const rate = Object.fromEntries(Object.entries(right).map(([k, [c, a]]) => [k, Math.round((c / a) * 100)]));
 console.log('Úspěšnost v procentech:', rate, 'výhry:', wins);
 if (!(rate.zacatecnik! < rate.pohodar! && rate.pohodar! < rate.zkuseny! && rate.zkuseny! < rate.genius!)) fail('úrovně nejsou seřazené podle obtížnosti');
+// Statistiky: jen lidé, úplné a s jednou dohranou dávkou na hru.
+const ids = new Set(stats.map((x) => x.id));
+if (ids.size !== GAMES) fail(`statistiky mají ${ids.size} her`);
+for (const id of ids) {
+  const list = stats.filter((x) => x.id === id);
+  if (list.filter((x) => x.finished).length !== 1 || list.some((x, i) => x.no !== i + 1)) fail('dávky statistik nesedí');
+  if (list.some((x) => x.people.length !== 1 || x.people[0]!.name !== 'Martin' || x.bots.length !== 4)) fail('ve statistikách je bot mezi lidmi');
+  if (new Set(list.flatMap((x) => x.questions.map((q) => q.kind))).size < 8) fail('chybí kola');
+  if (list.some((x) => x.questions.some((q) => q.answers.length !== 1 || !q.right || q.answers.some((a) => a.part < 0 || a.part > 1 || (a.pick !== null && a.ms === null))))) fail('chybná odpověď ve statistikách');
+}
+const asked = stats.flatMap((x) => x.questions).filter((q) => !['guess', 'order'].includes(q.kind)), hits = asked.filter((q) => q.answers[0]!.part === 1);
+if (asked.length !== stats.filter((x) => x.finished).reduce((s, x) => s + x.people[0]!.answered, 0)) fail('počet odpovědí nesedí se hrou');
+if (hits.length !== stats.filter((x) => x.finished).reduce((s, x) => s + x.people[0]!.correct, 0)) fail('počet správných nesedí se hrou');
+if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(stats));
 if (!seenOpen || !seenReveal) fail('hráč na dálku nic neviděl');
 console.log('Soupeři i hra na dálku v pořádku.');
 process.exit(0);

@@ -130,6 +130,7 @@ function Join({ me, taken, full, known, onJoin, demo }: { me: Me; taken: number[
         {BUZZERS.map((b, i) => <button type="button" key={b} aria-pressed={m.buzz === i} onClick={() => { unlockAudio(); playBuzz(i); if (!demo) navigator.vibrate?.(30); setM({ ...m, buzz: i }); }}>{b}</button>)}
       </fieldset>
       <button className="btn red" disabled={!ok}>{known ? 'Uložit' : 'Do studia'}</button>
+      {!known && !demo && <p className="privacy">Přezdívka, body a odpovědi se uloží do statistik provozovatele hry.</p>}
     </form>
   );
 }

@@ -1,6 +1,7 @@
 // Herní jádro. Běží na TV (hostiteli) a jako jediné zná správné odpovědi.
 // Celá show je obyčejný scénář s `await`: řekni, počkej na odpovědi, vyhodnoť.
-import { BOT_NAMES, isBot, LEVELS } from './bots.ts';
+import type { AnswerStat, AskKind, GameStat, QuestionStat, VoteStat } from './stats.ts';
+import { botLevel, BOT_NAMES, isBot, LEVELS } from './bots.ts';
 import { Clock, Cancelled } from './clock.ts';
 import { Bank, shuffle, type BankData, type Question } from './bank.ts';
 import { cleanCounts, plan, type Counts, type Step } from './rounds.ts';
@@ -21,8 +22,8 @@ export interface Sounds {
   music(kind: 'lobby' | 'think' | 'race' | null): void;
 }
 
-export interface Snapshot { step: number; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
-export interface GameOptions { /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
+export interface Snapshot { gid?: string; started?: number; sent?: number; skips?: number; step: number; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
+export interface GameOptions { /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
 
 const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, steal: 15000, stealPick: 8000, guess: 25000 };
@@ -223,6 +224,7 @@ export class Game {
   }
   start(from = 0) {
     this.bank.newGame();
+    this.gid = crypto.randomUUID(); this.started = Date.now(); this.batch = this.skips = 0;
     this.speaker.prefetch([...STATIC.fast, ...STATIC.bomb, ...STATIC.sabotage, ...STATIC.order, ...STATIC.race, ...STATIC.vote, ...STATIC.truth, ...STATIC.buzzer, ...STATIC.bet, ...STATIC.guess, ...STATIC.steal, ...STATIC.allRight, ...STATIC.noneRight, ...STATIC.someRight, ...STATIC.sabotagePick, ...STATIC.podium, ...STATIC.awards, ...STATIC.bye]);
     void this.run(from);
   }
@@ -230,11 +232,12 @@ export class Game {
     const s = this.opt.snapshot;
     if (!s) return;
     this.cat = s.cat; this.catsUsed = s.catsUsed;
+    this.gid = s.gid ?? ''; this.started = s.started ?? 0; this.batch = s.sent ?? 0; this.skips = s.skips ?? 0;
     void this.run(s.step);
   }
   /** Skok na libovolnou část (demo a zkoušení). */
   jump(step: Step) { void this.run(Math.max(0, this.show.indexOf(step))); }
-  skip() { this.skipSpeech = true; this.speaker.cancel(); this.clock.poke(); }
+  skip() { if (this.running) this.skips++; this.skipSpeech = true; this.speaker.cancel(); this.clock.poke(); }
 
   pause(on: boolean) {
     this.clock.paused = this.state.paused = on;
@@ -271,15 +274,40 @@ export class Game {
     this.state.say = { text: '', mood: 'ok', talking: false };
   }
 
+  // ---------- statistiky (jen lidé) ----------
+  private gid = ''; private started = 0; private batch = 0; private skips = 0;
+  private asked: QuestionStat[] = [];
+  private voted: VoteStat[] = [];
+  private log(kind: AskKind, cat: string, q: string, right: string, answers: (AnswerStat & { p: Player })[]) {
+    const people = answers.filter((a) => !isBot(a.p.pid)).map(({ part, ms, pick }) => ({ part, ms, pick }));
+    if (people.length) this.asked.push({ kind, cat, q, right, answers: people });
+  }
+  private report(finished: boolean) {
+    const people = this.state.players.filter((p) => !isBot(p.pid)), rank = this.ranking(), chief = this.chief();
+    if (!this.opt.onStat || !this.gid || !people.length) return;
+    this.opt.onStat({
+      id: this.gid, no: ++this.batch, started: this.started, ms: Date.now() - this.started, noTv: this.noTv, counts: this.counts,
+      // Hlasování patří ke kolu, které po něm přijde.
+      step: this.show[this.step] === 'vote' ? this.show[this.step + 1]! : this.show[this.step]!, finished, skips: this.skips,
+      bots: this.state.players.flatMap((p) => botLevel(p.pid)?.id ?? []),
+      people: people.map((p) => ({ pid: p.pid, name: p.name, score: p.score, place: rank.indexOf(p) + 1, answered: p.stats.answered, correct: p.stats.correct, ms: p.stats.ms, chief: p === chief, far: !!p.remote || this.noTv })),
+      questions: this.asked, votes: this.voted,
+    });
+    this.asked = []; this.voted = [];
+  }
+
   private async run(from: number) {
     this.stop();
     const first = !this.running;
     this.step = from;
+    this.asked = []; this.voted = []; // nedohrané kolo se hraje znovu
     this.emit();
     try {
       if (first && from === 0) await this.say(pick(STATIC.start), 'radost');
       for (; this.step < this.show.length; this.step++) {
-        this.opt.onSnapshot?.({ step: this.step, counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
+        if (this.show[this.step] === 'podium') this.report(true);
+        else if (this.show[this.step - 1] !== 'vote') this.report(false);
+        this.opt.onSnapshot?.({ gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
         await this[this.show[this.step]!]();
         this.opt.onHistory?.(this.bank.history());
       }
@@ -377,6 +405,7 @@ export class Game {
       win = shuffle(cats.map((_, i) => i).filter((i) => count[i] === top))[0]!;
     }
     this.cat = cats[win]!.id;
+    this.voted.push({ offered: cats.map((c) => c.name), won: cats[win]!.name, joker: !!j });
     this.catsUsed = [...this.catsUsed, this.cat];
     this.sfx.play(j ? 'fanfare' : 'reveal');
     this.patch({ win, joker: j?.seat ?? null });
@@ -415,6 +444,7 @@ export class Game {
       else if (p.connected) this.note(p, false, limit, limit);
       out[p.seat] = { i: a?.i ?? null, ok, ms: a?.ms ?? null, delta: score(p, ok, !!a, a?.ms ?? limit) };
     }
+    this.log(mode, q.cat, q.q, q.opts[q.correct]!, this.state.players.filter((p) => p.connected || this.picks.has(p.seat)).map((p) => { const a = this.picks.get(p.seat); return { p, part: a?.i === q.correct ? 1 : 0, ms: a?.ms ?? null, pick: a ? q.opts[a.i]! : null }; }));
     const right = this.online().filter((p) => out[p.seat]!.ok);
     this.sfx.play(right.length ? 'right' : 'wrong');
     this.patch({ reveal: { correct: q.correct, out } });
@@ -518,6 +548,7 @@ export class Game {
         this.handlers = {}; this.setTimer(null);
         const a = this.picks.get(seat), ok = a?.i === q.correct;
         this.note(h, ok, a?.ms ?? T.buzzAnswer, T.buzzAnswer);
+        this.log('buzzer', q.cat, q.q, q.opts[q.correct]!, [{ p: h, part: ok ? 1 : 0, ms: a?.ms ?? null, pick: a ? q.opts[a.i]! : null }]);
         this.add(this.bySeat(seat), ok ? 400 : -200);
         this.sfx.play(ok ? 'right' : 'wrong');
         this.vibe(seat, ok ? [40, 60, 40] : [250]);
@@ -575,17 +606,20 @@ export class Game {
     for (const [i, t] of tasks.entries()) {
       const id = ++this.qid;
       this.correct = t.value;
-      const got = new Map<number, number>();
+      const got = new Map<number, number>(), took = new Map<number, number>();
+      let t0 = 0;
       this.set({ k: 'guess', id, no: i + 1, of: n, q: t.q, unit: t.unit, min: t.min, max: t.max, step: t.step, open: false, done: [], reveal: null });
       await this.say(t.q, 'napeti');
       this.handlers = {
         guess: (p, m) => {
           if (m.id !== id || got.has(p.seat) || typeof m.value !== 'number' || !Number.isFinite(m.value)) return;
           got.set(p.seat, Math.min(t.max, Math.max(t.min, Math.round(m.value))));
+          took.set(p.seat, this.clock.now - t0);
           this.sfx.buzz(p.buzz);
           this.patch({ done: [...got.keys()] });
         },
       };
+      t0 = this.clock.now;
       this.setTimer(T.guess);
       this.sfx.music('think');
       this.patch({ open: true });
@@ -600,6 +634,7 @@ export class Game {
         const place = distances.indexOf(miss(p.seat)) + 1;
         out[p.seat] = { value: g, place, delta: this.add(p, ([500, 300, 150][place - 1] ?? 0) + (g === t.value ? 300 : 0)) };
       }
+      this.log('guess', '', t.q, `${t.value} ${t.unit}`.trim(), this.state.players.filter((p) => p.connected || got.has(p.seat)).map((p) => ({ p, part: got.has(p.seat) ? 1 - Math.min(1, miss(p.seat) / (t.max - t.min)) : 0, ms: took.get(p.seat) ?? null, pick: got.has(p.seat) ? String(got.get(p.seat)) : null })));
       this.sfx.play('drum');
       await this.clock.sleep(1000);
       this.sfx.play('reveal');
@@ -672,6 +707,7 @@ export class Game {
       const a = this.picks.get(h.seat);
       const ok = a?.i === q.correct;
       this.note(this.bySeat(h.seat), ok, a?.ms ?? T.bomb, T.bomb);
+      this.log('bomb', q.cat, q.q, q.opts[q.correct]!, [{ p: h, part: ok ? 1 : 0, ms: a?.ms ?? null, pick: a ? q.opts[a.i]! : null }]);
       this.sfx.play(ok ? 'right' : 'wrong');
       this.vibe(h.seat, ok ? [40] : [200]);
       if (ok) this.add(this.bySeat(h.seat), 100);
@@ -811,6 +847,7 @@ export class Game {
         const bonus = hits === 4 ? 200 + Math.round((20 * (T.order - g!.ms)) / T.order) * 10 : 0;
         out[p.seat] = { hits, delta: this.add(p, hits * 100 + bonus) };
       }
+      this.log('order', '', t.q, right.join(', '), this.state.players.filter((p) => p.connected || got.has(p.seat)).map((p) => ({ p, part: out[p.seat]!.hits / 4, ms: got.get(p.seat)?.ms ?? null, pick: got.has(p.seat) ? '' : null })));
       await this.clock.sleep(500);
       this.sfx.play('reveal');
       this.patch({ open: false, reveal: { items: t.items, out } });

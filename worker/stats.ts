@@ -1,0 +1,95 @@
+// Soukromé statistiky: hra je posílá po každém kole, číst je jde jen s heslem správce.
+import { DurableObject } from 'cloudflare:workers';
+import type { GameStat } from '../src/game/stats.ts';
+import type { Env } from './index.ts';
+
+const DAY = 86400_000;
+/** Po devadesáti dnech se u hráčů smažou přezdívky, výsledky zůstanou. */
+const KEEP_NAMES = 90 * DAY;
+const KINDS = new Set(['fast', 'truth', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', 'steal', 'order', 'race']);
+
+const num = (v: unknown, max: number, min = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : 0);
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
+const arr = (v: unknown, max: number): any[] => (Array.isArray(v) ? v.slice(0, max) : []);
+async function digest(text: string) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  return Array.from(h.slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export interface Ask { action?: unknown; sort?: unknown; kind?: unknown; cat?: unknown; text?: unknown; min?: unknown; offset?: unknown }
+
+export class Stats extends DurableObject<Env> {
+  private misses: number[] = [];
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    const sql = ctx.storage.sql;
+    sql.exec(`CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, no INTEGER, at INTEGER, ms INTEGER, notv INTEGER, counts TEXT, step TEXT, finished INTEGER, skips INTEGER, bots TEXT, botwin INTEGER, people INTEGER)`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS players (game TEXT, who TEXT, name TEXT, score INTEGER, place INTEGER, answered INTEGER, correct INTEGER, ms INTEGER, chief INTEGER, far INTEGER, PRIMARY KEY (game, who)) WITHOUT ROWID`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY, kind TEXT, cat TEXT, q TEXT, ans TEXT, shown INTEGER, seen INTEGER, answered INTEGER, points REAL, ms INTEGER, picks TEXT) WITHOUT ROWID`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS rounds (kind TEXT PRIMARY KEY, shown INTEGER, seen INTEGER, answered INTEGER, points REAL, ms INTEGER) WITHOUT ROWID`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS votes (cat TEXT PRIMARY KEY, offered INTEGER, won INTEGER) WITHOUT ROWID`);
+  }
+
+  async add(g: GameStat): Promise<boolean> {
+    const id = str(g?.id, 40), no = num(g?.no, 1000);
+    const list = arr(g?.people, 12);
+    if (!/^[\w-]{8,40}$/.test(id) || !list.length) return false;
+    const people = await Promise.all(list.map(async (p) => ({ who: await digest(`bzum|${str(p?.pid, 60)}`), p })));
+    const questions = await Promise.all(arr(g.questions, 80).filter((q) => KINDS.has(q?.kind) && str(q.q, 300)).map(async (q) => ({ key: await digest(`${str(q.q, 300)}|${q.kind === 'order' ? '' : str(q.right, 200)}`), q })));
+    const sql = this.ctx.storage.sql;
+    return this.ctx.storage.transactionSync(() => {
+      const last = sql.exec<{ no: number }>('SELECT no FROM games WHERE id = ?', id).toArray()[0];
+      if (last && last.no >= no) return true; // tahle dávka už dorazila
+      const best = Math.min(...list.map((p) => num(p?.place, 12, 1)));
+      const counts = Object.fromEntries(Object.entries(g.counts ?? {}).filter(([k]) => KINDS.has(k)).map(([k, v]) => [k, num(v, 99)]));
+      sql.exec('INSERT OR REPLACE INTO games VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', id, no, num(g.started, Date.now()) || Date.now(), Math.round(num(g.ms, DAY)), g.noTv ? 1 : 0, JSON.stringify(counts), str(g.step, 12), g.finished ? 1 : 0, num(g.skips, 9999), JSON.stringify(arr(g.bots, 12).map((b) => str(b, 20))), best > 1 ? 1 : 0, list.length);
+      for (const { who, p } of people) sql.exec('INSERT OR REPLACE INTO players VALUES (?,?,?,?,?,?,?,?,?,?)', id, who, str(p?.name, 12), Math.round(num(p?.score, 1e6)), num(p?.place, 12), num(p?.answered, 999), num(p?.correct, 999), Math.round(num(p?.ms, 1e8)), p?.chief ? 1 : 0, p?.far ? 1 : 0);
+      for (const { key, q } of questions) {
+        const as = arr(q.answers, 12), done = as.filter((a) => typeof a?.pick === 'string');
+        const points = done.reduce((s, a) => s + num(a.part, 1), 0), ms = Math.round(done.reduce((s, a) => s + num(a.ms, 60000), 0));
+        const old = sql.exec<{ picks: string }>('SELECT picks FROM questions WHERE id = ?', key).toArray()[0];
+        const picks: Record<string, number> = old ? JSON.parse(old.picks) : {};
+        // U tipů a řazení by různých odpovědí bylo nekonečně, stačí průměr.
+        if (q.kind !== 'guess' && q.kind !== 'order') for (const a of done) { const t = str(a.pick, 120); if (t in picks || Object.keys(picks).length < 8) picks[t] = (picks[t] ?? 0) + 1; }
+        sql.exec(`INSERT INTO questions VALUES (?,?,?,?,?,1,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET shown = shown + 1, seen = seen + excluded.seen, answered = answered + excluded.answered, points = points + excluded.points, ms = ms + excluded.ms, picks = excluded.picks`,
+          key, q.kind === 'truth' || q.kind === 'guess' || q.kind === 'order' ? q.kind : 'quiz', str(q.cat, 60), str(q.q, 300), str(q.right, 300), as.length, done.length, points, ms, JSON.stringify(picks));
+        sql.exec(`INSERT INTO rounds VALUES (?,1,?,?,?,?) ON CONFLICT(kind) DO UPDATE SET shown = shown + 1, seen = seen + excluded.seen, answered = answered + excluded.answered, points = points + excluded.points, ms = ms + excluded.ms`, q.kind, as.length, done.length, points, ms);
+      }
+      for (const v of arr(g.votes, 12)) for (const c of arr(v?.offered, 4)) sql.exec('INSERT INTO votes VALUES (?,1,?) ON CONFLICT(cat) DO UPDATE SET offered = offered + 1, won = won + excluded.won', str(c, 60), c === v.won ? 1 : 0);
+      if (!last) sql.exec("UPDATE players SET name = '' WHERE name != '' AND game IN (SELECT id FROM games WHERE at < ?)", Date.now() - KEEP_NAMES);
+      return true;
+    });
+  }
+
+  /** Heslo se ověřuje tady, aby hádání brzdila jediná společná pojistka. */
+  read(ok: boolean, b: Ask): Record<string, unknown> {
+    this.misses = this.misses.filter((t) => Date.now() - t < 600_000);
+    if (this.misses.length >= 10) return { error: 'Příliš mnoho pokusů. Zkus to za deset minut.' };
+    if (!ok) { this.misses.push(Date.now()); return { error: 'Heslo nesedí.' }; }
+    const sql = this.ctx.storage.sql, all = (q: string, ...v: (string | number)[]) => sql.exec(q, ...v).toArray();
+    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
+    if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions ORDER BY cat, q') };
+    if (b.action === 'questions') {
+      const order = { hard: 'points / answered ASC, answered DESC', easy: 'points / answered DESC, answered DESC', most: 'seen DESC', slow: 'ms / answered DESC', skip: '(seen - answered) * 1.0 / seen DESC, seen DESC' }[String(b.sort)] ?? 'seen DESC';
+      const where = ['answered >= ?'], args: (string | number)[] = [Math.max(b.sort === 'skip' || b.sort === 'most' ? 0 : 1, num(b.min, 1e6))];
+      if (str(b.kind, 10)) { where.push('kind = ?'); args.push(str(b.kind, 10)); }
+      if (str(b.cat, 60)) { where.push('cat = ?'); args.push(str(b.cat, 60)); }
+      if (str(b.text, 60)) { where.push("instr(q, ?) > 0"); args.push(str(b.text, 60)); }
+      const w = where.join(' AND ');
+      return { total: all(`SELECT count(*) AS n FROM questions WHERE ${w}`, ...args)[0]!.n, rows: all(`SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions WHERE ${w} ORDER BY ${order}, id LIMIT 40 OFFSET ?`, ...args, num(b.offset, 1e6)) };
+    }
+    const games = all('SELECT * FROM games ORDER BY at DESC LIMIT 60') as any[];
+    return {
+      total: all('SELECT count(*) AS games, coalesce(sum(finished), 0) AS finished, coalesce(sum(people), 0) AS seats, coalesce(sum(notv), 0) AS notv, coalesce(sum(skips), 0) AS skips, coalesce(avg(CASE WHEN finished THEN ms END), 0) AS ms, coalesce(sum(CASE WHEN finished AND bots != \'[]\' THEN 1 END), 0) AS vsbots, coalesce(sum(CASE WHEN finished THEN botwin END), 0) AS botwins FROM games')[0],
+      people: all('SELECT count(*) AS people, coalesce(sum(n > 1), 0) AS back FROM (SELECT count(*) AS n FROM players GROUP BY who)')[0],
+      scores: all('SELECT coalesce(avg(p.score), 0) AS avg, coalesce(max(p.score), 0) AS max FROM players p JOIN games g ON g.id = p.game WHERE g.finished = 1')[0],
+      starts: all('SELECT at FROM games ORDER BY at DESC LIMIT 5000').map((r) => r.at),
+      left: all('SELECT step, count(*) AS n FROM games WHERE finished = 0 GROUP BY step'),
+      settings: all('SELECT counts, count(*) AS n FROM games GROUP BY counts ORDER BY n DESC LIMIT 400'),
+      rounds: all('SELECT * FROM rounds'),
+      topics: all('SELECT cat, count(*) AS qs, sum(seen) AS seen, sum(answered) AS answered, sum(points) AS points, sum(ms) AS ms FROM questions WHERE cat != \'\' GROUP BY cat ORDER BY seen DESC'),
+      votes: all('SELECT * FROM votes ORDER BY won * 1.0 / offered DESC'),
+      games: games.map((g) => ({ ...g, counts: JSON.parse(g.counts), bots: JSON.parse(g.bots), players: all('SELECT name, score, place, answered, correct, ms, chief, far FROM players WHERE game = ? ORDER BY place', g.id) })),
+    };
+  }
+}

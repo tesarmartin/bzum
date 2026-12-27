@@ -1,8 +1,12 @@
 // Server: statické soubory + místnosti (Durable Object) + hlas moderátora s mezipamětí.
 import { DurableObject } from 'cloudflare:workers';
+import type { GameStat } from '../src/game/stats.ts';
+import { Stats, type Ask } from './stats.ts';
 import { price, script, type BankFile } from './batch.ts';
 
+export { Stats };
 export interface Env {
+  STATS: DurableObjectNamespace<Stats>;
   ROOMS: DurableObjectNamespace<Room>;
   VOICE: DurableObjectNamespace<Voice>;
   ASSETS: Fetcher;
@@ -74,6 +78,22 @@ export default {
       const b = (await req.json().catch(() => null)) as { password?: unknown; action?: unknown; voice?: unknown } | null;
       if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 8) return json({ error: 'V Cloudflare chybí tajná hodnota ADMIN_PASSWORD (aspoň 8 znaků).' }, 501);
       const out = await env.VOICE.getByName('cs').batch(String(b?.password ?? ''), String(b?.action ?? 'status'), String(b?.voice ?? ''), url.origin);
+      return json(out, 'error' in out ? 403 : 200);
+    }
+
+    // Hra (jen s klíčem od živé místnosti) ohlásí odehrané kolo.
+    if (url.pathname === '/api/stat' && req.method === 'POST') {
+      const raw = await req.text();
+      if (raw.length > 120_000) return json({ error: 'Moc dat.' }, 413);
+      let b: { code?: unknown; key?: unknown; game?: unknown } | null = null;
+      try { b = JSON.parse(raw); } catch { /* nesmysl */ }
+      if (!b || !/^\d{4}$/.test(String(b.code)) || typeof b.key !== 'string' || !(await env.ROOMS.getByName(String(b.code)).owns(b.key))) return json({ error: 'Neplatná místnost.' }, 403);
+      return json({ ok: await env.STATS.getByName('all').add(b.game as GameStat) });
+    }
+    if (url.pathname === '/api/statistiky' && req.method === 'POST') {
+      const b = (await req.json().catch(() => null)) as (Ask & { password?: unknown }) | null;
+      if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 8) return json({ error: 'V Cloudflare chybí tajná hodnota ADMIN_PASSWORD (aspoň 8 znaků).' }, 501);
+      const out = await env.STATS.getByName('all').read(await same(String(b?.password ?? ''), env.ADMIN_PASSWORD), b ?? {});
       return json(out, 'error' in out ? 403 : 200);
     }
 

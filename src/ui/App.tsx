@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { createHost, type Host } from './host.ts';
 import { Studio } from './Studio.tsx';
 import { Tv } from './Tv.tsx';
+import { Statistics } from './Statistics.tsx';
 import { Phone } from './Phone.tsx';
 import { Demo } from './Demo.tsx';
 import { store, useAwake } from './common.tsx';
-import { createRoom, RemoteHost, remotePhone, WithLocal, type Room } from '../net/link.ts';
+import { createRoom, LOCAL, RemoteHost, remotePhone, WithLocal, type Room } from '../net/link.ts';
 import type { Snapshot } from '../game/engine.ts';
 import { audio, unlockAudio } from '../audio/ctx.ts';
+import type { GameStat } from '../game/stats.ts';
 import { loadBank } from '../game/bank.ts';
 import type { Counts } from '../game/rounds.ts';
 
@@ -18,6 +20,7 @@ export function App() {
   const [mode, setMode] = useState<'home' | 'demo' | 'tv'>(location.pathname === '/demo' ? 'demo' : 'home');
   const [saved, setSaved] = useState<Saved | null>(null);
   if (import.meta.env.VITE_DEMO_ONLY) return <Demo />;
+  if (/^\/statistiky\/?$/.test(location.pathname)) return <Statistics />;
   if (code) return <RemotePhone code={code} />;
   if (mode === 'demo') return <Demo onLeave={() => setMode('home')} />;
   if (mode === 'tv' && saved) return <TvHost saved={saved} onLeave={() => { store.set('tv', null); setMode('home'); }} />;
@@ -63,7 +66,7 @@ function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () => void }
         </div>
       </div>
       {err && <p className="err" role="alert">{err}</p>}
-      <p className="hint">{bank ? `V bance je ${bank.q.length.toLocaleString('cs-CZ')} otázek, témat: ${bank.topics.length}.` : ' '}</p>
+      <p className="hint">{bank ? `V bance je ${bank.q.length.toLocaleString('cs-CZ')} otázek, témat: ${bank.topics.length}. ` : ''}Hra si ukládá přezdívky, body a odpovědi pro soukromé statistiky provozovatele. Přezdívky se po 90 dnech mažou.</p>
     </div></div>
   );
 }
@@ -83,6 +86,7 @@ function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
       h = createHost(link, { noTv: solo, data, counts: store.get<Counts>('counts') ?? undefined, onCounts: (c) => store.set('counts', c),
       snapshot: snap, usedQuestions: store.get<string[]>('used') ?? [],
       onSnapshot: (s) => store.set('tv', { solo, room, snap: s, at: Date.now() } satisfies Saved),
+      onStat: report(room),
       onHistory: (keys) => store.set('used', keys),
     });
       const host = h;
@@ -120,11 +124,32 @@ function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
   return <><div className="full"><Tv host={host} code={saved.room.code} onLeave={onLeave} /></div>{lost}</>;
 }
 
+/** Trvalý klíč tohoto zařízení. */
+function deviceId(): string {
+  let pid = store.get<string>('pid');
+  if (!pid) { pid = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''); store.set('pid', pid); }
+  return pid;
+}
+/** Posílá odehraná kola do soukromých statistik. Co neodejde, zkusí se s dalším kolem; hru to nikdy nezdrží. */
+function report(room: Room) {
+  let queue: GameStat[] = [], busy = false;
+  const flush = async () => {
+    if (busy) return;
+    busy = true;
+    while (queue.length) {
+      const ok = await fetch('/api/stat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...room, game: queue[0] }) }).then((r) => r.status < 500, () => false);
+      if (!ok) break;
+      queue.shift();
+    }
+    queue = queue.slice(-20); busy = false;
+  };
+  return (g: GameStat) => { queue.push({ ...g, people: g.people.map((p) => (p.pid === LOCAL ? { ...p, pid: deviceId() } : p)) }); void flush(); };
+}
+
 function RemotePhone({ code }: { code: string }) {
   useAwake();
   const link = useMemo(() => {
-    let pid = store.get<string>('pid');
-    if (!pid) { pid = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''); store.set('pid', pid); }
+    const pid = deviceId();
     return { code, pid, line: remotePhone(code, pid) };
   }, [code]);
   return <div className="full"><Phone link={link.line} who={link} /></div>;
