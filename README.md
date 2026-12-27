@@ -102,7 +102,7 @@ Na adrese hry s `/statistiky` na konci (třeba `https://bzum.tvujnazev.workers.d
 
 ## Kola a počty otázek
 
-Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost.
+Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost. Zlodějna se hraje až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.
 
 | Kolo | Výchozí počet | O co jde |
 |---|---|---|

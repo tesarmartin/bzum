@@ -54,11 +54,23 @@ const room = (c: Counts) => Math.max(0, Math.min(middle(c).length, c.total - act
 export const roundsIn = (c: Counts) => active(c).length - middle(c).length + room(c);
 
 const mix = <X>(a: X[]) => a.map((x) => [Math.random(), x] as const).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+/** Krást má smysl, jen když je z koho vybírat. */
+export const STEAL_FROM = 3;
+/** Sázet se dá, až když je co: Vsaď si přijde nejdřív jako páté kolo. */
+export const BET_FROM = 5;
 /** Program jedné hry: první a poslední kolo jsou dané, mezi nimi náhodný výběr. Kola, která minule nevyšla, mají přednost. */
-export function plan(c: Counts, last: Step[] = [], all = false): Step[] {
-  const pool = mix(middle(c)), fresh = pool.filter((r) => !last.includes(r.id)), seen = pool.filter((r) => last.includes(r.id));
-  const chosen = mix([...fresh, ...seen].slice(0, all ? pool.length : room(c)));
+export function plan(c: Counts, last: Step[] = [], all = false, players = Infinity): Step[] {
   const pick = (id: RoundId) => active(c).filter((r) => r.id === id);
+  // Kolik prostředních kol musí být před sázkami.
+  const before = BET_FROM - 1 - pick(FIRST).length, size = (n: number) => (all ? n : Math.min(n, room(c)));
+  let pool = mix(middle(c)).filter((r) => r.id !== 'steal' || players >= STEAL_FROM);
+  if (size(pool.length) <= before) pool = pool.filter((r) => r.id !== 'bet');
+  // Když má někdo zapnuté jen tohle jedno kolo, tak ať se aspoň hraje.
+  if (!pool.length && active(c).length === middle(c).length) pool = middle(c);
+  const fresh = pool.filter((r) => !last.includes(r.id)), seen = pool.filter((r) => last.includes(r.id));
+  const chosen = mix([...fresh, ...seen].slice(0, size(pool.length)));
+  const at = chosen.findIndex((r) => r.id === 'bet');
+  if (at >= 0 && at < before && chosen.length > before) { const [bet] = chosen.splice(at, 1); chosen.splice(before + Math.floor(Math.random() * (chosen.length - before + 1)), 0, bet!); }
   return [...[...pick(FIRST), ...chosen, ...pick(LAST)].flatMap((r): Step[] => (r.vote ? ['vote', r.id] : [r.id])), 'podium'];
 }
 const cost = (c: Counts, r: Round) => r.fixed + c[r.id] * r.each;

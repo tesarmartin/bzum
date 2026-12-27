@@ -4,7 +4,7 @@ import type { AnswerStat, AskKind, FlagStat, GameStat, QuestionStat, VoteStat } 
 import { botLevel, BOT_NAMES, isBot, LEVELS } from './bots.ts';
 import { Clock, Cancelled } from './clock.ts';
 import { Bank, shuffle, type BankData, type Question } from './bank.ts';
-import { cleanCounts, plan, type Counts, type Step } from './rounds.ts';
+import { cleanCounts, plan, STEAL_FROM, type Counts, type Step } from './rounds.ts';
 import { L, STATIC, pick, points } from './lines.ts';
 import { betAmounts, phoneView } from './views.ts';
 import { AVATARS, BUZZERS, FX, HEAD_START, FLAGS, MAX_PLAYERS, TRACK } from './types.ts';
@@ -234,7 +234,7 @@ export class Game {
   start(from = 0) {
     this.bank.newGame();
     // Pokaždé nový los prostředních kol; co minule nevyšlo, má přednost.
-    this.show = plan(this.counts, this.played);
+    this.show = plan(this.counts, this.played, false, this.online().length);
     this.played = this.show;
     this.seen = [];
     this.gid = crypto.randomUUID(); this.started = Date.now(); this.batch = this.skips = 0; this.streak.clear();
@@ -332,6 +332,9 @@ export class Game {
     try {
       if (first && from === 0) { this.sfx.play('cheer'); await this.say(pick(STATIC.start), 'radost'); }
       for (; this.step < this.show.length; this.step++) {
+        // Zbyli jen dva? Zlodějna i hlasování před ní se vynechají.
+        const robs = this.show[this.step] === 'steal' || (this.show[this.step] === 'vote' && this.show[this.step + 1] === 'steal');
+        if (robs && this.step !== from && this.online().length < STEAL_FROM) continue;
         if (this.show[this.step] === 'podium') this.report(true);
         else if (this.show[this.step - 1] !== 'vote') this.report(false);
         this.opt.onSnapshot?.({ show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
