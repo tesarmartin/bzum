@@ -8,6 +8,7 @@ import { unlockAudio } from '../audio/ctx.ts';
 import { audioStuck, setLoud as setPageLoud } from '../audio/ctx.ts';
 import { type HostVoice, browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
 import { FarSound } from '../audio/far.ts';
+import { CrosshairArt, useAim } from './Marks.tsx';
 import { Masked } from './Masked.tsx';
 import { Stage } from './Stage.tsx';
 import { Bots } from './Bots.tsx';
@@ -201,6 +202,19 @@ function Invite({ code }: { code: string }) {
   return <div className="invite"><span><small>Číslo místnosti pro ostatní</small><b>{code}</b></span><button onClick={() => void share()}>{sent ? 'Zkopírováno' : 'Pozvat hráče'}</button></div>;
 }
 
+/** Dortová bitva: terč běhá po soupeřích, hráč ho zastaví. */
+function Aim({ s, link }: { s: P<'aim'>; link: PlayerLink }) {
+  const [stop, setStop] = useState<number | null>(null), lit = useAim(s.targets.map((t) => t.seat), stop);
+  const go = () => { if (stop !== null) return; setStop(lit); link.send({ t: 'target', seat: lit }); };
+  return (
+    <div className="aim">
+      <h2>Zastav terč!</h2>
+      <ul className={s.targets.length > 4 ? 'many' : ''}>{s.targets.map((t) => <li key={t.seat} className={lit === t.seat ? 'lit' : ''}><Avatar kind={t.avatar} />{lit === t.seat && <CrosshairArt />}<b>{t.name}</b></li>)}</ul>
+      <Dome label="Hodit dort" onPress={go} />
+    </div>
+  );
+}
+
 function Dome({ onPress, label }: { onPress: () => void; label: string }) {
   return <button className="bigdome" onPointerDown={() => { navigator.vibrate?.(40); onPress(); }} onClick={(e) => { if (!e.detail) onPress(); }} aria-label={label}><i /></button>;
 }
@@ -227,6 +241,7 @@ function Screen({ s, link, view, remote, solo, onVoices, onRemote, onEdit, onRou
     case 'vote': return <Vote s={s} link={link} />;
     case 'answer': return <Answer s={s} link={link} />;
     case 'target': return <div className="targets"><h2>{s.title}</h2><Targets list={s.targets} onPick={(seat) => link.send({ t: 'target', seat })} /></div>;
+    case 'aim': return <Aim s={s} link={link} />;
     case 'buzzer': return <Buzz s={s} link={link} />;
     case 'bet': return <Bet s={s} link={link} />;
     case 'guess': return <Guess s={s} link={link} />;

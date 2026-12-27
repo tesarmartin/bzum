@@ -57,7 +57,8 @@ export type Scene =
       k: 'order'; id: number; no: number; of: number; q: string; items: string[]; open: boolean; done: number[];
       reveal: { items: [string, string][]; out: Record<number, { hits: number; delta: number }> } | null;
     }
-  | { k: 'pie'; thrower: number; victim: number | null; out: boolean }
+  /** `order` = kudy běhá terč, `stop` = kde ho hráč zastavil. */
+  | { k: 'pie'; thrower: number; order: number[]; stop: number | null; victim: number | null; out: boolean }
   | {
       /** Hoď to na druhého: `chooser` vybírá, kdo odpoví. Možnosti přijdou, až je vybráno. */
       k: 'dare'; id: number; no: number; of: number; cat: string; q: string; opts: string[]; chooser: number; target: number | null;
@@ -93,6 +94,8 @@ export type PhoneScreen =
   | { k: 'answer'; slow?: boolean; id: number; q: string; opts: string[]; picked: number | null; fx: Fx[]; bomb: boolean }
   | { k: 'target'; title: string; targets: Target[] }
   /** `show` je možnost, která zrovna svítí v kole Postřeh. */
+  /** Terč běhá po `targets` v tomhle pořadí, hráč ho zastaví. */
+  | { k: 'aim'; targets: Target[] }
   | { k: 'buzzer'; id: number; q: string; locked: boolean; show?: string }
   | { k: 'bet'; cat: string; amounts: number[] }
   | { k: 'guess'; id: number; q: string; unit: string; min: number; max: number; step: number; done: boolean }

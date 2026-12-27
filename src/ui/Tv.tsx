@@ -4,7 +4,7 @@ import type { Host } from './host.ts';
 import { FX, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
 import { Avatar } from './Avatar.tsx';
 import { Masked } from './Masked.tsx';
-import { CakeArt, Marks, SplatArt } from './Marks.tsx';
+import { CakeArt, CrosshairArt, Marks, SplatArt, useAim } from './Marks.tsx';
 import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
 import { MAX_PLAYERS } from '../game/types.ts';
@@ -269,15 +269,23 @@ function Buzzer({ s, b }: { s: GameState; b: S<'buzzer'> }) {
 
 // ---------- dorty, předávání, postřeh a odkrývačka ----------
 function Pie({ s, x }: { s: GameState; x: S<'pie'> }) {
-  const a = who(s, x.thrower), v = x.victim ? who(s, x.victim) : null;
+  const a = who(s, x.thrower), v = x.victim ? who(s, x.victim) : null, lit = useAim(x.order, x.stop);
+  const title = !v ? (x.stop === null ? `${a.name} zastavuje terč` : 'Letí!') : x.out ? `${v.name} končí v bitvě` : 'Zásah!';
   return (
     <div className="pie">
-      <Bar title={v ? (x.out ? `${v.name} končí v bitvě` : 'Zásah!') : `${a.name} vybírá cíl`} s={s} />
-      <div className="heist">
-        <div><Avatar kind={a.avatar} face="radost" /><b>{a.name}</b></div>
-        <div className="flight">{v ? <span key={v.seat} className="throw"><CakeArt /></span> : <CakeArt />}</div>
-        <div className="face">{v ? <><Avatar kind={v.avatar} face="smutek" /><SplatArt /><b>{v.name}</b></> : <i className="unknown">?</i>}</div>
-      </div>
+      <Bar title={title} s={s} />
+      {v ? (
+        <div className="heist">
+          <div><Avatar kind={a.avatar} face="radost" /><b>{a.name}</b></div>
+          <div className="flight"><span className="throw"><CakeArt /></span></div>
+          <div className="face"><Avatar kind={v.avatar} face="smutek" /><SplatArt /><b>{v.name}</b></div>
+        </div>
+      ) : (
+        <div className="gallery">
+          <div className="hand"><Avatar kind={a.avatar} face="radost" /><CakeArt /></div>
+          <ul className={x.order.length > 5 ? 'many' : ''}>{x.order.map((seat) => { const p = who(s, seat); return <li key={seat} className={lit === seat ? (x.stop !== null ? 'lit locked' : 'lit') : ''}><Avatar kind={p.avatar} face={lit === seat ? 'smutek' : 'ok'} />{lit === seat && <CrosshairArt />}<b>{p.name}</b></li>; })}</ul>
+        </div>
+      )}
     </div>
   );
 }

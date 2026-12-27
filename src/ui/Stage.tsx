@@ -3,7 +3,7 @@ import type { Stage as View } from '../game/types.ts';
 import { plural } from '../game/lines.ts';
 import { Masked } from './Masked.tsx';
 import { Avatar } from './Avatar.tsx';
-import { Marks } from './Marks.tsx';
+import { CrosshairArt, Marks, useAim } from './Marks.tsx';
 import { FxIcon, LETTERS } from './common.tsx';
 
 const num = (n: number) => n.toLocaleString('cs-CZ');
@@ -41,6 +41,7 @@ function Now({ v }: { v: View }) {
     }
     case 'bomb': return <><small className="scat">{s.no}. bomba</small>{s.q && s.phase !== 'boom' && s.phase !== 'ready' && <><h3>{s.q}</h3><Opts opts={s.opts} correct={s.correct} picked={s.picked} /></>}</>;
     case 'buzzer': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} />}</>;
+    case 'pie': return s.victim === null ? <Running s={s} v={v} /> : null;
     case 'dare': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={s.correct} picked={s.picked} />}</>;
     case 'hunt': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 ? <Opts opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} /> : s.show && <p className="sshow">{s.show}</p>}</>;
     case 'guess': {
@@ -56,6 +57,12 @@ function Now({ v }: { v: View }) {
     }
     default: return null;
   }
+}
+
+/** Běžící terč pro ty, kdo na televizi nevidí. */
+function Running({ s, v }: { s: Extract<View['scene'], { k: 'pie' }>; v: View }) {
+  const lit = useAim(s.order, s.stop);
+  return <div className="aim small"><ul className={s.order.length > 4 ? 'many' : ''}>{s.order.map((seat) => { const p = v.players.find((x) => x.seat === seat)!; return <li key={seat} className={lit === seat ? 'lit' : ''}><Avatar kind={p.avatar} />{lit === seat && <CrosshairArt />}<b>{p.name}</b></li>; })}</ul></div>;
 }
 
 /** Pořadí hráčů, ve finále podle ujetých metrů. U posledního vyhodnocení i kolik kdo získal. */

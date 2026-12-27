@@ -52,9 +52,9 @@ const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
   }
   for (let i = 0; i < 4000; i++) {
     const c = { ...NORMAL, total: 1 + (i % 15) }, players = 2 + (i % 3), r = plan(c, [], false, players).filter((x) => x !== 'vote' && x !== 'podium');
-    if (r.includes('steal') && players < 3) fail('zlodějna ve dvou');
+    if ((r.includes('steal') || r.includes('pie')) && players < 3) fail('zlodějna nebo dorty ve dvou');
     if (r.includes('bet') && r.indexOf('bet') < 4) fail(`sázky už v ${r.indexOf('bet') + 1}. kole`);
-    if (r[0] !== 'fast' || r.at(-1) !== 'race' || new Set(r).size !== r.length || r.length !== Math.max(2, Math.min(c.total, players < 3 ? 14 : 15))) fail(`špatný program: ${r}`);
+    if (r[0] !== 'fast' || r.at(-1) !== 'race' || new Set(r).size !== r.length || r.length !== Math.max(2, Math.min(c.total, players < 3 ? 13 : 15))) fail(`špatný program: ${r}`);
   }
   if (seen.size !== ROUNDS.length) fail('některé kolo se nikdy nevylosuje');
   if (plan({ ...NORMAL, total: 1 }).filter((x) => x !== 'vote' && x !== 'podium').join() !== 'fast,race') fail('nejkratší hra');
@@ -111,14 +111,16 @@ async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, 
       if (s.k === 'buzzer' && !s.locked) l.send({ t: 'press', id: s.id, ms: 5 });
       if (s.k === 'bet') { l.send({ t: 'bet', amount: 99999 }); l.send({ t: 'bet', amount: s.amounts[r(s.amounts.length)]! }); }
       if (s.k === 'guess' && !s.done) l.send({ t: 'guess', id: s.id, value: s.min + r(s.max - s.min) });
+      if (s.k === 'aim' && s.targets.length < 2) fail('terč běhá po jediném soupeři');
+      if (s.k === 'aim') l.send({ t: 'target', seat: s.targets[r(s.targets.length)]!.seat });
       if (s.k === 'target') l.send({ t: 'target', seat: s.targets[r(s.targets.length)]!.seat });
       if (s.k === 'sabotage') l.send(s.fx.length ? { t: 'sabotage', fx: s.fx[r(s.fx.length)]!, seat: s.targets[r(s.targets.length)]?.seat ?? 0 } : { t: 'sabotage', fx: null, seat: 0 });
       if (s.k === 'order' && !s.done) l.send({ t: 'order', id: s.id, order: [2, 0, 1, 3] });
     }
     game.tick(100);
   }
-  for (const k of counts === DEFAULT_COUNTS ? ['vote', 'question', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', ...(n > 2 && !chaos ? ['steal'] : []), 'order', 'pie', 'dare', 'hunt', 'scores', 'podium'] : ['podium']) if (!seen.has(k)) fail(`chybí scéna ${k}`);
-  if (n < 3 && seen.has('steal')) fail('zlodějna ve dvou');
+  for (const k of counts === DEFAULT_COUNTS ? ['vote', 'question', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', ...(n > 2 && !chaos ? ['steal', 'pie'] : []), 'order', 'dare', 'hunt', 'scores', 'podium'] : ['podium']) if (!seen.has(k)) fail(`chybí scéna ${k}`);
+  if (n < 3 && (seen.has('steal') || seen.has('pie'))) fail('zlodějna nebo dorty ve dvou');
   if (!chaos && counts === DEFAULT_COUNTS && !passes) fail('bomba se nepohnula');
   if (game.state.players.some((p) => p.score < 0 || p.pos < 0)) fail('záporné skóre');
   const w = game.ranking()[0]!;

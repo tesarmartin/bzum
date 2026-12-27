@@ -54,8 +54,9 @@ const room = (c: Counts) => Math.max(0, Math.min(middle(c).length, c.total - act
 export const roundsIn = (c: Counts) => active(c).length - middle(c).length + room(c);
 
 const mix = <X>(a: X[]) => a.map((x) => [Math.random(), x] as const).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
-/** Krást má smysl, jen když je z koho vybírat. */
-export const STEAL_FROM = 3;
+/** Tahle kola mají smysl, jen když je z koho vybírat: hrají se od tří hráčů. */
+export const CROWD_FROM = 3;
+export const needsCrowd = (id: Step | undefined) => id === 'steal' || id === 'pie';
 /** Sázet se dá, až když je co: Vsaď si přijde nejdřív jako páté kolo. */
 export const BET_FROM = 5;
 /** Program jedné hry: první a poslední kolo jsou dané, mezi nimi náhodný výběr. Kola, která minule nevyšla, mají přednost. */
@@ -63,7 +64,7 @@ export function plan(c: Counts, last: Step[] = [], all = false, players = Infini
   const pick = (id: RoundId) => active(c).filter((r) => r.id === id);
   // Kolik prostředních kol musí být před sázkami.
   const before = BET_FROM - 1 - pick(FIRST).length, size = (n: number) => (all ? n : Math.min(n, room(c)));
-  let pool = mix(middle(c)).filter((r) => r.id !== 'steal' || players >= STEAL_FROM);
+  let pool = mix(middle(c)).filter((r) => !needsCrowd(r.id) || players >= CROWD_FROM);
   if (size(pool.length) <= before) pool = pool.filter((r) => r.id !== 'bet');
   // Když má někdo zapnuté jen tohle jedno kolo, tak ať se aspoň hraje.
   if (!pool.length && active(c).length === middle(c).length) pool = middle(c);

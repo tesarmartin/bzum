@@ -8,7 +8,7 @@ import type { PhoneScreen, PhoneView, Player, Scene, Stage, Target } from './typ
 export function phoneView(g: Game, p: Player | null): PhoneView {
   const s = g.state;
   const screen = p ? screenFor(g, p) : ({ k: 'join', full: s.players.length >= MAX_PLAYERS } as const);
-  const timed = ['vote', 'answer', 'target', 'sabotage', 'order', 'buzzer', 'bet', 'guess'].includes(screen.k);
+  const timed = ['vote', 'answer', 'target', 'aim', 'sabotage', 'order', 'buzzer', 'bet', 'guess'].includes(screen.k);
   return {
     screen,
     noTv: g.noTv,
@@ -88,7 +88,11 @@ function screenFor(g: Game, p: Player): PhoneScreen {
       if (p.seat === s.thief) return { k: 'result', ok: true, title: 'Lup se povedl!', text: `+${points(s.amount)}` };
       return p.seat === s.victim ? { k: 'result', ok: false, title: 'Zloději!', text: `−${points(s.amount)}` } : wait('Uf, tebe ne', `Obětí je ${g.name(s.victim)}.`);
     case 'pie':
-      if (s.victim === null) return p.seat === s.thrower ? { k: 'target', title: 'Komu hodíš dort?', targets: g.aliveInPie(p.seat).map(({ seat, name, avatar }) => ({ seat, name, avatar })) } : wait('Pozor, dort!', `${g.name(s.thrower)} si vybírá cíl.`);
+      if (s.victim === null) {
+        const targets = s.order.map((seat) => { const { name, avatar } = g.state.players.find((x) => x.seat === seat)!; return { seat, name, avatar }; });
+        if (p.seat !== s.thrower) return wait('Pozor, dort!', s.stop === null ? `${g.name(s.thrower)} zastavuje terč.` : s.stop === p.seat ? 'Letí na tebe!' : 'Už letí!');
+        return s.stop === null ? { k: 'aim', targets } : { k: 'result', ok: true, title: 'Letí!', text: '' };
+      }
       if (p.seat === s.victim) return { k: 'result', ok: false, title: 'Dort!', text: s.out ? 'V bitvě končíš, body sbírej dál.' : 'Ještě to ustojíš.' };
       return p.seat === s.thrower ? { k: 'result', ok: true, title: 'Trefa!', text: `Dort má ${g.name(s.victim)}.` } : wait('Uf, tebe ne', `Dort má ${g.name(s.victim)}.`);
     case 'dare': {

@@ -102,7 +102,7 @@ Na adrese hry s `/statistiky` na konci (třeba `https://bzum.tvujnazev.workers.d
 
 ## Kola a počty otázek
 
-Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost. Zlodějna se hraje až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.
+Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost. Zlodějna a Dortová bitva se hrají až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.
 
 | Kolo | Výchozí počet | O co jde |
 |---|---|---|
@@ -115,7 +115,7 @@ Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint
 | Sabotáže | 4 otázky | led, barva, zrcadlo, tma |
 | Zlodějna | 4 otázky | nejrychlejší okrade soupeře |
 | Seřaď to | 2 zadání | čtyři položky ve správném pořadí |
-| Dortová bitva | nejvýš 6 otázek | nejrychlejší hodí dort, po dvou zásazích (ve dvou lidech po třech) přijdeš o prémii |
+| Dortová bitva | nejvýš 6 otázek | po soupeřích běhá terč, nejrychlejší ho zastaví a hodí dort (na jediného soupeře letí rovnou); po dvou zásazích přijdeš o prémii |
 | Bod varu | nejvýš 8 otázek | správné odpovědi zvedají teplotu, první na pátém stupni bere 500 |
 | Hoď to na druhého | nejméně 6 otázek | jeden vybírá, kdo odpoví; když se splete, má body on |
 | Postřeh | 4 otázky | možnosti naskakují po jedné, bzučí se na správnou |

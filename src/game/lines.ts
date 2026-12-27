@@ -45,7 +45,7 @@ export const STATIC = {
   sabotage: ['Sabotáže! Před každou otázkou můžete někomu zavařit mobil. Odpovědi tentokrát uvidíte jen u sebe na displeji.', 'Sabotáže! Teď půjde sportovní chování stranou. Vyberte si, komu znepříjemníte odpovídání.', 'Sabotáže! Led, barva, zrcadlo nebo tma. Co z toho pošlete svým milým přátelům?'],
   order: ['Seřaď to! Klepejte na položky ve správném pořadí. Počítá se každá, která sedí.', 'Seřaď to! Čtyři věci, jedno správné pořadí. A čas neúprosně běží.', 'Seřaď to! Udělejte pořádek v tomhle chaosu. Body jsou za každou položku na svém místě.'],
   race: ['Finálový sprint! Vaše body se mění na náskok. Správná odpověď vás žene dopředu, špatná vás vrací.', 'Finálový sprint! Zavažte si tkaničky. Kdo ví, ten běží. Kdo neví, ten couvá!', 'A je tu finálový sprint! Vyhrát ještě může každý. Rozhodne hlava, nohy běží samy.'],
-  pie: ['Dortová bitva! Nejrychlejší správná odpověď dostává dort. A dorty tu nejíme, dorty házíme!', 'Dortová bitva! Kdo je první, vybere si obličej a hází. Kdo schytá moc zásahů, vypadává ze hry o hlavní prémii.', 'Dortová bitva! Nasaďte brýle, sundejte kravaty. Šlehačky máme plný sklad!'],
+  pie: ['Dortová bitva! Nejrychlejší správná odpověď dostává dort. A dorty tu nejíme, dorty házíme!', 'Dortová bitva! Kdo je první, ten hází. Kdo schytá moc zásahů, vypadává ze hry o hlavní prémii.', 'Dortová bitva! Nasaďte brýle, sundejte kravaty. Šlehačky máme plný sklad!'],
   pieEnd: ['Dorty došly! Kdo zůstal stát, bere prémii.', 'Konec bitvy! Uklízečka už mě nemá ráda.'],
   dareFail: ['Vedle! A někdo se směje.', 'Ne, ne, ne! Přesně tohle bylo v plánu.', 'Špatně! Kdo tě vybral, ten tě zná.', 'Kdepak. Tohle byla past!'],
   boil: ['Bod varu! Každá správná odpověď vám zvedne teplotu, nejrychlejší hned o dva stupně. Kdo se první vaří, vyhrává.', 'Bod varu! Správné odpovědi přikládají pod kotel. První, komu to začne bublat, bere prémii.', 'Bod varu! Zahřejte mozky. Tady vyhrává ten, komu se z hlavy první kouří.'],
@@ -93,7 +93,7 @@ export const L = {
     const what: Record<Fx, string> = { led: 'pořádnou námrazu', barva: 'kýbl barvy', zrcadlo: 'zrcadlo', tma: 'výpadek proudu' };
     return d ? pick([`Pozor, ${from} posílá ${d} na mobil ${what[fx]}!`, `${from} přeje ${d} ${what[fx]}!`]) : `Pozor, ${from} útočí! ${to} dostává ${what[fx]}!`;
   },
-  pieThrow: (n: string) => pick([`${n} drží dort. Kdo ho schytá?`, `Dort má ${n}! Kryjte se!`]),
+  pieThrow: (n: string) => pick([`${n} drží dort a terč už běží!`, `Dort má ${n}! Kryjte se!`]),
   pieHit: (a: string, b: string) => { const d = dative(b); return d ? pick([`${a} posílá ${d} dort přímo do obličeje!`, `Šlehačka letí! ${a} trefuje cíl!`]) : pick([`${a} hází a ${b} má dort v obličeji!`, `Šlehačka letí! ${b} to schytává!`]); },
   pieOut: (n: string) => pick([`${n} už přes šlehačku nevidí. Konec bitvy!`, `Plný zásah! ${n} končí v bitvě!`]),
   pieWin: (n: string) => `Poslední na nohou zůstává ${n}! Dortová prémie je doma!`,
