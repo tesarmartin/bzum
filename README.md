@@ -102,20 +102,27 @@ Na adrese hry s `/statistiky` na konci (třeba `https://bzum.tvujnazev.workers.d
 
 ## Kola a počty otázek
 
+Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost.
+
 | Kolo | Výchozí počet | O co jde |
 |---|---|---|
-| 1. Rychlé prsty | 5 otázek | rychlejší správná odpověď = víc bodů |
-| 2. Pravda, nebo lež | 6 otázek | je tvrzení pravdivé? |
-| 3. Souboj bzučáků | 5 otázek | kdo zabzučí první, odpovídá |
-| 4. Horká brambora | 2 bomby | jde po řadě: správná odpověď ji předá dalšímu, špatná ji nechá v ruce |
-| 5. Vsaď si | 3 otázky | sázka jen podle tématu |
-| 6. Tipni číslo | 3 otázky | nejbližší odhad bere nejvíc |
-| 7. Sabotáže | 4 otázky | led, barva, zrcadlo, tma |
-| 8. Zlodějna | 4 otázky | nejrychlejší okrade soupeře |
-| 9. Seřaď to | 2 zadání | čtyři položky ve správném pořadí |
-| 10. Finálový sprint | nejvýš 12 otázek | body = náskok, vyhrává první v cíli |
+| Rychlé prsty (první) | 5 otázek | rychlejší správná odpověď = víc bodů |
+| Pravda, nebo lež | 6 otázek | je tvrzení pravdivé? |
+| Souboj bzučáků | 5 otázek | kdo zabzučí první, odpovídá |
+| Horká brambora | 2 bomby | jde po řadě: správná odpověď ji předá dalšímu, špatná ji nechá v ruce |
+| Vsaď si | 3 otázky | sázka jen podle tématu |
+| Tipni číslo | 3 otázky | nejbližší odhad bere nejvíc |
+| Sabotáže | 4 otázky | led, barva, zrcadlo, tma |
+| Zlodějna | 4 otázky | nejrychlejší okrade soupeře |
+| Seřaď to | 2 zadání | čtyři položky ve správném pořadí |
+| Dortová bitva | nejvýš 6 otázek | nejrychlejší hodí dort, po dvou zásazích (ve dvou lidech po třech) přijdeš o prémii |
+| Bod varu | nejvýš 8 otázek | správné odpovědi zvedají teplotu, první na pátém stupni bere 500 |
+| Hoď to na druhého | nejméně 6 otázek | jeden vybírá, kdo odpoví; když se splete, má body on |
+| Postřeh | 4 otázky | možnosti naskakují po jedné, bzučí se na správnou |
+| Odkrývačka | 4 otázky | otázka se objevuje po písmenkách, body ubývají |
+| Finálový sprint (poslední) | nejvýš 12 otázek | body = náskok, vyhrává první v cíli |
 
-Počty změníš před hrou tlačítkem **Nastavit kola** na televizi nebo na mobilu prvního hráče. Nula kolo vynechá. Televize si nastavení pamatuje. Trvalé výchozí hodnoty jsou v `src/game/rounds.ts`.
+Počet kol ve hře i počty otázek změníš tlačítkem **Nastavit kola** na televizi nebo na mobilu prvního hráče. Kolo s nulou se nelosuje. Televize si nastavení pamatuje. Trvalé výchozí hodnoty jsou v `src/game/rounds.ts`.
 
 ## Otázky
 
@@ -151,7 +158,7 @@ QR kód obsahuje adresu, kterou má otevřenou televize. Při domácím zkoušen
     worker/stats.ts        soukromé statistiky
     src/ui/Statistics.tsx  stránka /statistiky
     src/game/engine.ts     pravidla a průběh celé show
-    src/game/rounds.ts     pořadí kol a výchozí počty otázek
+    src/game/rounds.ts     seznam kol, losování programu a výchozí počty otázek
     src/game/views.ts      co smí vidět mobil
     src/game/lines.ts      hlášky moderátora
     src/game/names.ts      skloňování jmen

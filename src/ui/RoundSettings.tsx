@@ -1,22 +1,29 @@
 // Nastavení počtu otázek v kolech. Stejná tabulka se používá na televizi i na mobilu hráče, který hru řídí.
 import { useState } from 'react';
 import { plural } from '../game/lines.ts';
-import { DEFAULT_COUNTS, minutes, ROUNDS, type Counts } from '../game/rounds.ts';
+import { DEFAULT_COUNTS, FIRST, LAST, minutes, ROUNDS, roundsIn, TOTAL, type Counts } from '../game/rounds.ts';
 
 export function RoundSettings({ counts: from, onChange: send }: { counts: Counts; onChange: (c: Counts) => void }) {
   // Vlastní kopie: rychlé klepání nesmí čekat na odpověď televize.
   const [counts, setCounts] = useState(from);
   const onChange = (c: Counts) => { setCounts(c); send(c); };
   const set = (id: keyof Counts, n: number, max: number) => onChange({ ...counts, [id]: Math.max(0, Math.min(max, n)) });
+  const plays = roundsIn(counts);
   const last = ROUNDS.filter((r) => counts[r.id] > 0).length === 1;
   return (
     <div className="rset">
+      <ol className="total"><li>
+        <span>Kol v jedné hře<small>První a poslední je dané, ostatní se losují</small></span>
+        <button type="button" aria-label="Ubrat kolo" disabled={plays <= 2} onClick={() => onChange({ ...counts, total: plays - 1 })}>−</button>
+        <b>{plays}</b>
+        <button type="button" aria-label="Přidat kolo" disabled={plays >= Math.min(TOTAL.max, ROUNDS.filter((r) => counts[r.id] > 0).length)} onClick={() => onChange({ ...counts, total: plays + 1 })}>+</button>
+      </li></ol>
       <ol>
         {ROUNDS.map((r) => {
           const n = counts[r.id];
           return (
             <li key={r.id} className={n ? '' : 'off'}>
-              <span>{r.name}<small>{n ? r.unit : 'kolo se vynechá'}</small></span>
+              <span>{r.name}<small>{!n ? 'kolo se nelosuje' : r.id === FIRST ? `vždy první, ${r.unit}` : r.id === LAST ? `vždy poslední, ${r.unit}` : r.unit}</small></span>
               <button type="button" aria-label={`Ubrat: ${r.name}`} disabled={n === 0 || (last && n === 1)} onClick={() => set(r.id, n - 1, r.max)}>−</button>
               <b>{n}</b>
               <button type="button" aria-label={`Přidat: ${r.name}`} disabled={n === r.max} onClick={() => set(r.id, n + 1, r.max)}>+</button>

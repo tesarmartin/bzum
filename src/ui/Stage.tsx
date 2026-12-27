@@ -1,7 +1,9 @@
 // Dění ve studiu na mobilu: pro hráče, který hraje na dálku a na televizi nevidí.
 import type { Stage as View } from '../game/types.ts';
 import { plural } from '../game/lines.ts';
+import { Masked } from './Masked.tsx';
 import { Avatar } from './Avatar.tsx';
+import { Marks } from './Marks.tsx';
 import { FxIcon, LETTERS } from './common.tsx';
 
 const num = (n: number) => n.toLocaleString('cs-CZ');
@@ -39,6 +41,8 @@ function Now({ v }: { v: View }) {
     }
     case 'bomb': return <><small className="scat">{s.no}. bomba</small>{s.q && s.phase !== 'boom' && s.phase !== 'ready' && <><h3>{s.q}</h3><Opts opts={s.opts} correct={s.correct} picked={s.picked} /></>}</>;
     case 'buzzer': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} />}</>;
+    case 'dare': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={s.correct} picked={s.picked} />}</>;
+    case 'hunt': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.mode === 'slow' ? <Masked q={s.q} /> : s.q}</h3>{s.opts.length > 0 ? <Opts opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} /> : s.show && <p className="sshow">{s.show}</p>}</>;
     case 'guess': {
       const r = s.reveal, show = (n: number) => `${s.unit ? num(n) : n} ${s.unit}`;
       return <><h3>{s.q}</h3>{r && <><p className="sexact">{show(r.value)}</p><ol className="stext">{v.players.flatMap((p) => { const o = r.out[p.seat]; return o && o.value !== null ? [{ p, o, value: o.value }] : []; }).sort((a, b) => a.o.place - b.o.place).map(({ p, o, value }) => <li key={p.seat} className={o.place === 1 ? 'win' : ''}><b>{o.place}. {p.name}</b> {show(value)}</li>)}</ol></>}</>;
@@ -61,12 +65,12 @@ function Strip({ v, me }: { v: View; me: number }) {
   const lobby = s.k === 'lobby';
   const race = s.k === 'question' && s.mode === 'race';
   const gain = (seat: number): number => (s.k === 'scores' ? s.rows.find((r) => r.seat === seat)?.delta : (s.k === 'question' || s.k === 'guess' || s.k === 'order') ? s.reveal?.out[seat]?.delta : 0) ?? 0;
-  const done = s.k === 'question' ? s.answered : s.k === 'guess' || s.k === 'order' ? s.done : s.k === 'bet' || s.k === 'sabotage' ? s.ready : s.k === 'bomb' ? [s.holder] : s.k === 'buzzer' && s.holder ? [s.holder] : s.k === 'vote' ? Object.keys(s.votes).map(Number) : [];
+  const done = s.k === 'question' ? s.answered : s.k === 'guess' || s.k === 'order' ? s.done : s.k === 'bet' || s.k === 'sabotage' ? s.ready : s.k === 'bomb' ? [s.holder] : (s.k === 'buzzer' || s.k === 'hunt') && s.holder ? [s.holder] : s.k === 'dare' ? [s.target ?? s.chooser] : s.k === 'pie' ? [s.thrower] : s.k === 'vote' ? Object.keys(s.votes).map(Number) : [];
   const rows = [...v.players].sort((a, b) => (race ? b.pos - a.pos : 0) || b.score - a.score);
   return (
     <ol className="strip">{rows.map((p) => {
       const d = gain(p.seat);
-      return <li key={p.seat} className={`${p.seat === me ? 'mine' : ''} ${done.includes(p.seat) ? 'lit' : ''} ${p.connected ? '' : 'off'}`}><Avatar kind={p.avatar} size={26} /><span>{p.name}</span>{d !== 0 && <em className={d > 0 ? 'up' : 'down'}>{sign(d, race ? ' m' : '')}</em>}{!lobby && <b>{race ? `${p.pos} m` : num(p.score)}</b>}</li>;
+      return <li key={p.seat} className={`${p.seat === me ? 'mine' : ''} ${done.includes(p.seat) ? 'lit' : ''} ${p.connected ? '' : 'off'}`}><Avatar kind={p.avatar} size={26} /><span>{p.name}</span>{v.marks && <Marks m={v.marks} seat={p.seat} />}{d !== 0 && <em className={d > 0 ? 'up' : 'down'}>{sign(d, race ? ' m' : '')}</em>}{!lobby && <b>{race ? `${p.pos} m` : num(p.score)}</b>}</li>;
     })}<li className="sr">{plural(rows.length, 'hráč', 'hráči', 'hráčů')}</li></ol>
   );
 }

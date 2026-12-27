@@ -1,7 +1,7 @@
 // Co hra hlásí do soukromých statistik. Jen lidé, soupeře od počítače vynecháváme.
 import type { Counts, Step } from './rounds.ts';
 
-export type AskKind = 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | 'sabotage' | 'steal' | 'order' | 'race';
+export type AskKind = 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | 'sabotage' | 'steal' | 'order' | 'race' | 'pie' | 'boil' | 'dare' | 'snap' | 'slow';
 /** `part` je úspěch 0–1: u běžné otázky 0 nebo 1, u Tipni číslo blízkost tipu, u Seřaď to podíl položek na místě. */
 export interface AnswerStat { part: number; ms: number | null; /** Co hráč zvolil; null = nestihl. */ pick: string | null }
 export interface QuestionStat { kind: AskKind; cat: string; q: string; right: string; answers: AnswerStat[] }

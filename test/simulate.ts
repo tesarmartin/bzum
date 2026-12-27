@@ -1,11 +1,13 @@
 // Odehraje celé hry s boty bez prohlížeče a kontroluje pravidla. Spuštění: npm test
 import { readFileSync } from 'node:fs';
 import { Game } from '../src/game/engine.ts';
-import { DEFAULT_COUNTS, minutes, ROUNDS, type Counts } from '../src/game/rounds.ts';
+import { DEFAULT_COUNTS as NORMAL, minutes, plan, ROUNDS, roundsIn, type Counts } from '../src/game/rounds.ts';
 import type { BankData } from '../src/game/bank.ts';
 import { LocalHub } from '../src/net/link.ts';
 import { TRACK, type PhoneView, type ToPhone } from '../src/game/types.ts';
 
+/** Pro kontrolu pravidel se hrají všechna kola najednou. */
+const DEFAULT_COUNTS: Counts = { ...NORMAL, total: 15 };
 const data = JSON.parse(readFileSync('public/otazky.json', 'utf8')) as BankData;
 const silent = { play() {}, buzz() {}, tick() {}, music() {} };
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise<void>((r) => setImmediate(r)); };
@@ -37,6 +39,19 @@ const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
   }
   if (worst > 2) fail(`v jednom kole bylo ${worst} srovnávacích otázek`);
   console.log(`Srovnávacích otázek v pětici nejvýš ${worst}, stejný styl hned po sobě ${twice}× z 5600.`);
+}
+
+// Program hry: první a poslední kolo stojí, zbytek se losuje a postupně se vystřídá všechno.
+{
+  const seen = new Set<string>(); let last: ReturnType<typeof plan> = [];
+  for (let i = 0; i < 60; i++) {
+    const p = plan(NORMAL, last), r = p.filter((x) => x !== 'vote' && x !== 'podium');
+    if (r[0] !== 'fast' || r.at(-1) !== 'race' || p.at(-1) !== 'podium' || r.length !== 10 || roundsIn(NORMAL) !== 10 || new Set(r).size !== 10) fail(`špatný program ${p}`);
+    if (last.length && ROUNDS.some((x) => !r.includes(x.id) && !last.includes(x.id))) fail('kolo vynechané dvakrát po sobě');
+    r.forEach((x) => seen.add(x)); last = p;
+  }
+  if (seen.size !== ROUNDS.length) fail('některé kolo se nikdy nevylosuje');
+  if (plan({ ...NORMAL, total: 1 }).filter((x) => x !== 'vote' && x !== 'podium').join() !== 'fast,race') fail('nejkratší hra');
 }
 
 async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, big = true) {
@@ -96,7 +111,7 @@ async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, 
     }
     game.tick(100);
   }
-  for (const k of counts === DEFAULT_COUNTS ? ['vote', 'question', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', 'steal', 'order', 'scores', 'podium'] : ['podium']) if (!seen.has(k)) fail(`chybí scéna ${k}`);
+  for (const k of counts === DEFAULT_COUNTS ? ['vote', 'question', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', 'steal', 'order', 'pie', 'dare', 'hunt', 'scores', 'podium'] : ['podium']) if (!seen.has(k)) fail(`chybí scéna ${k}`);
   if (!chaos && counts === DEFAULT_COUNTS && !passes) fail('bomba se nepohnula');
   if (game.state.players.some((p) => p.score < 0 || p.pos < 0)) fail('záporné skóre');
   const w = game.ranking()[0]!;
@@ -107,8 +122,8 @@ async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, 
 let sample: string[] = [];
 for (const n of [2, 3, 4, 8, 12]) sample = await play(n, false);
 for (let i = 0; i < 6; i++) await play(4, true);
-await play(3, false, Object.fromEntries(ROUNDS.map((r) => [r.id, r.id === 'truth' || r.id === 'order' ? 1 : 0])) as Counts);
-await play(4, false, Object.fromEntries(ROUNDS.map((r) => [r.id, r.max])) as Counts);
+await play(3, false, { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.id === 'truth' || r.id === 'order' ? 1 : 0])), total: 10 } as Counts);
+await play(4, false, { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.max])), total: 15 } as Counts);
 await play(4, false, DEFAULT_COUNTS, false);
 if (process.argv.includes('--say')) console.log(sample.join('\n'));
 console.log('Vše v pořádku.');

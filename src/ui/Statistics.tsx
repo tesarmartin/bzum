@@ -117,9 +117,9 @@ function RoundTable({ d }: { d: Data }) {
 }
 
 function Settings({ d }: { d: Data }) {
-  const rows = d.settings.map((s) => ({ c: JSON.parse(s.counts) as Counts, n: s.n })), games = rows.reduce((s, r) => s + r.n, 0);
-  const own = rows.filter((r) => ROUNDS.some((x) => r.c[x.id] !== DEFAULT_COUNTS[x.id])).reduce((s, r) => s + r.n, 0);
-  return <><p>Výchozí počty změnilo {pct(own, games)} her. Kdo má co nastavené, je u jednotlivých her dole.</p><Scroll><table><thead><tr><th>Kolo</th><th>Výchozí</th><th>Průměr</th><th>Nejčastěji</th><th>Vypnuto</th></tr></thead><tbody>
+  const rows = d.settings.map((s) => ({ c: { ...DEFAULT_COUNTS, ...(JSON.parse(s.counts) as Partial<Counts>) }, n: s.n })), games = rows.reduce((s, r) => s + r.n, 0);
+  const own = rows.filter((r) => ROUNDS.some((x) => r.c[x.id] !== DEFAULT_COUNTS[x.id]) || r.c.total !== DEFAULT_COUNTS.total).reduce((s, r) => s + r.n, 0);
+  return <><p>Výchozí počty změnilo {pct(own, games)} her. Kdo má co nastavené, je u jednotlivých her dole. V jedné hře je průměrně {n(rows.reduce((s, x) => s + x.c.total * x.n, 0) / games, 1)} kol.</p><Scroll><table><thead><tr><th>Kolo</th><th>Výchozí</th><th>Průměr</th><th>Nejčastěji</th><th>Vypnuto</th></tr></thead><tbody>
     {ROUNDS.map((r) => {
       const by = new Map<number, number>(); for (const x of rows) by.set(x.c[r.id], (by.get(x.c[r.id]) ?? 0) + x.n);
       return <tr key={r.id}><th>{r.name}</th><td>{r.count}</td><td>{n(rows.reduce((s, x) => s + x.c[r.id] * x.n, 0) / games, 1)}</td><td>{[...by].sort((a, b) => b[1] - a[1])[0]![0]}</td><td>{pct(by.get(0) ?? 0, games)}</td></tr>;
@@ -177,12 +177,12 @@ function Questions({ pass, cats }: { pass: string; cats: string[] }) {
 function Games({ games, total }: { games: GRow[]; total: number }) {
   return <section><h2>Jednotlivé hry</h2>{total > games.length && <p>Posledních {games.length} z {n(total)}.</p>}
     <ul className="games">{games.map((g) => {
-      const chief = g.players.find((p) => p.chief), own = ROUNDS.filter((r) => g.counts[r.id] !== DEFAULT_COUNTS[r.id]);
+      const chief = g.players.find((p) => p.chief), own = ROUNDS.filter((r) => r.id in g.counts && g.counts[r.id] !== DEFAULT_COUNTS[r.id]);
       return <li key={g.id}><details><summary><b>{new Date(g.at).toLocaleString('cs-CZ', { dateStyle: 'medium', timeStyle: 'short' })}</b><span>{g.players.map((p) => p.name || 'bez jména').join(', ')}</span><small>{g.finished ? `${n(g.ms / 60000)} min` : `nedohráno: ${roundName(g.step)}`}</small></summary>
         <Scroll><table><thead><tr><th>Hráč</th><th>Místo</th><th>Body</th><th>Správně</th><th>Čas na odpověď</th></tr></thead><tbody>{g.players.map((p, i) => <tr key={i}><th>{p.name || 'bez jména'}{p.far && !g.notv ? <small>na dálku</small> : null}</th><td>{p.place}.</td><td>{n(p.score)}</td><td>{p.correct} z {p.answered}</td><td>{p.answered ? `${n(p.ms / p.answered / 1000, 1)} s` : '–'}</td></tr>)}</tbody></table></Scroll>
         <p>{g.notv ? 'Hra bez televize.' : 'Hra na televizi.'} {g.bots.length ? `Boti: ${g.bots.map(levelName).join(', ')}.` : 'Bez botů.'} Řeč přeskočena {g.skips}×.</p>
-        <p>Hru vedl hráč <b>{chief?.name || 'bez jména'}</b>. {own.length ? 'Nastavení (tučně změněné):' : 'Výchozí nastavení:'}</p>
-        <ul className="counts">{ROUNDS.map((r) => <li key={r.id} className={own.includes(r) ? 'own' : ''}>{r.name} <b>{g.counts[r.id]}</b></li>)}</ul>
+        <p>Hru vedl hráč <b>{chief?.name || 'bez jména'}</b>. {own.length || (g.counts.total ?? DEFAULT_COUNTS.total) !== DEFAULT_COUNTS.total ? 'Nastavení (tučně změněné):' : 'Výchozí nastavení:'}</p>
+        <ul className="counts">{g.counts.total !== undefined && <li className={g.counts.total !== DEFAULT_COUNTS.total ? 'own' : ''}>Kol ve hře <b>{g.counts.total}</b></li>}{ROUNDS.filter((r) => r.id in g.counts).map((r) => <li key={r.id} className={own.includes(r) ? 'own' : ''}>{r.name} <b>{g.counts[r.id]}</b></li>)}</ul>
       </details></li>;
     })}</ul></section>;
 }

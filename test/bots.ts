@@ -29,7 +29,7 @@ function check(v: PhoneView) {
   // Nahlásit jde jen otázka, která už je vyhodnocená.
   if (v.flag) {
     flags++;
-    const live = s && ((s.k === 'question' && !s.reveal) || (s.k === 'buzzer' && ['listen', 'answer', 'wrong'].includes(s.phase)) || (s.k === 'bomb' && s.phase === 'answer') || ((s.k === 'guess' || s.k === 'order') && !s.reveal));
+    const live = s && ((s.k === 'question' && !s.reveal) || (s.k === 'buzzer' && ['listen', 'answer', 'wrong'].includes(s.phase)) || (s.k === 'bomb' && s.phase === 'answer') || ((s.k === 'hunt' || s.k === 'dare') && !['right', 'wrong', 'nobody'].includes(s.phase)) || ((s.k === 'guess' || s.k === 'order') && !s.reveal));
     // Nová otázka k nahlášení se smí objevit až s jejím řešením.
     if (v.flag.id !== flagId && live) repeats++;
     flagId = v.flag.id;
@@ -42,6 +42,10 @@ function check(v: PhoneView) {
   }
   if (s.k === 'buzzer' && s.phase === 'listen' && (s.opts.length || s.correct !== null)) fail('bzučáky prozradily možnosti');
   if ((s.k === 'buzzer' || s.k === 'bomb') && ['listen', 'answer'].includes(s.phase) && s.correct !== null) fail('řešení předem');
+  if (s.k === 'hunt' && ['ready', 'listen'].includes(s.phase) && (s.opts.length || s.correct !== null)) fail('postřeh prozradil možnosti');
+  if (s.k === 'hunt' && s.mode === 'slow' && s.phase === 'listen' && s.worth > 215 && !s.q.includes('_')) fail('odkrývačka ukázala celou otázku');
+  if (s.k === 'dare' && s.phase === 'pick' && s.opts.length) fail('možnosti před výběrem');
+  if ((s.k === 'dare' || s.k === 'hunt') && s.phase === 'answer' && s.correct !== null) fail('řešení předem');
   if (s.k === 'podium' && s.shown === 0 && s.order.slice(0, 3).some((x) => x)) fail('vítěz předem');
 }
 
@@ -53,7 +57,7 @@ for (let g = 0; g < GAMES; g++) {
   const game = new Game(crew.host, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, { data, onSnapshot: (s) => { snap = s ?? snap; }, onFlag: () => { reported++; }, onStat: (x) => stats.push(JSON.parse(JSON.stringify(x))) });
   crew.attach(game);
   game.onBot = (l, n, a) => crew.add(l, n, a);
-  const me = hub.phone('clovek-0123456789'), human = new Bot(me, game.peekCorrect, 0.4, 1, 0.6, game.peekOrder);
+  const me = hub.phone('clovek-0123456789'), human = new Bot(me, game.peekCorrect, 0.4, 1, 0.6, game.peekOrder, game.peekShown);
   let lastFlag = -1, view: PhoneView | null = null, voted = false;
   me.onMsg = (m) => { if (m.t === 'view') { view = m.v; if (m.v.screen.k === 'vote') voted = true; human.see(m.v); if (m.v.flag && m.v.flag.id !== lastFlag) { lastFlag = m.v.flag.id; me.send({ t: 'flag', id: lastFlag, why: 1 }); me.send({ t: 'flag', id: lastFlag, why: 2 }); me.send({ t: 'flag', id: lastFlag + 1, why: 0 }); } check(m.v); } };
   me.send({ t: 'hello', name: 'Martin', avatar: 0, buzz: 1, remote: true });
@@ -114,7 +118,7 @@ for (const id of ids) {
   const list = stats.filter((x) => x.id === id);
   if (list.filter((x) => x.finished).length !== 1 || list.some((x, i) => x.no !== i + 1)) fail('dávky statistik nesedí');
   if (list.some((x) => x.people.length !== 1 || x.people[0]!.name !== 'Martin' || x.bots.length !== 4)) fail('ve statistikách je bot mezi lidmi');
-  if (new Set(list.flatMap((x) => x.questions.map((q) => q.kind))).size < 8) fail('chybí kola');
+  if (new Set(list.flatMap((x) => x.questions.map((q) => q.kind))).size < 5) fail('chybí kola');
   if (list.some((x) => x.questions.some((q) => q.answers.length !== 1 || !q.right || q.answers.some((a) => a.part < 0 || a.part > 1 || (a.pick !== null && a.ms === null))))) fail('chybná odpověď ve statistikách');
 }
 const asked = stats.flatMap((x) => x.questions).filter((q) => !['guess', 'order'].includes(q.kind)), hits = asked.filter((q) => q.answers[0]!.part === 1);

@@ -3,6 +3,8 @@ import { useEffect, useSyncExternalStore, useState, type ReactNode } from 'react
 import type { Host } from './host.ts';
 import { FX, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
 import { Avatar } from './Avatar.tsx';
+import { Masked } from './Masked.tsx';
+import { CakeArt, Marks, SplatArt } from './Marks.tsx';
 import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
 import { MAX_PLAYERS } from '../game/types.ts';
@@ -12,7 +14,7 @@ import { lightFor, Studio } from './Studio.tsx';
 import { Moderator } from './Moderator.tsx';
 import { Fit, FxIcon, LETTERS, store, useLeft } from './common.tsx';
 import { RoundSettings } from './RoundSettings.tsx';
-import { minutes, ROUNDS } from '../game/rounds.ts';
+import { minutes, roundsIn } from '../game/rounds.ts';
 import { plural } from '../game/lines.ts';
 import { Qr } from './Qr.tsx';
 import { czechVoice, type VoiceMode } from '../audio/speaker.ts';
@@ -46,6 +48,9 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
           {scene.k === 'buzzer' && <Buzzer s={s} b={scene} />}
           {scene.k === 'bet' && <Bet s={s} b={scene} />}
           {scene.k === 'steal' && <Steal s={s} x={scene} />}
+          {scene.k === 'pie' && <Pie s={s} x={scene} />}
+          {scene.k === 'dare' && <Dare s={s} d={scene} />}
+          {scene.k === 'hunt' && <Hunt s={s} h={scene} />}
           {scene.k === 'guess' && <Guess s={s} g={scene} />}
           {scene.k === 'sabotage' && <Sabotage s={s} x={scene} />}
           {scene.k === 'order' && <Order s={s} o={scene} />}
@@ -115,7 +120,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
       <button className="go" disabled={!ready} onClick={() => host.game.start()}>{ready ? 'Spustit hru' : n - crew.length < 1 ? 'Připoj se mobilem' : 'Čekáme na soupeře'}</button>
       <button className="addbot" aria-expanded={bots} onClick={() => setBots(!bots)}>{crew.length ? `Počítačoví soupeři: ${crew.length}` : 'Přidat počítačového soupeře'}</button>
       {bots && <div className="sheet botsheet"><h3>Počítačoví soupeři</h3><Bots list={crew} full={s.players.length >= MAX_PLAYERS} onAdd={(l) => host.game.addBot(l)} onRemove={(x) => host.game.kick(x)} /><button aria-pressed onClick={() => setBots(false)}>Hotovo</button></div>}
-      <p className="length">{plural(ROUNDS.filter((r) => host.game.counts[r.id] > 0).length, 'kolo', 'kola', 'kol')}, asi {plural(minutes(host.game.counts), 'minuta', 'minuty', 'minut')}</p>
+      <p className="length">{plural(roundsIn(host.game.counts), 'kolo', 'kola', 'kol')}, asi {plural(minutes(host.game.counts), 'minuta', 'minuty', 'minut')}</p>
       </div>
       </div>
       <div className="crowd">
@@ -262,6 +267,47 @@ function Buzzer({ s, b }: { s: GameState; b: S<'buzzer'> }) {
   );
 }
 
+// ---------- dorty, předávání, postřeh a odkrývačka ----------
+function Pie({ s, x }: { s: GameState; x: S<'pie'> }) {
+  const a = who(s, x.thrower), v = x.victim ? who(s, x.victim) : null;
+  return (
+    <div className="pie">
+      <Bar title={v ? (x.out ? `${v.name} končí v bitvě` : 'Zásah!') : `${a.name} vybírá cíl`} s={s} />
+      <div className="heist">
+        <div><Avatar kind={a.avatar} face="radost" /><b>{a.name}</b></div>
+        <div className="flight">{v ? <span key={v.seat} className="throw"><CakeArt /></span> : <CakeArt />}</div>
+        <div className="face">{v ? <><Avatar kind={v.avatar} face="smutek" /><SplatArt /><b>{v.name}</b></> : <i className="unknown">?</i>}</div>
+      </div>
+    </div>
+  );
+}
+function Dare({ s, d }: { s: GameState; d: S<'dare'> }) {
+  const a = who(s, d.chooser), t = d.target ? who(s, d.target) : null, done = d.phase === 'right' || d.phase === 'wrong';
+  const title = !t ? `${a.name} vybírá, kdo odpoví` : d.phase === 'answer' ? `Odpovídá ${t.name}` : d.phase === 'right' ? `${t.name} bere 300 bodů` : t.seat === a.seat ? `${t.name} se plete` : `${t.name} se plete, ${a.name} bere 200`;
+  return (
+    <div className="question dare">
+      <Bar title={title} s={s} right={<small>{d.cat}, otázka {d.no} z {d.of}</small>} />
+      <h2 className={size(d.q)}>{d.q}</h2>
+      {!t ? (
+        <div className="handover"><div><Avatar kind={a.avatar} face="radost" /><b>{a.name}</b></div><svg viewBox="0 0 220 80" aria-hidden="true"><path d="M8 40h176M150 10l40 30-40 30" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /></svg><div className="crowdpick">{s.players.filter((p) => p.connected && p.seat !== a.seat).map((p) => <Avatar key={p.seat} kind={p.avatar} />)}</div></div>
+      ) : <div className="duel"><Avatar kind={t.avatar} face={d.phase === 'right' ? 'radost' : done ? 'smutek' : 'ok'} /><Options opts={d.opts} visible correct={d.correct} picks={[]} picked={d.picked} /></div>}
+    </div>
+  );
+}
+function Hunt({ s, h }: { s: GameState; h: S<'hunt'> }) {
+  const p = h.holder ? who(s, h.holder) : null, snap = h.mode === 'snap';
+  const title = h.phase === 'ready' ? 'Připravte prsty' : h.phase === 'listen' ? (snap ? 'Bzuč na správnou odpověď' : `Teď za ${h.worth} bodů`) : h.phase === 'answer' ? `Odpovídá ${p!.name}` : h.phase === 'right' ? `${p!.name} bere ${h.worth} bodů` : h.phase === 'wrong' ? `${p!.name} se plete` : 'Nikdo to nedal';
+  const face = p && <Avatar kind={p.avatar} face={h.phase === 'wrong' ? 'smutek' : h.phase === 'right' ? 'radost' : 'ok'} />;
+  return (
+    <div className={`question hunt ${h.mode}`}>
+      <Bar title={title} s={s} right={<small>{h.cat}, otázka {h.no} z {h.of}</small>} />
+      <h2 className={`${size(h.q)} ${snap ? '' : 'masked'}`}>{snap ? h.q : <Masked q={h.q} />}</h2>
+      {h.opts.length > 0 ? <div className={p ? 'duel' : ''}>{face}<Options opts={h.opts} visible correct={h.phase === 'wrong' ? null : h.correct} picks={[]} picked={h.picked} /></div>
+        : snap && h.show ? <div className={`flashcard ${h.phase === 'wrong' ? 'miss' : ''}`} key={h.show}>{h.phase === 'wrong' && face}<b>{h.show}</b></div> : null}
+    </div>
+  );
+}
+
 // ---------- sázky a zlodějna ----------
 function Bet({ s, b }: { s: GameState; b: S<'bet'> }) {
   return <div className="bet"><Bar title={`Sázka ${b.no} z ${b.of}`} s={s} /><div className="slip"><p>Příští otázka bude z tématu</p><h1>{b.cat}</h1><p>Vsaď na mobilu, kolik si troufneš.</p></div></div>;
@@ -330,7 +376,7 @@ function Order({ s, o }: { s: GameState; o: S<'order'> }) {
 // ---------- pulty hráčů ----------
 function Desks({ s }: { s: GameState }) {
   const c = s.scene;
-  const lit = new Set(c.k === 'question' ? c.answered : c.k === 'order' ? c.done : c.k === 'sabotage' ? c.ready : c.k === 'vote' ? Object.keys(c.votes).map(Number) : c.k === 'bomb' ? [c.holder] : c.k === 'buzzer' ? (c.holder ? [c.holder] : []) : c.k === 'bet' ? c.ready : c.k === 'guess' ? c.done : c.k === 'steal' ? [c.thief] : []);
+  const lit = new Set(c.k === 'question' ? c.answered : c.k === 'order' ? c.done : c.k === 'sabotage' ? c.ready : c.k === 'vote' ? Object.keys(c.votes).map(Number) : c.k === 'bomb' ? [c.holder] : c.k === 'buzzer' ? (c.holder ? [c.holder] : []) : c.k === 'bet' ? c.ready : c.k === 'guess' ? c.done : c.k === 'steal' ? [c.thief] : c.k === 'pie' ? [c.thrower] : c.k === 'dare' ? [c.target ?? c.chooser] : c.k === 'hunt' && c.holder ? [c.holder] : []);
   const gain = (seat: number): string | null => {
     if (c.k === 'question' && c.reveal && c.mode !== 'race') { const d = c.reveal.out[seat]?.delta; return d ? signed(d) : null; }
     if (c.k === 'guess' && c.reveal) { const d = c.reveal.out[seat]?.delta; return d ? signed(d) : null; }
@@ -345,6 +391,9 @@ function Desks({ s }: { s: GameState }) {
       case 'order': { const o = c.reveal?.out[seat]; return c.reveal ? (o?.hits === 4 ? 'win' : o?.hits ? 'idle' : 'lose') : c.done.includes(seat) ? 'press' : 'think'; }
       case 'bomb': return c.phase === 'boom' ? (c.holder === seat ? 'lose' : 'win') : c.holder === seat ? 'shake' : 'idle';
       case 'buzzer': return c.holder === seat ? (c.phase === 'right' ? 'win' : c.phase === 'wrong' ? 'lose' : 'press') : c.out.includes(seat) ? 'lose' : c.phase === 'listen' ? 'think' : 'idle';
+      case 'pie': return c.thrower === seat ? 'sly' : c.victim === seat ? 'lose' : 'idle';
+      case 'dare': return c.phase === 'pick' ? (c.chooser === seat ? 'sly' : 'think') : c.target === seat ? (c.phase === 'answer' ? 'shake' : c.phase === 'right' ? 'win' : 'lose') : c.chooser === seat && c.phase === 'wrong' ? 'win' : 'idle';
+      case 'hunt': return c.holder === seat ? (c.phase === 'right' ? 'win' : c.phase === 'wrong' ? 'lose' : 'press') : c.out.includes(seat) ? 'lose' : c.phase === 'listen' ? 'think' : 'idle';
       case 'steal': return c.thief === seat ? 'sly' : c.victim === seat ? 'lose' : 'idle';
       case 'sabotage': return c.list ? (c.list.some((x) => x.to === seat) ? 'lose' : c.list.some((x) => x.from === seat) ? 'sly' : 'idle') : c.ready.includes(seat) ? 'press' : 'think';
       case 'bet': return c.ready.includes(seat) ? 'press' : 'think';
@@ -359,6 +408,7 @@ function Desks({ s }: { s: GameState }) {
       {s.players.map((p) => (
         <div key={p.seat} className={`desk ${lit.has(p.seat) ? 'lit' : ''} ${p.connected ? '' : 'off'}`}>
           {gain(p.seat) && <em>{gain(p.seat)}</em>}
+          {s.marks && <Marks m={s.marks} seat={p.seat} />}
           <i className="cone" />
           {!race && <Contestant kind={p.avatar} seat={p.seat} pose={p.connected ? pose(p.seat) : 'idle'} />}
           {!race && <Legs kind={p.avatar} />}

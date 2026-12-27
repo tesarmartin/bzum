@@ -13,14 +13,15 @@ export class Bot {
   private delay: number;
   private brave: number;
   private order: () => number[] | null;
+  private lit: () => boolean;
   /** `skill` je pravděpodobnost správné odpovědi, `delay` násobí dobu přemýšlení. */
-  constructor(link: PlayerLink, peek: () => number, skill: number, delay = 1, brave = 0.75, order: () => number[] | null = () => null) {
-    this.link = link; this.peek = peek; this.skill = skill; this.delay = delay; this.brave = brave; this.order = order;
+  constructor(link: PlayerLink, peek: () => number, skill: number, delay = 1, brave = 0.75, order: () => number[] | null = () => null, lit: () => boolean = () => false) {
+    this.link = link; this.peek = peek; this.skill = skill; this.delay = delay; this.brave = brave; this.order = order; this.lit = lit;
   }
 
   see(v: PhoneView) {
     const s = v.screen;
-    const key = `${s.k}${'id' in s ? s.id : ''}${v.paused}${s.k === 'sabotage' ? s.fx.length : ''}`;
+    const key = `${s.k}${'id' in s ? s.id : ''}${v.paused}${s.k === 'sabotage' ? s.fx.length : ''}${s.k === 'buzzer' ? s.show ?? '' : ''}`;
     if (key === this.key) return;
     this.key = key;
     clearTimeout(this.timer);
@@ -33,6 +34,10 @@ export class Bot {
     if (s.k === 'answer' && s.picked === null) {
       const think = (1800 + Math.random() * 5000 + s.fx.length * 2500) * this.delay;
       this.timer = setTimeout(() => this.link.send({ t: 'answer', id: s.id, i: Math.random() < this.skill ? this.peek() : rnd(s.opts.length), ms: think }), think);
+    }
+    if (s.k === 'buzzer' && s.show) { // Postřeh: kdo ví, zmáčkne na správné možnosti, kdo neví, občas uletí
+      if (!s.locked && Math.random() < (this.lit() ? this.skill * 0.9 : (1 - this.skill) * 0.16)) later(450, 1900, () => ({ t: 'press', id: s.id, ms: 0 }));
+      return;
     }
     if (s.k === 'buzzer' && !s.locked && Math.random() < this.brave) { const t = (1500 + Math.random() * 7000) * this.delay; this.timer = setTimeout(() => this.link.send({ t: 'press', id: s.id, ms: t }), t); }
     if (s.k === 'bet') later(1500, 5000, () => ({ t: 'bet', amount: s.amounts[rnd(s.amounts.length)]! }));
@@ -54,7 +59,7 @@ export class Bot {
 /** Přidá ke spojení s mobily i soupeře, kteří žijí přímo v televizi. Pro hru jsou to hráči jako každý jiný. */
 export class BotCrew {
   private crew = new Map<string, Bot>();
-  private game: { peekCorrect: () => number; peekOrder: () => number[] | null } | null = null;
+  private game: { peekCorrect: () => number; peekOrder: () => number[] | null; peekShown: () => boolean } | null = null;
   private link: HostLink;
   private inner: HostLink;
   constructor(inner: HostLink) {
@@ -83,7 +88,7 @@ export class BotCrew {
     const line = { onMsg: () => {}, onStatus: () => {}, close: () => {}, send: (m: FromPhone) => this.link.onMsg(pid, m) };
     // Každý je trochu jiný, ať dva stejní nehrají přes kopírák.
     const vary = 0.92 + Math.random() * 0.16;
-    this.crew.set(pid, new Bot(line, g.peekCorrect, level.skill * vary, level.delay / vary, level.brave, g.peekOrder));
+    this.crew.set(pid, new Bot(line, g.peekCorrect, level.skill * vary, level.delay / vary, level.brave, g.peekOrder, g.peekShown));
   }
   add(level: string, name: string, avatar: number) {
     const pid = `#${level}-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;

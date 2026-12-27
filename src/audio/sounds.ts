@@ -69,6 +69,11 @@ const PLAY: Record<string, () => void> = {
   clock: () => { noise(0, 0.03, { f: 2600, q: 4, vol: 0.5 }); tone(1250, 0, 0.05, { wave: 'square', cut: 3000, vol: 0.1 }); },
   /** Pokladna u sázek a lupu. */
   cash: () => { noise(0, 0.05, { f: 3200, q: 2, vol: 0.4 }); noise(0.09, 0.05, { f: 2400, q: 2, vol: 0.4 }); [2093, 2637, 4186].forEach((f, i) => tone(f, 0.17, 0.75 - i * 0.15, { wave: 'sine', vol: 0.16 / (i + 1) })); },
+  /** Dort v obličeji. */
+  splat: () => { noise(0, 0.12, { type: 'lowpass', f: 2600, to: 300, vol: 0.8 }); noise(0.06, 0.35, { type: 'lowpass', f: 900, to: 150, vol: 0.45 }); tone(190, 0, 0.16, { wave: 'sine', to: 70, vol: 0.5 }); [0.2, 0.31, 0.45].forEach((t) => tone(500 + Math.random() * 300, t, 0.05, { wave: 'sine', to: 220, vol: 0.14 })); },
+  bubble: () => { for (let i = 0; i < 9; i++) { const f = 260 + Math.random() * 420; tone(f, i * 0.075 + Math.random() * 0.04, 0.07, { wave: 'sine', to: f * 1.9, vol: 0.2 }); } },
+  /** Píšťala konvice. */
+  kettle: () => { noise(0, 1.5, { f: 3000, q: 6, vol: 0.2 }); tone(1500, 0, 1.6, { wave: 'sine', to: 2500, vol: 0.13, vib: [9, 30] }); },
   /** Cvrčci, když nikdo nic neví. */
   crickets: () => { for (let k = 0; k < 4; k++) for (let i = 0; i < 4; i++) tone(4300 + (k % 2) * 240, k * 0.55 + i * 0.045, 0.03, { wave: 'sine', vol: 0.11 }); },
   /** Smutný pozoun. */
@@ -158,7 +163,7 @@ function playCrowd(name: string) {
 }
 
 /** Ukázky do nastavení. */
-export const SAMPLES: [string, string][] = [['clap', 'Potlesk'], ['cheer', 'Jásot'], ['laugh', 'Smích'], ['aww', 'Zklamání'], ['ooh', 'Údiv'], ['gasp', 'Leknutí'], ['crickets', 'Cvrčci'], ['trombone', 'Pozoun'], ['cash', 'Pokladna']];
+export const SAMPLES: [string, string][] = [['clap', 'Potlesk'], ['cheer', 'Jásot'], ['laugh', 'Smích'], ['aww', 'Zklamání'], ['ooh', 'Údiv'], ['gasp', 'Leknutí'], ['crickets', 'Cvrčci'], ['trombone', 'Pozoun'], ['cash', 'Pokladna'], ['splat', 'Dort'], ['bubble', 'Bublání'], ['kettle', 'Konvice']];
 
 export const sounds: Sounds = {
   play: (n) => { if (n in CROWD) playCrowd(n); else PLAY[n]?.(); },

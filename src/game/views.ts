@@ -36,7 +36,7 @@ function stageFor(g: Game): Stage {
     const all = Math.min(3, s.order.length);
     scene = { ...s, order: s.shown < all ? s.order.map((seat, i) => (i < all && all - 1 - i < s.shown ? seat : 0)) : s.order, awards: s.awards.slice(0, s.awardsShown) };
   }
-  return { scene, say: say.text, players: players.map(({ seat, name, avatar, score, pos, connected }) => ({ seat, name, avatar, score, pos, connected })) };
+  return { marks: g.state.marks, scene, say: say.text, players: players.map(({ seat, name, avatar, score, pos, connected }) => ({ seat, name, avatar, score, pos, connected })) };
 }
 
 /** I hráč bez bodů smí vsadit málo, víc než má ale nikdo. */
@@ -58,6 +58,8 @@ function screenFor(g: Game, p: Player): PhoneScreen {
         const o = s.reveal.out[p.seat];
         if (!o) return wait('Hned jdeš na řadu');
         const gain = s.mode === 'race' ? (o.delta ? `${o.delta > 0 ? '+' : '−'}${Math.abs(o.delta)} m` : 'Stojíš na místě') : o.delta > 0 ? `+${points(o.delta)}` : o.delta < 0 ? `−${points(-o.delta)}` : 'Bez bodů';
+        const heat = g.state.marks?.n[p.seat] ?? 0;
+        if (s.mode === 'boil') return { k: 'result', ok: o.ok, title: o.ok ? 'Správně!' : o.i === null ? 'Nestihl se čas' : 'Špatně', text: `Teplota ${heat} z ${g.state.marks?.max ?? 5}` };
         return { k: 'result', ok: o.ok, title: o.ok ? 'Správně!' : o.i === null ? 'Nestihl se čas' : 'Špatně', text: gain };
       }
       if (!s.open && !g.picks.has(p.seat)) return s.answered.length ? wait('Konec času') : wait('Poslouchej otázku', s.fx[p.seat]?.length ? 'Někdo ti právě zavařil mobil!' : 'Odpovědi se za chvíli rozsvítí.');
@@ -85,6 +87,27 @@ function screenFor(g: Game, p: Player): PhoneScreen {
       if (s.victim === null) return p.seat === s.thief ? { k: 'target', title: 'Koho okradeš?', targets: others() } : wait('Pozor na body!', `${g.name(s.thief)} si vybírá oběť.`);
       if (p.seat === s.thief) return { k: 'result', ok: true, title: 'Lup se povedl!', text: `+${points(s.amount)}` };
       return p.seat === s.victim ? { k: 'result', ok: false, title: 'Zloději!', text: `−${points(s.amount)}` } : wait('Uf, tebe ne', `Obětí je ${g.name(s.victim)}.`);
+    case 'pie':
+      if (s.victim === null) return p.seat === s.thrower ? { k: 'target', title: 'Komu hodíš dort?', targets: g.aliveInPie(p.seat).map(({ seat, name, avatar }) => ({ seat, name, avatar })) } : wait('Pozor, dort!', `${g.name(s.thrower)} si vybírá cíl.`);
+      if (p.seat === s.victim) return { k: 'result', ok: false, title: 'Dort!', text: s.out ? 'V bitvě končíš, body sbírej dál.' : 'Ještě to ustojíš.' };
+      return p.seat === s.thrower ? { k: 'result', ok: true, title: 'Trefa!', text: `Dort má ${g.name(s.victim)}.` } : wait('Uf, tebe ne', `Dort má ${g.name(s.victim)}.`);
+    case 'dare': {
+      const mine = s.target === p.seat, chose = s.chooser === p.seat;
+      if (s.phase === 'pick') return !chose ? wait(`Vybírá ${g.name(s.chooser)}`, 'Možná to spadne na tebe.') : !g.state.timer ? wait('Poslouchej otázku', 'Pak vybereš, kdo odpoví.') : { k: 'target', title: 'Kdo to nebude vědět?', targets: [...others(), { seat: p.seat, name: 'Odpovím já', avatar: p.avatar }] };
+      if (s.phase === 'answer') return mine ? { k: 'answer', id: s.id, q: s.q, opts: s.opts, picked: g.picks.get(p.seat)?.i ?? null, fx: [], bomb: false } : wait(`Odpovídá ${g.name(s.target!)}`);
+      const ok = s.phase === 'right';
+      if (mine) return { k: 'result', ok, title: ok ? 'Správně!' : 'Špatně', text: ok ? '+300 bodů' : 'Až −150 bodů' };
+      return chose ? { k: 'result', ok: !ok, title: ok ? 'Nevyšlo to' : 'Vyšlo to!', text: ok ? `${g.name(s.target!)} to má správně.` : '+200 bodů' } : wait(ok ? `${g.name(s.target!)} bere body` : `${g.name(s.target!)} se plete`);
+    }
+    case 'hunt': {
+      const mine = s.holder === p.seat;
+      if (s.phase === 'ready') return wait('Poslouchej otázku', 'Pak hlídej, až naskočí správná odpověď.');
+      if (s.phase === 'listen') return { k: 'buzzer', id: s.id, q: s.q, locked: s.out.includes(p.seat), ...(s.show ? { show: s.show } : {}) };
+      if (s.phase === 'nobody') return wait('Nikdo to nedal', 'Správná odpověď je na televizi.');
+      if (!mine) return wait(s.phase === 'answer' ? `Bzučí ${g.name(s.holder!)}` : s.phase === 'right' ? `${g.name(s.holder!)} bere body` : `${g.name(s.holder!)} se plete`, s.phase === 'wrong' && !s.out.includes(p.seat) ? 'Prst na bzučák, hraje se dál!' : 'Sleduj televizi.');
+      if (s.phase === 'answer') return { k: 'answer', id: s.id, q: s.q, opts: s.opts, picked: g.picks.get(p.seat)?.i ?? null, fx: [], bomb: false };
+      return { k: 'result', ok: s.phase === 'right', title: s.phase === 'right' ? 'Správně!' : 'Špatně', text: s.phase === 'right' ? `+${s.worth} bodů` : 'Až −150 bodů' };
+    }
     case 'guess': {
       if (s.reveal) {
         const o = s.reveal.out[p.seat];

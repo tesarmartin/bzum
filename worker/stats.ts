@@ -6,7 +6,7 @@ import type { Env } from './index.ts';
 const DAY = 86400_000;
 /** Po devadesáti dnech se u hráčů smažou přezdívky, výsledky zůstanou. */
 const KEEP_NAMES = 90 * DAY;
-const KINDS = new Set(['fast', 'truth', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', 'steal', 'order', 'race']);
+const KINDS = new Set(['fast', 'truth', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', 'steal', 'order', 'race', 'pie', 'boil', 'dare', 'snap', 'slow']);
 
 const num = (v: unknown, max: number, min = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : 0);
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -54,7 +54,7 @@ export class Stats extends DurableObject<Env> {
       const last = sql.exec<{ no: number }>('SELECT no FROM games WHERE id = ?', id).toArray()[0];
       if (last && last.no >= no) return true; // tahle dávka už dorazila
       const best = Math.min(...list.map((p) => num(p?.place, 12, 1)));
-      const counts = Object.fromEntries(Object.entries(g.counts ?? {}).filter(([k]) => KINDS.has(k)).map(([k, v]) => [k, num(v, 99)]));
+      const counts = Object.fromEntries(Object.entries(g.counts ?? {}).filter(([k]) => KINDS.has(k) || k === 'total').map(([k, v]) => [k, num(v, 99)]));
       sql.exec('INSERT OR REPLACE INTO games VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', id, no, num(g.started, Date.now()) || Date.now(), Math.round(num(g.ms, DAY)), g.noTv ? 1 : 0, JSON.stringify(counts), str(g.step, 12), g.finished ? 1 : 0, num(g.skips, 9999), JSON.stringify(arr(g.bots, 12).map((b) => str(b, 20))), best > 1 ? 1 : 0, list.length);
       for (const { who, p } of people) sql.exec('INSERT OR REPLACE INTO players VALUES (?,?,?,?,?,?,?,?,?,?)', id, who, str(p?.name, 12), Math.round(num(p?.score, 1e6)), num(p?.place, 12), num(p?.answered, 999), num(p?.correct, 999), Math.round(num(p?.ms, 1e8)), p?.chief ? 1 : 0, p?.far ? 1 : 0);
       for (const { key, q } of questions) {

@@ -1,6 +1,7 @@
 // Pořadí a délka kol. Výchozí počty změníš tady, pro konkrétní večer i přímo ve hře (Nastavit kola).
-export type RoundId = 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | 'sabotage' | 'steal' | 'order' | 'race';
-export type Counts = Record<RoundId, number>;
+export type RoundId = 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | 'sabotage' | 'steal' | 'order' | 'race' | 'pie' | 'boil' | 'dare' | 'snap' | 'slow';
+/** Počty otázek v kolech a `total` = kolik kol má jedna hra. */
+export type Counts = Record<RoundId | 'total', number>;
 
 export interface Round {
   id: RoundId; name: string;
@@ -23,20 +24,45 @@ export const ROUNDS: Round[] = [
   { id: 'sabotage', name: 'Sabotáže', unit: 'počet otázek', count: 4, max: 10, vote: true, each: 36, fixed: 50 },
   { id: 'steal', name: 'Zlodějna', unit: 'počet otázek', count: 4, max: 10, vote: true, each: 26, fixed: 45 },
   { id: 'order', name: 'Seřaď to', unit: 'počet zadání', count: 2, max: 8, vote: false, each: 34, fixed: 30 },
+  { id: 'pie', name: 'Dortová bitva', unit: 'nejvyšší počet otázek', count: 6, max: 12, vote: true, each: 25, fixed: 45 },
+  { id: 'boil', name: 'Bod varu', unit: 'nejvyšší počet otázek', count: 8, max: 15, vote: true, each: 17, fixed: 45 },
+  { id: 'dare', name: 'Hoď to na druhého', unit: 'nejnižší počet otázek', count: 6, max: 12, vote: false, each: 24, fixed: 30 },
+  { id: 'snap', name: 'Postřeh', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 18, fixed: 30 },
+  { id: 'slow', name: 'Odkrývačka', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 25, fixed: 30 },
   { id: 'race', name: 'Finálový sprint', unit: 'nejvyšší počet otázek', count: 12, max: 30, vote: false, each: 13, fixed: 70 },
 ];
 
-export const DEFAULT_COUNTS = Object.fromEntries(ROUNDS.map((r) => [r.id, r.count])) as Counts;
+/** Tohle kolo hru vždy otevírá a tohle ji vždy končí. Ostatní se losují. */
+export const FIRST: RoundId = 'fast', LAST: RoundId = 'race';
+export const TOTAL = { min: 1, max: ROUNDS.length, normal: 10 };
+export const DEFAULT_COUNTS = { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.count])), total: TOTAL.normal } as Counts;
 
 export function cleanCounts(v: unknown): Counts {
   const src = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
   const out = { ...DEFAULT_COUNTS };
-  for (const r of ROUNDS) { const n = src[r.id]; if (typeof n === 'number' && Number.isInteger(n) && n >= 0) out[r.id] = Math.min(n, r.max); }
+  const int = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
+  for (const r of ROUNDS) { const n = src[r.id]; if (int(n)) out[r.id] = Math.min(n, r.max); }
+  if (int(src.total)) out.total = Math.max(TOTAL.min, Math.min(TOTAL.max, src.total));
   return ROUNDS.some((r) => out[r.id] > 0) ? out : { ...DEFAULT_COUNTS };
 }
 
 export type Step = 'vote' | RoundId | 'podium';
-export function plan(c: Counts): Step[] {
-  return [...ROUNDS.filter((r) => c[r.id] > 0).flatMap((r): Step[] => (r.vote ? ['vote', r.id] : [r.id])), 'podium'];
+const active = (c: Counts) => ROUNDS.filter((r) => c[r.id] > 0);
+const middle = (c: Counts) => active(c).filter((r) => r.id !== FIRST && r.id !== LAST);
+/** Kolik prostředních kol se do hry vejde. */
+const room = (c: Counts) => Math.max(0, Math.min(middle(c).length, c.total - active(c).filter((r) => r.id === FIRST || r.id === LAST).length));
+export const roundsIn = (c: Counts) => active(c).length - middle(c).length + room(c);
+
+const mix = <X>(a: X[]) => a.map((x) => [Math.random(), x] as const).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+/** Program jedné hry: první a poslední kolo jsou dané, mezi nimi náhodný výběr. Kola, která minule nevyšla, mají přednost. */
+export function plan(c: Counts, last: Step[] = [], all = false): Step[] {
+  const pool = mix(middle(c)), fresh = pool.filter((r) => !last.includes(r.id)), seen = pool.filter((r) => last.includes(r.id));
+  const chosen = mix([...fresh, ...seen].slice(0, all ? pool.length : room(c)));
+  const pick = (id: RoundId) => active(c).filter((r) => r.id === id);
+  return [...[...pick(FIRST), ...chosen, ...pick(LAST)].flatMap((r): Step[] => (r.vote ? ['vote', r.id] : [r.id])), 'podium'];
 }
-export const minutes = (c: Counts) => Math.max(1, Math.round(ROUNDS.reduce((s, r) => s + (c[r.id] ? r.fixed + c[r.id] * r.each : 0), 50) / 60));
+const cost = (c: Counts, r: Round) => r.fixed + c[r.id] * r.each;
+export const minutes = (c: Counts) => {
+  const mid = middle(c), sum = (l: Round[]) => l.reduce((s, r) => s + cost(c, r), 0);
+  return Math.max(1, Math.round((50 + sum(active(c)) - sum(mid) + (mid.length ? (sum(mid) / mid.length) * room(c) : 0)) / 60));
+};

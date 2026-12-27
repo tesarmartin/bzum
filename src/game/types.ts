@@ -26,7 +26,7 @@ export interface Player {
 
 export interface Category { id: string; name: string }
 export interface Pick { i: number; ms: number }
-export type Mode = 'fast' | 'truth' | 'bet' | 'steal' | 'sabotage' | 'race';
+export type Mode = 'pie' | 'boil' | 'fast' | 'truth' | 'bet' | 'steal' | 'sabotage' | 'race';
 export interface Outcome { i: number | null; ok: boolean; delta: number; ms: number | null }
 
 export type Scene =
@@ -57,6 +57,17 @@ export type Scene =
       k: 'order'; id: number; no: number; of: number; q: string; items: string[]; open: boolean; done: number[];
       reveal: { items: [string, string][]; out: Record<number, { hits: number; delta: number }> } | null;
     }
+  | { k: 'pie'; thrower: number; victim: number | null; out: boolean }
+  | {
+      /** Hoď to na druhého: `chooser` vybírá, kdo odpoví. Možnosti přijdou, až je vybráno. */
+      k: 'dare'; id: number; no: number; of: number; cat: string; q: string; opts: string[]; chooser: number; target: number | null;
+      phase: 'pick' | 'answer' | 'right' | 'wrong'; picked: number | null; correct: number | null;
+    }
+  | {
+      /** Postřeh (snap): možnosti naskakují po jedné v `show`. Odkrývačka (slow): v `q` jsou skrytá písmena jako _. */
+      k: 'hunt'; mode: 'snap' | 'slow'; id: number; no: number; of: number; cat: string; q: string; show: string | null; opts: string[]; worth: number;
+      phase: 'ready' | 'listen' | 'answer' | 'right' | 'wrong' | 'nobody'; holder: number | null; out: number[]; picked: number | null; correct: number | null;
+    }
   | { k: 'scores'; title: string; rows: { seat: number; score: number; delta: number; move: number }[] }
   | { k: 'podium'; order: number[]; shown: number; awards: { title: string; why: string; seat: number }[]; awardsShown: number };
 
@@ -67,7 +78,10 @@ export interface GameState {
   say: { text: string; mood: Mood; talking: boolean };
   timer: { end: number; dur: number } | null;
   paused: boolean;
+  /** Dort na obličeji nebo stupně varu u každého hráče. */
+  marks: Marks | null;
 }
+export interface Marks { kind: 'pie' | 'heat'; max: number; n: Record<number, number> }
 
 /** Co dostane konkrétní mobil. Nikdy neobsahuje správnou odpověď před odhalením. */
 export type PhoneScreen =
@@ -77,7 +91,8 @@ export type PhoneScreen =
   | { k: 'vote'; cats: Category[]; picked: number | null; joker: boolean }
   | { k: 'answer'; id: number; q: string; opts: string[]; picked: number | null; fx: Fx[]; bomb: boolean }
   | { k: 'target'; title: string; targets: Target[] }
-  | { k: 'buzzer'; id: number; q: string; locked: boolean }
+  /** `show` je možnost, která zrovna svítí v kole Postřeh. */
+  | { k: 'buzzer'; id: number; q: string; locked: boolean; show?: string }
   | { k: 'bet'; cat: string; amounts: number[] }
   | { k: 'guess'; id: number; q: string; unit: string; min: number; max: number; step: number; done: boolean }
   | { k: 'sabotage'; fx: Fx[]; targets: Target[] }
@@ -88,7 +103,7 @@ export type PhoneScreen =
 export interface Target { seat: number; name: string; avatar: number }
 
 /** Dění ve studiu pro hráče na dálku. Nic, co by na televizi ještě nebylo vidět. */
-export interface Stage { scene: Scene; say: string; players: { seat: number; name: string; avatar: number; score: number; pos: number; connected: boolean }[] }
+export interface Stage { marks: Marks | null; scene: Scene; say: string; players: { seat: number; name: string; avatar: number; score: number; pos: number; connected: boolean }[] }
 
 export interface PhoneView {
   /** Hra běží bez televize: vede ji mobil nebo počítač jednoho z hráčů a všichni vidí dění u sebe. */
