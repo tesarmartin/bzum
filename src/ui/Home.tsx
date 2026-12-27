@@ -1,0 +1,77 @@
+// Úvodní stránka: kdo přijde poprvé, podle obrázku a jedné věty pozná, kterou hru chce a co k ní potřebuje.
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import phoneShot from '../assets/mobil.webp';
+import tvShot from '../assets/tv.webp';
+import { unlockAudio } from '../audio/ctx.ts';
+import { createRoom } from '../net/link.ts';
+import { store } from './common.tsx';
+import { Avatar } from './Avatar.tsx';
+import { Studio } from './Studio.tsx';
+import type { Saved } from './App.tsx';
+
+type Kind = 'tv' | 'bots' | 'far';
+
+export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () => void }) {
+  const [code, setCode] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState<Kind | null>(null);
+  const [onPhone, setOnPhone] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const old = useMemo(() => { const s = store.get<Saved>('tv'); return s && Date.now() - s.at < 2 * 3600_000 ? s : null; }, []);
+  const open = async (kind: Kind) => {
+    unlockAudio();
+    setBusy(kind); setErr('');
+    try { const s: Saved = { room: await createRoom(), snap: null, at: Date.now(), solo: kind !== 'tv', bots: kind === 'bots' }; store.set('tv', s); onTv(s); }
+    catch { setErr('Místnost se nepodařilo založit. Zkontroluj připojení k internetu a zkus to znovu.'); setBusy(null); }
+  };
+  // Televizi z telefonu nikdo nechce, nováček by se tu ale snadno přehmátl.
+  const small = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  const label = (kind: Kind, text: string) => (busy === kind ? 'Zakládám…' : text);
+  return (
+    <div className="home">
+      <header className="lt-main"><Studio crowd={false} />
+        <div className="home-top">
+          <div><p className="logo">Bzum!</p><h1>Kvízová show do obýváku, na chatu i na dálku</h1></div>
+          <form onSubmit={(e) => { e.preventDefault(); if (/^\d{4}$/.test(code)) { unlockAudio(); location.href = `/${code}`; } else { setErr('Číslo místnosti má čtyři číslice.'); input.current?.focus(); } }}>
+            <label htmlFor="kod">Máš číslo místnosti? Připoj se</label>
+            <div><input id="kod" ref={input} value={code} inputMode="numeric" maxLength={4} placeholder="1234" autoComplete="off" onChange={(e) => { setErr(''); setCode(e.target.value.replace(/\D/g, '')); }} /><button>Připojit</button></div>
+          </form>
+        </div>
+      </header>
+      <main>
+        {err && <p className="err" role="alert">{err}</p>}
+        {old && <div className="resume"><p><b>Máš rozehranou hru {old.room.code}.</b> Můžeš v ní pokračovat.</p><button className="btn gold" onClick={() => { unlockAudio(); onTv(old); }}>Pokračovat ve hře</button></div>}
+        <h2>Založ novou hru</h2>
+        <div className="ways">
+          <Way kind="tv" title="Spolu u televize" text="Televize ukazuje studio a otázky, každý odpovídá na svém mobilu." need="Potřebujete: televizi nebo notebook a mobil pro každého"
+            art={<><img className="shot-tv" src={tvShot} alt="Televize s otázkou a čtyřmi odpověďmi" /><img className="shot-phone" src={phoneShot} alt="Mobil hráče s tlačítky A až D" /></>}>
+            {onPhone
+              ? <div className="ontv"><p>Tuhle stránku otevři na televizi nebo notebooku:</p><b>{location.host}</b><button onClick={() => void open('tv')} disabled={!!busy}>{label('tv', 'Založit přesto tady')}</button></div>
+              : <button disabled={!!busy} onClick={() => (small ? setOnPhone(true) : void open('tv'))}>{label('tv', 'Založit hru na televizi')}</button>}
+          </Way>
+          <Way kind="bots" title="Sám proti počítači" text="Vybereš si soupeře od Začátečníka po Génia a hned hraješ." need="Potřebuješ: jen tenhle mobil nebo počítač"
+            art={<><Avatar kind={0} face="radost" /><b>proti</b><Avatar kind={6} face="radost" /></>}>
+            <button disabled={!!busy} onClick={() => void open('bots')}>{label('bots', 'Hrát hned')}</button>
+          </Way>
+          <Way kind="far" title="Na dálku s kamarády" text="Pošleš odkaz a každý hraje u sebe. Televize není potřeba." need="Potřebujete: každý svůj mobil nebo počítač"
+            art={<><span className="dev phone-dev"><Avatar kind={7} face="radost" /></span><span className="dev"><Avatar kind={5} face="radost" /></span></>}>
+            <button disabled={!!busy} onClick={() => void open('far')}>{label('far', 'Založit hru na dálku')}</button>
+          </Way>
+        </div>
+        <section>
+          <h2>Jak se hraje</h2>
+          <ol className="how">
+            <li><b>1</b><span>Vyberete si kostým a moderátor vás přivítá ve studiu.</span></li>
+            <li><b>2</b><span>Čeká vás obvykle 10 kol. Házíte dorty, kradete body nebo si předáváte bombu.</span></li>
+            <li><b>3</b><span>O vítězi rozhodne finálový sprint. Celé to trvá asi 25 minut.</span></li>
+          </ol>
+        </section>
+        <footer><button onClick={onDemo}>Podívat se na ukázku hry</button><p>Bez instalace a registrace. Přezdívky, body a odpovědi se ukládají do soukromých statistik provozovatele, přezdívky se po 90 dnech mažou.</p></footer>
+      </main>
+    </div>
+  );
+}
+
+function Way({ kind, title, text, need, art, children }: { kind: Kind; title: string; text: string; need: string; art: ReactNode; children: ReactNode }) {
+  return <section className={`way ${kind}`}><div className="art">{art}</div><div className="body"><h3>{title}</h3><p>{text}</p><p className="need">{need}</p>{children}</div></section>;
+}

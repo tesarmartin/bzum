@@ -1,3 +1,4 @@
+import { Home } from './Home.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import { createHost, type Host } from './host.ts';
 import { Studio } from './Studio.tsx';
@@ -14,7 +15,7 @@ import type { GameStat } from '../game/stats.ts';
 import { loadBank } from '../game/bank.ts';
 import type { Counts } from '../game/rounds.ts';
 
-interface Saved { /** Hra bez televize. */ solo?: boolean; room: Room; snap: Snapshot | null; at: number }
+export interface Saved { /** Hra bez televize. */ solo?: boolean; /** Po výběru kostýmu rovnou nabídnout soupeře od počítače. */ bots?: boolean; room: Room; snap: Snapshot | null; at: number }
 
 export function App() {
   const code = location.pathname.match(/^\/(\d{4})\/?$/)?.[1];
@@ -26,50 +27,6 @@ export function App() {
   if (mode === 'demo') return <Demo onLeave={() => setMode('home')} />;
   if (mode === 'tv' && saved) return <TvHost saved={saved} onLeave={() => { store.set('tv', null); setMode('home'); }} />;
   return <Home onDemo={() => setMode('demo')} onTv={(s) => { setSaved(s); setMode('tv'); }} />;
-}
-
-function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () => void }) {
-  const [code, setCode] = useState('');
-  const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [bank, setBank] = useState<{ q: unknown[]; topics: unknown[] } | null>(null);
-  // Banku potřebuje jen televize, mobily ji zbytečně nestahují.
-  useEffect(() => { if (window.innerWidth > 700) void loadBank().then(setBank); }, []);
-  const old = useMemo(() => { const s = store.get<Saved>('tv'); return s && Date.now() - s.at < 2 * 3600_000 ? s : null; }, []);
-  const open = async (solo: boolean) => {
-    unlockAudio();
-    setBusy(true); setErr('');
-    try { const s = { room: await createRoom(), snap: null, at: Date.now(), solo }; store.set('tv', s); onTv(s); }
-    catch { setErr('Místnost se nepodařilo založit. Zkontroluj připojení k internetu a zkus to znovu.'); setBusy(false); }
-  };
-  return (
-    <div className="home lt-main"><Studio crowd={false} /><div className="home-in">
-      <h1 className="logo">Bzum!</h1>
-      <p>Kvízová show pro 1 až 12 lidí, chybějící soupeře zahraje počítač.</p>
-      <div className="solo">
-        <h2>Bez televize</h2>
-        <p>Otázky i ovladač na jednom displeji, v mobilu i na počítači. Proti počítači, nebo s někým na dálku.</p>
-        {old?.solo && <button className="btn gold" onClick={() => { unlockAudio(); onTv(old); }}>Pokračovat ve hře {old.room.code}</button>}
-        <button className="btn red" disabled={busy} onClick={() => void open(true)}>{busy ? 'Zakládám…' : 'Hrát bez televize'}</button>
-      </div>
-      <div className="home-cols">
-        <form onSubmit={(e) => { e.preventDefault(); if (/^\d{4}$/.test(code)) { unlockAudio(); location.href = `/${code}`; } }}>
-          <h2>Připojit se ke hře</h2>
-          <label>Číslo místnosti<input value={code} inputMode="numeric" pattern="\d{4}" maxLength={4} placeholder="1234" autoComplete="off" onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /></label>
-          <button className="btn cream" disabled={code.length < 4}>Připojit se</button>
-        </form>
-        <div>
-          <h2>Na televizi</h2>
-          <p>Televize nebo notebook ukazuje studio, mobily jsou bzučáky.</p>
-          {old && !old.solo && <button className="btn gold" onClick={() => { unlockAudio(); onTv(old); }}>Pokračovat ve hře {old.room.code}</button>}
-          <button className="btn cream" disabled={busy} onClick={() => void open(false)}>{busy ? 'Zakládám…' : 'Založit novou hru'}</button>
-          <button className="btn ghost" onClick={onDemo}>Spustit demo</button>
-        </div>
-      </div>
-      {err && <p className="err" role="alert">{err}</p>}
-      <p className="hint">{bank ? `V bance je ${bank.q.length.toLocaleString('cs-CZ')} otázek, témat: ${bank.topics.length}. ` : ''}Hra si ukládá přezdívky, body a odpovědi pro soukromé statistiky provozovatele. Přezdívky se po 90 dnech mažou.</p>
-    </div></div>
-  );
 }
 
 function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
@@ -118,9 +75,9 @@ function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
     for (const e of ['touchend', 'click']) document.addEventListener(e, touch, true);
     return () => { document.removeEventListener('visibilitychange', look); for (const e of ['touchend', 'click']) document.removeEventListener(e, touch, true); };
   }, [host, saved.solo]);
-  const solo = useMemo(() => host && { code: saved.room.code, voice: host.voice, onLeave }, [host]);
-  if (state === 'gone') return <div className="home"><div className="home-in"><h1>Tahle místnost už skončila</h1><button className="btn red" onClick={onLeave}>Založit novou</button></div></div>;
-  if (!host) return <div className="home"><div className="home-in"><h1>Rozsvěcím studio…</h1></div></div>;
+  const solo = useMemo(() => host && { code: saved.room.code, voice: host.voice, bots: !!saved.bots && !saved.snap, onLeave }, [host]);
+  if (state === 'gone') return <div className="notice lt-main"><div><h1>Tahle místnost už skončila</h1><button className="btn red" onClick={onLeave}>Zpět na úvod</button></div></div>;
+  if (!host) return <div className="notice lt-main"><div><h1>Rozsvěcím studio…</h1></div></div>;
   const lost = state === 'lost' && <p className="netlost" role="alert">Vypadl internet, připojuji znovu…</p>;
   if (saved.solo) return <><div className="full">{seat && solo && <Phone link={seat.me} solo={solo} />}</div>{lost}</>;
   return <><div className="full"><Tv host={host} code={saved.room.code} onLeave={onLeave} /></div>{lost}</>;

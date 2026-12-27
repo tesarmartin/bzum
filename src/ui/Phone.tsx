@@ -21,7 +21,7 @@ export interface Me { name: string; avatar: number; buzz: number }
 type P<K extends PhoneScreen['k']> = Extract<PhoneScreen, { k: K }>;
 
 /** Hráč, který vede hru bez televize: stará se i o zvuk, pozvánku a konec. */
-export interface Solo { code: string; voice: HostVoice; onLeave: () => void }
+export interface Solo { code: string; voice: HostVoice; /** Otevřít po přihlášení výběr soupeřů. */ bots: boolean; onLeave: () => void }
 
 export function Phone({ link, who, solo, initial, onView, demo }: { link: PlayerLink; solo?: Solo; /** Čím se mobil prokáže, když si říká o nahrávku hlasu. */ who?: { code: string; pid: string }; initial?: Me; onView?: (v: PhoneView) => void; demo?: boolean }) {
   const [view, setView] = useState<PhoneView | null>(null);
@@ -29,7 +29,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
   const [offset, setOffset] = useState(0);
   const [edit, setEdit] = useState(false);
   const [rounds, setRounds] = useState(false);
-  const [bots, setBots] = useState(false);
+  const [bots, setBots] = useState(!!solo?.bots);
   const [voices, setVoices] = useState(false);
   const [wants, setRemote] = useState(() => (demo ? false : store.get<boolean>('remote') ?? false));
   const remote = wants || !!view?.noTv;
