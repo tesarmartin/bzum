@@ -26,12 +26,14 @@ export interface Sounds {
 
 /** Označení hry. `crypto.randomUUID` chybí ve starších televizích i na stránce otevřené přes http://. */
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
-export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?: number; skips?: number; step: number; open?: boolean; banned?: string[]; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
-export interface GameOptions { /** Zpětná vazba hráče po hře. */ onRate?: (r: RatingStat) => void; /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
+export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?: number; skips?: number; step: number; limit?: number; open?: boolean; banned?: string[]; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
+export interface GameOptions { /** Zpětná vazba hráče po hře. */ onRate?: (r: RatingStat) => void; /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; /** Nejvíc hráčů ve hře. */ limit?: number; onLimit?: (n: number) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
 
 const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, pie: 13000, pieThrow: 8000, boil: 13000, darePick: 9000, dareAnswer: 11000, snap: 2600, slowEnd: 5000, steal: 15000, stealPick: 8000, guess: 25000 };
 const isInt = (v: unknown, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < max;
+
+const cleanLimit = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) ? Math.min(MAX_PLAYERS, Math.max(2, n)) : MAX_PLAYERS);
 
 export class Game {
   clock = new Clock();
@@ -71,6 +73,7 @@ export class Game {
     this.show = opt.snapshot?.show ?? plan(this.counts);
     link.onMsg = (pid, m) => this.receive(pid, m);
     link.onPresence = (pid, on) => this.presence(pid, on);
+    this.limit = cleanLimit(opt.snapshot?.limit ?? opt.limit);
     this.open = !!opt.snapshot?.open; this.banned = new Set(opt.snapshot?.banned);
     if (opt.snapshot) this.state.players = opt.snapshot.players.map((p) => ({ ...p, connected: false }));
   }
@@ -129,14 +132,25 @@ export class Game {
   open = false;
   private banned = new Set<string>();
   setOpen(on: boolean) { if (on && !this.chief()) return; this.open = on; this.emit(); }
+  /** Kolik hráčů se do hry nejvýš vejde, včetně soupeřů od počítače. */
+  limit = MAX_PLAYERS;
+  /** Níž to nejde, lidi už ve studiu se kvůli limitu nevyhazují. */
+  leastSeats = () => Math.max(2, this.state.players.filter((p) => !isBot(p.pid)).length);
+  setLimit(n: unknown) {
+    if (this.running) return;
+    this.limit = Math.max(this.leastSeats(), cleanLimit(n));
+    this.opt.onLimit?.(this.limit);
+    while (this.state.players.length > this.limit) this.kick(this.state.players.filter((p) => isBot(p.pid)).at(-1)!.seat);
+    this.emit();
+  }
   /** Volná místa pro lidi. V lobby jim místo uvolní i počítačoví soupeři. */
-  room = () => MAX_PLAYERS - this.state.players.length + (this.running ? 0 : this.state.players.filter((p) => isBot(p.pid)).length);
+  room = () => this.limit - this.state.players.length + (this.running ? 0 : this.state.players.filter((p) => isBot(p.pid)).length);
   get running() { return this.step >= 0; }
   canStart = () => this.online().length >= 2 && this.people().length >= 1;
   /** Přidání soupeře zařizuje televize, hra jen vybere jméno a kostým. */
   onBot: (level: string, name: string, avatar: number) => void = () => {};
   addBot(level: string) {
-    if (this.running || this.state.players.length >= MAX_PLAYERS || !LEVELS.some((l) => l.id === level)) return;
+    if (this.running || this.state.players.length >= this.limit || !LEVELS.some((l) => l.id === level)) return;
     const names = BOT_NAMES.filter((n) => !this.state.players.some((p) => p.name.toLowerCase() === n.toLowerCase())), looks = AVATARS.map((_, i) => i).filter((i) => !this.state.players.some((p) => p.avatar === i));
     this.onBot(level, shuffle(names)[0] ?? 'Robot', shuffle(looks)[0] ?? 0);
   }
@@ -170,8 +184,8 @@ export class Game {
       if (!name) return this.presence(pid, true);
       // Člověk má přednost: při plném studiu mu soupeř z lobby uvolní místo.
       const spare = !this.running && !isBot(pid) ? this.state.players.filter((x) => isBot(x.pid)).at(-1) : undefined;
-      if (this.state.players.length >= MAX_PLAYERS && spare) this.kick(spare.seat);
-      if (this.state.players.length >= MAX_PLAYERS) return this.link.send(pid, { t: 'view', v: phoneView(this, null), now: Date.now() });
+      if (this.state.players.length >= this.limit && spare) this.kick(spare.seat);
+      if (this.state.players.length >= this.limit) return this.link.send(pid, { t: 'view', v: phoneView(this, null), now: Date.now() });
       const seats = new Set(this.state.players.map((x) => x.seat));
       let seat = 1;
       while (seats.has(seat)) seat++;
@@ -234,6 +248,7 @@ export class Game {
       return;
     }
     if (m.t === 'open') { if (this.chief() === p) this.setOpen(m.on === true); return; }
+    if (m.t === 'limit') { if (this.chief() === p) this.setLimit(m.max); return; }
     if (m.t === 'kick') { if (this.chief() === p && m.seat !== p.seat && this.people().some((x) => x.seat === m.seat)) this.kick(m.seat); return; }
     if (m.t === 'counts') { if (this.chief() === p) this.setCounts(m.counts); return; }
     if (this.state.paused) return;
@@ -374,7 +389,7 @@ export class Game {
         if (crowd && this.step !== from && this.online().length < CROWD_FROM) continue;
         if (this.show[this.step] === 'podium') this.report(true);
         else if (this.show[this.step - 1] !== 'vote') this.report(false);
-        this.opt.onSnapshot?.({ show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, open: this.open, banned: [...this.banned], counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
+        this.opt.onSnapshot?.({ show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, limit: this.limit, open: this.open, banned: [...this.banned], counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
         await this[this.show[this.step]!]();
         this.opt.onHistory?.(this.bank.history());
       }

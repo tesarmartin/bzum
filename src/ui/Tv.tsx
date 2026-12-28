@@ -5,10 +5,9 @@ import { FX, TRACK, type GameState, type Player, type Scene } from '../game/type
 import { Avatar } from './Avatar.tsx';
 import { Masked } from './Masked.tsx';
 import { CakeArt, CrosshairArt, Marks, SplatArt, useAim } from './Marks.tsx';
-import { Crew, OpenSwitch } from './Public.tsx';
+import { Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
-import { MAX_PLAYERS } from '../game/types.ts';
 import { Show, usePropsReady } from './Show.tsx';
 import { onStage } from './shots.ts';
 import { lightFor, Studio } from './Studio.tsx';
@@ -119,7 +118,8 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
       <div className="launch">
       <button className="go" disabled={!ready} onClick={() => host.game.start()}>{ready ? 'Spustit hru' : n - crew.length < 1 ? 'Připoj se mobilem' : 'Čekáme na soupeře'}</button>
       <button className="addbot" aria-expanded={bots} onClick={() => setBots(!bots)}>{crew.length ? `Počítačoví soupeři: ${crew.length}` : 'Přidat počítačového soupeře'}</button>
-      {bots && <div className="sheet botsheet"><h3>Počítačoví soupeři</h3><Bots list={crew} full={s.players.length >= MAX_PLAYERS} onAdd={(l) => host.game.addBot(l)} onRemove={(x) => host.game.kick(x)} /><button aria-pressed onClick={() => setBots(false)}>Hotovo</button></div>}
+      {bots && <div className="sheet botsheet"><h3>Počítačoví soupeři</h3><Bots list={crew} full={s.players.length >= host.game.limit} onAdd={(l) => host.game.addBot(l)} onRemove={(x) => host.game.kick(x)} /><button aria-pressed onClick={() => setBots(false)}>Hotovo</button></div>}
+      {code && <LimitPick max={host.game.limit} min={host.game.leastSeats()} onChange={(n) => host.game.setLimit(n)} />}
       {code && <OpenSwitch on={host.game.open} ready={!!host.game.chief()} onChange={(on) => host.game.setOpen(on)} />}
       <p className="length">{plural(roundsIn(host.game.counts), 'kolo', 'kola', 'kol')}, asi {plural(minutes(host.game.counts), 'minuta', 'minuty', 'minut')}</p>
       </div>
@@ -130,7 +130,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
             <Avatar kind={p.avatar} face="radost" /><span>{p.name}</span>{botLevel(p.pid) && <small>{botLevel(p.pid)!.name}</small>}
           </button>
         ))}
-        {Array.from({ length: Math.max(0, 4 - s.players.length) }, (_, i) => <div key={`e${i}`} className="guest empty"><i /><span>volno</span></div>)}
+        {Array.from({ length: Math.max(0, Math.min(4, host.game.limit) - s.players.length) }, (_, i) => <div key={`e${i}`} className="guest empty"><i /><span>volno</span></div>)}
       </div>
     </div>
   );

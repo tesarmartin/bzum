@@ -6,7 +6,7 @@ import { points } from '../game/lines.ts';
 import { playBuzz, SAMPLES, sounds } from '../audio/sounds.ts';
 import { unlockAudio } from '../audio/ctx.ts';
 import { audioStuck, setLoud as setPageLoud } from '../audio/ctx.ts';
-import { Crew, OpenSwitch } from './Public.tsx';
+import { Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { type HostVoice, browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
 import { FarSound } from '../audio/far.ts';
 import { CrosshairArt, useAim } from './Marks.tsx';
@@ -98,7 +98,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
         {status !== 'online' && <p className="lost">{status === 'nohost' ? view.noTv ? 'Čekám na hráče, který hru vede…' : 'Televize se připojuje…' : 'Obnovuji spojení…'}</p>}
         {left && !view.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}
         {view.paused ? <div className="pausebox"><Note title="Pauza" text="Hra za chvíli pokračuje." />{view.crew && view.crew.length > 0 && <Crew list={view.crew} onKick={(seat) => link.send({ t: 'kick', seat })} />}{view.open && <OpenSwitch on onChange={(on) => link.send({ t: 'open', on })} />}</div> : joining ? (
-          <Join me={me ?? first.current} taken={view.taken} full={s.k === 'join' && s.full} known={!!me} demo={demo} onJoin={(m) => {
+          <Join me={me ?? first.current} taken={view.taken} full={s.k === 'join' && s.full} max={s.k === 'join' ? s.max : MAX_PLAYERS} known={!!me} demo={demo} onJoin={(m) => {
             if (!demo) store.set('me', m);
             first.current = m;
             unlockAudio(); if (!demo) unlockSpeech();
@@ -114,7 +114,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
         ) : crew && view.crew && s.k === 'lobby' ? (
           <div className="roundsheet"><h2>Hráči ve studiu</h2><Crew list={view.crew} onKick={(seat) => link.send({ t: 'kick', seat })} /><button className="btn red" onClick={() => setCrew(false)}>Hotovo</button></div>
         ) : bots && view.bots ? (
-          <div className="roundsheet"><h2>Počítačoví soupeři</h2><Bots list={view.bots} full={view.taken.length + 1 >= MAX_PLAYERS} onAdd={(add) => link.send({ t: 'bot', add })} onRemove={(remove) => link.send({ t: 'bot', remove })} /><button className="btn red" onClick={() => setBots(false)}>Hotovo</button></div>
+          <div className="roundsheet"><h2>Počítačoví soupeři</h2><Bots list={view.bots} full={view.taken.length + 1 >= (view.limit?.max ?? MAX_PLAYERS)} onAdd={(add) => link.send({ t: 'bot', add })} onRemove={(remove) => link.send({ t: 'bot', remove })} /><button className="btn red" onClick={() => setBots(false)}>Hotovo</button></div>
         ) : rounds && view.counts ? (
           <div className="roundsheet"><h2>Počty otázek</h2><RoundSettings counts={view.counts} onChange={(counts) => link.send({ t: 'counts', counts })} /><button className="btn red" onClick={() => setRounds(false)}>Hotovo</button></div>
         ) : <Screen key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} remote={remote} solo={solo} onVoices={() => setVoices(true)} onRemote={far} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} onBots={() => setBots(true)} onCrew={() => setCrew(true)} demo={demo} />}
@@ -131,11 +131,11 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
 
 function Note({ title, text }: { title: string; text: string }) { return <div className="note"><h2>{title}</h2><p>{text}</p></div>; }
 
-function Join({ me, taken, full, known, onJoin, demo }: { me: Me; taken: number[]; full: boolean; known: boolean; onJoin: (m: Me) => void; demo?: boolean }) {
+function Join({ me, taken, full, max, known, onJoin, demo }: { max: number; me: Me; taken: number[]; full: boolean; known: boolean; onJoin: (m: Me) => void; demo?: boolean }) {
   const [m, setM] = useState<Me>({ name: me.name, avatar: me.avatar, buzz: me.buzz });
   const free = AVATARS.map((_, i) => i).filter((i) => !taken.includes(i));
   const avatar = taken.includes(m.avatar) ? (free[0] ?? 0) : m.avatar;
-  if (full) return <Note title="Studio je plné" text="Hrát může nejvýš 12 lidí." />;
+  if (full) return <Note title="Studio je plné" text={`Míst je v téhle hře ${max} a všechna jsou obsazená.`} />;
   const move = (d: number) => setM({ ...m, avatar: free[(free.indexOf(avatar) + d + free.length) % free.length]! });
   const ok = m.name.trim().length > 0;
   return (
@@ -247,6 +247,7 @@ function Screen({ s, link, view, remote, solo, onVoices, onRemote, onEdit, onRou
         <p>Zkus si bzučák.{view.noTv ? '' : ` Ozve se ${remote ? 'v mobilu i ' : ''}na televizi.`}<span className="keys"> Na klávesnici je to mezerník, odpovědi jsou 1 až 4.</span></p>
         {solo && <Invite code={solo.code} />}
         {view.open !== null && !demo && <OpenSwitch on={view.open} onChange={(on) => link.send({ t: 'open', on })} />}
+        {view.limit && !demo && <LimitPick {...view.limit} onChange={(max) => link.send({ t: 'limit', max })} />}
         {!view.noTv && <button className="switch" role="switch" aria-checked={remote} onClick={() => onRemote(!remote)}><span><b>Hraju na dálku</b><small>Otázky, pořadí i zvuk budeš mít v mobilu.</small></span><i /></button>}
         <div className="lobbybtns">
         <button className="btn ghost" onClick={onEdit}>{solo ? 'Kostým a jméno' : 'Změnit kostým nebo jméno'}</button>

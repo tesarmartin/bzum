@@ -89,7 +89,7 @@ export interface Marks { kind: 'pie' | 'heat'; max: number; n: Record<number, nu
 
 /** Co dostane konkrétní mobil. Nikdy neobsahuje správnou odpověď před odhalením. */
 export type PhoneScreen =
-  | { k: 'join'; full: boolean }
+  | { k: 'join'; full: boolean; max: number }
   | { k: 'lobby'; count: number }
   | { k: 'wait'; title: string; text: string }
   | { k: 'vote'; cats: Category[]; picked: number | null; joker: boolean }
@@ -131,6 +131,8 @@ export interface PhoneView {
   /** Zveřejnění hry a ostatní hráči, které jde odebrat; jen pro hráče, který hru řídí. */
   open: boolean | null;
   crew: { seat: number; name: string; avatar: number }[] | null;
+  /** Nejvíc hráčů, které hra pustí dovnitř, a nejméně, na kolik to teď jde stáhnout; jen pro řídícího hráče v lobby. */
+  limit: { max: number; min: number } | null;
   /** První připojený hráč ovládá hru ze svého mobilu. */
   chief: boolean;
   canStart: boolean;
@@ -167,6 +169,7 @@ export type FromPhone =
   | { t: 'chief'; cmd: 'start' | 'skip' | 'pause' | 'again' }
   /** Řídící hráč hru zveřejní na úvodní stránce, nebo někoho odebere. */
   | { t: 'open'; on: boolean }
+  | { t: 'limit'; max: number }
   | { t: 'kick'; seat: number }
   | { t: 'said'; id: number }
   /** Zpětná vazba po hře. */

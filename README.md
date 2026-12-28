@@ -35,6 +35,10 @@ Kdo není u televize, zapne si na mobilu **Hraju na dálku** (během hry tlačí
 
 Když se televize omylem zavře, otevři adresu znovu a zvol **Pokračovat ve hře**. Rozehrané kolo začne od začátku, body z předchozích kol zůstanou. Mobily se po výpadku připojí samy.
 
+### Nejvíc hráčů
+
+V lobby jde nastavit, kolik hráčů se do hry nejvýš vejde (2 až 12, i s počítačovými soupeři). Volba se pamatuje v zařízení, které hru vede. Kdo už ve studiu je, toho snížení nevyhodí; počítačoví soupeři místo uvolní.
+
 ### Veřejná hra
 
 Kdo hru řídí, může v lobby zapnout **Veřejná hra** (na televizi i na mobilu, výchozí je vypnuto). Hra se pak ukáže na úvodní stránce s jeho přezdívkou a počtem hráčů a přidat se může kdokoli, i když už se hraje. Host ze zveřejněné hry ji nikdy neřídí. Odebrat ho jde v lobby pod **Hráči**, během hry v pauze na mobilu nebo na televizi nahoře pod **Hráči**, a ze stejného zařízení se už nevrátí. Úvodní stránka také ukazuje, kolik her právě běží. Počítají se jen rozehrané hry, ve kterých je připojený aspoň jeden člověk; ukázka a čekání v lobby ne.

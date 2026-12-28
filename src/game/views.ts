@@ -2,12 +2,11 @@
 import type { Game } from './engine.ts';
 import { points } from './lines.ts';
 import { botLevel } from './bots.ts';
-import { MAX_PLAYERS } from './types.ts';
 import type { PhoneScreen, PhoneView, Player, Scene, Stage, Target } from './types.ts';
 
 export function phoneView(g: Game, p: Player | null): PhoneView {
   const s = g.state;
-  const screen = p ? screenFor(g, p) : ({ k: 'join', full: s.players.length >= MAX_PLAYERS } as const);
+  const screen = p ? screenFor(g, p) : ({ k: 'join', full: s.players.length >= g.limit, max: g.limit } as const);
   const timed = ['vote', 'answer', 'target', 'aim', 'sabotage', 'order', 'buzzer', 'bet', 'guess'].includes(screen.k);
   return {
     screen,
@@ -19,6 +18,7 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
     taken: s.players.filter((x) => x !== p && x.pid !== p?.pid).map((x) => x.avatar),
     open: !!p && g.chief()?.seat === p.seat ? g.open : null,
     crew: !!p && g.chief()?.seat === p.seat && (s.paused || !g.running) ? g.people().filter((x) => x.seat !== p.seat).map(({ seat, name, avatar }) => ({ seat, name, avatar })) : null,
+    limit: !!p && !g.running && g.chief()?.seat === p.seat ? { max: g.limit, min: g.leastSeats() } : null,
     chief: !!p && g.chief()?.seat === p.seat,
     canStart: g.canStart(),
     counts: !!p && !g.running && g.chief()?.seat === p.seat ? g.counts : null,

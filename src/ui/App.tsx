@@ -44,7 +44,7 @@ function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
     let h: Host | null = null, gone = false, quiet = () => {};
     void Promise.all([loadBank(), snap ? [] : played(room)]).then(async ([data, before]) => {
       if (gone) return;
-      h = createHost(link, { noTv: solo, data, counts: store.get<Counts>('counts') ?? undefined, onCounts: (c) => store.set('counts', c),
+      h = createHost(link, { noTv: solo, data, counts: store.get<Counts>('counts') ?? undefined, onCounts: (c) => store.set('counts', c), limit: store.get<number>('limit') ?? undefined, onLimit: (n) => store.set('limit', n),
       snapshot: snap, usedQuestions: [...before, ...(store.get<string[]>('used') ?? [])],
       onSnapshot: (s) => store.set('tv', { solo, room, snap: s, at: Date.now() } satisfies Saved),
       onStat: report(room),

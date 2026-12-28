@@ -86,6 +86,16 @@ for (let g = 0; g < GAMES; g++) {
     if (game.state.players.length !== 12 || !game.state.players.some((p) => p.name === 'Jana')) fail('člověk nedostal místo');
     game.kick(game.state.players.find((p) => p.name === 'Jana')!.seat);
     while (game.state.players.length > 1) game.kick(game.state.players.at(-1)!.seat);
+    // Limit hráčů: boti ustoupí, další člověk se nevejde, lidi limit nevyhodí.
+    for (let i = 0; i < 5; i++) game.addBot('genius');
+    await flush(); me.send({ t: 'limit', max: 3 }); await flush();
+    if (game.limit !== 3 || game.state.players.length !== 3) fail('limit nestáhl soupeře');
+    game.addBot('genius'); if (game.state.players.length !== 3) fail('soupeř se dostal přes limit');
+    for (const [i, n] of ['Eva', 'Jana', 'Petr'].entries()) { hub.phone(`limit-${i}-0123456789`).send({ t: 'hello', name: n, avatar: i + 2, buzz: 1 }); await flush(); }
+    if (game.state.players.map((p) => p.name).sort().join() !== 'Eva,Jana,Martin' || game.room() !== 0) fail('limit pustil víc lidí');
+    me.send({ t: 'limit', max: 2 }); await flush(); if (game.limit !== 3) fail('limit vyhodil člověka');
+    while (game.state.players.length > 1) game.kick(game.state.players.at(-1)!.seat);
+    me.send({ t: 'limit', max: 99 }); await flush(); if (game.limit !== 12) fail('limit nad dvanáct');
     // Zveřejněná hra: host ji neřídí, sám ji nezveřejní a po odebrání se nevrátí.
     me.send({ t: 'open', on: true }); await flush();
     if (!game.open) fail('hra nejde zveřejnit');
