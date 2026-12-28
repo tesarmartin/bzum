@@ -186,6 +186,7 @@ QR kód obsahuje adresu, kterou má otevřenou televize. Při domácím zkoušen
     src/data/questions.json  ručně psané otázky
     fakta/                 tabulky, ze kterých vznikají otázky
     scripts/otazky.ts      generátor banky
+    scripts/prorez.ts      co se z banky vyřadí nebo sloučí, protože se to opakovalo
     public/otazky.json     hotová banka
 
 ## Jak to funguje

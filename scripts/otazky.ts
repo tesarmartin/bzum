@@ -19,6 +19,7 @@
 //   Název^                        existuje víc stejnojmenných děl, proto se u něj neptáme na rok
 //   # a=b;a=b                     zkrácený zápis dvousloupcové tabulky
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { prune } from './prorez.ts';
 
 type Row = Record<string, string>;
 interface Rule { kind: string; q: string; args: string[] }
@@ -335,4 +336,6 @@ if (process.argv.includes('--vypis')) console.log(count.map((c) => `${String(c.n
 console.log(`Témat: ${count.length}, otázek: ${out.length}, z toho různých znění: ${new Set(out.map((q) => q[2])).size}, čísel k tipování: ${guesses.length}, řad k seřazení: ${series.length}, tvrzení: ${claims.length} (pravdivých ${claims.filter((c) => c[2]).length})`);
 const { orders } = hand;
 const line = (x: unknown) => JSON.stringify(x);
-writeFileSync('public/otazky.json', `{"topics":${line(count)},\n"q":[\n${out.map(line).join(',\n')}\n],\n"guesses":[\n${guesses.map(line).join(',\n')}\n],\n"claims":[\n${claims.map(line).join(',\n')}\n],\n"orders":[\n${orders.map(line).join(',\n')}\n],\n"series":[\n${series.map(line).join(',\n')}\n]}\n`);
+const bank = prune({ topics: count, q: out, guesses, claims, orders, series } as Parameters<typeof prune>[0]);
+console.log(`Po prořezání: témat ${bank.topics.length}, otázek ${bank.q.length}, tvrzení ${bank.claims.length}`);
+writeFileSync('public/otazky.json', `{"topics":${line(bank.topics)},\n${(['q', 'guesses', 'claims', 'orders', 'series'] as const).map((k) => `"${k}":[\n${bank[k].map(line).join(',\n')}\n]`).join(',\n')}}\n`);

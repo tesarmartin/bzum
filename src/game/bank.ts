@@ -62,8 +62,10 @@ export class Bank {
   private byTopic: Row[][];
   /** Fakta, na která už v této hře padla otázka, aby se neptala dvakrát na totéž z jiné strany. */
   private groups = new Set<number>();
-  /** Styly posledních otázek, nejnovější na konci. */
+  /** Styly otázek z téhle hry, nejnovější na konci. */
   private styles: string[] = [];
+  /** Kolikrát už v téhle hře přišlo které téma na řadu. */
+  private drawn = new Map<number, number>();
   constructor(data: BankData = SMALL, used: string[] = []) {
     this.data = data; this.used = new Set(used);
     this.byTopic = data.topics.map(() => []);
@@ -102,7 +104,7 @@ export class Bank {
     const at = new Map([...this.used].map((k, i) => [k, i]));
     return [...list].sort((x, y) => (at.get(key(x)) ?? -1) - (at.get(key(y)) ?? -1)).slice(0, Math.max(1, Math.ceil(list.length / 4)));
   }
-  newGame() { this.groups.clear(); this.styles = []; }
+  newGame() { this.groups.clear(); this.styles = []; this.drawn.clear(); }
 
   /** Čtyři témata k hlasování. `skip` je stejný jako u `take`: téma, kterému by nezbyly otázky, se nenabídne. */
   categories(exclude: string[], skip?: (q: string) => boolean): Category[] {
@@ -122,7 +124,8 @@ export class Bank {
     const deck = () => {
       const has = (f: (r: Row) => boolean) => this.byTopic.filter((x) => x.some((r) => !this.groups.has(r[1]) && fits(r) && f(r)));
       const a = has((r) => unused(r) && !this.heard().has(r[1])), b = a.length ? a : has(unused);
-      return shuffle(b.length ? b : this.byTopic.filter((x) => x.length));
+      // Témata, která už ve hře byla, jdou dospod hromádky (bere se od konce).
+      return shuffle(b.length ? b : this.byTopic.filter((x) => x.length)).sort((x, y) => (this.drawn.get(y[0]![0]) ?? 0) - (this.drawn.get(x[0]![0]) ?? 0));
     };
     const pickFrom = (rows: Row[]): Row => {
       const ok = rows.filter(fits), fresh = ok.filter((r) => !this.groups.has(r[1]));
@@ -131,7 +134,7 @@ export class Bank {
       // Ze stylů, které v posledních otázkách zazněly nejméně, se jeden vylosuje.
       const by = new Map<string, Row[]>();
       for (const r of pool) { const s = styleOf(r[2]); by.set(s, [...(by.get(s) ?? []), r]); }
-      const last = this.styles.slice(-10), heard = (s: string) => last.filter((x) => x === s).length * (s === 'srovnání' ? 3 : 1) + (last.at(-1) === s ? 5 : 0);
+      const last = this.styles, heard = (s: string) => last.filter((x) => x === s).length * (s === 'srovnání' ? 3 : 1) + (last.at(-1) === s ? 5 : 0);
       const least = Math.min(...[...by.keys()].map(heard)), style = shuffle([...by.keys()].filter((s) => heard(s) === least))[0]!;
       const rowsOf = by.get(style)!;
       this.styles.push(style);
@@ -146,7 +149,7 @@ export class Bank {
       while (!(own && alive(own)) && order.length > 1 && !alive(order.at(-1)!)) order.pop();
       const r = pickFrom(own && alive(own) ? own : order.pop()!);
       const key = hash(r[2] + r[3]);
-      this.mark(key, r[1]);
+      this.mark(key, r[1]); this.drawn.set(r[0], (this.drawn.get(r[0]) ?? 0) + 1);
       const opts = shuffle(r.slice(3).map(String));
       return { key, cat: this.data.topics[r[0]]!.name, q: r[2], opts, correct: opts.indexOf(r[3]) };
     });
