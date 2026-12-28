@@ -1087,7 +1087,8 @@ export class Game {
   peekShown = () => this.flash;
   async snap() {
     const n = this.counts.snap;
-    const qs = this.bank.take(n, null);
+    // Možnosti naskakují po jedné, takže se nesmějí porovnávat mezi sebou.
+    const qs = this.bank.take(n, null, false, true);
     this.speaker.prefetch([...qs.map((q) => q.q), ...STATIC.nobody]);
     const before = this.scores();
     await this.intro('Postřeh', ['Možnosti naskakují po jedné', 'Bzuč, když svítí ta správná', 'První bere 300 bodů', 'Ukvapený bzuk: minus 150'], pick(STATIC.snap));

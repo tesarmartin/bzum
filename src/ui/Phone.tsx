@@ -35,8 +35,6 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
   const [wants, setRemote] = useState(() => (demo ? false : store.get<boolean>('remote') ?? false));
   const remote = wants || !!view?.noTv;
   const [loud, setLoud] = useState(() => store.get<boolean>('loud') ?? true);
-  const [flagging, setFlagging] = useState<Asked | null>(null);
-  const [flagged, setFlagged] = useState(0);
   const [draft, setDraft] = useState(emptyDraft);
   const [rating, setRating] = useState(false);
   const [rated, setRated] = useState('');
@@ -88,6 +86,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
           <header>
             <Avatar kind={me.avatar} size={38} /><b>{me.name}</b>
             <span>{points(me.score)}</span>
+            {passive && !view.paused && view.running && view.flag && <Flag key={view.flag.id} f={view.flag} onSend={(id, why) => link.send({ t: 'flag', id, why })} />}
             {remote && !demo && <button className="loudbtn" aria-pressed={loud} aria-label="Zvuk v mobilu" onClick={() => { store.set('loud', !loud); setLoud(!loud); }}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />{loud ? <path d="M16 8.5q3 3.5 0 7M18.500 5.500q6 6.500 0 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M16 9.500l5 5m0-5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}</svg></button>}
             {view.running && !view.noTv && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez televize' : 'S televizí'}</button>}
           </header>
@@ -119,9 +118,6 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
           ? <div className="ratebox"><p>{s.k === 'end' ? 'Jak se ti hra líbila?' : 'Jak se ti líbila poslední hra?'}</p><Stars value={draft.stars} onPick={(stars) => { setDraft({ ...draft, stars }); setRating(true); }} /></div>
           : rated && s.k === 'end' ? <p className="ratebox thanks">Díky za zpětnou vazbu!</p> : null)}
         {view.stage && me && !view.paused && !joining && !(rating && view.rate && s.k === 'end') && !(s.k === 'lobby' && (rounds || bots || voices)) && <Stage v={view.stage} me={me.seat} full={passive} />}
-        {me && !view.paused && !joining && passive && view.running && (flagging
-          ? <Flag f={flagging} onSend={(id, why) => { if (why >= 0) { link.send({ t: 'flag', id, why }); setFlagged(id); } setFlagging(null); }} />
-          : view.flag && (flagged === view.flag.id ? <p className="flagged">Díky, chyba je nahlášená.</p> : <button className="flagbtn" onClick={() => setFlagging(view.flag)}>Nahlásit chybu v otázce</button>))}
         {view.chief && me && !joining && !((rounds || bots || voices) && view.counts) && <Chief view={view} link={link} />}
         {solo && (view.paused || s.k === 'end') && <button className="btn ghost quit" onClick={solo.onLeave}>Ukončit hru</button>}
       </div>
@@ -172,12 +168,23 @@ function useKeys(on: boolean) {
 
 type Asked = NonNullable<PhoneView['flag']>;
 /** Nahlášení chyby v poslední otázce. Rozepsané hlášení počká, i když mezitím začne další otázka. */
+/** Praporek nahoře vedle bodů, daleko od odpovědí. Formulář se otevře jen klepnutím na něj a s další otázkou sám zmizí. */
+let reported = 0;
 function Flag({ f, onSend }: { f: Asked; onSend: (id: number, why: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(reported === f.id);
+  const send = (i: number) => { reported = f.id; onSend(f.id, i); setDone(true); setTimeout(() => setOpen(false), 1600); };
   return (
-    <div className="flagbox"><p><b>{f.q}</b><br />Správně: {f.right}</p>
-      {FLAGS.map((t, i) => <button key={t} onClick={() => onSend(f.id, i)}>{t}</button>)}
-      <button className="no" onClick={() => onSend(f.id, -1)}>Zpět</button>
-    </div>
+    <>
+      <button className="flagbtn" aria-label="Nahlásit chybu v otázce" aria-expanded={open} disabled={done} onClick={() => setOpen(!open)}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 21V4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /><path d="M7 4h12l-3 4.500 3 4.500H7z" fill="currentColor" /></svg></button>
+      {open && <div className="flagbox">
+        {done ? <p>Díky, chyba je nahlášená.</p> : <>
+          <p>Co je na otázce špatně?<br /><b>{f.q}</b><br />Správně: {f.right}</p>
+          {FLAGS.map((t, i) => <button key={t} onClick={() => send(i)}>{t}</button>)}
+          <button className="no" onClick={() => setOpen(false)}>Zpět</button>
+        </>}
+      </div>}
+    </>
   );
 }
 

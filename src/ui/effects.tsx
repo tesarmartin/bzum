@@ -4,17 +4,35 @@ import type { Fx } from '../game/types.ts';
 
 const buzz = (p: number | number[]) => navigator.vibrate?.(p);
 
+/** Po rozbití ledu prst ještě chvíli klepe setrvačností. Neviditelná vrstva ty klepance pohltí a pustí k odpovědím, až je prst v klidu. */
+function useCalm(over: boolean, onDone: () => void) {
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    if (!over) return;
+    let t: ReturnType<typeof setTimeout>;
+    const arm = (ms: number) => { clearTimeout(t); t = setTimeout(() => done.current(), ms); };
+    const down = () => arm(1500), move = (e: globalThis.PointerEvent) => { if (e.pointerType !== 'mouse') arm(1500); }, up = () => arm(400);
+    arm(1500); // prst je právě na displeji, čeká se na zvednutí
+    window.addEventListener('pointerdown', down, true); window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+    return () => { clearTimeout(t); window.removeEventListener('pointerdown', down, true); window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); };
+  }, [over]);
+}
+
 function Ice({ onDone }: { onDone: () => void }) {
   const [hits, setHits] = useState<{ x: number; y: number }[]>([]);
+  const over = hits.length >= 5;
+  useCalm(over, onDone);
   const hit = (e: PointerEvent<HTMLDivElement>) => {
+    if (over) return;
     const r = e.currentTarget.getBoundingClientRect();
     const next = [...hits, { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }];
     buzz(30);
     setHits(next);
-    if (next.length >= 5) setTimeout(onDone, 120);
   };
   return (
-    <div className="fx ice" onPointerDown={hit}>
+    <div className={`fx ice ${over ? 'done' : ''}`} onPointerDown={hit}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
         <path d="M0 0L38 0 20 30zM100 0L70 24 100 50zM0 100L30 70 0 45zM100 100L60 78 80 60z" fill="#fff" opacity=".35" />
         {hits.map((h, i) => <g key={i} stroke="#fff" strokeWidth=".9" fill="none" transform={`translate(${h.x} ${h.y}) rotate(${i * 47})`}><path d="M0 0l22-8 8 6M0 0l-9 21 5 12M0 0l-24-6-9 6M0 0l8-24M0 0l16 18 12 1" /></g>)}
@@ -30,6 +48,8 @@ function Paint({ onDone }: { onDone: () => void }) {
   const last = useRef<{ x: number; y: number } | null>(null);
   const cells = useRef(new Set<number>());
   const done = useRef(false);
+  const [over, setOver] = useState(false);
+  useCalm(over, onDone);
   useEffect(() => {
     const c = ref.current!, g = c.getContext('2d')!;
     c.width = 300; c.height = 400;
@@ -58,9 +78,9 @@ function Paint({ onDone }: { onDone: () => void }) {
       const x = from.x + ((p.x - from.x) * s) / n, y = from.y + ((p.y - from.y) * s) / n;
       for (let i = 0; i < 100; i++) if (Math.hypot((i % 10) * 30 + 15 - x, Math.floor(i / 10) * 40 + 20 - y) < 42) cells.current.add(i);
     }
-    if (cells.current.size > 62) { done.current = true; buzz(40); onDone(); }
+    if (cells.current.size > 62) { done.current = true; buzz(40); setOver(true); }
   };
-  return <canvas ref={ref} className="fx paint" onPointerDown={wipe} onPointerMove={wipe} />;
+  return <canvas ref={ref} className={`fx paint ${over ? 'done' : ''}`} onPointerDown={wipe} onPointerMove={wipe} />;
 }
 
 export function Effects({ fx, children }: { fx: Fx[]; children: ReactNode }) {

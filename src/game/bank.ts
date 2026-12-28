@@ -31,6 +31,8 @@ export function shuffle<T>(list: readonly T[]): T[] {
 /** Styl otázky, aby se v kole pořád neptalo stejně: „nejstarší/nejtěžší…“, „Ve kterém roce…“, „Kdo režíroval film…“ */
 export const styleOf = (q: string): string =>
   /^(Kter|Kdo|Co)\S* z .*(\bnej|jako (první|poslední))/.test(q) ? 'srovnání' : /^(Ve kterém roce|Do kterého roku|V jakém období|Kdo .* v letech)/.test(q) ? 'letopočet' : q.split(' ').slice(0, 3).join(' ').replace(/^(Který|Která|Které|Kterou|Kdo) z (těchto|nich)/, 'Který z');
+/** „Který z těchto filmů je nejnovější?“ jde rozhodnout, jen když jsou vidět všechny možnosti najednou. */
+export const compares = (q: string): boolean => /(těchto|těmto|těmito|z nich)(?!\p{L})/iu.test(q) && /(^|\s)(nej\p{L}|jako (první|poslední)|dřív|později)/iu.test(q);
 const rnd = (n: number) => Math.floor(Math.random() * n);
 const hash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const fmt = (n: number) => n.toLocaleString('cs-CZ');
@@ -72,9 +74,9 @@ export class Bank {
     return shuffle(left.length >= 4 ? left : all).slice(0, 4).map(({ id, name }) => ({ id, name }));
   }
 
-  /** Otázky z tématu, nebo namíchané tak, aby každé téma mělo stejnou šanci. `short` vynechá dlouhé možnosti. */
-  take(n: number, topicId: string | null, short = false): Question[] {
-    const fits = (r: Row) => !short || (r[2].length < 80 && r.slice(3).every((o) => String(o).length <= 28));
+  /** Otázky z tématu, nebo namíchané tak, aby každé téma mělo stejnou šanci. `short` vynechá dlouhé možnosti, `alone` otázky, kde se možnosti porovnávají mezi sebou. */
+  take(n: number, topicId: string | null, short = false, alone = false): Question[] {
+    const fits = (r: Row) => (!alone || !compares(r[2])) && (!short || (r[2].length < 80 && r.slice(3).every((o) => String(o).length <= 28)));
     const t = this.data.topics.findIndex((x) => x.id === topicId);
     const pickFrom = (rows: Row[]): Row => {
       const ok = rows.filter(fits), fresh = ok.filter((r) => !this.groups.has(r[1]));

@@ -41,6 +41,14 @@ const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
   console.log(`Srovnávacích otázek v pětici nejvýš ${worst}, stejný styl hned po sobě ${twice}× z 5600.`);
 }
 
+// Postřeh: možnosti naskakují po jedné, takže žádná otázka nesmí chtít jejich porovnání.
+{
+  const { Bank, compares } = await import('../src/game/bank.ts');
+  if (!compares('Který z těchto filmů je nejnovější?') || !compares('Kdo z nich se narodil jako první?') || compares('Která řeka je v Česku nejdelší?') || compares('Které z těchto měst leží v Africe?')) fail('špatně poznané srovnávací otázky');
+  const bank = new Bank(data);
+  for (let i = 0; i < 1500; i++) { bank.newGame(); for (const q of bank.take(5, null, false, true)) if (compares(q.q)) fail(`srovnávací otázka v postřehu: ${q.q}`); }
+}
+
 // Program hry: první a poslední kolo stojí, zbytek se losuje a postupně se vystřídá všechno.
 {
   const seen = new Set<string>(); let last: ReturnType<typeof plan> = [];
