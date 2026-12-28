@@ -52,7 +52,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
         {live && live.open.length > 0 && <section className="open"><h2>Přidej se k veřejné hře</h2><ul>{live.open.map((g) => <Open key={g.code} g={g} />)}</ul></section>}
         <h2>Založ novou hru</h2>
         <div className="ways">
-          <Way kind="tv" title="Spolu u televize" text="Hru spusť na televizi nebo notebooku. Pak každý mobilem naskenuje kód z obrazovky a odpovídá na něm." need="Potřebujete: televizi nebo notebook a mobil pro každého"
+          <Way kind="tv" title="Spolu u televize" text="Hru spusť na televizi nebo notebooku. Pak každý mobilem naskenuje kód z obrazovky a odpovídá na něm." need="Potřebujete: televizi nebo notebook a mobil pro každého" advice="Nejplynuleji hra běží z notebooku připojeného k televizi přes HDMI."
             art={<><img className="shot-tv" src={tvShot} alt="Televize s otázkou a čtyřmi odpověďmi" /><img className="shot-phone" src={phoneShot} alt="Mobil hráče s tlačítky A až D" /></>}>
             {onPhone
               ? <div className="ontv"><p>Tuhle stránku otevři na televizi nebo notebooku:</p><b>{location.host}</b><button onClick={() => void open('tv')} disabled={!!busy}>{label('tv', 'Založit přesto tady')}</button></div>
@@ -87,6 +87,6 @@ function Open({ g }: { g: GameCard }) {
   return <li><div><h3>Hru vede {g.name}</h3><p>{g.running ? `Hraje se ${g.round}. kolo z ${g.rounds}` : 'Ještě nezačala'}, {plural(g.people, 'hráč', 'hráči', 'hráčů')}, {free}</p></div><button className="btn gold" onClick={() => { unlockAudio(); location.href = `/${g.code}?verejna`; }}>Připojit se</button></li>;
 }
 
-function Way({ kind, title, text, need, art, children }: { kind: Kind; title: string; text: string; need: string; art: ReactNode; children: ReactNode }) {
-  return <section className={`way ${kind}`}><div className="art">{art}</div><div className="body"><h3>{title}</h3><p>{text}</p><p className="need">{need}</p>{children}</div></section>;
+function Way({ kind, title, text, need, advice, art, children }: { kind: Kind; title: string; text: string; need: string; advice?: string; art: ReactNode; children: ReactNode }) {
+  return <section className={`way ${kind}`}><div className="art">{art}</div><div className="body"><h3>{title}</h3><p>{text}</p><p className="need">{need}</p>{advice && <p className="advice"><b>Doporučujeme:</b> {advice}</p>}{children}</div></section>;
 }

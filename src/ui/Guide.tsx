@@ -34,7 +34,7 @@ export function Guide() {
       <nav aria-label="Obsah návodu"><a href="#zacatek">Jak začít</a><a href="#prubeh">Průběh hry</a><a href="#kola">Všechna kola</a><a href="#potize">Když něco nejde</a></nav>
 
       <Part id="zacatek" title="Jak začít">
-        <article><img className="wide" src={tvShot} alt="Televize s otázkou, soutěžícími a moderátorem" /><div><h3>Spolu u televize</h3><ol><li>Na televizi nebo notebooku otevři <b>{location.host}</b> a dej <b>Založit hru na televizi</b>.</li><li>Každý si mobilem naskenuje kód z obrazovky, nebo na stejné adrese zadá číslo místnosti.</li><li>Vyberte si jméno a kostým. První připojený hráč hru řídí a spustí ji.</li></ol><p>Mobil je jen ovladač. Otázky a studio sledujete na televizi.</p></div></article>
+        <article><img className="wide" src={tvShot} alt="Televize s otázkou, soutěžícími a moderátorem" /><div><h3>Spolu u televize</h3><ol><li>Na televizi nebo notebooku otevři <b>{location.host}</b> a dej <b>Založit hru na televizi</b>.</li><li>Každý si mobilem naskenuje kód z obrazovky, nebo na stejné adrese zadá číslo místnosti.</li><li>Vyberte si jméno a kostým. První připojený hráč hru řídí a spustí ji.</li></ol><p>Mobil je jen ovladač. Otázky a studio sledujete na televizi.</p><p><b>Doporučujeme:</b> připojte k televizi notebook přes HDMI a hru spusťte na něm. Prohlížeče přímo v televizích bývají pomalé a hra se v nich může trhat.</p></div></article>
         <article><img src={soloAsk} alt="Mobil se studiem a čtyřmi odpověďmi" /><div><h3>Sám proti počítači</h3><ol><li>Dej <b>Hrát hned</b> a vyber si kostým.</li><li>Přidej soupeře. Na výběr jsou čtyři úrovně od Začátečníka po Génia a můžeš je míchat.</li><li>Klepni na <b>Spustit hru</b>. Celé studio máš v mobilu.</li></ol></div></article>
         <article><img src={farHost} alt="Moderátorka na mobilu" /><div><h3>Na dálku s kamarády</h3><ol><li>Dej <b>Založit hru na dálku</b> a pošli kamarádům odkaz tlačítkem <b>Pozvat hráče</b>.</li><li>Každý hraje na svém mobilu nebo počítači a vidí studio i soupeře.</li><li>Kdo hru založil, ať ji nezavírá. Hra běží u něj a bez něj se zastaví.</li></ol><p>Když hrajete u televize a jeden je jinde, zapne si v lobby <b>Hraju na dálku</b>.</p></div></article>
       </Part>
@@ -65,7 +65,8 @@ export function Guide() {
       <Part id="potize" title="Když něco nejde">
         <dl className="gfacts">
           <div><dt>Není slyšet zvuk</dt><dd>Zkontroluj hlasitost a tichý režim, pak klepni kamkoli do stránky. Na mobilu ještě ikonu reproduktoru nahoře.</dd></div>
-          <div><dt>Hra na mobilu trhá</dt><dd>V lobby vypni <b>Studio v mobilu</b>. Kdo hru vede, najde ho pod <b>Zvuk a obraz</b>.</dd></div>
+          <div><dt>Hra se na televizi trhá</dt><dd>Spusť ji na notebooku a připoj ho k televizi přes HDMI. Pomůže i vypnout v nabídce <b>Zvuk a hlas</b> pohyb světel.</dd></div>
+          <div><dt>Hra se na mobilu trhá</dt><dd>V lobby vypni <b>Studio v mobilu</b>. Kdo hru vede, najde ho pod <b>Zvuk a obraz</b>.</dd></div>
           <div><dt>Vypadl mi internet</dt><dd>Otevři stejnou stránku znovu. Místo i body ti zůstanou.</dd></div>
           <div><dt>Zavřela se televize</dt><dd>Otevři na ní znovu hlavní stránku a dej <b>Pokračovat ve hře</b>. Funguje to dvě hodiny.</dd></div>
           <div><dt>Otázka má chybu</dt><dd>Po vyhodnocení klepni na praporek nahoře a vyber, co je špatně.</dd></div>
