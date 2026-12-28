@@ -1,4 +1,6 @@
 // Jediný AudioContext pro celou stránku. Prohlížeč ho pustí až po prvním kliknutí.
+/** Hlasitost podkresu, když nikdo nemluví. */
+let MUSIC = 0.42;
 let ctx: AudioContext | null = null;
 let master: GainNode, music: GainNode, voice: GainNode, crowd: GainNode, analyser: AnalyserNode;
 
@@ -9,14 +11,26 @@ export function audio() {
     const limiter = ctx.createDynamicsCompressor();
     limiter.connect(ctx.destination);
     master = ctx.createGain(); master.gain.value = 0.8; master.connect(limiter);
-    music = ctx.createGain(); music.gain.value = 0.5; music.connect(master);
+    music = ctx.createGain(); music.gain.value = MUSIC; music.connect(master);
     crowd = ctx.createGain(); crowd.gain.value = 0.6; crowd.connect(master);
     voice = ctx.createGain(); voice.gain.value = 1.3;
     analyser = ctx.createAnalyser(); analyser.fftSize = 512;
-    voice.connect(analyser); analyser.connect(limiter);
+    voice.connect(analyser); studio(ctx, analyser, limiter);
     guard(ctx);
   }
   return { ctx, master, music, voice, crowd, analyser };
+}
+/** Hlas projde stejnou úpravou jako v televizi: bez dunění, s jasnějšími souhláskami, vyrovnaný a s kapkou ozvěny studia. */
+function studio(c: AudioContext, from: AudioNode, to: AudioNode) {
+  const low = c.createBiquadFilter(); low.type = 'highpass'; low.frequency.value = 85;
+  const warm = c.createBiquadFilter(); warm.type = 'peaking'; warm.frequency.value = 190; warm.Q.value = 0.8; warm.gain.value = 1.5;
+  const clear = c.createBiquadFilter(); clear.type = 'peaking'; clear.frequency.value = 3400; clear.Q.value = 0.7; clear.gain.value = 3.5;
+  const press = c.createDynamicsCompressor(); press.threshold.value = -24; press.ratio.value = 3.5; press.attack.value = 0.004; press.release.value = 0.16;
+  from.connect(low); low.connect(warm); warm.connect(clear); clear.connect(press); press.connect(to);
+  const n = Math.floor(c.sampleRate * 0.55), room = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = room.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp((-6.5 * i) / n) * (i < 400 ? i / 400 : 1); }
+  const echo = c.createConvolver(); echo.buffer = room; const wet = c.createGain(); wet.gain.value = 0.07;
+  press.connect(echo); echo.connect(wet); wet.connect(to);
 }
 let wanted = false, last = -1, stuck = 0;
 /** Telefon zvuk občas přeruší (hovor, čtení textu, sdílení, jiná aplikace) a sám ho nevrátí. Tohle ho hlídá a rozběhne. */
@@ -47,5 +61,8 @@ export function unlockAudio() {
 /** Ztlumí celou stránku včetně moderátora. */
 export function setLoud(on: boolean) { const a = audio(); a.master.gain.value = on ? 0.8 : 0; a.voice.gain.value = on ? 1.3 : 0; }
 /** Ztlumí hudbu a publikum, když moderátor mluví. */
-export function duck(on: boolean) { const a = audio(); a.music.gain.setTargetAtTime(on ? 0.14 : 0.5, a.ctx.currentTime, 0.12); a.crowd.gain.setTargetAtTime(on ? 0.3 : 0.6, a.ctx.currentTime, 0.2); }
+export function duck(on: boolean) { const a = audio(); a.music.gain.setTargetAtTime(on ? MUSIC * 0.38 : MUSIC, a.ctx.currentTime, 0.12); a.crowd.gain.setTargetAtTime(on ? 0.3 : 0.6, a.ctx.currentTime, 0.2); }
 export function setSfxVolume(on: boolean) { audio().master.gain.value = on ? 0.8 : 0; }
+
+/** Hlasitost hudby: 0 vypnutá, 1 normální. */
+export function setMusicVolume(v: number) { MUSIC = 0.42 * v; audio().music.gain.setTargetAtTime(MUSIC, audio().ctx.currentTime, 0.1); }

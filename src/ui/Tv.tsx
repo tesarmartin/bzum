@@ -1,5 +1,5 @@
 // Televizní obrazovka 1920 × 1080. Jen kreslí stav hry, žádná pravidla tu nejsou.
-import { Component, lazy, Suspense, useEffect, useSyncExternalStore, useState, type ReactNode } from 'react';
+import { useEffect, useSyncExternalStore, useState, type ReactNode } from 'react';
 import type { Host } from './host.ts';
 import { FX, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
 import { Avatar } from './Avatar.tsx';
@@ -9,29 +9,17 @@ import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
 import { MAX_PLAYERS } from '../game/types.ts';
 import { Prerecord } from './Prerecord.tsx';
-import { gainOf, litSeats, poseOf } from './poses.ts';
-import { Contestant, Legs } from './Contestant.tsx';
+import { Show, usePropsReady } from './Show.tsx';
+import { onStage } from './shots.ts';
 import { lightFor, Studio } from './Studio.tsx';
-import { Moderator } from './Moderator.tsx';
 import { Fit, FxIcon, LETTERS, store, useLeft } from './common.tsx';
 import { RoundSettings } from './RoundSettings.tsx';
 import { minutes, roundsIn } from '../game/rounds.ts';
 import { plural } from '../game/lines.ts';
 import { Qr } from './Qr.tsx';
 import { czechVoice, type VoiceMode } from '../audio/speaker.ts';
-import { SAMPLES, sounds } from '../audio/sounds.ts';
-import { setSfxVolume } from '../audio/ctx.ts';
-
-const World3D = lazy(() => import('./World3D.tsx'));
-/** Scény, kde je v záběru celé pódium: otázka nahoře, odpovědi vlevo, soutěžící uprostřed. */
-const onStage = (c: Scene) => (c.k === 'question' && c.mode !== 'race') || c.k === 'buzzer' || c.k === 'bomb' || c.k === 'hunt' || c.k === 'dare';
-/** Když se 3D nenačte nebo spadne, hra běží dál s kresleným studiem. */
-class Net extends Component<{ onFail: () => void; children: ReactNode }, { bad: boolean }> {
-  state = { bad: false };
-  static getDerivedStateFromError() { return { bad: true }; }
-  componentDidCatch() { this.props.onFail(); }
-  render() { return this.state.bad ? null : this.props.children; }
-}
+import { nextTrack, SAMPLES, sounds } from '../audio/sounds.ts';
+import { setMusicVolume, setSfxVolume } from '../audio/ctx.ts';
 
 type S<K extends Scene['k']> = Extract<Scene, { k: K }>;
 const num = (n: number) => n.toLocaleString('cs-CZ');
@@ -40,16 +28,16 @@ const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(
 export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; onLeave?: () => void; demo?: 'one' | 'two' }) {
   const s = useSyncExternalStore(host.game.subscribe, host.game.getState);
   const { scene, say } = s;
-  const [d3, setD3, forced] = useLook(!!demo);
-  const [calm, setCalm] = useCalm(!d3);
+  const [calm, setCalm] = useCalm();
+  const ready = usePropsReady();
   // Text otázky už je na obrazovce, bublina by ho jen opakovala.
   const bubble = say.text && !('q' in scene && scene.q && say.text.startsWith(scene.q));
   return (
     <Fit w={1920} h={1080} className="tv">
-      <div className={`studio ${d3 ? `d3 ${onStage(scene) ? 'q3' : ''}` : ''} ${calm || (demo === 'one' && !d3) ? 'calm' : ''} lt-${lightFor(scene)} sc-${scene.k} ${scene.k === 'bomb' && scene.phase === 'boom' ? 'quake' : ''}`}>
-        {d3 ? <Net onFail={() => setD3(false, true)}><Suspense fallback={null}><World3D s={s} level={levelOf(host)} calm={calm} forced={forced} onFail={() => setD3(false, true)} /></Suspense></Net> : <Studio crowd={['lobby', 'intro', 'podium'].includes(scene.k)} />}
+      <div className={`studio d3 ${onStage(scene) ? 'q3' : ''} ${calm || demo === 'one' ? 'calm' : ''} lt-${lightFor(scene)} sc-${scene.k} ${scene.k === 'bomb' && scene.phase === 'boom' ? 'quake' : ''}`}>
+        <Studio view={onStage(scene) ? 'quiz' : 'panel'} light={lightFor(scene)} beams={!calm} />
+        {ready && <Show s={s} level={levelOf(host)} />}
         <Bug host={host} scene={scene} />
-        {!d3 && <div className="host-spot"><Moderator mood={say.mood} talking={say.talking} level={levelOf(host)} /></div>}
         {bubble && <div className={`bubble ${say.talking ? '' : 'quiet'} ${say.text.length > 75 ? 'long' : ''}`}>{say.text}</div>}
         {scene.k === 'intro' && <div className="stinger" key={`st${scene.title}`}><i /><i /><i /></div>}
         <main className="main" key={scene.k === 'question' ? `q${scene.id}` : scene.k}>
@@ -70,26 +58,17 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
           {scene.k === 'scores' && <Scores s={s} x={scene} />}
           {scene.k === 'podium' && <Podium ask={!demo} s={s} p={scene} />}
         </main>
-        {!d3 && !['lobby', 'scores', 'podium'].includes(scene.k) && <Desks s={s} />}
-        <Controls host={host} s={s} onLeave={onLeave} demo={demo} calm={calm} setCalm={setCalm} d3={d3} setD3={setD3} />
+        <Controls host={host} s={s} onLeave={onLeave} demo={demo} calm={calm} setCalm={setCalm} />
         {s.paused && <div className="paused"><h1>Pauza</h1><p>Pokračovat můžete tlačítkem nahoře nebo z mobilu prvního hráče.</p></div>}
       </div>
     </Fit>
   );
 }
-/** 3D studio, dokud ho televize zvládá. Vypne se samo, ale ručně zapnuté už ne. */
-function useLook(demo: boolean): [boolean, (v: boolean, auto?: boolean) => void, boolean] {
-  const [pick, set] = useState<boolean | null>(() => store.get<boolean>('look3d'));
-  const [can] = useState(() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } });
-  // Prohlížeče v televizích 3D v reálném čase nestíhají, tam se bez výslovného zapnutí ani nezkouší.
-  const box = /SMART-?TV|Tizen|Web0S|webOS|NetCast|BRAVIA|HbbTV|Android TV|GoogleTV|AFT[A-Z]|CrKey|VIDAA|Hisense|Philips|PlayStation|Xbox/i.test(navigator.userAgent);
-  return [can && (box ? pick === true : pick !== false), (v, auto) => { set(v); if (!(demo && auto)) store.set('look3d', v); }, pick === true];
-}
 /** Na slabší televizi se pohyb světel sám vypne, aby hra běžela plynule. Volba se dá kdykoli změnit. */
-function useCalm(measure: boolean): [boolean, (v: boolean) => void] {
+function useCalm(): [boolean, (v: boolean) => void] {
   const [calm, set] = useState(() => store.get<boolean>('calm') ?? false);
   useEffect(() => {
-    if (!measure || store.get<boolean>('calm') !== null) return;
+    if (store.get<boolean>('calm') !== null) return;
     let n = 0, raf = 0, from = 0;
     const count = (t: number) => {
       if (!from) from = t;
@@ -99,7 +78,7 @@ function useCalm(measure: boolean): [boolean, (v: boolean) => void] {
     };
     const wait = setTimeout(() => { raf = requestAnimationFrame(count); }, 1500);
     return () => { clearTimeout(wait); cancelAnimationFrame(raf); };
-  }, [measure]);
+  }, []);
   return [calm, (v) => { set(v); store.set('calm', v); }];
 }
 const levels = new WeakMap<Host, () => number>();
@@ -402,32 +381,6 @@ function Order({ s, o }: { s: GameState; o: S<'order'> }) {
   );
 }
 
-// ---------- pulty hráčů ----------
-function Desks({ s }: { s: GameState }) {
-  const c = s.scene;
-  const lit = litSeats(c);
-  const race = c.k === 'question' && c.mode === 'race';
-  return (
-    <div className={`desks ${s.players.length > 8 ? 'tight' : ''}`} style={{ width: Math.min(1392, s.players.length * 248) }}>
-      {c.k === 'bomb' && c.phase !== 'boom' && <div className="traveller" style={{ left: `${((s.players.findIndex((p) => p.seat === c.holder) + 0.5) / s.players.length) * 100}%` }}><BombArt heat={c.heat} /></div>}
-      {s.players.map((p) => (
-        <div key={p.seat} className={`desk ${lit.has(p.seat) ? 'lit' : ''} ${p.connected ? '' : 'off'}`}>
-          {gainOf(c, p.seat) && <em>{gainOf(c, p.seat)}</em>}
-          {s.marks && <Marks m={s.marks} seat={p.seat} />}
-          <i className="cone" />
-          {!race && <Contestant kind={p.avatar} seat={p.seat} pose={p.connected ? poseOf(c, p.seat) : 'idle'} />}
-          {!race && <Legs kind={p.avatar} />}
-          <div className="lectern">
-            <div className="top"><i className="dome" /></div>
-            <div className="plate"><span className={botLevel(p.pid) ? 'isbot' : ''}>{p.name}</span><b>{p.connected ? (race ? `${p.pos} m` : num(p.score)) : 'odpojen'}</b></div>
-            <div className="post"><i /></div><div className="foot" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // ---------- pořadí a vyhlášení ----------
 function Scores({ s, x }: { s: GameState; x: S<'scores'> }) {
   const top = Math.max(1, x.rows[0]?.score ?? 1);
@@ -475,10 +428,12 @@ function Podium({ s, p, ask }: { s: GameState; p: S<'podium'>; /** Připomenout 
 
 // ---------- ovládání na TV ----------
 const MODES: [VoiceMode, string][] = [['auto', 'automaticky'], ['cloud', 'studiový (AI)'], ['browser', 'z prohlížeče'], ['phone', 'z mobilu'], ['off', 'jen titulky']];
-function Controls({ host, s, onLeave, demo, calm, setCalm, d3, setD3 }: { host: Host; s: GameState; onLeave?: () => void; demo?: 'one' | 'two'; calm: boolean; setCalm: (v: boolean) => void; d3: boolean; setD3: (v: boolean) => void }) {
+function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: GameState; onLeave?: () => void; demo?: 'one' | 'two'; calm: boolean; setCalm: (v: boolean) => void }) {
   const [rounds, setRounds] = useState(false);
   const [open, setOpen] = useState(false);
   const [sfx, setSfx] = useState(true);
+  const [tune, setTune] = useState(() => store.get<number>('hudba') ?? 1);
+  useEffect(() => setMusicVolume(tune), [tune]);
   const [, redraw] = useState(0);
   const { voice, game } = host;
   const src = voice.source();
@@ -500,10 +455,11 @@ function Controls({ host, s, onLeave, demo, calm, setCalm, d3, setD3 }: { host: 
           {voice.voices.length > 1 && src === 'cloud' && <><h3>Kdo moderuje</h3><div className="voices">{voice.voices.map((v) => <button key={v.id} aria-pressed={voice.voice === v.id} onClick={() => { voice.setVoice(v.id); store.set('voice', v.id); void voice.speak('Dobrý večer, dámy a pánové! Vítejte u kvízu. Kdo má dneska rychlejší prsty než ostatní?'); redraw((x) => x + 1); }}>{v.name}</button>)}</div></>}
           {src === 'cloud' && !demo && !game.running && <Prerecord key={voice.voice} voice={voice.voice} name={voice.voices.find((v) => v.id === voice.voice)?.name.split(',')[0] ?? ''} />}
           {!game.running && <><h3>Vyzkoušet publikum a efekty</h3>{SAMPLES.map(([k, t]) => <button key={k} onClick={() => sounds.play(k)}>{t}</button>)}</>}
-          <h3>Zvuky a hudba</h3>
+          <h3>Hudba</h3>
+          {([[0, 'vypnutá'], [0.5, 'potichu'], [1, 'normálně'], [1.5, 'nahlas']] as const).map(([v, t]) => <button key={v} aria-pressed={tune === v} onClick={() => { setTune(v); store.set('hudba', v); }}>{t}</button>)}
+          <button onClick={nextTrack}>Další skladba</button>
+          <h3>Všechny zvuky</h3>
           <button aria-pressed={sfx} onClick={() => { setSfxVolume(!sfx); setSfx(!sfx); }}>{sfx ? 'zapnuté' : 'vypnuté'}</button>
-          <h3>3D studio</h3>
-          <button aria-pressed={d3} onClick={() => setD3(!d3)}>{d3 ? 'zapnuté' : 'vypnuté'}</button>
           <h3>Pohyb světel ve studiu</h3>
           <button aria-pressed={!calm} onClick={() => setCalm(!calm)}>{calm ? 'vypnutý' : 'zapnutý'}</button>
         </div>

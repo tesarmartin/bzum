@@ -27,7 +27,7 @@ export function Demo({ onLeave }: { onLeave?: () => void }) {
   const [data, setData] = useState<BankData | null>(null);
   useEffect(() => { void loadBank().then(setData); }, []);
   if (!on || !data) return (
-    <div className="notice demo-intro lt-main"><Studio crowd={false} /><div>
+    <div className="notice demo-intro lt-main"><Studio /><div>
       <h1 className="logo">Bzum!</h1>
       <p>Demo na jedné obrazovce. {isSmall() ? 'Nahoře poběží televize, dole budeš mít svůj ovladač. Soupeře hraje počítač.' : 'Nahoře poběží televize, dole budou dva mobily, které ovládáš ty. Další dva soupeře hraje počítač.'}</p>
       <button className="btn red" disabled={!data} onClick={() => { unlockAudio(); setOn(true); }}>{data ? 'Spustit demo' : 'Načítám otázky…'}</button>

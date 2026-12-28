@@ -79,6 +79,16 @@ Celá banka se dá nahrát jednou a pak už se platí jen za jména hráčů a n
 
 Nahrává server, stránku můžeš zavřít. Za den nahraje nejvýš 25 000 vět, zbytek sám dokončí po půlnoci světového času. Jiný moderátor znamená nové nahrávání a novou platbu.
 
+### Hlas s náladou přes Google Gemini
+
+Český Grant od Microsoftu umí jen klidné styly. Hlasy Gemini dostanou ke každé větě pokyn, jakým tónem ji říct (napětí, radost, škodolibost), viz `src/game/tone.ts`.
+
+1. Na https://aistudio.google.com/apikey vytvoř klíč. Bez platební karty je zdarma, ale s denním limitem; po jeho vyčerpání převezme slovo Azure.
+2. V Cloudflare otevři **bzum → Settings → Variables and Secrets** a přidej **Secret** `GEMINI_API_KEY`.
+3. Na televizi obnov stránku a ve **Zvuk a hlas → Kdo moderuje** si hlasy poslechni.
+
+Placený tarif stojí 9 dolarů za milion zvukových tokenů, od 1. ledna 2027 18 dolarů. Hra s deseti minutami mluvení tak vyjde asi na 0,14, později 0,27 dolaru. V bezplatném tarifu Google texty používá ke zlepšování služeb.
+
 ### Studiový hlas přes ElevenLabs
 
     npx wrangler secret put ELEVENLABS_API_KEY
@@ -89,7 +99,7 @@ V nabídce se objeví hlasy z tvého účtu. Používá se model `eleven_v3`, kt
 
 Klíče zůstávají na serveru. Každá věta se nahraje jednou a uloží se na serveru i v prohlížeči televize. Otázky kola se stahují předem během úvodu. `TTS_DAILY_CHARS` omezuje, kolik nových znaků se smí za den nahrát; po vyčerpání převezme slovo hlas prohlížeče.
 
-Schválně tu není OpenAI (hlasové modely končí 6. ledna 2027) ani Gemini (denní limit požadavků nevystačí na jedinou hru).
+Schválně tu není OpenAI (hlasové modely končí 6. ledna 2027).
 
 ## Soukromé statistiky
 
@@ -200,11 +210,14 @@ Supabase projekt na bezplatném tarifu po týdnu malé aktivity uspí a párty h
 - Starší televize mají zastaralý prohlížeč. Když se hra nenačte, připoj notebook přes HDMI.
 - Zvuk se spustí až po prvním kliknutí, takže hru zakládej přímo na televizi.
 
-## 3D studio
+## Studio a postavy
 
-Televize kreslí studio, moderátora i soutěžící ve 3D (knihovna three.js, složka `src/three`). Postavy jsou poskládané z tvarů v `cast.ts`, kulisy a světla v `set.ts`, kamery v `world.ts`.
+Studio, moderátor i soutěžící jsou modely z Blenderu, vykreslené předem do obrázků ve složce `public/show`. Televize je jen posouvá, takže nic nepočítá. Na televizích se samy berou menší verze.
 
-- Když televize nestíhá, sníží se samo rozlišení, pak stíny, a nakonec se přejde na původní kreslené studio. Ručně se 3D zapíná a vypíná na televizi v **Zvuk a hlas**.
-- Mobily 3D nepočítají. Ukazují portréty postav z `src/assets/postavy`. Po úpravě postavy je znovu vyfotí `python3 scripts/portrety/foto.py` (vedle musí běžet `npx vite --port 5199`).
-- Náhled scén bez hraní: `npx vite --port 5199` a stránka `/scripts/portrety/scena.html`, v konzoli `show(počet hráčů, scéna)`.
+- Modely a pózy: `scripts/blender/kostymy.py`, `figury.py`, `pozy.py`. Studio: `studio.py`, barvy kol: `barvy.py`.
+- Nové vykreslení (`pip install bpy scikit-image`, trvá i přes hodinu): `vse.py <snímky> 0,1,…,11,host`, `rekvizity.py <rekvizity>`, `studio.py <vrstvy> quiz` a `panel`, nakonec `sbal.py <snímky> <rekvizity> <vrstvy>`.
+- Náhled scén bez hraní: `npx vite` a stránka `/scripts/nahled/index.html`, v konzoli `show(počet hráčů, scéna)`.
 
+## Hudba
+
+Podkres složil HoliznaCC0 (licence CC0, viz `public/hudba/LICENCE.md`). Hlasitost a další skladba jsou na televizi v **Zvuk a hlas**.

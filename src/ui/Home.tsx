@@ -29,7 +29,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
   const label = (kind: Kind, text: string) => (busy === kind ? 'Zakládám…' : text);
   return (
     <div className="home">
-      <header className="lt-main"><Studio crowd={false} />
+      <header className="lt-main"><Studio />
         <div className="home-top">
           <div><p className="logo">Bzum!</p><h1>Kvízová show do obýváku, na chatu i na dálku</h1></div>
           <form onSubmit={(e) => { e.preventDefault(); if (/^\d{4}$/.test(code)) { unlockAudio(); location.href = `/${code}`; } else { setErr('Číslo místnosti má čtyři číslice.'); input.current?.focus(); } }}>

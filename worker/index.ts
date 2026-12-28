@@ -1,4 +1,5 @@
 // Server: statické soubory + místnosti (Durable Object) + hlas moderátora s mezipamětí.
+import { ACTING, HOST_STYLE, toneOf } from '../src/game/tone.ts';
 import { DurableObject } from 'cloudflare:workers';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { Stats, type Ask } from './stats.ts';
@@ -16,25 +17,36 @@ export interface Env {
   ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string;
   AZURE_SPEECH_KEY?: string; AZURE_SPEECH_REGION?: string; AZURE_VOICE?: string;
   /** Jen pro zkoušky na počítači: náhradní adresa místo Azure. */
-  AZURE_TEST_URL?: string;
+  AZURE_TEST_URL?: string; GEMINI_TEST_URL?: string;
+  /** Klíč z Google AI Studia pro hlasy, kterým jde předepsat nálada. */
+  GEMINI_API_KEY?: string; GEMINI_TTS_MODEL?: string;
 }
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'no-store' } });
-const hasVoice = (e: Env) => !!(e.ELEVENLABS_API_KEY || (e.AZURE_SPEECH_KEY && e.AZURE_SPEECH_REGION));
+const hasVoice = (e: Env) => !!(e.GEMINI_API_KEY || e.ELEVENLABS_API_KEY || (e.AZURE_SPEECH_KEY && e.AZURE_SPEECH_REGION));
 
 // ---------- nabídka hlasů ----------
 export interface VoiceInfo { id: string; name: string }
+/** Hlasy od Googlu umějí hrát: ke každé větě dostanou pokyn, jakým tónem ji říct. */
+const GEMINI_VOICES: VoiceInfo[] = [
+  { id: 'gm:Fenrir', name: 'Fenrir, nadšený showman' },
+  { id: 'gm:Puck', name: 'Puck, veselý' },
+  { id: 'gm:Sadachbia', name: 'Sadachbia, živý' },
+  { id: 'gm:Achird', name: 'Achird, přátelský' },
+  { id: 'gm:Laomedeia', name: 'Laomedeia, veselá žena' },
+];
 const AZURE_VOICES: VoiceInfo[] = [
   { id: 'az:cs-CZ-Grant:MAI-Voice-2.1', name: 'Grant, nejpřirozenější muž' },
   { id: 'az:cs-CZ-Harper:MAI-Voice-2.1', name: 'Harper, nejpřirozenější žena' },
   { id: 'az:cs-CZ-AntoninNeural', name: 'Antonín, úsporný' },
+  { id: 'az:cs-CZ-Vlasta:DragonLatestNeural', name: 'Vlasta HD, živější žena' },
   { id: 'az:cs-CZ-VlastaNeural', name: 'Vlasta, úsporná' },
 ];
 let elevenList: { at: number; list: VoiceInfo[] } | null = null;
 
 /** Hlasy, které jdou s nastavenými klíči použít. První v pořadí je výchozí. */
 async function voices(env: Env): Promise<VoiceInfo[]> {
-  const out: VoiceInfo[] = [];
+  const out: VoiceInfo[] = env.GEMINI_API_KEY ? [...GEMINI_VOICES] : [];
   if (env.ELEVENLABS_API_KEY) {
     if (!elevenList || Date.now() - elevenList.at > 600_000) {
       const res = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': env.ELEVENLABS_API_KEY } }).catch(() => null);
@@ -108,7 +120,7 @@ export default {
       if (!host && !(typeof b.pid === 'string' && (await room.joined(b.pid)))) return json({ error: 'Neplatná místnost.' }, 403);
       const mp3 = await env.VOICE.getByName('cs').get(b.text.trim(), typeof b.voice === 'string' ? b.voice : '', host);
       if (!mp3) return json({ error: (await env.VOICE.getByName('cs').limited()) ? 'Denní limit nových nahrávek je vyčerpaný. Pomůže namluvit všechno dopředu, nebo počkat do zítřka.' : 'Služba s hlasem teď neodpovídá.' }, 503);
-      return new Response(mp3.data, { headers: { 'content-type': 'audio/mpeg', 'x-voice': mp3.voice } });
+      return new Response(mp3.data, { headers: { 'content-type': new Uint8Array(mp3.data, 0, 1)[0] === 0x52 ? 'audio/wav' : 'audio/mpeg', 'x-voice': mp3.voice } });
     }
     return json({ error: 'Nenalezeno.' }, 404);
   },
@@ -232,6 +244,7 @@ export class Voice extends DurableObject<Env> {
   private texts: string[] | null = null;
   private misses: number[] = [];
   private empty = '';
+  private rest = 0;
   /** Den, kdy došel denní limit nových nahrávek. */
   limited() { return this.empty === new Date().toISOString().slice(0, 10); }
 
@@ -246,9 +259,9 @@ export class Voice extends DurableObject<Env> {
     const list = await voices(this.env);
     const first = list.find((v) => v.id === want)?.id ?? list[0]?.id;
     if (!first) return null;
-    // Když zvolený hlas zrovna nejde, zkusí se jeden záložní od Azure.
-    const spare = list.find((v) => v.id === 'az:cs-CZ-AntoninNeural')?.id;
-    for (const voice of new Set([first, spare])) {
+    // Když zvolený hlas zrovna nejde, zkusí se záložní od Azure.
+    const spare = list.find((v) => v.id.startsWith('az:'))?.id, last = list.find((v) => v.id === 'az:cs-CZ-AntoninNeural')?.id;
+    for (const voice of new Set([first, spare, last])) {
       if (!voice) continue;
       const data = await this.clip(voice, text, buy);
       if (data) return { data, voice };
@@ -275,12 +288,16 @@ export class Voice extends DurableObject<Env> {
     const spent = sql.exec<{ chars: number }>('SELECT chars FROM usage WHERE day = ?', day).toArray()[0]?.chars ?? 0;
     if (spent + text.length > Number(this.env.TTS_DAILY_CHARS || 15000)) { this.empty = day; console.warn('Denní limit znaků je vyčerpaný.'); return null; }
     const name = voice.slice(3);
-    const res = await (voice.startsWith('el:') ? this.eleven(name, text) : this.azure(name, text));
+    if (voice.startsWith('gm:') && Date.now() < this.rest) return null; // Google hlásí vyčerpaný limit, chvíli se nezkouší
+    const res = await (voice.startsWith('gm:') ? this.gemini(name, text) : voice.startsWith('el:') ? this.eleven(name, text) : this.azure(name, text));
+    if (res.status === 429 && voice.startsWith('gm:')) this.rest = Date.now() + 60_000;
     if (!res.ok) { console.error('TTS', voice, res.status, (await res.text()).slice(0, 300)); return null; }
     sql.exec('INSERT INTO usage VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET chars = chars + excluded.chars', day, text.length);
     const mp3 = await res.arrayBuffer();
     if (mp3.byteLength < 1000) return null;
     if (mp3.byteLength < 1_900_000) sql.exec('INSERT OR REPLACE INTO clips VALUES (?, ?)', id, mp3);
+    // Nahrávky od Googlu jsou nekomprimované, proto se drží jen posledních pár tisíc.
+    if (voice.startsWith('gm:') && Math.random() < 0.05) sql.exec("DELETE FROM clips WHERE id IN (SELECT id FROM clips WHERE id LIKE 'g1|%' ORDER BY rowid DESC LIMIT -1 OFFSET 2500)");
     return mp3;
   }
 
@@ -291,7 +308,7 @@ export class Voice extends DurableObject<Env> {
   }
   private save(j: Job) { this.ctx.storage.sql.exec('INSERT OR REPLACE INTO job VALUES (1, ?)', JSON.stringify(j)); }
   private has(id: string) { return this.ctx.storage.sql.exec('SELECT 1 FROM clips WHERE id = ?', id).toArray().length > 0; }
-  private id(voice: string, text: string) { return `3|${voice}|${this.env.ELEVENLABS_MODEL}|${text}`; }
+  private id(voice: string, text: string) { return voice.startsWith('gm:') ? `g1|${voice}|${text}` : `3|${voice}|${this.env.ELEVENLABS_MODEL}|${text}`; }
   private async list(origin: string): Promise<string[]> {
     if (!this.texts) {
       const res = await this.env.ASSETS.fetch(`${origin}/otazky.json`);
@@ -372,10 +389,28 @@ export class Voice extends DurableObject<Env> {
     if (j.on) await this.ctx.storage.setAlarm(Date.now() + (status === 429 ? 30_000 : 300));
   }
 
+  /** Gemini TTS: styl jde zvlášť od textu, vrací se WAV. */
+  private async gemini(voice: string, text: string): Promise<Response> {
+    const e = this.env;
+    const res = await fetch(`${e.GEMINI_TEST_URL ?? 'https://generativelanguage.googleapis.com'}/v1beta/interactions`, {
+      method: 'POST',
+      headers: { 'x-goog-api-key': e.GEMINI_API_KEY!, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: e.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts',
+        input: [{ type: 'user_input', content: [{ type: 'text', text, annotations: [{ type: 'speech_metadata', style: `${HOST_STYLE}. ${ACTING[toneOf(text)]}` }] }] }],
+        response_format: { type: 'audio' },
+        generation_config: { speech_config: [{ voice }] },
+      }),
+    });
+    if (!res.ok) return res;
+    const d = (await res.json()) as { steps?: { type?: string; content?: { type?: string; data?: string }[] }[] };
+    const b64 = (d.steps ?? []).filter((x) => x.type === 'model_output').flatMap((x) => x.content ?? []).filter((x) => x.type === 'audio' && x.data).at(-1)?.data;
+    return b64 ? new Response(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))) : new Response('bez zvuku', { status: 502 });
+  }
   private eleven(voice: string, text: string) {
     const e = this.env, model = e.ELEVENLABS_MODEL ?? 'eleven_v3', v3 = model.includes('v3');
     // Model v3 poslouchá režijní poznámky v hranatých závorkách; do titulků se nedostanou.
-    const cue = !v3 ? '' : /^(Bum|Správně|Všichni|Páni|A zlato|Přesně|Máme)/.test(text) ? '[excited] ' : /^(Au|Nikdo|Ticho|Lež)/.test(text) ? '[amused] ' : '';
+    const cue = !v3 ? '' : { vitani: '[excited] [loudly] ', radost: '[excited] ', uvod: '[playfully] ', napeti: '[suspenseful] ', otazka: '[curious] ', smich: '[mischievously] ', soucit: '[sarcastic] ', klid: '[warmly] ' }[toneOf(text)];
     return fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`, {
       method: 'POST',
       headers: { 'xi-api-key': e.ELEVENLABS_API_KEY!, 'content-type': 'application/json' },

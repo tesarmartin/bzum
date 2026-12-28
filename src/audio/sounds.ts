@@ -1,6 +1,5 @@
-// Zvuky studia, bzučáky a hudba. Všechno se skládá za běhu přes Web Audio API, takže není co stahovat.
+// Zvuky studia a bzučáky se skládají za běhu, hudba a publikum jsou nahrávky.
 import { audio } from './ctx.ts';
-import { CROWD, RATE } from './crowd.ts';
 import type { Sounds } from '../game/engine.ts';
 
 type Wave = OscillatorType;
@@ -102,63 +101,88 @@ const BUZZ: (() => void)[] = [
 ];
 export const playBuzz = (i: number) => (BUZZ[i] ?? BUZZ[0]!)();
 
-// ---------- hudba: malý krokový sekvencer ----------
-const TRACKS = {
-  lobby: { bpm: 112, bass: [36, 0, 43, 0, 36, 0, 43, 45, 41, 0, 48, 0, 43, 0, 47, 43], lead: [0, 0, 64, 0, 67, 0, 0, 69, 0, 0, 72, 0, 71, 0, 67, 0], hat: 2 },
-  think: { bpm: 96, bass: [33, 0, 0, 33, 0, 0, 36, 0, 33, 0, 0, 33, 0, 0, 32, 0], lead: [57, 0, 60, 0, 64, 0, 60, 0, 57, 0, 60, 0, 63, 0, 60, 0], hat: 4 },
-  race: { bpm: 148, bass: [38, 38, 0, 38, 38, 0, 41, 0, 38, 38, 0, 38, 43, 0, 41, 0], lead: [62, 0, 65, 0, 69, 0, 65, 0, 62, 0, 65, 0, 70, 0, 69, 0], hat: 1 },
+// ---------- hudba: skutečné nahrávky, HoliznaCC0 (licence CC0), viz public/hudba/LICENCE.md ----------
+/** Délka smyčky v sekundách. Soubor má na obou koncích 0,2 s přesah, takže smyčka navazuje i s kodérovou mezerou. */
+const TRACKS: Record<'lobby' | 'think' | 'race', [file: string, loop: number][]> = {
+  lobby: [['lobby-2', 59.38143], ['lobby-1', 56.0]],
+  think: [['think-1', 56.0], ['think-2', 77.57576]],
+  race: [['race-1', 66.46154], ['race-2', 74.32259], ['race-3', 73.84615]],
 };
-let loop: ReturnType<typeof setInterval> | null = null;
-let current: string | null = null;
+type Kind = keyof typeof TRACKS;
+let current: Kind | null = null;
+let playing: { src: AudioBufferSourceNode; gain: GainNode; file: string } | null = null;
+const loaded = new Map<string, Promise<AudioBuffer | null>>();
+const turn: Record<Kind, number> = { lobby: Math.floor(Math.random() * 8), think: Math.floor(Math.random() * 8), race: Math.floor(Math.random() * 8) };
+function track(file: string) {
+  let b = loaded.get(file);
+  if (!b) {
+    // Rozbalená skladba zabírá desítky megabajtů, proto se drží jen poslední dvě.
+    while (loaded.size > 1) loaded.delete(loaded.keys().next().value!);
+    b = fetch(`${import.meta.env.BASE_URL}hudba/${file}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((d) => new Promise<AudioBuffer | null>((ok) => { void audio().ctx.decodeAudioData(d, ok, () => ok(null)); })).catch(() => { loaded.delete(file); return null; });
+    loaded.set(file, b);
+  }
+  return b;
+}
+function fadeOut(len: number) {
+  if (!playing) return;
+  const { src, gain } = playing, t = audio().ctx.currentTime;
+  gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0.0001, t + len); src.stop(t + len + 0.05);
+  playing = null;
+}
+let hush: ReturnType<typeof setTimeout> | undefined;
+/** Mezi otázkami hudba jen ztichne. Když do pár vteřin přijde další, pokračuje, místo aby pokaždé začínala znovu. */
+function setMusic(kind: Kind | null) {
+  clearTimeout(hush);
+  if (!kind) {
+    if (!current) return;
+    if (playing) playing.gain.gain.setTargetAtTime(0.45, audio().ctx.currentTime, 0.3);
+    hush = setTimeout(() => { current = null; fadeOut(1.6); }, 7000);
+    return;
+  }
+  if (kind === current && playing) { playing.gain.gain.cancelScheduledValues(0); playing.gain.gain.setTargetAtTime(kind === 'think' ? 0.8 : 1, audio().ctx.currentTime, 0.3); return; }
+  current = kind;
+  fadeOut(0.7);
+  void start(kind);
+}
+async function start(kind: Kind) {
+  const list = TRACKS[kind], [file, len] = list[turn[kind] % list.length]!;
+  const buf = await track(file);
+  if (!buf || current !== kind || playing) return;
+  const { ctx, music } = audio(), src = ctx.createBufferSource(), gain = ctx.createGain(), t = ctx.currentTime;
+  src.buffer = buf; src.loop = true; src.loopStart = 0.1; src.loopEnd = 0.1 + len;
+  gain.gain.setValueAtTime(0.0001, t); gain.gain.linearRampToValueAtTime(kind === 'think' ? 0.8 : 1, t + 0.6);
+  // Napříč hrou se skladby střídají a další kolo naváže jinde než na začátku.
+  src.connect(gain); gain.connect(music); src.start(t, 0.1 + (kind === 'think' ? Math.floor(Math.random() * 4) * (len / 4) : 0));
+  playing = { src, gain, file };
+  if (kind !== 'think' || Math.random() < 0.34) turn[kind]++;
+}
+/** Přepne na další skladbu ve stejné náladě. */
+export function nextTrack() { if (!current) return; const k = current; turn[k]++; fadeOut(0.4); setTimeout(() => { if (current === k && !playing) void start(k); }, 60); }
+
 /** Reproduktor telefonu hluboké tóny nezahraje, proto tam hudba hraje o dvě oktávy výš a melodie hlasitěji. */
 const small = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
-function setMusic(kind: keyof typeof TRACKS | null) {
-  if (kind === current) return;
-  current = kind;
-  if (loop) { clearInterval(loop); loop = null; }
-  if (!kind) return;
-  const { ctx, music } = audio();
-  const tr = TRACKS[kind], step = 60 / tr.bpm / 2;
-  let i = 0, next = ctx.currentTime + 0.1;
-  loop = setInterval(() => {
-    if (next < ctx.currentTime - 1) next = ctx.currentTime; // stránka byla na pozadí
-    while (next < ctx.currentTime + 0.25) {
-      const at = Math.max(0, next - ctx.currentTime), k = i % 16;
-      const b = tr.bass[k]!, l = tr.lead[k]!;
-      if (b) tone(mtof(small ? b + 24 : b), at, step * 0.9, { wave: 'sawtooth', cut: small ? 1400 : 420, vol: small ? 0.2 : 0.32, out: music });
-      if (l) tone(mtof(l), at, step * 0.7, { wave: 'square', cut: 1500, vol: small ? 0.13 : 0.06, out: music });
-      if (k % tr.hat === 0) noise(at, 0.04, { type: 'highpass', f: 7000, vol: 0.07, out: music });
-      if (k % 8 === 4 && kind !== 'think') noise(at, 0.12, { f: 1800, vol: 0.14, out: music });
-      next += step; i++;
-    }
-  }, 60);
-}
-
 // ---------- publikum ----------
+const CROWD = ['applause', 'aww', 'cheer', 'clap', 'gasp', 'laugh', 'ooh'];
 const crowds = new Map<string, AudioBuffer[]>();
-/** Spočítá jednu verzi ohlasu. Trvá to až půl vteřiny, proto se to dělá předem v lobby. */
-function render(name: string) {
-  const [l, r] = CROWD[name]!(), b = audio().ctx.createBuffer(2, l.length, RATE);
-  b.getChannelData(0).set(l); b.getChannelData(1).set(r);
-  crowds.set(name, [...(crowds.get(name) ?? []), b]);
-}
-function crowdBuffer(name: string): AudioBuffer {
-  if (!crowds.has(name)) render(name);
-  const list = crowds.get(name)!;
-  return list[Math.floor(Math.random() * list.length)]!;
-}
-/** Připraví publikum po kouscích, ať se hra při prvním potlesku nezadrhne. Na počítači od každého ohlasu dvě verze. */
+/** Stáhne publikum po kouscích, ať se první potlesk nezpozdí. Nahrávky jsou připravené předem, televize nic nepočítá. */
 let warming = false;
 export function warmCrowd() {
   if (warming) return;
   warming = true;
-  const names = Object.keys(CROWD), todo = small ? names : [...names, ...names];
-  const next = () => { const k = todo.shift(); if (!k) return; render(k); setTimeout(next, 150); };
-  setTimeout(next, 600);
+  const todo = [1, 2].flatMap((v) => (small && v > 1 ? [] : CROWD.map((n) => [n, v] as const)));
+  const next = () => {
+    const k = todo.shift();
+    if (!k) return;
+    fetch(`${import.meta.env.BASE_URL}zvuky/${k[0]}-${k[1]}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+      .then((d) => new Promise<void>((ok) => { void audio().ctx.decodeAudioData(d, (b) => { crowds.set(k[0], [...(crowds.get(k[0]) ?? []), b]); ok(); }, () => ok()); })).catch(() => {}).then(() => setTimeout(next, 60));
+  };
+  setTimeout(next, 1500);
 }
 function playCrowd(name: string) {
+  const list = crowds.get(name);
+  if (!list?.length) { warmCrowd(); return; }
   const { ctx, crowd } = audio(), s = ctx.createBufferSource(), g = ctx.createGain();
-  s.buffer = crowdBuffer(name); s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = 0.85 + Math.random() * 0.3;
+  s.buffer = list[Math.floor(Math.random() * list.length)]!; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = 0.85 + Math.random() * 0.3;
   s.connect(g); g.connect(crowd); s.start();
 }
 
@@ -166,7 +190,7 @@ function playCrowd(name: string) {
 export const SAMPLES: [string, string][] = [['clap', 'Potlesk'], ['cheer', 'Jásot'], ['laugh', 'Smích'], ['aww', 'Zklamání'], ['ooh', 'Údiv'], ['gasp', 'Leknutí'], ['crickets', 'Cvrčci'], ['trombone', 'Pozoun'], ['cash', 'Pokladna'], ['splat', 'Dort'], ['bubble', 'Bublání'], ['kettle', 'Konvice']];
 
 export const sounds: Sounds = {
-  play: (n) => { if (n in CROWD) playCrowd(n); else PLAY[n]?.(); },
+  play: (n) => { if (CROWD.includes(n)) playCrowd(n); else PLAY[n]?.(); },
   buzz: playBuzz,
   tick: (heat) => tone(900 + heat * 700, 0, 0.05, { wave: 'square', vol: 0.12 + heat * 0.12 }),
   music: setMusic,
