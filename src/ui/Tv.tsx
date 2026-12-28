@@ -81,7 +81,9 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
 function useLook(demo: boolean): [boolean, (v: boolean, auto?: boolean) => void, boolean] {
   const [pick, set] = useState<boolean | null>(() => store.get<boolean>('look3d'));
   const [can] = useState(() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } });
-  return [can && pick !== false, (v, auto) => { set(v); if (!(demo && auto)) store.set('look3d', v); }, pick === true];
+  // Prohlížeče v televizích 3D v reálném čase nestíhají, tam se bez výslovného zapnutí ani nezkouší.
+  const box = /SMART-?TV|Tizen|Web0S|webOS|NetCast|BRAVIA|HbbTV|Android TV|GoogleTV|AFT[A-Z]|CrKey|VIDAA|Hisense|Philips|PlayStation|Xbox/i.test(navigator.userAgent);
+  return [can && (box ? pick === true : pick !== false), (v, auto) => { set(v); if (!(demo && auto)) store.set('look3d', v); }, pick === true];
 }
 /** Na slabší televizi se pohyb světel sám vypne, aby hra běžela plynule. Volba se dá kdykoli změnit. */
 function useCalm(measure: boolean): [boolean, (v: boolean) => void] {
