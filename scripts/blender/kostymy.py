@@ -293,7 +293,7 @@ def host():
         for z in (.15, .05): bt = np.minimum(bt, G.ell((.012, -.158, z), (.012, .01, .012)))
         add(bt, mat('#0a0f18', 'plast')); add(np.maximum(np.maximum(c - .006, G.y), np.maximum(np.abs(G.x - .125) - .04, np.abs(G.z - .385) - .011)), mat('#f4f5f5', 'latka'), 0); pk = np.maximum(np.maximum(c - .004, G.y), np.maximum(np.abs(np.abs(G.x) - .12) - .05, np.abs(G.z - .06) - .014)); add(pk, na, 1); cuffs(e, add, mat('#f4f5f5', 'latka'), .012, .004, -.012)
         for s, el, wr, dr, hd, hn, kind in e['hands']:
-            if kind == 'grip': c0 = wr + A(hd) / np.linalg.norm(hd) * .1; n = A(hn, float); n = n / np.linalg.norm(n); u = A(hd) / np.linalg.norm(hd); v = np.cross(u, n); add(G.box(c0 + n * .035 + u * .03, (.075, .009, .105), .006, np.stack([v, n, u], 1)), mat('#f7f7f4', 'plast'), 0)
+            if kind == 'grip': c0 = wr + A(hd) / np.linalg.norm(hd) * .1; u = A(hd) / np.linalg.norm(hd); n = A(hn, float); n = n - (n @ u) * u; n = n / np.linalg.norm(n); v = np.cross(u, n); add(G.box(c0 + n * .035 + u * .03, (.075, .009, .105), .006, np.stack([v, n, u], 1)), mat('#f7f7f4', 'plast'), 0)
     def hair(G, base, out):
         S = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
         z0 = .565 + .03 * G.x; low = np.where(G.y < -.09, z0, np.where(G.y < .05, .33 + (z0 - .33) * np.clip((-.03 - G.y) / .06, 0, 1), .1)); top = S(G.z, .5, .66)

@@ -7,10 +7,6 @@ import { asset, preload } from './Studio.tsx';
 import { onStage, shotFor, type Spot } from './shots.ts';
 import { Marks, SplatArt } from './Marks.tsx';
 import { botLevel } from '../game/bots.ts';
-import USTA from '../assets/usta.json';
-
-/** Kde má moderátor na každém snímku hlavu. */
-const MOUTH = USTA as unknown as [number, number][];
 
 const num = (n: number) => n.toLocaleString('cs-CZ');
 
@@ -22,7 +18,7 @@ function useBeat(f: (t: number) => void) {
   useEffect(() => {
     const g = (t: number) => ref.current(t);
     beat.add(g);
-    clock ??= setInterval(() => { if (document.visibilityState === 'visible') { const t = performance.now(); beat.forEach((x) => x(t)); } }, 66);
+    clock ??= setInterval(() => { if (document.visibilityState === 'visible') { const t = performance.now(); beat.forEach((x) => x(t)); } }, 36);
     return () => { beat.delete(g); if (!beat.size) { clearInterval(clock); clock = undefined; } };
   }, []);
 }
@@ -31,22 +27,25 @@ const SMALL_GPU = typeof navigator !== 'undefined' && /SMART-?TV|Tizen|Web0S|web
 // ---------- soutěžící ----------
 /** Buňka 448 × 704 zabírá na výšku 2,62 m, chodidla má 21 bodů nad spodním okrajem. */
 const CELL = { w: 448, h: 704, m: 704 / 2.62, foot: 22 };
+/** Radost má vlastní plynulou smyčku: 14 snímků, 4 na řádek. */
+const JOY = { n: 14, rows: 4, ms: 72 };
 function frame(p: Pose, t: number, seed: number): number {
   const q = t + seed * 1370;
   switch (p) {
     case 'think': return q % 3600 < 1900 ? 3 : 4;
     case 'press': return t < 150 ? 5 : t < 900 ? 6 : q % 3900 < 140 ? 1 : 0;
-    case 'win': return [7, 8, 9, 8][Math.floor(q / 150) % 4]!;
     case 'lose': return q % 3200 < 1700 ? 11 : 12;
     case 'shake': return 13;
     case 'sly': return q % 2600 < 1300 ? 14 : 15;
     default: return q % 4100 < 140 ? 1 : q % 9100 > 7600 ? 2 : 0;
   }
 }
-function Actor({ kind, pose, spot, seed, size, creamed = 0, late = 0 }: { kind: number; pose: Pose; spot: Spot; seed: number; size: 's' | 'm' | 'l'; creamed?: number; late?: number }) {
-  const img = useRef<HTMLImageElement>(null), since = useRef(performance.now()), was = useRef(-1), prev = useRef(pose);
+function Actor({ kind, pose, spot, seed, size, creamed = 0, late = 0, near = true }: { near?: boolean; kind: number; pose: Pose; spot: Spot; seed: number; size: 's' | 'm' | 'l'; creamed?: number; late?: number }) {
+  const img = useRef<HTMLImageElement>(null), joy = useRef<HTMLImageElement>(null), since = useRef(performance.now()), was = useRef(-1), prev = useRef(pose);
   if (prev.current !== pose) { prev.current = pose; since.current = performance.now(); }
+  const win = pose === 'win';
   useBeat((t) => {
+    if (win) { const f = Math.floor((t + seed * 137) / JOY.ms) % JOY.n; if (joy.current) joy.current.style.transform = `translate3d(${-(f % 4) * 25}%, ${-Math.floor(f / 4) * (100 / JOY.rows)}%, 0)`; return; }
     const f = frame(pose, t - since.current, seed);
     if (f === was.current || !img.current) return;
     was.current = f; img.current.style.transform = `translate3d(${-(f % 4) * 25}%, ${-Math.floor(f / 4) * 25}%, 0)`;
@@ -55,38 +54,87 @@ function Actor({ kind, pose, spot, seed, size, creamed = 0, late = 0 }: { kind: 
   return (
     <div className={`actor a-${pose}`} style={{ left: spot.x - w / 2, top: spot.y - h + CELL.foot * k, width: w, height: h, zIndex: spot.z, ['--late' as string]: `${-((seed * 0.77) % 3.2)}s`, animationDelay: `${late}s` }}>
       <i className="shade" />
-      <div className="act3"><div className="cut"><img ref={img} src={asset(`postavy/${kind}-${size}.webp`)} alt="" decoding="async" /></div>
+      <div className="act3"><div className="cut"><img ref={img} src={asset(`postavy/${kind}-${size}.webp`)} alt="" decoding="async" style={win ? { visibility: 'hidden' } : undefined} />{near && <img ref={joy} src={asset(`postavy/${kind}-radost-${size}.webp`)} alt="" decoding="async" style={win ? undefined : { visibility: 'hidden' }} />}</div>
         {creamed > 0 && <b className="slehacka cr1"><SplatArt /></b>}{creamed > 1 && <b className="slehacka cr2"><SplatArt /></b>}{creamed > 2 && <b className="slehacka cr3"><SplatArt /></b>}</div>
     </div>
   );
 }
 
 // ---------- moderátor ----------
-const HOST = { w: 600, h: 900, m: 900 / 2.36, foot: 24, cols: 5, rows: 3 };
+// Skládá se z nehybného těla, hlavy (11 natočení × 8 výrazů) a dvou rukou, které přehrávají celá gesta.
+// Tělo i hlava se pohybují spojitě při každém překreslení, takže nic neskáče.
+const HOST = { w: 600, h: 900, m: 900 / 2.36, foot: 24, head: { x: 180, y: 59, w: 240, h: 300, cols: 11, rows: 8 }, neck: [300, 321] as const, arm: { y: 100, w: 270, h: 570, L: 330, P: 0 }, cols: 6 };
+type Side = 'L' | 'P';
+/** Gesto začíná i končí v klidu, proto se dají řetězit v libovolném pořadí. */
+const CLIPS: Record<Side, Record<string, number>> = { L: { nabidka: 34, rytmus: 38, pozor: 34, jasot: 36 }, P: { karty: 36, kyv: 24 } };
+const FACES = { ok: 0, pul: 1, dokoran: 2, o: 3, mrk: 4, usmev: 5, radost: 6, sok: 7 };
+const FPS = 21;
+
 function Presenter({ spot, mood, talking, level }: { spot: Spot; mood: Mood; talking: boolean; level: () => number }) {
-  const body = useRef<HTMLImageElement>(null), face = useRef<HTMLDivElement>(null), lips = useRef<HTMLImageElement>(null), from = useRef(0), open = useRef(0), was = useRef('');
-  const talk = useRef(false);
-  if (talk.current !== talking) { talk.current = talking; from.current = performance.now(); }
-  useBeat((t) => {
-    const dt = t - from.current;
-    // Začátek věty dostane gesto podle nálady, pak ruce mluví dál.
-    const f = !talking ? (t % 5200 < 3100 ? 0 : 1) : mood === 'radost' && dt < 1500 ? 10 + (Math.floor(dt / 330) % 2) : mood === 'sok' && dt < 1500 ? 12 : mood === 'napeti' && dt < 1300 ? 13 : 2 + (Math.floor(dt / 210) % 8);
-    open.current += (level() - open.current) * 0.7;
-    const o = talking ? open.current : 0;
-    const m = o > 0.52 ? 2 : o > 0.3 ? (Math.floor(t / 190) % 3 ? 2 : 3) : o > 0.1 ? 1 : t % 4300 < 130 ? 4 : 0;
-    const key = `${f}|${m}`;
-    if (key === was.current || !body.current || !face.current || !lips.current) return;
-    was.current = key;
-    body.current.style.transform = `translate3d(${-(f % HOST.cols) * 20}%, ${-Math.floor(f / HOST.cols) * (100 / 3)}%, 0)`;
-    face.current.style.opacity = m ? '1' : '0';
-    if (m) { const [x, y] = MOUTH[f] ?? [0, 0]; face.current.style.transform = `translate3d(${(x / 176) * 100}%, ${(y / 176) * 100}%, 0)`; lips.current.style.transform = `translate3d(${-(m - 1) * 25}%, ${-f * (100 / 14)}%, 0)`; }
-  });
-  const k = spot.s / HOST.m, w = HOST.w * k, h = HOST.h * k, size = SMALL_GPU ? 'm' : 'l';
+  const all = useRef<HTMLDivElement>(null), head = useRef<HTMLDivElement>(null), face = useRef<HTMLImageElement>(null), arms = useRef<Record<string, HTMLDivElement | null>>({});
+  const live = useRef({ talking, mood, level }); live.current = { talking, mood, level };
+  const size = SMALL_GPU ? 'm' : 'l';
+  useEffect(() => {
+    let raf = 0, last = performance.now(), was = false, open = 0, yaw = 0, tilt = 0, nod = 0, lean = 0, aim = 0, turnAt = 0, energy = 0, blinkAt = last + 2000, lip = 0, lipAt = 0, cell = '';
+    const play: Record<Side, { name: string; from: number } | null> = { L: null, P: null }, next = { L: 0, P: 0 }, shown: Record<Side, string> = { L: '', P: '' };
+    let prev = '';
+    const show = (side: Side, name: string, f: number) => {
+      const key = `${name}${f}`;
+      if (key === shown[side]) return;
+      for (const n of Object.keys(CLIPS[side])) { const el = arms.current[n]; if (el) el.style.visibility = n === name ? 'visible' : 'hidden'; }
+      const img = arms.current[name]?.firstElementChild as HTMLElement | null, rows = Math.ceil(CLIPS[side][name]! / HOST.cols);
+      if (img) img.style.transform = `translate3d(${-(f % HOST.cols) * (100 / HOST.cols)}%, ${-Math.floor(f / HOST.cols) * (100 / rows)}%, 0)`;
+      shown[side] = key;
+    };
+    const draw = (t: number) => {
+      raf = requestAnimationFrame(draw);
+      const dt = Math.min(0.1, (t - last) / 1000); last = t;
+      const { talking: on, mood: m, level: loud } = live.current, ease = (v: number, to: number, speed: number) => v + (to - v) * (1 - Math.exp(-dt * speed));
+      if (on && !was) { // nová věta: gesto podle nálady hned, další až po chvíli
+        const first = m === 'radost' ? 'jasot' : m === 'sok' || m === 'napeti' ? 'pozor' : 'nabidka';
+        if (!play.L) play.L = { name: first, from: t };
+        if (m === 'radost' && !play.P) play.P = { name: 'karty', from: t + 60 };
+        next.L = t + 2300; next.P = t + 3200; prev = first;
+      }
+      was = on;
+      if (on && !play.L && t > next.L) { const pool = ['nabidka', 'rytmus', 'pozor'].filter((n) => n !== prev); prev = pool[Math.floor(Math.random() * pool.length)]!; play.L = { name: prev, from: t }; next.L = t + 2100 + Math.random() * 1500; }
+      if (on && !play.P && t > next.P) { play.P = { name: 'kyv', from: t }; next.P = t + 2600 + Math.random() * 2600; }
+      for (const side of ['L', 'P'] as const) {
+        const p = play[side], rest = side === 'L' ? 'nabidka' : 'kyv';
+        if (!p) { show(side, rest, 0); continue; }
+        const f = Math.floor(((t - p.from) / 1000) * FPS), n = CLIPS[side][p.name]!;
+        if (f >= n) { play[side] = null; show(side, rest, 0); } else show(side, p.name, Math.max(0, f));
+      }
+      // hlava: pomalu se rozhlíží, při řeči přikyvuje do rytmu hlasu
+      open = ease(open, on ? loud() : 0, 22); energy = ease(energy, on ? 1 : 0, 4);
+      if (t > turnAt) { aim = (Math.random() * 2 - 1) * (on ? 0.95 : 0.6) + 0.12; turnAt = t + (on ? 900 + Math.random() * 1500 : 2200 + Math.random() * 3000); }
+      yaw = ease(yaw, aim, 3.2); nod = ease(nod, open, 9); tilt = ease(tilt, aim * -1.4 + Math.sin(t / 900) * (0.7 + energy), 3); lean = ease(lean, on ? (m === 'napeti' ? 1 : 0.35) : 0, 2.5);
+      if (head.current) head.current.style.transform = `translate3d(${(yaw * 0.55).toFixed(3)}%, ${(nod * 1.5 - energy * 0.4 + Math.sin(t / 1100) * 0.25).toFixed(3)}%, 0) rotate(${(tilt + nod * 0.9 * Math.sign(yaw || 1)).toFixed(3)}deg)`;
+      if (all.current) all.current.style.transform = `rotate(${(Math.sin(t / 1500) * (0.28 + energy * 0.55) + lean * 0.3).toFixed(3)}deg) scale(${(1 + lean * 0.008).toFixed(4)}, ${(1 + Math.sin(t / 820) * 0.0035 + lean * 0.006).toFixed(4)})`;
+      // pusa: otevře se hned, zavírá se o chlup později, ať nebliká
+      const glad = m === 'radost', want = glad && on ? (open > 0.2 ? FACES.radost : FACES.usmev) : open > 0.46 ? FACES.dokoran : open > 0.27 ? FACES.o : open > 0.09 ? FACES.pul : on && m === 'sok' ? FACES.sok : FACES.ok;
+      if (want !== lip && t - lipAt > 75) { lip = want; lipAt = t; }
+      let look = lip;
+      if (t > blinkAt) { if (t < blinkAt + 120) { if (open < 0.3) look = FACES.mrk; } else blinkAt = t + 1800 + Math.random() * 3600; }
+      const col = Math.max(0, Math.min(10, Math.round(5 + yaw * 5))), key = `${col}|${look}`;
+      if (key !== cell && face.current) { cell = key; face.current.style.transform = `translate3d(${-col * (100 / 11)}%, ${-look * 12.5}%, 0)`; }
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const k = spot.s / HOST.m, w = HOST.w * k, h = HOST.h * k, H = HOST.head, pc = (v: number, of: number) => `${(v / of) * 100}%`;
   return (
     <div className="actor presenter" style={{ left: spot.x - w / 2, top: spot.y - h + HOST.foot * k, width: w, height: h, zIndex: spot.z }}>
       <i className="shade" />
-      <div className="act3"><div className="cut host-cut"><img ref={body} src={asset(`postavy/host-${size}.webp`)} alt="" decoding="async" /></div>
-        <div className="mouth" ref={face} style={{ width: 176 * k, height: 176 * k, opacity: 0 }}><img ref={lips} src={asset(`postavy/host-usta-${size}.webp`)} alt="" decoding="async" /></div></div>
+      <div className="puppet" ref={all}>
+        <img className="torso3" src={asset(`postavy/host-telo-${size}.webp`)} alt="" />
+        {(['L', 'P'] as const).flatMap((side) => Object.entries(CLIPS[side]).map(([n, count], i) => (
+          <div key={n} className="arm3" ref={(el) => { arms.current[n] = el; }} style={{ left: pc(HOST.arm[side], HOST.w), top: pc(HOST.arm.y, HOST.h), width: pc(HOST.arm.w, HOST.w), height: pc(HOST.arm.h, HOST.h), visibility: i ? 'hidden' : 'visible' }}>
+            <img src={asset(`postavy/host-${n}-${size}.webp`)} alt="" style={{ height: `${Math.ceil(count / HOST.cols) * 100}%` }} />
+          </div>
+        )))}
+        <div className="head3" ref={head} style={{ left: pc(H.x, HOST.w), top: pc(H.y, HOST.h), width: pc(H.w, HOST.w), height: pc(H.h, HOST.h), transformOrigin: `${pc(HOST.neck[0] - H.x, H.w)} ${pc(HOST.neck[1] - H.y, H.h)}` }}><img ref={face} src={asset(`postavy/host-hlava-${size}.webp`)} alt="" /></div>
+      </div>
     </div>
   );
 }
@@ -98,7 +146,7 @@ export function Show({ s, level }: { s: GameState; level: () => number }) {
   const lit = litSeats(c), big = shot.spots[0]?.s ?? 150, size = SMALL_GPU ? (n > 6 ? 's' : 'm') : big > 205 ? 'l' : n > 8 ? 's' : 'm';
   // Obrázky soutěžících se chystají už v lobby, první kolo pak začne bez čekání.
   const kinds = s.players.map((p) => p.avatar).join();
-  useEffect(() => { for (const k of new Set(kinds.split(',').filter(Boolean))) void preload(asset(`postavy/${k}-${size}.webp`)).catch(() => {}); }, [kinds, size]);
+  useEffect(() => { for (const k of new Set(kinds.split(',').filter(Boolean))) { void preload(asset(`postavy/${k}-${size}.webp`)).catch(() => {}); setTimeout(() => void preload(asset(`postavy/${k}-radost-${size}.webp`)).catch(() => {}), 1500); } }, [kinds, size]);
   const holder = c.k === 'bomb' ? shot.spots[s.players.findIndex((p) => p.seat === c.holder)] : undefined;
   return (
     <div className="show">
@@ -157,7 +205,7 @@ export function usePropsReady() {
   useEffect(() => {
     const m = SMALL_GPU ? 'm' : 'l';
     const go = () => set(true), t = setTimeout(go, 6000);
-    Promise.all([`postavy/host-${m}.webp`, `postavy/host-usta-${m}.webp`, 'rekvizity/pult.webp', 'rekvizity/pult-sviti.webp'].map((f) => preload(asset(f)))).then(go, go);
+    Promise.all([...['telo', 'hlava', 'nabidka', 'kyv', 'jasot', 'karty', 'rytmus', 'pozor'].map((f) => `postavy/host-${f}-${m}.webp`), 'rekvizity/pult.webp', 'rekvizity/pult-sviti.webp'].map((f) => preload(asset(f)))).then(go, go);
     for (const f of ['bomba', 'bomba-zhava', 'stupen-1', 'stupen-2', 'stupen-3']) setTimeout(() => void preload(asset(`rekvizity/${f}.webp`)).catch(() => {}), 5000);
     return () => clearTimeout(t);
   }, []);

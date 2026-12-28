@@ -1,7 +1,7 @@
-"""python3 sbal.py <snímky> <rekvizity> <vrstvy studia>: složí vykreslené snímky do obrázků pro hru (public/show, src/assets)."""
+"""python3 sbal.py <snímky> <rekvizity> <vrstvy studia> <pohyb>: složí vykreslené snímky do obrázků pro hru (public/show, src/assets)."""
 import sys, os, json, glob, subprocess
 from PIL import Image
-here = os.path.dirname(os.path.abspath(__file__)); root = os.path.abspath(here + '/../..'); sn, rek, vr = sys.argv[1:4]
+here = os.path.dirname(os.path.abspath(__file__)); root = os.path.abspath(here + '/../..'); sn, rek, vr, po = sys.argv[1:5]
 out = root + '/public/show'; [os.makedirs(f'{out}/{d}', exist_ok=True) for d in ('postavy', 'rekvizity', 'studio')]; os.makedirs(root + '/src/assets/postavy', exist_ok=True)
 load = lambda f: Image.open(f).convert('RGBA')
 def sheet(files, cols, rows, w, h, dst, sizes, q=84):
@@ -16,14 +16,30 @@ for k in range(12):
     base = load(fs[0]); top = max(0, base.getbbox()[1] - 6); hh = 470 - top; w = hh * 100 / 124
     for face, i in (('ok', 0), ('radost', 8), ('smutek', 11)):
         m = load(fs[i]); t = max(0, m.getbbox()[1] - 6) if i != 8 else top; cx = 224; m.crop((round(cx - w / 2), t, round(cx + w / 2), t + round(hh))).resize((200, 248), Image.LANCZOS).save(f'{root}/src/assets/postavy/{k}-{face}.webp', quality=86, method=6)
-H = [f'{sn}/host-{i:02d}' for i in range(14)]
-if all(os.path.exists(f + '-4.png') for f in H):
-    sheet([f + '-0.png' for f in H], 5, 3, 600, 900, f'{out}/postavy/host', (('l', 1), ('m', .667)), 86)
-    import numpy as np; e = np.clip(np.minimum(np.arange(176), np.arange(176)[::-1]) - 3, 0, 14) / 14; soft = np.minimum.outer(e, e); tmp = '/tmp/usta'; os.makedirs(tmp, exist_ok=True)
-    for f in H:  # rozpité okraje, aby výřez s pusou na tváři nebyl vidět
-        for j in range(1, 5): a = np.array(load(f'{f}-{j}.png').crop((0, 0, 176, 176))).astype(float); a[..., 3] *= soft; Image.fromarray(a.round().astype(np.uint8)).save(f'{tmp}/{os.path.basename(f)}-{j}.png')
-    sheet([f'{tmp}/{os.path.basename(f)}-{j}.png' for f in H for j in range(1, 5)], 4, 14, 176, 176, f'{out}/postavy/host-usta', (('l', 1), ('m', .667)), 88)
-    json.dump([json.load(open(f + '.json'))[:2] for f in H], open(root + '/src/assets/usta.json', 'w'))
-else: print('chybí moderátor')
+import numpy as np
+from scipy.ndimage import gaussian_filter
+def arch(ims, cols, dst, sizes, q):
+    w, h = ims[0].size; rows = -(-len(ims) // cols)
+    for name, k in sizes:
+        W, H = round(w * k), round(h * k); o = Image.new('RGBA', (W * cols, H * rows))
+        for i, m in enumerate(ims): o.paste(m if k == 1 else m.resize((W, H), Image.LANCZOS), ((i % cols) * W, (i // cols) * H))
+        o.save(f'{dst}-{name}.webp', quality=q, method=6, alpha_quality=92)
+VEL = (('l', 1), ('m', .56))
+for k in range(12):
+    fs = [f'{po}/radost-{k}-{i:02d}.png' for i in range(14)]
+    if all(map(os.path.exists, fs)): sheet(fs, 4, 4, 448, 704, f'{out}/postavy/{k}-radost', (('l', 1), ('m', .75), ('s', .5)), 82)
+    else: print('chybí radost', k)
+if os.path.exists(po + '/telo.png'):  # moderátor po vrstvách
+    telo = load(po + '/telo.png'); T = np.array(telo).astype(np.float32); hole = T.copy()
+    for js in sorted(glob.glob(po + '/ruka-*.json')):
+        n = os.path.basename(js)[5:-5]; d = json.load(open(js)); x, y, w, h = d['okno']; fs = [f'{po}/ruka-{n}-{i:02d}.png' for i in range(d['n'])]
+        if not all(map(os.path.exists, fs)): print('chybí ruka', n); continue
+        B = T[y:y + h, x:x + w]; ims = []; hole[y:y + h - 5, x + (5 if d['ruka'] == 'L' else 0):x + w - (5 if d['ruka'] == 'P' else 0)] = 0   # kousek přesahu, ať není vidět spára
+        for f in fs:  # kde se nic nehýbe, vezme se přesně tělo, ať se sako mezi snímky nechvěje
+            a = np.array(load(f).crop((0, 0, w, h))).astype(np.float32); diff = gaussian_filter(np.abs(a - B).max(-1), 2.5); m = np.clip((diff - 5) / 9, 0, 1); m = np.clip(gaussian_filter(m, 3) * 1.6, 0, 1)[..., None]; ims.append(Image.fromarray((B * (1 - m) + a * m).round().astype(np.uint8)))
+        arch(ims, 6, f'{out}/postavy/host-{n}', VEL, 86)
+    arch([Image.fromarray(hole.astype(np.uint8))], 1, f'{out}/postavy/host-telo', VEL, 90)
+    hl = [f'{po}/hlava-{j}-{i:02d}.png' for j in range(8) for i in range(11)]
+    if all(map(os.path.exists, hl)): arch([load(f).crop((0, 0, 240, 300)) for f in hl], 11, f'{out}/postavy/host-hlava', VEL, 90)
 for f in glob.glob(rek + '/*.png'): load(f).save(f'{out}/rekvizity/{os.path.basename(f)[:-4]}.webp', quality=88, method=6)
 if glob.glob(vr + '/*.exr'): subprocess.run([sys.executable, here + '/barvy.py', vr, out + '/studio'], check=True)

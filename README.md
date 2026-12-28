@@ -215,7 +215,7 @@ Supabase projekt na bezplatném tarifu po týdnu malé aktivity uspí a párty h
 Studio, moderátor i soutěžící jsou modely z Blenderu, vykreslené předem do obrázků ve složce `public/show`. Televize je jen posouvá, takže nic nepočítá. Na televizích se samy berou menší verze.
 
 - Modely a pózy: `scripts/blender/kostymy.py`, `figury.py`, `pozy.py`. Studio: `studio.py`, barvy kol: `barvy.py`.
-- Nové vykreslení (`pip install bpy scikit-image`, trvá i přes hodinu): `vse.py <snímky> 0,1,…,11,host`, `rekvizity.py <rekvizity>`, `studio.py <vrstvy> quiz` a `panel`, nakonec `sbal.py <snímky> <rekvizity> <vrstvy>`.
+- Nové vykreslení (`pip install bpy scikit-image`, trvá i přes hodinu): `vse.py <snímky> 0,1,…,11`, `pohyb.py <pohyb> telo`, `hlava`, `ruka-…` a `radost-0` až `radost-11`, `rekvizity.py <rekvizity>`, `studio.py <vrstvy> quiz` a `panel`, nakonec `sbal.py <snímky> <rekvizity> <vrstvy> <pohyb>`.
 - Náhled scén bez hraní: `npx vite` a stránka `/scripts/nahled/index.html`, v konzoli `show(počet hráčů, scéna)`.
 
 ## Hudba
