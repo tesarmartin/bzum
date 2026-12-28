@@ -102,7 +102,6 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
         )}
         {cam && <PhoneStudio v={cam} me={me!.seat} strip={!big} line={line} level={() => (solo ? solo.voice.level() : 0.35 + 0.35 * Math.sin(performance.now() / 70) * Math.sin(performance.now() / 190))} />}
         {stuck && remote && loud && <button className="wakeup" onClick={() => unlockAudio()}>Telefon zastavil zvuk. Klepni a pustí se znovu.</button>}
-        {solo?.voice.trouble && loud && passive && <p className="trouble">{solo.voice.trouble}</p>}
         {status !== 'online' && <p className="lost">{status === 'nohost' ? view.noTv ? 'Čekám na hráče, který hru vede…' : 'Televize se připojuje…' : 'Obnovuji spojení…'}</p>}
         {left && !view.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}
         {view.paused ? <div className="pausebox"><Note title="Pauza" text="Hra za chvíli pokračuje." />{view.crew && view.crew.length > 0 && <Crew list={view.crew} onKick={(seat) => link.send({ t: 'kick', seat })} />}{view.open && <OpenSwitch on onChange={(on) => link.send({ t: 'open', on })} />}</div> : joining ? (
