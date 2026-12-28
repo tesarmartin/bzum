@@ -145,6 +145,8 @@ export class Game {
   }
   /** Volná místa pro lidi. V lobby jim místo uvolní i počítačoví soupeři. */
   room = () => this.limit - this.state.players.length + (this.running ? 0 : this.state.players.filter((p) => isBot(p.pid)).length);
+  /** Mluví za moderátora žena? Řekne to ten, kdo vede hlas. */
+  her: () => boolean = () => false;
   get running() { return this.step >= 0; }
   canStart = () => this.online().length >= 2 && this.people().length >= 1;
   /** Přidání soupeře zařizuje televize, hra jen vybere jméno a kostým. */

@@ -31,6 +31,7 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
     had = new Set(now);
   });
   crew.attach(game);
+  game.her = () => voice.her;
   game.onBot = (level, name, avatar) => crew.add(level, name, avatar);
   if (opt.snapshot) crew.revive(opt.snapshot.players.filter((p) => p.connected).map((p) => p.pid));
   const waiting = new Map<number, () => void>();

@@ -39,7 +39,7 @@ function stageFor(g: Game): Stage {
     const all = Math.min(3, s.order.length);
     scene = { ...s, order: s.shown < all ? s.order.map((seat, i) => (i < all && all - 1 - i < s.shown ? seat : 0)) : s.order, awards: s.awards.slice(0, s.awardsShown) };
   }
-  return { marks: g.state.marks, scene, say: say.text, players: players.map(({ seat, name, avatar, score, pos, connected }) => ({ seat, name, avatar, score, pos, connected })) };
+  return { marks: g.state.marks, scene, say: say.text, mood: say.mood, talking: say.talking, her: g.her(), players: players.map(({ pid, seat, name, avatar, score, pos, connected }) => ({ bot: !!botLevel(pid), seat, name, avatar, score, pos, connected })) };
 }
 
 /** I hráč bez bodů smí vsadit málo, víc než má ale nikdo. */

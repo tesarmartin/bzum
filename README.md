@@ -29,6 +29,10 @@ Na úvodní stránce zvol **Hrát hned** (proti počítači) nebo **Založit hru
 
 Když hráč, který hru založil, přepne na jinou aplikaci nebo zhasne displej, hra se všem pozastaví a po návratu pokračuje.
 
+### Studio v mobilu
+
+Kdo hraje bez televize nebo na dálku, má studio přímo v mobilu (`src/ui/PhoneStudio.tsx`). Je to stejná scéna jako na televizi a kouká se do ní kamerou: při řeči na moderátora, při odpovídání jen v úzkém pruhu nad tlačítky, pak na soupeře a u výsledku na hráče. Vypnout jde v lobby přepínačem **Studio v mobilu** (kdo hru vede, má ho pod **Zvuk a obraz**). Na slabém telefonu nebo při zapnutém šetření dat je na začátku vypnuté.
+
 ### Hra na dálku
 
 Kdo není u televize, zapne si na mobilu **Hraju na dálku** (během hry tlačítkem nahoře). Uvidí otázky, správné odpovědi, hlášky moderátora i pořadí. Moderátor, zvuky i hudba hrají také v mobilu, vypíná je reproduktor nahoře. Připojí se adresou hry a číslem místnosti. Stránka televize musí být po celou hru někde otevřená a viditelná, třeba na notebooku: běží v ní celá hra.

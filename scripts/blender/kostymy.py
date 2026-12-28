@@ -306,7 +306,7 @@ def host():
 def hostka():
     sa = mat('#b3122c', 'latka'); st = mat('#dfe5e8', 'kov'); hr = '#f2cd78'; sk = mat('#f0b088', 'kuze')
     def dress(e, add):
-        G, b = e['G'], e['body']; add(smax(smin(b, G.cap((0, .01, .5), (0, -.01, .68), .052, .05), .05) - .001, -(G.z - .3), .01), sk)                                      # pokožka dekoltu a paží
+        G, b = e['G'], e['body']; add(np.minimum(smax(smin(b, G.cap((0, .01, .5), (0, -.01, .68), .052, .05), .05) - .001, -(G.z - .3), .01), e['arms'] - .001), sk)                                      # pokožka dekoltu a paží
         t = np.clip((-.02 - G.z) / .4, 0, 1); wd = .2 - .045 * t - .4 * np.clip(G.z, 0, .2); sukne = np.sqrt((G.x / wd) ** 2 + (G.y / (wd * .76)) ** 2) * wd * .84 - wd * .84
         c = smin(b - .014, np.maximum(sukne - .0, np.maximum(G.z - .12, -.42 - G.z)), .07); c = smax(c, -(G.z + .42), .012)
         vy = np.sqrt((G.x / .105) ** 2 + ((G.z - .56) / .105) ** 2) * .105 - .105; c = smax(c, -np.maximum(vy, G.y - .02), .012); c = smax(c, -neckline(e, .078), .01)

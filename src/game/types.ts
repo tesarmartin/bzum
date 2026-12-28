@@ -110,7 +110,7 @@ export type PhoneScreen =
 export interface Target { seat: number; name: string; avatar: number }
 
 /** Dění ve studiu pro hráče na dálku. Nic, co by na televizi ještě nebylo vidět. */
-export interface Stage { marks: Marks | null; scene: Scene; say: string; players: { seat: number; name: string; avatar: number; score: number; pos: number; connected: boolean }[] }
+export interface Stage { marks: Marks | null; scene: Scene; say: string; mood: Mood; talking: boolean; /** Moderuje žena. */ her: boolean; players: { bot: boolean; seat: number; name: string; avatar: number; score: number; pos: number; connected: boolean }[] }
 
 export interface PhoneView {
   /** Hra běží bez televize: vede ji mobil nebo počítač jednoho z hráčů a všichni vidí dění u sebe. */

@@ -71,12 +71,12 @@ const FACES = { ok: 0, pul: 1, dokoran: 2, o: 3, mrk: 4, usmev: 5, radost: 6, so
 const FPS = 21;
 
 /** Všechny obrázky jedné moderátorské postavy. */
-const hostArt = (who: string, size: string) => Promise.all(['telo', 'hlava', 'nabidka', 'kyv', 'jasot', 'karty', 'rytmus', 'pozor'].map((f) => preload(asset(`postavy/${who}-${f}-${size}.webp`))));
+export const hostArt = (who: string, size: string) => Promise.all(['telo', 'hlava', 'nabidka', 'kyv', 'jasot', 'karty', 'rytmus', 'pozor'].map((f) => preload(asset(`postavy/${who}-${f}-${size}.webp`))));
 
-function Presenter({ spot, mood, talking, level, her }: { her: boolean; spot: Spot; mood: Mood; talking: boolean; level: () => number }) {
+function Presenter({ spot, mood, talking, level, her, small }: { small?: boolean; her: boolean; spot: Spot; mood: Mood; talking: boolean; level: () => number }) {
   const all = useRef<HTMLDivElement>(null), head = useRef<HTMLDivElement>(null), face = useRef<HTMLImageElement>(null), arms = useRef<Record<string, HTMLDivElement | null>>({});
   const live = useRef({ talking, mood, level }); live.current = { talking, mood, level };
-  const size = SMALL_GPU ? 'm' : 'l', want = her ? 'hostka' : 'host';
+  const size = SMALL_GPU || small ? 'm' : 'l', want = her ? 'hostka' : 'host';
   // Druhá postava se vymění, až když má stažené všechny obrázky, ať chvíli nechybí ruka nebo hlava.
   const [who, setWho] = useState(want);
   useEffect(() => { let on = true; const go = () => { if (on) setWho(want); }; if (want !== who) void hostArt(want, size).then(go, () => {}); return () => { on = false; }; }, [want, size]);
@@ -146,17 +146,17 @@ function Presenter({ spot, mood, talking, level, her }: { her: boolean; spot: Sp
 }
 
 // ---------- celá scéna ----------
-export function Show({ s, level, her }: { s: GameState; level: () => number; /** Moderuje žena. */ her: boolean }) {
+export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil. */ small?: boolean; s: GameState; level: () => number; /** Moderuje žena. */ her: boolean }) {
   const c = s.scene, n = s.players.length, race = c.k === 'question' && c.mode === 'race', hide = ['lobby', 'scores', 'podium'].includes(c.k);
   const shot = useMemo(() => shotFor(c, n), [onStage(c), race, c.k === 'podium', c.k === 'podium' && c.awardsShown > 0, n]);
-  const lit = litSeats(c), big = shot.spots[0]?.s ?? 150, size = SMALL_GPU ? (n > 6 ? 's' : 'm') : big > 205 ? 'l' : n > 8 ? 's' : 'm';
+  const lit = litSeats(c), big = shot.spots[0]?.s ?? 150, size = SMALL_GPU || small ? (n > 6 ? 's' : 'm') : big > 205 ? 'l' : n > 8 ? 's' : 'm';
   // Obrázky soutěžících se chystají už v lobby, první kolo pak začne bez čekání.
   const kinds = s.players.map((p) => p.avatar).join();
   useEffect(() => { for (const k of new Set(kinds.split(',').filter(Boolean))) { void preload(asset(`postavy/${k}-${size}.webp`)).catch(() => {}); setTimeout(() => void preload(asset(`postavy/${k}-radost-${size}.webp`)).catch(() => {}), 1500); } }, [kinds, size]);
   const holder = c.k === 'bomb' ? shot.spots[s.players.findIndex((p) => p.seat === c.holder)] : undefined;
   return (
     <div className="show">
-      <Presenter her={her} spot={shot.host} mood={s.say.mood} talking={s.say.talking} level={level} />
+      <Presenter her={her} small={small} spot={shot.host} mood={s.say.mood} talking={s.say.talking} level={level} />
       {!hide && s.players.map((p, i) => {
         const at = shot.spots[i];
         if (!at) return null;
@@ -175,7 +175,7 @@ export function Show({ s, level, her }: { s: GameState; level: () => number; /**
         <div style={{ animationDuration: `${0.9 - c.heat * 0.7}s` }}><img src={asset('rekvizity/bomba.webp')} alt="" /><img src={asset('rekvizity/bomba-zhava.webp')} alt="" style={{ opacity: c.heat }} /><u /></div>
       </div>}
       {c.k === 'bomb' && holder && c.phase === 'boom' && <div className="bang" style={{ left: holder.x, top: holder.y - holder.s, zIndex: 290 }}><i /><i /><i /></div>}
-      {c.k === 'podium' && <Winners s={s} order={c.order} shown={c.shown} spots={shot.spots} size={SMALL_GPU ? 'm' : 'l'} />}
+      {c.k === 'podium' && <Winners s={s} order={c.order} shown={c.shown} spots={shot.spots} size={SMALL_GPU || small ? 'm' : 'l'} />}
     </div>
   );
 }
@@ -190,7 +190,7 @@ function Desk({ at, name, value, on, bot }: { at: Spot; name: string; value: str
   );
 }
 
-const HEIGHT = [1.5, 1.02, 0.7];
+export const HEIGHT = [1.5, 1.02, 0.7];
 function Winners({ s, order, shown, spots, size }: { s: GameState; order: number[]; shown: number; spots: Spot[]; size: 'm' | 'l' }) {
   const all = Math.min(3, order.length);
   return (
