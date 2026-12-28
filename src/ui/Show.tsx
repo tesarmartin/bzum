@@ -56,7 +56,7 @@ function Actor({ kind, pose, spot, seed, size, creamed = 0, late = 0 }: { kind: 
     <div className={`actor a-${pose}`} style={{ left: spot.x - w / 2, top: spot.y - h + CELL.foot * k, width: w, height: h, zIndex: spot.z, ['--late' as string]: `${-((seed * 0.77) % 3.2)}s`, animationDelay: `${late}s` }}>
       <i className="shade" />
       <div className="act3"><div className="cut"><img ref={img} src={asset(`postavy/${kind}-${size}.webp`)} alt="" decoding="async" /></div>
-        {creamed > 0 && <b className="cream cr1"><SplatArt /></b>}{creamed > 1 && <b className="cream cr2"><SplatArt /></b>}{creamed > 2 && <b className="cream cr3"><SplatArt /></b>}</div>
+        {creamed > 0 && <b className="slehacka cr1"><SplatArt /></b>}{creamed > 1 && <b className="slehacka cr2"><SplatArt /></b>}{creamed > 2 && <b className="slehacka cr3"><SplatArt /></b>}</div>
     </div>
   );
 }
