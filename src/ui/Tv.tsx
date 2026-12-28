@@ -8,7 +8,6 @@ import { CakeArt, CrosshairArt, Marks, SplatArt, useAim } from './Marks.tsx';
 import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
 import { MAX_PLAYERS } from '../game/types.ts';
-import { Prerecord } from './Prerecord.tsx';
 import { Show, usePropsReady } from './Show.tsx';
 import { onStage } from './shots.ts';
 import { lightFor, Studio } from './Studio.tsx';
@@ -453,7 +452,6 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
           <h3>Hlas moderátora</h3><p>{now}</p>{voice.trouble && <p className="trouble">{voice.trouble}</p>}
           {MODES.map(([m, label]) => <button key={m} aria-pressed={voice.mode === m} disabled={(m === 'cloud' && !voice.hasCloud) || (m === 'phone' && !voice.hasPhone())} onClick={() => { voice.mode = m; voice.cancel(); void voice.speak('Zkouška mikrofonu. Raz, dva, tři.'); redraw((x) => x + 1); }}>{label}</button>)}
           {voice.voices.length > 1 && src === 'cloud' && <><h3>Kdo moderuje</h3><div className="voices">{voice.voices.map((v) => <button key={v.id} aria-pressed={voice.voice === v.id} onClick={() => { voice.setVoice(v.id); store.set('voice', v.id); void voice.speak('Dobrý večer, dámy a pánové! Vítejte u kvízu. Kdo má dneska rychlejší prsty než ostatní?'); redraw((x) => x + 1); }}>{v.name}</button>)}</div></>}
-          {src === 'cloud' && !demo && !game.running && <Prerecord key={voice.voice} voice={voice.voice} name={voice.voices.find((v) => v.id === voice.voice)?.name.split(',')[0] ?? ''} />}
           {!game.running && <><h3>Vyzkoušet publikum a efekty</h3>{SAMPLES.map(([k, t]) => <button key={k} onClick={() => sounds.play(k)}>{t}</button>)}</>}
           <h3>Hudba</h3>
           {([[0, 'vypnutá'], [0.5, 'potichu'], [1, 'normálně'], [1.5, 'nahlas']] as const).map(([v, t]) => <button key={v} aria-pressed={tune === v} onClick={() => { setTune(v); store.set('hudba', v); }}>{t}</button>)}

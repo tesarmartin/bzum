@@ -74,7 +74,7 @@ Hlas mlčí nebo mluví prohlížeč? Zkontroluj, že oblast sedí s klíčem, �
 Celá banka se dá nahrát jednou a pak už se platí jen za jména hráčů a nové věty. S Grantem to vyjde asi na 24 až 26 dolarů.
 
 1. V Cloudflare otevři **bzum → Settings → Variables and Secrets** a přidej **Secret** `ADMIN_PASSWORD` s vlastním heslem (aspoň 8 znaků).
-2. Na televizi v lobby otevři **Zvuk a hlas**, vyber moderátora, zadej heslo a dej **Odemknout**.
+2. Otevři stránku `/statistiky` (viz níž), zadej heslo a dej nahoře **Namluvit hlas**. Vyber hlas a pusť si ukázku.
 3. **Namluvit vzorek** nahraje prvních 100 vět. Poslechni si je ve hře a dej **Pokračovat**.
 
 Nahrává server, stránku můžeš zavřít. Za den nahraje nejvýš 25 000 vět, zbytek sám dokončí po půlnoci světového času. Jiný moderátor znamená nové nahrávání a novou platbu.

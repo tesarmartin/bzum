@@ -4,6 +4,7 @@ import { DEFAULT_COUNTS, ROUNDS, type Counts } from '../game/rounds.ts';
 import { ASPECTS } from '../game/stats.ts';
 import { LEVELS } from '../game/bots.ts';
 import { plural } from '../game/lines.ts';
+import { Prerecord } from './Prerecord.tsx';
 
 interface Sum { seen: number; answered: number; points: number; ms: number }
 interface QRow extends Sum { kind: string; cat: string; q: string; ans: string; shown: number; picks: string }
@@ -60,7 +61,7 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
   const all = d.rounds.filter((r) => r.kind !== 'guess' && r.kind !== 'order').reduce((s, r) => ({ seen: s.seen + r.seen, answered: s.answered + r.answered, points: s.points + r.points, ms: s.ms + r.ms }), { seen: 0, answered: 0, points: 0, ms: 0 });
   return (
     <div className="st"><div className="st-in">
-      <header><h1>Statistiky</h1><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={leave}>Odhlásit</button></header>
+      <header><h1>Statistiky</h1><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={() => document.querySelector('.prerec')?.scrollIntoView()}>Namluvit hlas</button><button onClick={leave}>Odhlásit</button></header>
       {d.flags.length > 0 && <Flags list={d.flags} pass={pass} />}
       {!t.games ? <p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p> : <>
         <dl className="tiles">
@@ -80,6 +81,7 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
         <Questions pass={pass} cats={d.topics.map((x) => x.cat)} />
         <Games games={d.games} total={t.games} />
       </>}
+      <Prerecord pass={pass} />
       <footer><p>Počítají se jen lidé. Přezdívky se po 90 dnech smažou, výsledky zůstanou. Různí hráči se počítají podle zařízení.</p><button onClick={() => void reset()}>Smazat všechny statistiky</button></footer>
     </div></div>
   );
