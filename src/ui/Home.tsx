@@ -13,6 +13,7 @@ import { useLive, type GameCard } from '../net/board.ts';
 import { plural } from '../game/lines.ts';
 import { store } from './common.tsx';
 import { Studio } from './Studio.tsx';
+import { Support } from './Support.tsx';
 import type { Saved } from './App.tsx';
 
 type Kind = 'tv' | 'bots' | 'far';
@@ -73,6 +74,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
             <li><b>2</b><span>Čeká vás obvykle 10 kol. Házíte dorty, kradete body nebo si předáváte bombu.</span></li>
             <li><b>3</b><span>O vítězi rozhodne finálový sprint. Celé to trvá asi 25 minut.</span></li>
           </ol>
+          <div className="homebtns"><a className="btn" href="/navod">Podrobný návod</a><Support /></div>
         </section>
         <footer><button onClick={onDemo}>Podívat se na ukázku hry</button><p>Bez instalace a registrace. Přezdívky, body a odpovědi se ukládají do soukromých statistik provozovatele, přezdívky se po 90 dnech mažou. Když hru zveřejníš, uvidí každý na téhle stránce tvou přezdívku a počet hráčů. Provozovatel se může na hru podívat jako divák.</p></footer>
       </main>

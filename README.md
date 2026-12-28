@@ -126,6 +126,12 @@ Na adrese hry s `/statistiky` na konci (třeba `https://bzum.tvujnazev.workers.d
 - Hra hlásí výsledky po každém kole, takže jsou vidět i nedohrané hry.
 - Různí hráči se počítají podle zařízení, jeho klíč se ukládá jen jako otisk. Přezdívky se po 90 dnech mažou; hráče na ukládání upozorňuje úvodní i přihlašovací obrazovka.
 
+## Návod a podpora projektu
+
+Podrobný návod je na adrese `/navod` (`src/ui/Guide.tsx`). Když změníš body nebo časy v `src/game/engine.ts`, uprav je i tam.
+
+Tlačítko **Podpoř tento projekt** s QR platbou se na úvodní stránce ukáže, až v Cloudflare přidáš dva **Secrets**: `PODPORA_UCET` (třeba `123456789/0100` nebo IBAN) a `PODPORA_JMENO` (celé jméno příjemce). Smazáním kteréhokoli z nich tlačítko zmizí. Číslo s překlepem se pozná podle kontrolního součtu a tlačítko se neukáže.
+
 ## Kola a počty otázek
 
 Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost. Zlodějna a Dortová bitva se hrají až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.

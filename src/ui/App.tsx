@@ -4,6 +4,7 @@ import { createHost, type Host } from './host.ts';
 import { Studio } from './Studio.tsx';
 import { Tv } from './Tv.tsx';
 import { Statistics } from './Statistics.tsx';
+import { Guide } from './Guide.tsx';
 import { Phone } from './Phone.tsx';
 import { Demo } from './Demo.tsx';
 import { store, useAwake } from './common.tsx';
@@ -26,6 +27,7 @@ export function App() {
   const [saved, setSaved] = useState<Saved | null>(null);
   if (import.meta.env.VITE_DEMO_ONLY) return <Demo />;
   if (/^\/statistiky\/?$/.test(location.pathname)) return <Statistics />;
+  if (/^\/navod\/?$/.test(location.pathname)) return <Guide />;
   if (code) return <RemotePhone code={code} />;
   if (mode === 'demo') return <Demo onLeave={() => { history.replaceState(null, '', '/'); setMode('home'); }} />;
   if (mode === 'tv' && saved) return <TvHost saved={saved} onLeave={() => { store.set('tv', null); setMode('home'); }} />;

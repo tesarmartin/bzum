@@ -4,6 +4,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { Stats, type Ask } from './stats.ts';
 import { Board } from './board.ts';
+import { toIban } from '../src/game/support.ts';
 import { price, script, type BankFile } from './batch.ts';
 
 export { Stats, Board };
@@ -15,6 +16,8 @@ export interface Env {
   ASSETS: Fetcher;
   /** Heslo správce: bez něj nejde spustit namluvení dopředu, aby cizí člověk neutrácel tvůj kredit. */
   ADMIN_PASSWORD?: string;
+  /** Účet a jméno příjemce darů. Bez nich se tlačítko Podpoř tento projekt neukáže. */
+  PODPORA_UCET?: string; PODPORA_JMENO?: string;
   TTS_DAILY_CHARS?: string;
   ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string;
   AZURE_SPEECH_KEY?: string; AZURE_SPEECH_REGION?: string; AZURE_VOICE?: string;
@@ -72,6 +75,12 @@ export default {
     const url = new URL(req.url);
 
     if (url.pathname === '/api/config') return json({ tts: hasVoice(env), voices: await voices(env) });
+
+    if (url.pathname === '/api/podpora') {
+      const iban = toIban(env.PODPORA_UCET ?? ''), name = (env.PODPORA_JMENO ?? '').trim().slice(0, 60);
+      if (env.PODPORA_UCET && !iban) console.warn('PODPORA_UCET není platné číslo účtu.');
+      return json(iban && name ? { iban, name } : null);
+    }
 
     if (url.pathname === '/api/rooms' && req.method === 'POST') {
       const key = crypto.randomUUID();
