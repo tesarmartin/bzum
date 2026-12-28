@@ -9,7 +9,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Voice"] }, { "tag": "v2", "new_sqlite_classes": ["Stats"] }, { "tag": "v3", "new_sqlite_classes": ["Board"] }],
   "vars": {
     // Pojistka proti útratě: víc nových znaků se za den nenamluví, hra pak přejde na hlas prohlížeče.
-    "TTS_DAILY_CHARS": "60000",
+    "TTS_DAILY_CHARS": "200000",
     "ELEVENLABS_MODEL": "eleven_v3",
     "ELEVENLABS_VOICE_ID": "JBFqnCBsd6RMkjVDRZzb",
     "AZURE_SPEECH_REGION": "swedencentral",
