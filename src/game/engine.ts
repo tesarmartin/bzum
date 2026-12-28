@@ -1094,7 +1094,7 @@ export class Game {
     const before = this.scores();
     await this.intro('Postřeh', ['Možnosti naskakují po jedné', 'Bzuč, když svítí ta správná', 'První bere 300 bodů', 'Ukvapený bzuk: minus 150'], pick(STATIC.snap));
     for (const [i, q] of qs.entries()) {
-      const id = ++this.qid, out: number[] = [], right = q.opts[q.correct]!;
+      const id = ++this.qid, out: number[] = [], bad: number[] = [], right = q.opts[q.correct]!;
       this.correct = q.correct;
       const base = { k: 'hunt' as const, mode: 'snap' as const, id, no: i + 1, of: n, cat: q.cat, q: q.q, show: null, opts: [] as string[], worth: 300, phase: 'ready' as const, holder: null, out, picked: null, correct: null };
       this.set(base);
@@ -1124,9 +1124,9 @@ export class Game {
           await this.clock.sleep(250);
           this.sfx.play(ok ? 'right' : 'wrong'); this.sfx.play(ok ? 'clap' : 'aww');
           if (ok) { winner = p; this.shown('snap', q.cat, q.q, right, q.opts); this.patch({ phase: 'right', holder: p.seat, show: right, opts: q.opts, picked: q.correct, correct: q.correct }); break; }
-          out.push(p.seat);
-          this.patch({ phase: 'wrong', holder: p.seat, show: chosen, out: [...out] });
-          await this.clock.sleep(1300);
+          out.push(p.seat); bad.push(q.opts.indexOf(chosen));
+          this.patch({ phase: 'wrong', holder: p.seat, show: chosen, out: [...out], bad: [...new Set(bad)] });
+          await this.clock.sleep(1700);
           if (late) { k--; prev = null; } else prev = null;
           continue;
         }

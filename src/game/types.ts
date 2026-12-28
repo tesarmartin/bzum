@@ -68,7 +68,7 @@ export type Scene =
   | {
       /** Postřeh (snap): možnosti naskakují po jedné v `show`. Odkrývačka (slow): v `opts` jsou ještě skrytá písmena jako _. */
       k: 'hunt'; mode: 'snap' | 'slow'; id: number; no: number; of: number; cat: string; q: string; show: string | null; opts: string[]; worth: number;
-      phase: 'ready' | 'listen' | 'answer' | 'right' | 'wrong' | 'nobody'; holder: number | null; out: number[]; picked: number | null; correct: number | null;
+      phase: 'ready' | 'listen' | 'answer' | 'right' | 'wrong' | 'nobody'; holder: number | null; out: number[]; picked: number | null; correct: number | null; /** Možnosti, na které v postřehu někdo zabzučel špatně. */ bad?: number[];
     }
   | { k: 'scores'; title: string; rows: { seat: number; score: number; delta: number; move: number }[] }
   | { k: 'podium'; order: number[]; shown: number; awards: { title: string; why: string; seat: number }[]; awardsShown: number };

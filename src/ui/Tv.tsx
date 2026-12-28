@@ -12,7 +12,7 @@ import { Prerecord } from './Prerecord.tsx';
 import { Show, usePropsReady } from './Show.tsx';
 import { onStage } from './shots.ts';
 import { lightFor, Studio } from './Studio.tsx';
-import { Fit, FxIcon, LETTERS, store, useLeft } from './common.tsx';
+import { Verdict, Fit, FxIcon, LETTERS, store, useLeft } from './common.tsx';
 import { RoundSettings } from './RoundSettings.tsx';
 import { minutes, roundsIn } from '../game/rounds.ts';
 import { plural } from '../game/lines.ts';
@@ -186,12 +186,12 @@ function Question({ s, q }: { s: GameState; q: S<'question'> }) {
     </div>
   );
 }
-function Options({ bad = [], opts, visible, correct, picks, picked }: { bad?: number[]; opts: string[]; visible: boolean; correct: number | null; picks: { p: Player; i: number | null }[]; picked?: number | null }) {
+function Options({ bad = [], marks, opts, visible, correct, picks, picked }: { bad?: number[]; /** Místo písmen fajfka a křížek. */ marks?: boolean; opts: string[]; visible: boolean; correct: number | null; picks: { p: Player; i: number | null }[]; picked?: number | null }) {
   return (
     <div className={`opts ${visible ? 'on' : ''} ${opts.some((o) => o.length > 42) ? 'tiny' : opts.some((o) => o.length > 21) ? 'small' : ''}`}>
       {opts.map((o, i) => (
         <div key={i} className={`opt c${i} ${bad.includes(i) ? 'bad' : correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}>
-          <b>{LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}</span>
+          <b>{marks ? (correct === i || bad.includes(i)) && <Verdict ok={correct === i} /> : LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}</span>
           <div className="faces">{picks.filter((x) => x.i === i).map(({ p }) => <Avatar key={p.seat} kind={p.avatar} face={correct === i ? 'radost' : 'smutek'} />)}</div>
         </div>
       ))}
@@ -304,14 +304,14 @@ function Dare({ s, d }: { s: GameState; d: S<'dare'> }) {
 }
 function Hunt({ s, h }: { s: GameState; h: S<'hunt'> }) {
   const p = h.holder ? who(s, h.holder) : null, snap = h.mode === 'snap';
-  const title = h.phase === 'ready' ? 'Připravte prsty' : h.phase === 'listen' ? (snap ? 'Bzuč na správnou odpověď' : `Teď za ${h.worth} bodů`) : h.phase === 'answer' ? `Odpovídá ${p!.name}` : h.phase === 'right' ? `${p!.name} bere ${h.worth} bodů` : h.phase === 'wrong' ? `${p!.name} se plete` : 'Nikdo to nedal';
+  const title = h.phase === 'ready' ? 'Připravte prsty' : h.phase === 'listen' ? (snap ? 'Bzuč na správnou odpověď' : `Teď za ${h.worth} bodů`) : h.phase === 'answer' ? `Odpovídá ${p!.name}` : h.phase === 'right' ? `${p!.name} bere ${h.worth} bodů` : h.phase === 'wrong' ? snap ? `Špatně! ${p!.name} se plete` : `${p!.name} se plete` : snap ? 'Nikdo to nedal, správně bylo' : 'Nikdo to nedal';
   const face = p && <Avatar kind={p.avatar} face={h.phase === 'wrong' ? 'smutek' : h.phase === 'right' ? 'radost' : 'ok'} />;
   return (
     <div className={`question hunt ${h.mode}`}>
       <Bar title={title} s={s} right={<small>{h.cat}, otázka {h.no} z {h.of}</small>} />
       <h2 className={size(h.q)}>{h.q}</h2>
-      {h.opts.length > 0 ? <div className={p ? 'duel' : ''}>{face}<Options opts={h.opts} visible correct={h.phase === 'wrong' ? null : h.correct} picks={[]} picked={h.picked} /></div>
-        : snap && h.show ? <div className={`flashcard ${h.phase === 'wrong' ? 'miss' : ''}`} key={h.show}>{h.phase === 'wrong' && face}<b>{h.show}</b></div> : null}
+      {h.opts.length > 0 ? <div className={p ? 'duel' : ''}>{face}<Options opts={h.opts} bad={h.bad} marks={snap} visible correct={h.phase === 'wrong' ? null : h.correct} picks={[]} picked={h.picked} /></div>
+        : snap && h.show ? <div className={`flashcard ${h.phase === 'wrong' ? 'miss' : ''}`} key={h.show}>{h.phase === 'wrong' && <Verdict ok={false} />}<b>{h.show}</b></div> : null}
     </div>
   );
 }

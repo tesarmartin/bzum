@@ -65,3 +65,6 @@ export function useAwake() {
     return () => { document.removeEventListener('visibilitychange', get); void lock?.release().catch(() => {}); };
   }, []);
 }
+
+/** Zelená fajfka a červený křížek. Kreslené, protože písmo staré televize je mít nemusí. */
+export const Verdict = ({ ok }: { ok: boolean }) => <svg className={`verdict ${ok ? 'yes' : 'no'}`} viewBox="0 0 24 24" role="img" aria-label={ok ? 'správně' : 'špatně'}><path d={ok ? 'M4 13l5.500 5.500L20 6' : 'M5.500 5.500l13 13M18.500 5.500l-13 13'} fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>;

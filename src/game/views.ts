@@ -110,7 +110,7 @@ function screenFor(g: Game, p: Player): PhoneScreen {
       if (s.mode === 'slow' && s.out.includes(p.seat) && s.phase !== 'right' && s.phase !== 'nobody') return { k: 'result', ok: false, title: 'Špatně', text: 'Až −150 bodů' };
       if (s.mode === 'slow' && s.phase === 'listen') return { k: 'answer', slow: true, id: s.id, q: s.q, opts: s.opts, picked: g.picks.get(p.seat)?.i ?? null, fx: [], bomb: false };
       if (s.phase === 'listen') return { k: 'buzzer', id: s.id, q: s.q, locked: s.out.includes(p.seat), ...(s.show ? { show: s.show } : {}) };
-      if (s.phase === 'nobody') return wait('Nikdo to nedal', 'Správná odpověď je na televizi.');
+      if (s.phase === 'nobody') return s.mode === 'snap' && s.out.includes(p.seat) ? { k: 'result', ok: false, title: 'Špatně', text: `Správně bylo: ${s.show}` } : wait('Nikdo to nedal', s.mode === 'snap' ? `Správně bylo: ${s.show}` : 'Správná odpověď je na televizi.');
       if (!mine) return wait(s.phase === 'answer' ? `Bzučí ${g.name(s.holder!)}` : s.phase === 'right' ? `${g.name(s.holder!)} bere body` : `${g.name(s.holder!)} se plete`, s.phase === 'wrong' && !s.out.includes(p.seat) ? 'Prst na bzučák, hraje se dál!' : 'Sleduj televizi.');
       if (s.phase === 'answer') return { k: 'answer', id: s.id, q: s.q, opts: s.opts, picked: g.picks.get(p.seat)?.i ?? null, fx: [], bomb: false };
       return { k: 'result', ok: s.phase === 'right', title: s.phase === 'right' ? 'Správně!' : 'Špatně', text: s.phase === 'right' ? `+${s.worth} bodů` : 'Až −150 bodů' };

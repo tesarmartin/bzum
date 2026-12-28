@@ -4,7 +4,7 @@ import { plural } from '../game/lines.ts';
 import { Masked } from './Masked.tsx';
 import { Avatar } from './Avatar.tsx';
 import { CrosshairArt, Marks, useAim } from './Marks.tsx';
-import { FxIcon, LETTERS } from './common.tsx';
+import { Verdict, FxIcon, LETTERS } from './common.tsx';
 
 const num = (n: number) => n.toLocaleString('cs-CZ');
 const sign = (n: number, unit = '') => `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(Math.abs(n))}${unit}`;
@@ -22,10 +22,10 @@ export function Stage({ v, me, full }: { v: View; me: number; /** Celé dění, 
   );
 }
 
-function Opts({ opts, correct, picked, picks, bad = [] }: { bad?: number[]; opts: string[]; correct: number | null; picked?: number | null; picks?: { name: string; i: number | null }[] }) {
-  return <ul className="sopts">{opts.map((o, i) => {
+function Opts({ opts, correct, picked, picks, bad = [], marks }: { bad?: number[]; marks?: boolean; opts: string[]; correct: number | null; picked?: number | null; picks?: { name: string; i: number | null }[] }) {
+  return <ul className={`sopts ${marks ? 'marks' : ''}`}>{opts.map((o, i) => {
     const who = picks?.filter((p) => p.i === i).map((p) => p.name).join(', ');
-    return <li key={i} className={`c${i} ${bad.includes(i) ? 'bad' : correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}><b>{LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}{who && <small>{who}</small>}</span></li>;
+    return <li key={i} className={`c${i} ${bad.includes(i) ? 'bad' : correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}><b>{marks ? (correct === i || bad.includes(i)) && <Verdict ok={correct === i} /> : LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}{who && <small>{who}</small>}</span></li>;
   })}</ul>;
 }
 
@@ -43,7 +43,7 @@ function Now({ v }: { v: View }) {
     case 'buzzer': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts bad={s.bad} opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} />}</>;
     case 'pie': return s.victim === null ? <Running s={s} v={v} /> : null;
     case 'dare': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={s.correct} picked={s.picked} />}</>;
-    case 'hunt': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 ? <Opts opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} /> : s.show && <p className="sshow">{s.show}</p>}</>;
+    case 'hunt': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 ? <Opts opts={s.opts} bad={s.bad} marks={s.mode === 'snap'} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} /> : s.show && <p className={`sshow ${s.phase === 'wrong' ? 'miss' : ''}`}>{s.phase === 'wrong' && <Verdict ok={false} />}{s.show}</p>}</>;
     case 'guess': {
       const r = s.reveal, show = (n: number) => `${s.unit ? num(n) : n} ${s.unit}`;
       return <><h3>{s.q}</h3>{r && <><p className="sexact">{show(r.value)}</p><ol className="stext">{v.players.flatMap((p) => { const o = r.out[p.seat]; return o && o.value !== null ? [{ p, o, value: o.value }] : []; }).sort((a, b) => a.o.place - b.o.place).map(({ p, o, value }) => <li key={p.seat} className={o.place === 1 ? 'win' : ''}><b>{o.place}. {p.name}</b> {show(value)}</li>)}</ol></>}</>;
