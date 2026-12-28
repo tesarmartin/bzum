@@ -83,7 +83,9 @@ Nahrává server, stránku můžeš zavřít. Za den nahraje nejvýš 25 000 vě
 
 Český Grant od Microsoftu umí jen klidné styly. Hlasy Gemini dostanou ke každé větě pokyn, jakým tónem ji říct (napětí, radost, škodolibost), viz `src/game/tone.ts`.
 
-1. Na https://aistudio.google.com/apikey vytvoř klíč. Bez platební karty je zdarma, ale s denním limitem; po jeho vyčerpání převezme slovo Azure.
+**Živou hru to zatím neutáhne.** Google pouští zdarma asi 3 nahrávky za minutu a 10 za den, s kartou zhruba 10 za minutu a 100 za den. Hlas by se uprostřed hry změnil, proto se tyto hlasy nabízejí jen bez jiné hlasové služby, nebo s proměnnou `GEMINI_LIVE` = `1`.
+
+1. Na https://aistudio.google.com/apikey vytvoř klíč.
 2. V Cloudflare otevři **bzum → Settings → Variables and Secrets** a přidej **Secret** `GEMINI_API_KEY`.
 3. Na televizi obnov stránku a ve **Zvuk a hlas → Kdo moderuje** si hlasy poslechni.
 

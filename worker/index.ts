@@ -19,7 +19,7 @@ export interface Env {
   /** Jen pro zkoušky na počítači: náhradní adresa místo Azure. */
   AZURE_TEST_URL?: string; GEMINI_TEST_URL?: string;
   /** Klíč z Google AI Studia pro hlasy, kterým jde předepsat nálada. */
-  GEMINI_API_KEY?: string; GEMINI_TTS_MODEL?: string;
+  GEMINI_API_KEY?: string; GEMINI_TTS_MODEL?: string; GEMINI_LIVE?: string;
 }
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'no-store' } });
@@ -46,7 +46,7 @@ let elevenList: { at: number; list: VoiceInfo[] } | null = null;
 
 /** Hlasy, které jdou s nastavenými klíči použít. První v pořadí je výchozí. */
 async function voices(env: Env): Promise<VoiceInfo[]> {
-  const out: VoiceInfo[] = env.GEMINI_API_KEY ? [...GEMINI_VOICES] : [];
+  const out: VoiceInfo[] = [];
   if (env.ELEVENLABS_API_KEY) {
     if (!elevenList || Date.now() - elevenList.at > 600_000) {
       const res = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': env.ELEVENLABS_API_KEY } }).catch(() => null);
@@ -60,6 +60,8 @@ async function voices(env: Env): Promise<VoiceInfo[]> {
     const main = `az:${env.AZURE_VOICE}`;
     out.push(...AZURE_VOICES.filter((v) => v.id === main), ...AZURE_VOICES.filter((v) => v.id !== main));
   }
+  // Google pustí jen pár nahrávek za minutu a desítky za den, takže živou hru neutáhne: hlas by se uprostřed změnil a zpožďoval.
+  if (env.GEMINI_API_KEY && (!out.length || env.GEMINI_LIVE === '1')) out.push(...GEMINI_VOICES);
   return out;
 }
 

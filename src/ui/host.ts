@@ -4,7 +4,7 @@ import { HostVoice } from '../audio/speaker.ts';
 import { LOCAL } from '../net/link.ts';
 import { BotCrew } from '../net/bot.ts';
 import type { Cue } from '../game/types.ts';
-import { sounds, warmCrowd } from '../audio/sounds.ts';
+import { sounds, stopMusic, warmCrowd } from '../audio/sounds.ts';
 
 export interface Host { game: Game; voice: HostVoice; stop(): void }
 
@@ -59,5 +59,5 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
 
   let last = performance.now();
   const timer = setInterval(() => { const now = performance.now(); game.tick(now - last); last = now; }, 50);
-  return { game, voice, stop() { clearInterval(timer); greet(); game.stop(); link.close(); } };
+  return { game, voice, stop() { clearInterval(timer); greet(); game.stop(); stopMusic(); link.close(); } };
 }

@@ -144,6 +144,8 @@ function setMusic(kind: Kind | null) {
   fadeOut(0.7);
   void start(kind);
 }
+/** Odchod ze hry: hudba skončí hned, na úvodní stránce je ticho. */
+export function stopMusic() { clearTimeout(hush); current = null; fadeOut(0.25); }
 async function start(kind: Kind) {
   const list = TRACKS[kind], [file, len] = list[turn[kind] % list.length]!;
   const buf = await track(file);
