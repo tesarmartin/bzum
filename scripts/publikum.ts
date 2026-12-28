@@ -109,12 +109,5 @@ export const CROWD: Record<string, () => Stereo> = {
   ooh: () => { const o = make(2.3); chorus(o, 24, () => ({ from: rnd(0, 0.25), len: rnd(1.3, 1.8), vowel: VOWEL.o, to: VOWEL.u, f0: person() * rnd(1.15, 1.35), bend: (x) => 0.85 + 0.45 * Math.sin(Math.PI * Math.min(1, x * 1.15)), env: swell(0.2, 0.45), breath: 0.18 }), 1); return hall(o, 0.18); },
   /** Leknutí: společný nádech. */
   gasp: () => { const o = make(1.1); chorus(o, 26, () => ({ from: rnd(0, 0.09), len: rnd(0.35, 0.55), vowel: VOWEL.a, f0: person() * 1.5, bend: (x) => 0.9 + 0.35 * x, env: swell(0.25, 0.3), breath: 0.82 }), 1); return hall(o, 0.2); },
-  laugh: () => {
-    const o = make(3);
-    chorus(o, 22, () => {
-      const rate = rnd(4.4, 6), begin = rnd(0, 0.5), low = rnd(0.35, 0.6);
-      return { from: begin, len: rnd(1.2, 2.4), vowel: Math.random() < 0.7 ? VOWEL.a : VOWEL.e, f0: person() * rnd(1.2, 1.6), bend: (x) => 1.15 - 0.35 * x, breath: 0.34, env: (x, t) => { const k = (t * rate) % 1; return (k < low ? Math.sin((Math.PI * k) / low) ** 1.3 : 0) * swell(0.08, 0.7)(x); } };
-    }, 1);
-    return hall(o, 0.14);
-  },
+  // Smích je skutečná nahrávka, viz public/zvuky/LICENCE.md.
 };
