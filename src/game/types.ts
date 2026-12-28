@@ -115,8 +115,7 @@ export interface Target { seat: number; name: string; avatar: number }
 export interface Stage { marks: Marks | null; scene: Scene; say: string; mood: Mood; talking: boolean; /** Moderuje žena. */ her: boolean; players: { bot: boolean; seat: number; name: string; avatar: number; score: number; pos: number; connected: boolean }[] }
 
 export interface PhoneView {
-  /** Kolik diváků hru zrovna sleduje. */
-  watched: number;
+
   /** Hra běží bez televize: vede ji mobil nebo počítač jednoho z hráčů a všichni vidí dění u sebe. */
   noTv: boolean;
   /** Po konci hry: hra, kterou jde ohodnotit, a kola, která v ní byla. Po odeslání null. */

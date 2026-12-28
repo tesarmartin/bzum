@@ -1,4 +1,4 @@
-// Živé hry ve statistikách a sledování hry jako divák. Divák nic neovládá a nevidí víc než hráč na dálku; hráčům se ukáže, že je tu.
+// Živé hry ve statistikách a sledování hry jako divák. Divák nic neovládá a nevidí víc než hráč na dálku; že hru může někdo sledovat, se hráč dozví při přihlášení.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FarSound } from '../audio/far.ts';
 import { unlockAudio } from '../audio/ctx.ts';
@@ -56,10 +56,4 @@ function Watch({ code, pid, onClose }: { code: string; pid: string; onClose: () 
         <div className="winfo phone-in">{left && !view!.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}<Stage v={v} me={-1} full /></div></div>}
     </div>
   );
-}
-
-/** Hráči vždycky vidí, že se na ně někdo dívá. */
-export function Watched({ n }: { n: number }) {
-  if (!n) return null;
-  return <span className="watched" role="status"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12q10-13 20 0q-10 13-20 0z" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="3.4" fill="currentColor" /></svg><i>Hru sleduje divák</i></span>;
 }

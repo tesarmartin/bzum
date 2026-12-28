@@ -119,7 +119,7 @@ Schválně tu není OpenAI (hlasové modely končí 6. ledna 2027).
 
 Na adrese hry s `/statistiky` na konci (třeba `https://bzum.tvujnazev.workers.dev/statistiky`) je po zadání hesla `ADMIN_PASSWORD` přehled všech her: počet her a hráčů, body, úspěšnost každé otázky, tématu i kola, co lidé volili špatně, kde hru opouštějí, jak si nastavují počty otázek a výsledky jednotlivých her. Otázky jdou stáhnout do CSV pro Excel.
 
-- V záložce **Hry** je nahoře seznam her, které se právě hrají, i nezveřejněných. **Sledovat** hru otevře jako divákovi, s obrazem i zvukem. Divák nic neovládá, správnou odpověď vidí až s ostatními a nezabírá místo hráče. Hráčům se po celou dobu ukazuje, že je někdo sleduje (`src/ui/Watch.tsx`).
+- V záložce **Hry** je nahoře seznam her, které se právě hrají, i nezveřejněných. **Sledovat** hru otevře jako divákovi, s obrazem i zvukem. Divák nic neovládá, správnou odpověď vidí až s ostatními a nezabírá místo hráče. Že se provozovatel může na hru podívat, stojí na úvodní stránce a na přihlašovací obrazovce (`src/ui/Watch.tsx`).
 - Po konci hry se hráčům na mobilu ukáže **Jak se ti hra líbila?** (hvězdičky, co se povedlo, co zlepšit, nejlepší a nejslabší kolo, vzkaz). Výsledky jsou na stejné stránce v záložce **Ohlasy**. Otázky formuláře jsou v `src/ui/Feedback.tsx` a `src/game/stats.ts`.
 - Hráči můžou po vyhodnocení otázky klepnout na **Nahlásit chybu v otázce**. Hlášení se ukážou v záložce **Ohlasy** (počet je vidět přímo na ní), tlačítko **Vyřízeno** je odklidí.
 - Počítají se jen lidé. Demo a výsledky počítačových soupeřů se nezapisují.

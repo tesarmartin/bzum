@@ -10,7 +10,6 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
   const timed = ['vote', 'answer', 'target', 'aim', 'sabotage', 'order', 'buzzer', 'bet', 'guess'].includes(screen.k);
   return {
     screen,
-    watched: g.watchers.size,
     noTv: g.noTv,
     rate: p ? g.rateable(p) : null,
     flag: p && g.running ? g.flaggable() : null,
