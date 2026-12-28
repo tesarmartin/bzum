@@ -4,6 +4,8 @@ import phoneShot from '../assets/mobil.webp';
 import tvShot from '../assets/tv.webp';
 import { unlockAudio } from '../audio/ctx.ts';
 import { createRoom } from '../net/link.ts';
+import { useLive, type GameCard } from '../net/board.ts';
+import { plural } from '../game/lines.ts';
 import { store } from './common.tsx';
 import { Avatar } from './Avatar.tsx';
 import { Studio } from './Studio.tsx';
@@ -16,6 +18,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState<Kind | null>(null);
   const [onPhone, setOnPhone] = useState(false);
+  const live = useLive();
   const input = useRef<HTMLInputElement>(null);
   const old = useMemo(() => { const s = store.get<Saved>('tv'); return s && Date.now() - s.at < 2 * 3600_000 ? s : null; }, []);
   const open = async (kind: Kind) => {
@@ -31,7 +34,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
     <div className="home">
       <header className="lt-main"><Studio />
         <div className="home-top">
-          <div><p className="logo">Bzum!</p><h1>Kvízová show do obýváku, na chatu i na dálku</h1></div>
+          <div><p className="logo">Bzum!</p><h1>Kvízová show do obýváku, na chatu i na dálku</h1>{live && <p className={`live ${live.running ? 'on' : ''}`}><i />{live.running ? `Právě běží ${plural(live.running, 'hra', 'hry', 'her')}` : 'Teď zrovna žádná hra neběží'}</p>}</div>
           <form onSubmit={(e) => { e.preventDefault(); if (/^\d{4}$/.test(code)) { unlockAudio(); location.href = `/${code}`; } else { setErr('Číslo místnosti má čtyři číslice.'); input.current?.focus(); } }}>
             <label htmlFor="kod">Máš číslo místnosti? Připoj se</label>
             <div><input id="kod" ref={input} value={code} inputMode="numeric" maxLength={4} placeholder="1234" autoComplete="off" onChange={(e) => { setErr(''); setCode(e.target.value.replace(/\D/g, '')); }} /><button>Připojit</button></div>
@@ -41,6 +44,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
       <main>
         {err && <p className="err" role="alert">{err}</p>}
         {old && <div className="resume"><p><b>Máš rozehranou hru {old.room.code}.</b> Můžeš v ní pokračovat.</p><button className="btn gold" onClick={() => { unlockAudio(); onTv(old); }}>Pokračovat ve hře</button></div>}
+        {live && live.open.length > 0 && <section className="open"><h2>Přidej se k veřejné hře</h2><ul>{live.open.map((g) => <Open key={g.code} g={g} />)}</ul></section>}
         <h2>Založ novou hru</h2>
         <div className="ways">
           <Way kind="tv" title="Spolu u televize" text="Hru spusť na televizi nebo notebooku. Pak každý mobilem naskenuje kód z obrazovky a odpovídá na něm." need="Potřebujete: televizi nebo notebook a mobil pro každého"
@@ -66,10 +70,15 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
             <li><b>3</b><span>O vítězi rozhodne finálový sprint. Celé to trvá asi 25 minut.</span></li>
           </ol>
         </section>
-        <footer><button onClick={onDemo}>Podívat se na ukázku hry</button><p>Bez instalace a registrace. Přezdívky, body a odpovědi se ukládají do soukromých statistik provozovatele, přezdívky se po 90 dnech mažou.</p></footer>
+        <footer><button onClick={onDemo}>Podívat se na ukázku hry</button><p>Bez instalace a registrace. Přezdívky, body a odpovědi se ukládají do soukromých statistik provozovatele, přezdívky se po 90 dnech mažou. Když hru zveřejníš, uvidí každý na téhle stránce tvou přezdívku a počet hráčů.</p></footer>
       </main>
     </div>
   );
+}
+
+function Open({ g }: { g: GameCard }) {
+  const free = plural(g.room, 'volné místo', 'volná místa', 'volných míst');
+  return <li><div><h3>Hru vede {g.name}</h3><p>{g.running ? `Hraje se ${g.round}. kolo z ${g.rounds}` : 'Ještě nezačala'}, {plural(g.people, 'hráč', 'hráči', 'hráčů')}, {free}</p></div><button className="btn gold" onClick={() => { unlockAudio(); location.href = `/${g.code}?verejna`; }}>Připojit se</button></li>;
 }
 
 function Way({ kind, title, text, need, art, children }: { kind: Kind; title: string; text: string; need: string; art: ReactNode; children: ReactNode }) {

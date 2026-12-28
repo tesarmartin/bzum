@@ -21,6 +21,8 @@ export interface Player {
   canSpeak: boolean;
   /** Hraje na dálku: mobil mu ukazuje i to, co je na televizi. */
   remote?: boolean;
+  /** Přišel do zveřejněné hry, může to být cizí člověk: nikdy nedostane ovládání hry. */
+  guest?: boolean;
   fxLeft: Fx[];
   stats: { answered: number; correct: number; ms: number; hasty: number; hit: number; sent: number; booms: number };
 }
@@ -126,6 +128,9 @@ export interface PhoneView {
   counts: Counts | null;
   /** Počítačoví soupeři; jen pro hráče, který hru řídí, a jen v lobby. */
   bots: { seat: number; name: string; avatar: number; level: string }[] | null;
+  /** Zveřejnění hry a ostatní hráči, které jde odebrat; jen pro hráče, který hru řídí. */
+  open: boolean | null;
+  crew: { seat: number; name: string; avatar: number }[] | null;
   /** První připojený hráč ovládá hru ze svého mobilu. */
   chief: boolean;
   canStart: boolean;
@@ -160,6 +165,9 @@ export type FromPhone =
   | { t: 'guess'; id: number; value: number }
   | { t: 'counts'; counts: Counts }
   | { t: 'chief'; cmd: 'start' | 'skip' | 'pause' | 'again' }
+  /** Řídící hráč hru zveřejní na úvodní stránce, nebo někoho odebere. */
+  | { t: 'open'; on: boolean }
+  | { t: 'kick'; seat: number }
   | { t: 'said'; id: number }
   /** Zpětná vazba po hře. */
   | ({ t: 'rate' } & Rating)

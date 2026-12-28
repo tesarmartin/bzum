@@ -26,7 +26,7 @@ export interface Sounds {
 
 /** Označení hry. `crypto.randomUUID` chybí ve starších televizích i na stránce otevřené přes http://. */
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
-export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?: number; skips?: number; step: number; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
+export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?: number; skips?: number; step: number; open?: boolean; banned?: string[]; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
 export interface GameOptions { /** Zpětná vazba hráče po hře. */ onRate?: (r: RatingStat) => void; /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
 
@@ -71,6 +71,7 @@ export class Game {
     this.show = opt.snapshot?.show ?? plan(this.counts);
     link.onMsg = (pid, m) => this.receive(pid, m);
     link.onPresence = (pid, on) => this.presence(pid, on);
+    this.open = !!opt.snapshot?.open; this.banned = new Set(opt.snapshot?.banned);
     if (opt.snapshot) this.state.players = opt.snapshot.players.map((p) => ({ ...p, connected: false }));
   }
 
@@ -122,7 +123,14 @@ export class Game {
   isOnline = (seat: number) => !!this.bySeat(seat)?.connected;
   online = () => this.state.players.filter((p) => p.connected);
   people = () => this.online().filter((p) => !isBot(p.pid));
-  chief = () => this.people()[0] ?? null;
+  /** Hosté ze zveřejněné hry ji neřídí, ani když všichni ostatní odejdou. */
+  chief = () => this.people().find((p) => !p.guest) ?? null;
+  /** Hra je vidět na úvodní stránce a může se přidat kdokoli. */
+  open = false;
+  private banned = new Set<string>();
+  setOpen(on: boolean) { if (on && !this.chief()) return; this.open = on; this.emit(); }
+  /** Volná místa pro lidi. V lobby jim místo uvolní i počítačoví soupeři. */
+  room = () => MAX_PLAYERS - this.state.players.length + (this.running ? 0 : this.state.players.filter((p) => isBot(p.pid)).length);
   get running() { return this.step >= 0; }
   canStart = () => this.online().length >= 2 && this.people().length >= 1;
   /** Přidání soupeře zařizuje televize, hra jen vybere jméno a kostým. */
@@ -134,6 +142,7 @@ export class Game {
   }
 
   private presence(pid: string, on: boolean) {
+    if (this.banned.has(pid)) { if (on) this.bye(pid); return; }
     const p = this.state.players.find((x) => x.pid === pid);
     this.sent.delete(pid);
     if (p) { p.connected = on; this.emit(); this.clock.poke(); }
@@ -144,11 +153,15 @@ export class Game {
     const p = this.bySeat(seat);
     if (this.running) p.connected = false;
     else this.state.players = this.state.players.filter((x) => x !== p);
-    this.link.send(p.pid, { t: 'view', v: { ...phoneView(this, null), screen: { k: 'wait', title: 'Místo je volné', text: 'Tvůrce hry tě ze hry odebral.' } }, now: Date.now() });
-    this.emit();
+    // Kdo přišel do zveřejněné hry, ten se po odebrání už nevrátí. Mezi známými to může být překlep, ti se vrátit smí.
+    if (p.guest) this.banned.add(p.pid);
+    this.bye(p.pid);
+    this.emit(); this.clock.poke();
   }
+  private bye(pid: string) { this.link.send(pid, { t: 'view', v: { ...phoneView(this, null), paused: false, screen: { k: 'wait', title: 'Místo je volné', text: 'Tvůrce hry tě ze hry odebral.' } }, now: Date.now() }); }
 
   private hello(pid: string, m: Extract<FromPhone, { t: 'hello' }>) {
+    if (this.banned.has(pid)) return this.bye(pid);
     let p = this.state.players.find((x) => x.pid === pid);
     if (p && !p.connected) p.connected = true;
     const name = typeof m.name === 'string' ? m.name.replace(/\s+/g, ' ').trim().slice(0, 12) : '';
@@ -168,6 +181,7 @@ export class Game {
         joker: true, connected: true, canSpeak: false, fxLeft: ['led', 'barva', 'zrcadlo', 'tma'],
         stats: { answered: 0, correct: 0, ms: 0, hasty: 0, hit: 0, sent: 0, booms: 0 },
       };
+      if (this.open && !isBot(pid)) p.guest = true;
       this.state.players.push(p);
       this.state.players.sort((a, b) => a.seat - b.seat);
       this.avatarFor(p, m.avatar);
@@ -219,6 +233,8 @@ export class Game {
       else if (this.state.players.some((x) => x.seat === m.remove && isBot(x.pid))) this.kick(m.remove!);
       return;
     }
+    if (m.t === 'open') { if (this.chief() === p) this.setOpen(m.on === true); return; }
+    if (m.t === 'kick') { if (this.chief() === p && m.seat !== p.seat && this.people().some((x) => x.seat === m.seat)) this.kick(m.seat); return; }
     if (m.t === 'counts') { if (this.chief() === p) this.setCounts(m.counts); return; }
     if (this.state.paused) return;
     (this.handlers[m.t] as ((p: Player, m: FromPhone) => void) | undefined)?.(p, m);
@@ -358,7 +374,7 @@ export class Game {
         if (crowd && this.step !== from && this.online().length < CROWD_FROM) continue;
         if (this.show[this.step] === 'podium') this.report(true);
         else if (this.show[this.step - 1] !== 'vote') this.report(false);
-        this.opt.onSnapshot?.({ show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
+        this.opt.onSnapshot?.({ show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, open: this.open, banned: [...this.banned], counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
         await this[this.show[this.step]!]();
         this.opt.onHistory?.(this.bank.history());
       }

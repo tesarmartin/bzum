@@ -1,0 +1,29 @@
+// Vývěska na úvodní stránce: kolik her právě běží a do kterých se může přidat kdokoli.
+// Každá hra se ohlašuje sama. Když se odmlčí, za dvě a půl minuty z vývěsky zmizí.
+import { DurableObject } from 'cloudflare:workers';
+import type { GameCard } from '../src/game/live.ts';
+import type { Env } from './index.ts';
+
+const ALIVE = 150_000, MAX = 24;
+const int = (v: unknown, max: number) => (typeof v === 'number' && Number.isInteger(v) ? Math.min(max, Math.max(0, v)) : 0);
+
+export class Board extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS live (code TEXT PRIMARY KEY, at INTEGER, running INTEGER, open INTEGER, name TEXT, people INTEGER, room INTEGER, notv INTEGER, round INTEGER, rounds INTEGER) WITHOUT ROWID');
+  }
+  put(code: string, b: Record<string, unknown>) {
+    const sql = this.ctx.storage.sql, people = int(b.people, 12), running = b.running === true && people > 0;
+    // Lobby, které není zveřejněné, nikoho nezajímá.
+    if (b.gone === true || (!running && b.open !== true)) { sql.exec('DELETE FROM live WHERE code = ?', code); return; }
+    const name = typeof b.name === 'string' ? b.name.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 12) : '';
+    sql.exec('INSERT OR REPLACE INTO live VALUES (?,?,?,?,?,?,?,?,?,?)', code, Date.now(), running ? 1 : 0, b.open === true && name && people > 0 ? 1 : 0, b.open === true ? name : '', people, int(b.room, 12), b.noTv === true ? 1 : 0, int(b.round, 30), int(b.rounds, 30));
+    sql.exec('DELETE FROM live WHERE at < ?', Date.now() - ALIVE);
+  }
+  list(): { running: number; open: GameCard[] } {
+    const sql = this.ctx.storage.sql, since = Date.now() - ALIVE;
+    const running = sql.exec<{ n: number }>('SELECT count(*) AS n FROM live WHERE running = 1 AND at >= ?', since).toArray()[0]!.n;
+    const open = sql.exec<{ code: string; running: number; name: string; people: number; room: number; notv: number; round: number; rounds: number }>('SELECT * FROM live WHERE open = 1 AND room > 0 AND at >= ? ORDER BY running, people DESC LIMIT ?', since, MAX).toArray();
+    return { running, open: open.map((g) => ({ code: g.code, running: !!g.running, name: g.name, people: g.people, room: g.room, noTv: !!g.notv, round: g.round, rounds: g.rounds })) };
+  }
+}

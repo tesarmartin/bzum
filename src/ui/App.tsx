@@ -13,6 +13,7 @@ import { useRecorded } from '../audio/speaker.ts';
 import { audio, unlockAudio } from '../audio/ctx.ts';
 import type { GameStat } from '../game/stats.ts';
 import { loadBank } from '../game/bank.ts';
+import { announce } from '../net/board.ts';
 import type { Counts } from '../game/rounds.ts';
 
 export interface Saved { /** Hra bez televize. */ solo?: boolean; /** Po výběru kostýmu rovnou nabídnout soupeře od počítače. */ bots?: boolean; room: Room; snap: Snapshot | null; at: number }
@@ -40,7 +41,7 @@ function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
     const { room, snap, solo } = saved;
     const net = new RemoteHost(room, (up, c) => setState(up ? 'ok' : c === 4001 || c === 4003 || c === 4004 ? 'gone' : 'lost'));
     const link = solo ? new WithLocal(net) : net;
-    let h: Host | null = null, gone = false;
+    let h: Host | null = null, gone = false, quiet = () => {};
     void Promise.all([loadBank(), snap ? [] : played(room)]).then(async ([data, before]) => {
       if (gone) return;
       h = createHost(link, { noTv: solo, data, counts: store.get<Counts>('counts') ?? undefined, onCounts: (c) => store.set('counts', c),
@@ -57,12 +58,13 @@ function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
       await host.voice.connect(room);
       if (gone) return;
       setHost(host);
+      quiet = announce(host.game, room);
       if (link instanceof WithLocal) setSeat(link);
       if (!snap) return host.game.openLobby();
       // Po obnovení stránky dej mobilům chvilku, aby se znovu ohlásily.
       setTimeout(() => host.game.resume(), 1500);
     });
-    return () => { gone = true; if (h) h.stop(); else link.close(); };
+    return () => { gone = true; quiet(); if (h) h.stop(); else link.close(); };
   }, [saved]);
   // Bez televize hru vede mobil. Když ho hráč odloží nebo přepne jinam, prohlížeč ji uspí, tak ať na něj počká.
   useEffect(() => {

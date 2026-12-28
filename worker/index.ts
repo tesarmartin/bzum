@@ -3,11 +3,13 @@ import { ACTING, HOST_STYLE, toneOf } from '../src/game/tone.ts';
 import { DurableObject } from 'cloudflare:workers';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { Stats, type Ask } from './stats.ts';
+import { Board } from './board.ts';
 import { price, script, type BankFile } from './batch.ts';
 
-export { Stats };
+export { Stats, Board };
 export interface Env {
   STATS: DurableObjectNamespace<Stats>;
+  BOARD: DurableObjectNamespace<Board>;
   ROOMS: DurableObjectNamespace<Room>;
   VOICE: DurableObjectNamespace<Voice>;
   ASSETS: Fetcher;
@@ -78,6 +80,15 @@ export default {
         if (await env.ROOMS.getByName(code).claim(key)) return json({ code, key });
       }
       return json({ error: 'Teď je plno, zkus to za chvíli.' }, 503);
+    }
+
+    // Kolik her běží a které jsou zveřejněné. Hlásí se jen televize s klíčem od místnosti.
+    if (url.pathname === '/api/hry') return json(await env.BOARD.getByName('all').list());
+    if (url.pathname === '/api/hra' && req.method === 'POST') {
+      const b = (await req.json().catch(() => null)) as { code?: unknown; key?: unknown } | null;
+      if (!b || !/^\d{4}$/.test(String(b.code)) || typeof b.key !== 'string' || !(await env.ROOMS.getByName(String(b.code)).owns(b.key))) return json({ error: 'Neplatná místnost.' }, 403);
+      await env.BOARD.getByName('all').put(String(b.code), b);
+      return json({ ok: true });
     }
 
     const ws = url.pathname.match(/^\/api\/rooms\/(\d{4})\/ws$/);

@@ -86,6 +86,22 @@ for (let g = 0; g < GAMES; g++) {
     if (game.state.players.length !== 12 || !game.state.players.some((p) => p.name === 'Jana')) fail('člověk nedostal místo');
     game.kick(game.state.players.find((p) => p.name === 'Jana')!.seat);
     while (game.state.players.length > 1) game.kick(game.state.players.at(-1)!.seat);
+    // Zveřejněná hra: host ji neřídí, sám ji nezveřejní a po odebrání se nevrátí.
+    me.send({ t: 'open', on: true }); await flush();
+    if (!game.open) fail('hra nejde zveřejnit');
+    const alien = hub.phone('cizi-01234567890'); alien.send({ t: 'hello', name: 'Cizí', avatar: 2, buzz: 1 }); await flush();
+    const guest = game.state.players.find((p) => p.name === 'Cizí')!;
+    if (!guest?.guest || game.room() !== 10) fail('host se nepřidal správně');
+    alien.send({ t: 'open', on: false }); alien.send({ t: 'kick', seat: 1 }); alien.send({ t: 'chief', cmd: 'start' }); await flush();
+    if (!game.open || game.running || game.chief()?.name !== 'Martin') fail('host ovládá cizí hru');
+    game.bySeat(1).connected = false;
+    if (game.chief()) fail('host převzal hru po odchodu zakladatele');
+    game.bySeat(1).connected = true;
+    me.send({ t: 'kick', seat: guest.seat }); await flush();
+    alien.send({ t: 'hello', name: 'Zpět', avatar: 2, buzz: 1 }); await flush();
+    if (game.state.players.length !== 1) fail('odebraný host se vrátil');
+    me.send({ t: 'open', on: false }); await flush();
+    if (game.open) fail('zveřejnění nejde zrušit');
     for (const l of LEVELS) game.addBot(l.id);
     await flush();
   }

@@ -1,0 +1,47 @@
+// Ohlašování hry na vývěsku a její čtení na úvodní stránce.
+import { useEffect, useState } from 'react';
+import type { Game } from '../game/engine.ts';
+import type { Room } from './link.ts';
+
+import type { GameCard, Live } from '../game/live.ts';
+export type { GameCard, Live };
+
+/** Dokud hra trvá, dává o sobě vědět při každé změně a pak každých 50 vteřin. Bez zveřejnění se přezdívka ani nepošle. */
+export function announce(game: Game, room: Room): () => void {
+  let last = '', shown = false, soon: ReturnType<typeof setTimeout> | undefined;
+  const card = () => {
+    const rounds = game.show.filter((s) => s !== 'vote' && s !== 'podium'), done = game.show.slice(0, game.step + 1).filter((s) => s !== 'vote' && s !== 'podium').length;
+    // Na vyhlášení vítězů už hra končí, přidávat se nemá smysl.
+    const ending = game.state.scene.k === 'podium', people = game.people().length;
+    return { running: game.running && !ending, open: game.open && !ending, name: game.open ? game.chief()?.name ?? '' : '', people, room: game.room(), noTv: game.noTv, round: Math.max(1, Math.min(rounds.length, done + (game.show[game.step] === 'vote' ? 1 : 0))), rounds: rounds.length };
+  };
+  const send = (force: boolean) => {
+    const c = card(), json = JSON.stringify(c), on = c.running || c.open;
+    if (!force && json === last) return;
+    last = json;
+    if (!on && !shown) return;
+    shown = on;
+    void fetch('/api/hra', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...c, ...room }) }).catch(() => { last = ''; });
+  };
+  const off = game.subscribe(() => { soon ??= setTimeout(() => { soon = undefined; send(false); }, 1500); });
+  const beat = setInterval(() => send(true), 50_000);
+  const bye = () => { if (shown) { shown = false; last = ''; navigator.sendBeacon?.('/api/hra', JSON.stringify({ ...room, gone: true })); } };
+  const back = (e: PageTransitionEvent) => { if (e.persisted) send(true); };
+  window.addEventListener('pagehide', bye); window.addEventListener('pageshow', back);
+  send(false);
+  return () => { off(); clearTimeout(soon); clearInterval(beat); window.removeEventListener('pagehide', bye); window.removeEventListener('pageshow', back); bye(); };
+}
+
+/** Vývěska pro úvodní stránku, obnovuje se každých dvacet vteřin. */
+export function useLive(): Live | null {
+  const [live, setLive] = useState<Live | null>(null);
+  useEffect(() => {
+    let on = true;
+    const load = () => { if (document.visibilityState === 'visible') void fetch('/api/hry').then((r) => (r.ok ? r.json() : null)).then((d: Live | null) => { if (on && d && Array.isArray(d.open)) setLive(d); }).catch(() => {}); };
+    load();
+    const t = setInterval(load, 20_000);
+    document.addEventListener('visibilitychange', load);
+    return () => { on = false; clearInterval(t); document.removeEventListener('visibilitychange', load); };
+  }, []);
+  return live;
+}

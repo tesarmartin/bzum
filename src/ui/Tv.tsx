@@ -5,6 +5,7 @@ import { FX, TRACK, type GameState, type Player, type Scene } from '../game/type
 import { Avatar } from './Avatar.tsx';
 import { Masked } from './Masked.tsx';
 import { CakeArt, CrosshairArt, Marks, SplatArt, useAim } from './Marks.tsx';
+import { Crew, OpenSwitch } from './Public.tsx';
 import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
 import { MAX_PLAYERS } from '../game/types.ts';
@@ -119,6 +120,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
       <button className="go" disabled={!ready} onClick={() => host.game.start()}>{ready ? 'Spustit hru' : n - crew.length < 1 ? 'Připoj se mobilem' : 'Čekáme na soupeře'}</button>
       <button className="addbot" aria-expanded={bots} onClick={() => setBots(!bots)}>{crew.length ? `Počítačoví soupeři: ${crew.length}` : 'Přidat počítačového soupeře'}</button>
       {bots && <div className="sheet botsheet"><h3>Počítačoví soupeři</h3><Bots list={crew} full={s.players.length >= MAX_PLAYERS} onAdd={(l) => host.game.addBot(l)} onRemove={(x) => host.game.kick(x)} /><button aria-pressed onClick={() => setBots(false)}>Hotovo</button></div>}
+      {code && <OpenSwitch on={host.game.open} ready={!!host.game.chief()} onChange={(on) => host.game.setOpen(on)} />}
       <p className="length">{plural(roundsIn(host.game.counts), 'kolo', 'kola', 'kol')}, asi {plural(minutes(host.game.counts), 'minuta', 'minuty', 'minut')}</p>
       </div>
       </div>
@@ -430,6 +432,7 @@ const MODES: [VoiceMode, string][] = [['auto', 'automaticky'], ['cloud', 'studio
 function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: GameState; onLeave?: () => void; demo?: 'one' | 'two'; calm: boolean; setCalm: (v: boolean) => void }) {
   const [rounds, setRounds] = useState(false);
   const [open, setOpen] = useState(false);
+  const [crew, setCrew] = useState(false);
   const [sfx, setSfx] = useState(true);
   const [tune, setTune] = useState(() => store.get<number>('hudba') ?? 1);
   useEffect(() => setMusicVolume(tune), [tune]);
@@ -443,10 +446,12 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
       {s.say.talking && !s.paused && <button onClick={() => game.skip()}>Přeskočit řeč</button>}
       {s.scene.k === 'podium' && <button onClick={() => game.toLobby()}>Hrát znovu</button>}
       {!game.running && <button aria-expanded={rounds} onClick={() => { setRounds(!rounds); setOpen(false); }}>Nastavit kola</button>}
-      <button aria-expanded={open} onClick={() => { setOpen(!open); setRounds(false); }}>Zvuk a hlas</button>
+      {game.running && !demo && <button aria-expanded={crew} onClick={() => { setCrew(!crew); setOpen(false); }}>Hráči</button>}
+      <button aria-expanded={open} onClick={() => { setOpen(!open); setRounds(false); setCrew(false); }}>Zvuk a hlas</button>
       {!demo && <button onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>Celá obrazovka</button>}
       {onLeave && <button onClick={onLeave}>Ukončit</button>}
       {rounds && !game.running && <div className="sheet"><h3>Počty otázek v kolech</h3><RoundSettings counts={game.counts} onChange={(c) => game.setCounts(c)} /></div>}
+      {crew && game.running && <div className="sheet"><h3>Hráči ve hře</h3><Crew list={game.people()} onKick={(x) => game.kick(x)} /><OpenSwitch on={game.open} ready={!!game.chief()} onChange={(on) => game.setOpen(on)} /></div>}
       {open && (
         <div className="sheet">
           <h3>Hlas moderátora</h3><p>{now}</p>{voice.trouble && <p className="trouble">{voice.trouble}</p>}

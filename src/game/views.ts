@@ -17,6 +17,8 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
     stage: p && (p.remote || g.noTv) ? stageFor(g) : null,
     me: p && { seat: p.seat, name: p.name, avatar: p.avatar, buzz: p.buzz, score: p.score, pos: p.pos, joker: p.joker },
     taken: s.players.filter((x) => x !== p && x.pid !== p?.pid).map((x) => x.avatar),
+    open: !!p && g.chief()?.seat === p.seat ? g.open : null,
+    crew: !!p && g.chief()?.seat === p.seat && (s.paused || !g.running) ? g.people().filter((x) => x.seat !== p.seat).map(({ seat, name, avatar }) => ({ seat, name, avatar })) : null,
     chief: !!p && g.chief()?.seat === p.seat,
     canStart: g.canStart(),
     counts: !!p && !g.running && g.chief()?.seat === p.seat ? g.counts : null,
