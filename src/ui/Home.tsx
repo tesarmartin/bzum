@@ -2,12 +2,16 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import phoneShot from '../assets/mobil.webp';
 import tvShot from '../assets/tv.webp';
+import soloAsk from '../assets/sam-otazka.webp';
+import soloWin from '../assets/sam-vyhra.webp';
+import farHost from '../assets/dalka-moderatorka.webp';
+import farRival from '../assets/dalka-souperi.webp';
+import farFinal from '../assets/dalka-final.webp';
 import { unlockAudio } from '../audio/ctx.ts';
 import { createRoom } from '../net/link.ts';
 import { useLive, type GameCard } from '../net/board.ts';
 import { plural } from '../game/lines.ts';
 import { store } from './common.tsx';
-import { Avatar } from './Avatar.tsx';
 import { Studio } from './Studio.tsx';
 import type { Saved } from './App.tsx';
 
@@ -54,11 +58,11 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
               : <button disabled={!!busy} onClick={() => (small ? setOnPhone(true) : void open('tv'))}>{label('tv', 'Založit hru na televizi')}</button>}
           </Way>
           <Way kind="bots" title="Sám proti počítači" text="Vybereš si soupeře od Začátečníka po Génia a hned hraješ." need="Potřebuješ: jen tenhle mobil nebo počítač"
-            art={<><Avatar kind={0} face="radost" /><b>proti</b><Avatar kind={6} face="radost" /></>}>
+            art={<><img className="shot-mob" src={soloAsk} alt="Mobil se studiem nahoře a čtyřmi odpověďmi pod ním" /><img className="shot-mob" src={soloWin} alt="Postava hráče jásá po správné odpovědi" /></>}>
             <button disabled={!!busy} onClick={() => void open('bots')}>{label('bots', 'Hrát hned')}</button>
           </Way>
           <Way kind="far" title="Na dálku s kamarády" text="Pošleš odkaz a každý hraje u sebe. Televize není potřeba." need="Potřebujete: každý svůj mobil nebo počítač"
-            art={<><span className="dev phone-dev"><Avatar kind={7} face="radost" /></span><span className="dev"><Avatar kind={5} face="radost" /></span></>}>
+            art={<><img className="shot-mob" src={farRival} alt="Mobil ukazuje soupeře ve studiu" /><img className="shot-mob" src={farHost} alt="Moderátorka mluví z mobilu" /><img className="shot-mob" src={farFinal} alt="Všichni hráči ve finále na mobilu" /></>}>
             <button disabled={!!busy} onClick={() => void open('far')}>{label('far', 'Založit hru na dálku')}</button>
           </Way>
         </div>
