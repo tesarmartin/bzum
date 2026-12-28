@@ -41,10 +41,10 @@ function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
     const net = new RemoteHost(room, (up, c) => setState(up ? 'ok' : c === 4001 || c === 4003 || c === 4004 ? 'gone' : 'lost'));
     const link = solo ? new WithLocal(net) : net;
     let h: Host | null = null, gone = false;
-    void loadBank().then(async (data) => {
+    void Promise.all([loadBank(), snap ? [] : played(room)]).then(async ([data, before]) => {
       if (gone) return;
       h = createHost(link, { noTv: solo, data, counts: store.get<Counts>('counts') ?? undefined, onCounts: (c) => store.set('counts', c),
-      snapshot: snap, usedQuestions: store.get<string[]>('used') ?? [],
+      snapshot: snap, usedQuestions: [...before, ...(store.get<string[]>('used') ?? [])],
       onSnapshot: (s) => store.set('tv', { solo, room, snap: s, at: Date.now() } satisfies Saved),
       onStat: report(room),
       onRate: (r) => void fetch('/api/stat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...room, rating: r.pid === LOCAL ? { ...r, pid: deviceId() } : r }) }).catch(() => {}),
@@ -86,6 +86,11 @@ function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
   return <><div className="full"><Tv host={host} code={saved.room.code} onLeave={onLeave} /></div>{lost}</>;
 }
 
+/** Otázky odehrané na ostatních zařízeních. Když server neodpoví hned, hraje se bez nich. */
+function played(room: Room): Promise<string[]> {
+  const ask = fetch('/api/odehrane', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(room) }).then((r) => (r.ok ? (r.json() as Promise<{ keys?: string[] }>) : null)).then((d) => (Array.isArray(d?.keys) ? d.keys : []));
+  return Promise.race([ask, new Promise<string[]>((ok) => setTimeout(() => ok([]), 3000))]).catch(() => []);
+}
 /** Trvalý klíč tohoto zařízení. */
 function deviceId(): string {
   let pid = store.get<string>('pid');

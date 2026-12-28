@@ -1153,7 +1153,8 @@ export class Game {
     const n = this.counts.slow, steps = 26;
     // Jednoslabičné odpovědi by se odkryly naráz, přednost mají delší.
     const long = (q: Question) => Math.min(...q.opts.map((o) => o.length));
-    const qs = this.bank.take(n * 3, null, true).sort((a, b) => +(long(a) < 5) - +(long(b) < 5)).slice(0, n);
+    const more = this.bank.take(n * 3, null, true).sort((a, b) => +(long(a) < 5) - +(long(b) < 5)), qs = more.slice(0, n);
+    this.bank.release(more.slice(n));
     this.speaker.prefetch([...qs.map((q) => q.q), ...STATIC.nobody]);
     const before = this.scores();
     await this.intro('Odkrývačka', ['Odpovědi se odkrývají po písmenkách', 'Klepni na správnou, jakmile ji poznáš', 'První správná: 500 až 200 bodů, čím dřív, tím víc', 'Špatně: minus 150 a konec pokusů'], pick(STATIC.slow));

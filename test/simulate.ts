@@ -48,10 +48,25 @@ const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
   const bank = new Bank(data);
   for (let i = 0; i < 1500; i++) { bank.newGame(); for (const q of bank.take(5, null, false, compares)) if (compares(q.q)) fail(`srovnávací otázka v postřehu: ${q.q}`); }
   // Souboj bzučáků: možnosti se ukážou až po zabzučení, otázka musí jít zodpovědět bez nich, a to v každém tématu.
-  const offered = new Set(Array.from({ length: 400 }, () => bank.categories([], bank.blind)).flat().map((c) => c.id));
+  const full = new Bank(data), offered = new Set(Array.from({ length: 400 }, () => full.categories([], full.blind)).flat().map((c) => c.id));
   if (offered.size < data.topics.length - 4) fail(`do souboje bzučáků zbylo jen ${offered.size} témat`);
   console.log('Do souboje bzučáků se nehodí:', data.topics.filter((x) => !offered.has(x.id)).map((x) => x.name).join(', '));
-  for (const t of data.topics.filter((x) => offered.has(x.id))) { bank.newGame(); for (const q of bank.take(8, t.id, false, bank.blind)) if (bank.blind(q.q) || q.cat !== t.name) fail(`otázka závislá na možnostech v souboji bzučáků: ${q.q}`); }
+  for (const t of data.topics.filter((x) => offered.has(x.id))) { const bank = new Bank(data); for (const q of bank.take(8, t.id, false, bank.blind)) if (bank.blind(q.q) || q.cat !== t.name) fail(`otázka závislá na možnostech v souboji bzučáků: ${q.q}`); }
+}
+
+// Napříč hrami se nic neopakuje, dokud je z čeho brát, a téma bez nových otázek se nenabídne.
+{
+  const { Bank } = await import('../src/game/bank.ts');
+  let used: string[] = []; const heard = new Set<string>();
+  const once = (k: string) => { if (heard.has(k)) fail(`opakování mezi hrami: ${k}`); heard.add(k); };
+  for (let g = 0; g < 30; g++) {
+    const bank = new Bank(data, used); bank.newGame();
+    for (let i = 0; i < 4; i++) for (const q of bank.take(5, null)) once(q.q + q.opts[q.correct]);
+    for (let i = 0; i < 3; i++) for (const q of bank.take(5, bank.categories([])[0]!.id)) once(q.q + q.opts[q.correct]);
+    for (const x of bank.takeGuesses(4)) once(x.q);
+    for (const c of bank.takeClaims(6)) once(c.text);
+    used = bank.history();
+  }
 }
 
 // Program hry: první a poslední kolo stojí, zbytek se losuje a postupně se vystřídá všechno.

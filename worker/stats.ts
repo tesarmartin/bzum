@@ -1,5 +1,6 @@
 // Soukromé statistiky: hra je posílá po každém kole, číst je jde jen s heslem správce.
 import { DurableObject } from 'cloudflare:workers';
+import { hash } from '../src/game/hash.ts';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import type { Env } from './index.ts';
 
@@ -83,6 +84,12 @@ export class Stats extends DurableObject<Env> {
       if (!last) sql.exec("UPDATE players SET name = '' WHERE name != '' AND game IN (SELECT id FROM games WHERE at < ?)", Date.now() - KEEP_NAMES);
       return true;
     });
+  }
+
+  /** Klíče odehraných otázek ve stejném tvaru, jaký si pamatuje televize; nejčastější na konci. */
+  played(): string[] {
+    return this.ctx.storage.sql.exec<{ kind: string; q: string; ans: string }>('SELECT kind, q, ans FROM questions ORDER BY shown DESC LIMIT 8000').toArray().reverse()
+      .map((r) => hash(r.kind === 'quiz' ? r.q + r.ans : r.kind === 'order' ? r.q + r.ans.split(', ')[0] : r.q));
   }
 
   /** Heslo se ověřuje tady, aby hádání brzdila jediná společná pojistka. */

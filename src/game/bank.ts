@@ -1,4 +1,5 @@
 // Banka otázek. Velkou banku stahuje televize z /otazky.json, malá ručně psaná je záloha přímo v kódu.
+import { hash } from './hash.ts';
 import hand from '../data/questions.json' with { type: 'json' };
 import handGuesses from '../data/guesses.json' with { type: 'json' };
 import handClaims from '../data/claims.json' with { type: 'json' };
@@ -37,7 +38,6 @@ export const compares = (q: string): boolean => amongThese(q) && /(^|\s)(nej\p{L
 const amongThese = (q: string) => /(těchto|těmto|těmito|z nich|z toho)(?!\p{L})/iu.test(q);
 export const needsOptions = (q: string): boolean => amongThese(q) || /^(Která postava patří|Které slovo je|Co se stalo v|Co se v českých)/.test(q);
 const rnd = (n: number) => Math.floor(Math.random() * n);
-const hash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const fmt = (n: number) => n.toLocaleString('cs-CZ');
 
 const SMALL: BankData = {
@@ -79,23 +79,55 @@ export class Bank {
     }
     return needsOptions(q) || this.vague.has(q);
   };
+  /** Fakta, která už někdy padla, i kdyby z jiné strany (nejdřív rok filmu, příště jeho režisér). */
+  private known: Set<number> | null = null;
+  private heard(): Set<number> {
+    if (!this.known) {
+      this.known = new Set();
+      if (this.used.size) {
+        for (const r of this.data.q) if (this.used.has(hash(r[2] + r[3]))) this.known.add(r[1]);
+        for (const c of this.data.claims ?? []) if (this.used.has(hash(c[3]))) this.known.add(c[1]);
+      }
+    }
+    return this.known;
+  }
+  private mark(key: string, group?: number) {
+    this.used.delete(key); this.used.add(key); // nejnovější patří na konec
+    if (group !== undefined) { this.groups.add(group); this.heard().add(group); }
+  }
+  /** Vrátí nepoužité otázky do hry. */
+  release(qs: Question[]) { for (const q of qs) this.used.delete(q.key); }
+  /** Když už padlo všechno, přijdou na řadu věci, které zazněly nejdávněji. */
+  private oldest<T>(list: T[], key: (x: T) => string): T[] {
+    const at = new Map([...this.used].map((k, i) => [k, i]));
+    return [...list].sort((x, y) => (at.get(key(x)) ?? -1) - (at.get(key(y)) ?? -1)).slice(0, Math.max(1, Math.ceil(list.length / 4)));
+  }
   newGame() { this.groups.clear(); this.styles = []; }
 
   /** Čtyři témata k hlasování. `skip` je stejný jako u `take`: téma, kterému by nezbyly otázky, se nenabídne. */
   categories(exclude: string[], skip?: (q: string) => boolean): Category[] {
     const all = this.data.topics.filter((_, t) => !skip || new Set(this.byTopic[t]!.filter((r) => !skip(r[2])).map((r) => r[1])).size >= Math.min(8, this.byTopic[t]!.length));
-    const left = all.filter((c) => !exclude.includes(c.id));
-    return shuffle(left.length >= 4 ? left : all).slice(0, 4).map(({ id, name }) => ({ id, name }));
+    // Téma, ze kterého už skoro nic nového nezbývá, se nenabídne.
+    const rich = all.filter((c) => { let n = 0; for (const r of this.byTopic[this.data.topics.indexOf(c)]!) if (!skip?.(r[2]) && !this.used.has(hash(r[2] + r[3])) && ++n >= 8) return true; return false; });
+    const some = rich.length >= 4 ? rich : all, left = some.filter((c) => !exclude.includes(c.id));
+    return shuffle(left.length >= 4 ? left : some).slice(0, 4).map(({ id, name }) => ({ id, name }));
   }
 
   /** Otázky z tématu, nebo namíchané tak, aby každé téma mělo stejnou šanci. `short` vynechá dlouhé možnosti, `skip` otázky, které se do kola nehodí. */
   take(n: number, topicId: string | null, short = false, skip?: (q: string) => boolean): Question[] {
     const fits = (r: Row) => !skip?.(r[2]) && (!short || (r[2].length < 80 && r.slice(3).every((o) => String(o).length <= 28)));
     const t = this.data.topics.findIndex((x) => x.id === topicId);
+    const unused = (r: Row) => !this.used.has(hash(r[2] + r[3]));
+    // Losuje se jen z témat, kde zbývá něco, co ještě nepadlo.
+    const deck = () => {
+      const has = (f: (r: Row) => boolean) => this.byTopic.filter((x) => x.some((r) => !this.groups.has(r[1]) && fits(r) && f(r)));
+      const a = has((r) => unused(r) && !this.heard().has(r[1])), b = a.length ? a : has(unused);
+      return shuffle(b.length ? b : this.byTopic.filter((x) => x.length));
+    };
     const pickFrom = (rows: Row[]): Row => {
       const ok = rows.filter(fits), fresh = ok.filter((r) => !this.groups.has(r[1]));
-      const best = fresh.filter((r) => !this.used.has(hash(r[2] + r[3])));
-      const pool = best.length ? best : fresh.length ? fresh : ok.length ? ok : rows;
+      const best = fresh.filter(unused), first = best.filter((r) => !this.heard().has(r[1]));
+      const pool = first.length ? first : best.length ? best : this.oldest(fresh.length ? fresh : ok.length ? ok : rows, (r) => hash(r[2] + r[3]));
       // Ze stylů, které v posledních otázkách zazněly nejméně, se jeden vylosuje.
       const by = new Map<string, Row[]>();
       for (const r of pool) { const s = styleOf(r[2]); by.set(s, [...(by.get(s) ?? []), r]); }
@@ -105,16 +137,16 @@ export class Bank {
       this.styles.push(style);
       return rowsOf[rnd(rowsOf.length)]!;
     };
-    let order = shuffle(this.byTopic.filter((x) => x.length));
+    let order = deck();
     return Array.from({ length: n }, () => {
-      if (!order.length) order = shuffle(this.byTopic.filter((x) => x.length));
+      if (!order.length) order = deck();
       // Malé téma se může vyčerpat; pak se radši sáhne jinam, než aby se otázka opakovala.
       const own = t >= 0 ? this.byTopic[t]! : null;
       const alive = (rows: Row[]) => rows.some((x) => fits(x) && !this.groups.has(x[1]));
       while (!(own && alive(own)) && order.length > 1 && !alive(order.at(-1)!)) order.pop();
       const r = pickFrom(own && alive(own) ? own : order.pop()!);
       const key = hash(r[2] + r[3]);
-      this.used.add(key); this.groups.add(r[1]);
+      this.mark(key, r[1]);
       const opts = shuffle(r.slice(3).map(String));
       return { key, cat: this.data.topics[r[0]]!.name, q: r[2], opts, correct: opts.indexOf(r[3]) };
     });
@@ -125,16 +157,24 @@ export class Bank {
     const all = this.data.claims ?? SMALL.claims, by = new Map<string, BankData['claims']>();
     for (const c of all) { const k = `${c[5] ? 'own' : 'big'}:${c[0]}`; by.set(k, [...(by.get(k) ?? []), c]); }
     const own = [...by.keys()].filter((k) => k.startsWith('own')), big = [...by.keys()].filter((k) => k.startsWith('big'));
-    let a = shuffle(own), b = shuffle(big);
+    // Z hromádky vezme první téma, které má na danou pravdu či lež ještě něco nového.
+    const next = (keys: string[], turn: string[], yes: number) => {
+      const has = (k: string) => by.get(k)!.some((c) => c[2] === yes && !this.groups.has(c[1]) && !this.used.has(hash(c[3])));
+      let at = turn.findIndex(has);
+      if (at < 0) { turn.splice(0, turn.length, ...shuffle(keys)); at = turn.findIndex(has); }
+      return at < 0 ? null : by.get(turn.splice(at, 1)[0]!)!;
+    };
+    const a = shuffle(own), b = shuffle(big);
     const start = rnd(2), truth = shuffle(Array.from({ length: n }, (_, i) => (i + start) % 2));
     return truth.map((yes, i) => {
-      if (!a.length) a = shuffle(own);
-      if (!b.length) b = shuffle(big);
-      const list = by.get((i % 2 === start && a.length) || !b.length ? a.pop()! : b.pop()!)!;
+      const mine = i % 2 === start;
+      // Když už padlo všechno, stačí, aby se tvrzení neopakovalo v téhle hře.
+      const spare = () => { const keys = [...by.keys()], left = keys.filter((k) => by.get(k)!.some((c) => c[2] === yes && !this.groups.has(c[1]))), from = left.length ? left : keys; return by.get(from[rnd(from.length)]!)!; };
+      const list = (mine ? next(own, a, yes) ?? next(big, b, yes) : next(big, b, yes) ?? next(own, a, yes)) ?? spare();
       const right = list.filter((c) => c[2] === yes), pool = right.length ? right : list;
-      const fresh = pool.filter((c) => !this.groups.has(c[1])), best = fresh.filter((c) => !this.used.has(hash(c[3])));
-      const from = best.length ? best : fresh.length ? fresh : pool, c = from[rnd(from.length)]!, key = hash(c[3]);
-      this.used.add(key); this.groups.add(c[1]);
+      const fresh = pool.filter((c) => !this.groups.has(c[1])), best = fresh.filter((c) => !this.used.has(hash(c[3]))), first = best.filter((c) => !this.heard().has(c[1]));
+      const from = first.length ? first : best.length ? best : this.oldest(fresh.length ? fresh : pool, (c) => hash(c[3])), c = from[rnd(from.length)]!, key = hash(c[3]);
+      this.mark(key, c[1]);
       return { key, cat: typeof c[0] === 'string' ? c[0] : this.data.topics[c[0]]!.name, text: c[3], yes: c[2] === 1, fix: c[4] };
     });
   }
@@ -142,7 +182,9 @@ export class Bank {
   takeOrders(n: number): OrderTask[] {
     const orders = this.data.orders ?? hand.orders;
     const ready = shuffle(orders.filter((o) => !this.used.has(hash(o.q + o.items[0]![0]))));
-    const series = shuffle(this.data.series);
+    // Řady se střídají: nejdřív ta, která nebyla nejdéle.
+    const sk = (s: { q: string }) => hash(`řada ${s.q}`), at = new Map([...this.used].map((k, i) => [k, i]));
+    const series = shuffle(this.data.series).sort((x, y) => (at.get(sk(x)) ?? -1) - (at.get(sk(y)) ?? -1));
     const out: OrderTask[] = [];
     for (let i = 0; out.length < n && i < 200; i++) {
       const s = series.length ? series[i % series.length]! : null;
@@ -150,10 +192,10 @@ export class Bank {
         const years = s.items.every((x) => x[1] > 400 && x[1] < 2100);
         const four: [string, number][] = [];
         for (const it of shuffle(s.items)) if (four.length < 4 && four.every((o) => o[0] !== it[0] && (years ? Math.abs(o[1] - it[1]) >= 4 : s.unit === 'číslo' ? Math.abs(o[1] - it[1]) >= 2 : Math.max(o[1], it[1]) / Math.max(0.0001, Math.min(o[1], it[1])) > 1.25))) four.push(it);
-        if (four.length === 4) out.push({ key: '', q: s.q, items: four.sort((a, b) => a[1] - b[1]).map(([name, v]) => [name, years || !s.unit ? String(v) : s.unit === 'číslo' ? `${v}.` : `${fmt(v)} ${s.unit}`]) });
+        if (four.length === 4) this.mark(sk(s)), out.push({ key: '', q: s.q, items: four.sort((a, b) => a[1] - b[1]).map(([name, v]) => [name, years || !s.unit ? String(v) : s.unit === 'číslo' ? `${v}.` : `${fmt(v)} ${s.unit}`]) });
       } else {
-        const o = ready.pop() ?? orders[rnd(orders.length)]!;
-        this.used.add(hash(o.q + o.items[0]![0]));
+        const o = ready.pop() ?? this.oldest(orders, (x) => hash(x.q + x.items[0]![0]))[0]!;
+        this.mark(hash(o.q + o.items[0]![0]));
         out.push({ key: '', q: o.q, items: o.items as [string, string][] });
       }
     }
@@ -163,14 +205,16 @@ export class Bank {
   takeGuesses(n: number): GuessTask[] {
     // Nejdřív náhodné téma, pak otázka, aby převahu neměla témata s nejvíc letopočty.
     // Letopočty se střídají s délkami, výškami a počty, aby se pořád nehádal rok.
-    const split = (years: boolean) => { const by = new Map<number | string, BankData['guesses']>(); for (const g of this.data.guesses) if ((g[3] === 'rok') === years) by.set(g[0], [...(by.get(g[0]) ?? []), g]); return [...by.values()]; };
-    const piles = [split(false), split(true)], orders: BankData['guesses'][][] = [[], []], start = rnd(2);
+    const split = (years: boolean, left: boolean) => { const by = new Map<number | string, BankData['guesses']>(); for (const g of this.data.guesses) if ((g[3] === 'rok') === years && (!left || !this.used.has(hash(g[1])))) by.set(g[0], [...(by.get(g[0]) ?? []), g]); return [...by.values()]; };
+    // Co ještě nepadlo, má přednost; až dojdou čísla, hádají se roky.
+    const piles = [split(false, true), split(true, true)], orders: BankData['guesses'][][] = [[], []], start = rnd(2);
+    if (!piles[0]!.length && !piles[1]!.length) { piles[0] = split(false, false); piles[1] = split(true, false); }
     return Array.from({ length: n }, (_, i) => {
       const side = piles[(i + start) % 2]!.length ? (i + start) % 2 : (i + start + 1) % 2;
       if (!orders[side]!.length) orders[side] = shuffle(piles[side]!);
       const list = orders[side]!.pop()!, fresh = list.filter((g) => !this.used.has(hash(g[1])));
-      const [, q, value, unit] = (fresh.length ? fresh : list)[rnd((fresh.length ? fresh : list).length)]!;
-      this.used.add(hash(q));
+      const from = fresh.length ? fresh : this.oldest(list, (g) => hash(g[1])), [, q, value, unit] = from[rnd(from.length)]!;
+      this.mark(hash(q));
       if (unit === 'rok') {
         const wide = value > 1850 ? 90 : value > 1400 ? 300 : 600;
         const max = Math.min(2026, value + Math.round(wide * (0.15 + Math.random() * 0.7)));
