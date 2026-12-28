@@ -1,5 +1,5 @@
 """Plynulé pohyby: python3 pohyb.py <složka> <co> [první] [krok]
-co = hlava | telo | ruka-<klip> | radost-<postava>. Moderátor je rozložený na nehybné tělo, hlavu a ruce, které hra skládá na sebe."""
+co = hlava | telo | ruka-<klip> | radost-<postava>. Moderátorka: KDO=hostka. Moderátor je rozložený na nehybné tělo, hlavu a ruce, které hra skládá na sebe."""
 import sys, os, math, time, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, bpy, foto, figury, hlina, pozy
@@ -39,15 +39,16 @@ if what.startswith('radost-'):
         p = dict(R=up(-1, r), L=up(1, l), head=(-.06 + .07 * d, .1 * sway, .07 * sway), lean=(-.03 + .05 * d, .075 * sway), squat=.075 * d, spread=.045, face='radost')
         uklid(keep, heads); figury.build(k, p, heads); foto.render(f); print('RADOST', k, i, round(time.time() - t, 1), flush=True)
     sys.exit()
+WHO = os.environ.get('KDO', 'host')  # host = moderátor, hostka = moderátorka
 W, H, SP, MID = 600, 900, 2.36, 1.12; s = foto.scene(W, H, 24); foto.lights(1.35); cam = foto.camera((0, MID), SP); keep = set(bpy.data.objects); heads = {}
 from bpy_extras.object_utils import world_to_camera_view; from mathutils import Vector
 def pix(p): c = world_to_camera_view(s, cam, Vector(p)); return c.x * W, (1 - c.y) * H
 def okno(x0, y0, w, h): r = s.render; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0 / W, (x0 + w) / W, 1 - (y0 + h) / H, 1 - y0 / H
 KLID = dict(R=P_(KP), L=L_(KL, 'open'), spread=.03, face='ok')
 if what == 'telo':
-    root = figury.build('host', KLID, heads); [setattr(o, 'hide_render', True) for l in heads.values() for o in l]; foto.render(f'{out}/telo.png')
+    root = figury.build(WHO, KLID, heads); [setattr(o, 'hide_render', True) for l in heads.values() for o in l]; foto.render(f'{out}/telo.png')
 elif what == 'hlava':
-    root = figury.build('host', KLID, heads); neck = bpy.data.objects[root['krk']]; bpy.context.view_layer.update(); piv = pix(neck.matrix_world.translation); x0, y0 = round(piv[0]) - 120, round(piv[1]) - 262; okno(x0, y0, 240, 300)
+    root = figury.build(WHO, KLID, heads); neck = bpy.data.objects[root['krk']]; bpy.context.view_layer.update(); piv = pix(neck.matrix_world.translation); x0, y0 = round(piv[0]) - 120, round(piv[1]) - 262; okno(x0, y0, 240, 300)
     json.dump(dict(hlava=[x0, y0, 240, 300], krk=[piv[0], piv[1]]), open(f'{out}/hlava.json', 'w')); own = {o for l in heads.values() for o in l}
     for o in bpy.data.objects:
         if o.type == 'MESH' and o not in own: o.hide_render = True
@@ -56,7 +57,7 @@ elif what == 'hlava':
     hlina._mats[('#f0b088', 'kuze', True)].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .6
     for j, e in enumerate(VYRAZY):
         key = (e, (0, 0))
-        if key not in heads: heads[key] = [o for o in figury._c['host']['face'](neck, *key) if o]
+        if key not in heads: heads[key] = [o for o in figury._c[WHO]['face'](neck, *key) if o]
         for kk, l in heads.items():
             for o in l: o.hide_render = kk != key; o.parent = neck if kk == key else None
         for i, u in enumerate(UHLY):
@@ -66,9 +67,9 @@ elif what == 'hlava':
         print('HLAVA', e, flush=True)
 else:
     name = what[5:]; N, side, keys = KLIPY[name]; fr = [mezi(keys, i / (N - 1)) for i in range(N)]
-    box = (330, 100, 270, 570) if side == 'L' else (0, 100, 270, 570)      # u všech klipů stejné, tělo má na tom místě díru
+    box = (330, 100, 270, 570) if side == 'L' else (0, 100, 330 if WHO == 'hostka' else 270, 570)      # u všech klipů stejné, tělo má na tom místě díru
     okno(*box); json.dump(dict(okno=box, n=N, ruka=side), open(f'{out}/{what}.json', 'w'))
     for i in range(first, N, step):
         f = f'{out}/{what}-{i:02d}.png'
         if os.path.exists(f): continue
-        t = time.time(); uklid(keep, heads); figury.build('host', dict(KLID, **{'L': L_(fr[i], 'point' if name == 'pozor' and .12 < i / N < .9 else 'open')} if side == 'L' else dict(R=P_(fr[i]))), heads); [setattr(o, 'hide_render', True) for l in heads.values() for o in l]; foto.render(f); print('RUKA', name, i, round(time.time() - t, 1), flush=True)
+        t = time.time(); uklid(keep, heads); figury.build(WHO, dict(KLID, **{'L': L_(fr[i], 'point' if name == 'pozor' and .12 < i / N < .9 else 'open')} if side == 'L' else dict(R=P_(fr[i]))), heads); [setattr(o, 'hide_render', True) for l in heads.values() for o in l]; foto.render(f); print('RUKA', name, i, round(time.time() - t, 1), flush=True)

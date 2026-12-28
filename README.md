@@ -78,7 +78,7 @@ Hlas mlčí nebo mluví prohlížeč? Zkontroluj, že oblast sedí s klíčem, �
 Celá banka se dá nahrát jednou a pak už se platí jen za jména hráčů a nové věty. S Grantem to vyjde asi na 24 až 26 dolarů.
 
 1. V Cloudflare otevři **bzum → Settings → Variables and Secrets** a přidej **Secret** `ADMIN_PASSWORD` s vlastním heslem (aspoň 8 znaků).
-2. Otevři stránku `/statistiky` (viz níž), zadej heslo a dej nahoře **Namluvit hlas**. Vyber hlas a pusť si ukázku.
+2. Otevři stránku `/statistiky` (viz níž), zadej heslo a dej záložku **Hlas**. Vyber hlas a pusť si ukázku.
 3. **Namluvit vzorek** nahraje prvních 100 vět. Poslechni si je ve hře a dej **Pokračovat**.
 
 Nahrává server, stránku můžeš zavřít. Za den nahraje nejvýš 25 000 vět, zbytek sám dokončí po půlnoci světového času. Jiný moderátor znamená nové nahrávání a novou platbu.
@@ -111,8 +111,8 @@ Schválně tu není OpenAI (hlasové modely končí 6. ledna 2027).
 
 Na adrese hry s `/statistiky` na konci (třeba `https://bzum.tvujnazev.workers.dev/statistiky`) je po zadání hesla `ADMIN_PASSWORD` přehled všech her: počet her a hráčů, body, úspěšnost každé otázky, tématu i kola, co lidé volili špatně, kde hru opouštějí, jak si nastavují počty otázek a výsledky jednotlivých her. Otázky jdou stáhnout do CSV pro Excel.
 
-- Po konci hry se hráčům na mobilu ukáže **Jak se ti hra líbila?** (hvězdičky, co se povedlo, co zlepšit, nejlepší a nejslabší kolo, vzkaz). Výsledky jsou na stejné stránce v části **Zpětná vazba**. Otázky formuláře jsou v `src/ui/Feedback.tsx` a `src/game/stats.ts`.
-- Hráči můžou po vyhodnocení otázky klepnout na **Nahlásit chybu v otázce**. Hlášení se ukážou nahoře na stránce statistik, tlačítko **Vyřízeno** je odklidí.
+- Po konci hry se hráčům na mobilu ukáže **Jak se ti hra líbila?** (hvězdičky, co se povedlo, co zlepšit, nejlepší a nejslabší kolo, vzkaz). Výsledky jsou na stejné stránce v záložce **Ohlasy**. Otázky formuláře jsou v `src/ui/Feedback.tsx` a `src/game/stats.ts`.
+- Hráči můžou po vyhodnocení otázky klepnout na **Nahlásit chybu v otázce**. Hlášení se ukážou v záložce **Ohlasy** (počet je vidět přímo na ní), tlačítko **Vyřízeno** je odklidí.
 - Počítají se jen lidé. Demo a výsledky počítačových soupeřů se nezapisují.
 - Hra hlásí výsledky po každém kole, takže jsou vidět i nedohrané hry.
 - Různí hráči se počítají podle zařízení, jeho klíč se ukládá jen jako otisk. Přezdívky se po 90 dnech mažou; hráče na ukládání upozorňuje úvodní i přihlašovací obrazovka.
@@ -224,6 +224,7 @@ Studio, moderátor i soutěžící jsou modely z Blenderu, vykreslené předem d
 
 - Modely a pózy: `scripts/blender/kostymy.py`, `figury.py`, `pozy.py`. Studio: `studio.py`, barvy kol: `barvy.py`.
 - Nové vykreslení (`pip install bpy scikit-image`, trvá i přes hodinu): `vse.py <snímky> 0,1,…,11`, `pohyb.py <pohyb> telo`, `hlava`, `ruka-…` a `radost-0` až `radost-11`, `rekvizity.py <rekvizity>`, `studio.py <vrstvy> quiz` a `panel`, nakonec `sbal.py <snímky> <rekvizity> <vrstvy> <pohyb>`.
+- Moderátorka je druhá postava (`hostka` v `kostymy.py`). Objeví se sama, když moderuje ženský hlas (`her: true` u hlasu ve `worker/index.ts`). Vykreslí se stejně, jen s `KDO=hostka` před `pohyb.py` i `sbal.py` a do vlastní složky.
 - Náhled scén bez hraní: `npx vite` a stránka `/scripts/nahled/index.html`, v konzoli `show(počet hráčů, scéna)`.
 
 ## Hudba

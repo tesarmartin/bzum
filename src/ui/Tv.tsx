@@ -29,14 +29,14 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
   const s = useSyncExternalStore(host.game.subscribe, host.game.getState);
   const { scene, say } = s;
   const [calm, setCalm] = useCalm();
-  const ready = usePropsReady();
+  const ready = usePropsReady(host.voice.her);
   // Text otázky už je na obrazovce, bublina by ho jen opakovala.
   const bubble = say.text && !('q' in scene && scene.q && say.text.startsWith(scene.q));
   return (
     <Fit w={1920} h={1080} className="tv">
       <div className={`studio d3 ${onStage(scene) ? 'q3' : ''} ${calm || demo === 'one' ? 'calm' : ''} lt-${lightFor(scene)} sc-${scene.k} ${scene.k === 'bomb' && scene.phase === 'boom' ? 'quake' : ''}`}>
         <Studio view={onStage(scene) ? 'quiz' : 'panel'} light={lightFor(scene)} beams={!calm} />
-        {ready && <Show s={s} level={levelOf(host)} />}
+        {ready && <Show s={s} level={levelOf(host)} her={host.voice.her} />}
         <Bug host={host} scene={scene} />
         {bubble && <div className={`bubble ${say.talking ? '' : 'quiet'} ${say.text.length > 75 ? 'long' : ''}`}>{say.text}</div>}
         {scene.k === 'intro' && <div className="stinger" key={`st${scene.title}`}><i /><i /><i /></div>}
@@ -455,8 +455,8 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
       {open && (
         <div className="sheet">
           <h3>Hlas moderátora</h3><p>{now}</p>{voice.trouble && <p className="trouble">{voice.trouble}</p>}
-          {MODES.map(([m, label]) => <button key={m} aria-pressed={voice.mode === m} disabled={(m === 'cloud' && !voice.hasCloud) || (m === 'phone' && !voice.hasPhone())} onClick={() => { voice.mode = m; voice.cancel(); void voice.speak('Zkouška mikrofonu. Raz, dva, tři.'); redraw((x) => x + 1); }}>{label}</button>)}
-          {voice.voices.length > 1 && src === 'cloud' && <><h3>Kdo moderuje</h3><div className="voices">{voice.voices.map((v) => <button key={v.id} aria-pressed={voice.voice === v.id} onClick={() => { voice.setVoice(v.id); store.set('voice', v.id); void voice.speak('Dobrý večer, dámy a pánové! Vítejte u kvízu. Kdo má dneska rychlejší prsty než ostatní?'); redraw((x) => x + 1); }}>{v.name}</button>)}</div></>}
+          {MODES.map(([m, label]) => <button key={m} aria-pressed={voice.mode === m} disabled={(m === 'cloud' && !voice.hasCloud) || (m === 'phone' && !voice.hasPhone())} onClick={() => { voice.mode = m; voice.cancel(); game.emit(); void voice.speak('Zkouška mikrofonu. Raz, dva, tři.'); redraw((x) => x + 1); }}>{label}</button>)}
+          {voice.voices.length > 1 && src === 'cloud' && <><h3>Kdo moderuje</h3><div className="voices">{voice.voices.map((v) => <button key={v.id} aria-pressed={voice.voice === v.id} onClick={() => { voice.setVoice(v.id); store.set('voice', v.id); game.emit(); void voice.speak('Dobrý večer, dámy a pánové! Vítejte u kvízu. Kdo má dneska rychlejší prsty než ostatní?'); redraw((x) => x + 1); }}>{v.name}</button>)}</div></>}
           {!game.running && <><h3>Vyzkoušet publikum a efekty</h3>{SAMPLES.map(([k, t]) => <button key={k} onClick={() => sounds.play(k)}>{t}</button>)}</>}
           <h3>Hudba</h3>
           {([[0, 'vypnutá'], [0.5, 'potichu'], [1, 'normálně'], [1.5, 'nahlas']] as const).map(([v, t]) => <button key={v} aria-pressed={tune === v} onClick={() => { setTune(v); store.set('hudba', v); }}>{t}</button>)}

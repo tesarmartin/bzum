@@ -70,10 +70,16 @@ const CLIPS: Record<Side, Record<string, number>> = { L: { nabidka: 34, rytmus: 
 const FACES = { ok: 0, pul: 1, dokoran: 2, o: 3, mrk: 4, usmev: 5, radost: 6, sok: 7 };
 const FPS = 21;
 
-function Presenter({ spot, mood, talking, level }: { spot: Spot; mood: Mood; talking: boolean; level: () => number }) {
+/** Všechny obrázky jedné moderátorské postavy. */
+const hostArt = (who: string, size: string) => Promise.all(['telo', 'hlava', 'nabidka', 'kyv', 'jasot', 'karty', 'rytmus', 'pozor'].map((f) => preload(asset(`postavy/${who}-${f}-${size}.webp`))));
+
+function Presenter({ spot, mood, talking, level, her }: { her: boolean; spot: Spot; mood: Mood; talking: boolean; level: () => number }) {
   const all = useRef<HTMLDivElement>(null), head = useRef<HTMLDivElement>(null), face = useRef<HTMLImageElement>(null), arms = useRef<Record<string, HTMLDivElement | null>>({});
   const live = useRef({ talking, mood, level }); live.current = { talking, mood, level };
-  const size = SMALL_GPU ? 'm' : 'l';
+  const size = SMALL_GPU ? 'm' : 'l', want = her ? 'hostka' : 'host';
+  // Druhá postava se vymění, až když má stažené všechny obrázky, ať chvíli nechybí ruka nebo hlava.
+  const [who, setWho] = useState(want);
+  useEffect(() => { let on = true; const go = () => { if (on) setWho(want); }; if (want !== who) void hostArt(want, size).then(go, () => {}); return () => { on = false; }; }, [want, size]);
   useEffect(() => {
     let raf = 0, last = performance.now(), was = false, open = 0, yaw = 0, tilt = 0, nod = 0, lean = 0, aim = 0, turnAt = 0, energy = 0, blinkAt = last + 2000, lip = 0, lipAt = 0, cell = '';
     const play: Record<Side, { name: string; from: number } | null> = { L: null, P: null }, next = { L: 0, P: 0 }, shown: Record<Side, string> = { L: '', P: '' };
@@ -127,20 +133,20 @@ function Presenter({ spot, mood, talking, level }: { spot: Spot; mood: Mood; tal
     <div className="actor presenter" style={{ left: spot.x - w / 2, top: spot.y - h + HOST.foot * k, width: w, height: h, zIndex: spot.z }}>
       <i className="shade" />
       <div className="puppet" ref={all}>
-        <img className="torso3" src={asset(`postavy/host-telo-${size}.webp`)} alt="" />
+        <img className="torso3" src={asset(`postavy/${who}-telo-${size}.webp`)} alt="" />
         {(['L', 'P'] as const).flatMap((side) => Object.entries(CLIPS[side]).map(([n, count], i) => (
-          <div key={n} className="arm3" ref={(el) => { arms.current[n] = el; }} style={{ left: pc(HOST.arm[side], HOST.w), top: pc(HOST.arm.y, HOST.h), width: pc(HOST.arm.w, HOST.w), height: pc(HOST.arm.h, HOST.h), visibility: i ? 'hidden' : 'visible' }}>
-            <img src={asset(`postavy/host-${n}-${size}.webp`)} alt="" style={{ height: `${Math.ceil(count / HOST.cols) * 100}%` }} />
+          <div key={n} className="arm3" ref={(el) => { arms.current[n] = el; }} style={{ left: pc(HOST.arm[side], HOST.w), top: pc(HOST.arm.y, HOST.h), width: pc(side === 'P' && who === 'hostka' ? 330 : HOST.arm.w, HOST.w), height: pc(HOST.arm.h, HOST.h), visibility: i ? 'hidden' : 'visible' }}>
+            <img src={asset(`postavy/${who}-${n}-${size}.webp`)} alt="" style={{ height: `${Math.ceil(count / HOST.cols) * 100}%` }} />
           </div>
         )))}
-        <div className="head3" ref={head} style={{ left: pc(H.x, HOST.w), top: pc(H.y, HOST.h), width: pc(H.w, HOST.w), height: pc(H.h, HOST.h), transformOrigin: `${pc(HOST.neck[0] - H.x, H.w)} ${pc(HOST.neck[1] - H.y, H.h)}` }}><img ref={face} src={asset(`postavy/host-hlava-${size}.webp`)} alt="" /></div>
+        <div className="head3" ref={head} style={{ left: pc(H.x, HOST.w), top: pc(H.y, HOST.h), width: pc(H.w, HOST.w), height: pc(H.h, HOST.h), transformOrigin: `${pc(HOST.neck[0] - H.x, H.w)} ${pc(HOST.neck[1] - H.y, H.h)}` }}><img ref={face} src={asset(`postavy/${who}-hlava-${size}.webp`)} alt="" /></div>
       </div>
     </div>
   );
 }
 
 // ---------- celá scéna ----------
-export function Show({ s, level }: { s: GameState; level: () => number }) {
+export function Show({ s, level, her }: { s: GameState; level: () => number; /** Moderuje žena. */ her: boolean }) {
   const c = s.scene, n = s.players.length, race = c.k === 'question' && c.mode === 'race', hide = ['lobby', 'scores', 'podium'].includes(c.k);
   const shot = useMemo(() => shotFor(c, n), [onStage(c), race, c.k === 'podium', c.k === 'podium' && c.awardsShown > 0, n]);
   const lit = litSeats(c), big = shot.spots[0]?.s ?? 150, size = SMALL_GPU ? (n > 6 ? 's' : 'm') : big > 205 ? 'l' : n > 8 ? 's' : 'm';
@@ -150,7 +156,7 @@ export function Show({ s, level }: { s: GameState; level: () => number }) {
   const holder = c.k === 'bomb' ? shot.spots[s.players.findIndex((p) => p.seat === c.holder)] : undefined;
   return (
     <div className="show">
-      <Presenter spot={shot.host} mood={s.say.mood} talking={s.say.talking} level={level} />
+      <Presenter her={her} spot={shot.host} mood={s.say.mood} talking={s.say.talking} level={level} />
       {!hide && s.players.map((p, i) => {
         const at = shot.spots[i];
         if (!at) return null;
@@ -200,12 +206,12 @@ function Winners({ s, order, shown, spots, size }: { s: GameState; order: number
   );
 }
 /** Rekvizity a moderátor se stáhnou hned při otevření televize. */
-export function usePropsReady() {
+export function usePropsReady(her: boolean) {
   const [ok, set] = useState(false);
   useEffect(() => {
     const m = SMALL_GPU ? 'm' : 'l';
     const go = () => set(true), t = setTimeout(go, 6000);
-    Promise.all([...['telo', 'hlava', 'nabidka', 'kyv', 'jasot', 'karty', 'rytmus', 'pozor'].map((f) => `postavy/host-${f}-${m}.webp`), 'rekvizity/pult.webp', 'rekvizity/pult-sviti.webp'].map((f) => preload(asset(f)))).then(go, go);
+    Promise.all([hostArt(her ? 'hostka' : 'host', m), ...['rekvizity/pult.webp', 'rekvizity/pult-sviti.webp'].map((f) => preload(asset(f)))]).then(go, go);
     for (const f of ['bomba', 'bomba-zhava', 'stupen-1', 'stupen-2', 'stupen-3']) setTimeout(() => void preload(asset(`rekvizity/${f}.webp`)).catch(() => {}), 5000);
     return () => clearTimeout(t);
   }, []);

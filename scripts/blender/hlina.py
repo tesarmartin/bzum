@@ -91,6 +91,7 @@ def mat(color, kind='latka', attr=False):
     elif kind == 'plast': S(Roughness=.34, Coat_Weight=.35, Coat_Roughness=.15)
     elif kind == 'kov': S(Roughness=.24, Metallic=1.); bump(200, .05, dist=.001)
     elif kind == 'vlasy': S(Roughness=.52, Sheen_Weight=.12); bump(26, .75, (3.2, 3.2, .55), dist=.012)
+    elif kind == 'blond': S(Roughness=.42, Sheen_Weight=.1); bump(30, .22, (3.4, 3.4, .22), dist=.008, detail=2)
     elif kind == 'vousy': S(Roughness=.6, Sheen_Weight=.4); bump(40, .8, (2.4, 2.4, .5), dist=.012)
     elif kind == 'plst': S(Roughness=.95, Sheen_Weight=.5); bump(90, .3, dist=.004)
     elif kind == 'sviti': b.inputs['Emission Color'].default_value = c; b.inputs['Emission Strength'].default_value = 3.5

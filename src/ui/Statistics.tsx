@@ -55,68 +55,77 @@ export function Statistics() {
   return <Report d={data} pass={pass} busy={busy} reload={() => void load()} leave={() => { kept.set(''); setPass(''); setData(null); }} />;
 }
 
+const TABS = [['prehled', 'Přehled'], ['hry', 'Hry'], ['kola', 'Kola'], ['otazky', 'Otázky'], ['ohlasy', 'Ohlasy'], ['hlas', 'Hlas']] as const;
+type Tab = (typeof TABS)[number][0];
+
 function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy: boolean; reload: () => void; leave: () => void }) {
-  const t = d.total;
-  const reset = async () => { if (confirm('Opravdu smazat všechny statistiky? Nejde to vrátit.')) { await ask(pass, { action: 'reset' }).catch((e: Error) => alert(e.message)); reload(); } };
-  const all = d.rounds.filter((r) => r.kind !== 'guess' && r.kind !== 'order').reduce((s, r) => ({ seen: s.seen + r.seen, answered: s.answered + r.answered, points: s.points + r.points, ms: s.ms + r.ms }), { seen: 0, answered: 0, points: 0, ms: 0 });
+  const [tab, setTab] = useState<Tab>(() => TABS.find(([k]) => `#${k}` === location.hash)?.[0] ?? 'prehled');
+  const [flags, setFlags] = useState(d.flags);
+  useEffect(() => setFlags(d.flags), [d]);
+  const go = (t: Tab) => { setTab(t); history.replaceState(null, '', `#${t}`); document.querySelector('.st')?.parentElement?.scrollTo(0, 0); window.scrollTo(0, 0); };
+  const none = !d.total.games && tab !== 'ohlasy' && tab !== 'hlas';
   return (
     <div className="st"><div className="st-in">
-      <header><h1>Statistiky</h1><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={() => document.querySelector('.prerec')?.scrollIntoView()}>Namluvit hlas</button><button onClick={leave}>Odhlásit</button></header>
-      {d.flags.length > 0 && <Flags list={d.flags} pass={pass} />}
-      {!t.games ? <p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p> : <>
-        <dl className="tiles">
-          <Tile name="Her" value={n(t.games)} note={`${pct(t.finished, t.games)} dohraných`} />
-          <Tile name="Různých hráčů" value={n(d.people.people)} note={`${n(d.people.back)} se vrátilo`} />
-          <Tile name="Lidí na hru" value={n(t.seats / t.games, 1)} note={`${pct(t.notv, t.games)} her bez televize`} />
-          <Tile name="Průměr bodů" value={n(d.scores.avg)} note={`rekord ${n(d.scores.max)}`} />
-          <Tile name="Správně" value={pct(all.points, all.answered)} note={`odpověď za ${sec(all)}`} />
-          <Tile name="Délka hry" value={t.finished ? `${n(t.ms / 60000)} min` : '–'} note={`${n(t.skips / t.games, 1)}× přeskočená řeč`} />
-          <Tile name="Proti botům" value={n(t.vsbots)} note={t.vsbots ? `bot vyhrál ${pct(t.botwins, t.vsbots)}` : 'dohraných her'} />
-        </dl>
-        <Voices r={d.ratings} />
-        <Days starts={d.starts} />
-        <section><h2>Kola</h2><RoundTable d={d} /></section>
-        <section><h2>Nastavené počty otázek</h2><Settings d={d} /></section>
-        <Topics d={d} />
-        <Questions pass={pass} cats={d.topics.map((x) => x.cat)} />
-        <Games games={d.games} total={t.games} />
-      </>}
-      <Prerecord pass={pass} />
-      <footer><p>Počítají se jen lidé. Přezdívky se po 90 dnech smažou, výsledky zůstanou. Různí hráči se počítají podle zařízení.</p><button onClick={() => void reset()}>Smazat všechny statistiky</button></footer>
+      <header><h1>Statistiky</h1><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={leave}>Odhlásit</button></header>
+      <nav className="tabs" aria-label="Části statistik">{TABS.map(([k, t]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{t}{k === 'ohlasy' && flags.length > 0 && <b aria-label={plural(flags.length, 'nahlášená chyba', 'nahlášené chyby', 'nahlášených chyb')}>{flags.length}</b>}</button>)}</nav>
+      {none ? <p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p>
+        : tab === 'prehled' ? <Overview d={d} flags={flags.length} go={go} pass={pass} reload={reload} />
+        : tab === 'hry' ? <Games games={d.games} total={d.total.games} />
+        : tab === 'kola' ? <Rounds d={d} />
+        : tab === 'otazky' ? <Questions pass={pass} cats={d.topics.map((x) => x.cat)} />
+        : tab === 'ohlasy' ? <><Flags list={flags} pass={pass} onSolved={(id) => setFlags((f) => f.filter((x) => x.id !== id))} /><Voices r={d.ratings} /></>
+        : <Prerecord pass={pass} />}
     </div></div>
   );
 }
-/** Zpětná vazba od hráčů. */
-function Voices({ r }: { r: Ratings }) {
-  const sum = r.stars.reduce((s, x) => s + x.n, 0);
-  if (!sum) return <section><h2>Zpětná vazba</h2><p>Zatím nikdo hru neohodnotil. Formulář se hráčům ukáže na mobilu po konci hry.</p></section>;
-  const avg = r.stars.reduce((s, x) => s + x.n * x.stars, 0) / sum, top = Math.max(...r.stars.map((x) => x.n)), of = (l: { n: number }[] , f: (x: any) => boolean) => l.find(f)?.n ?? 0;
-  const rounds = ROUNDS.map((x) => ({ x, best: of(r.best, (y) => y.id === x.id), worst: of(r.worst, (y) => y.id === x.id) })).filter((x) => x.best || x.worst).sort((a, b) => b.best - b.worst - (a.best - a.worst));
-  return (
-    <section><h2>Zpětná vazba</h2>
-      <p className="avg"><b>{n(avg, 1)}</b> z 5, {plural(sum, 'hodnocení', 'hodnocení', 'hodnocení')}</p>
-      <ul className="stbars">{[5, 4, 3, 2, 1].map((k) => { const c = of(r.stars, (y) => y.stars === k); return <li key={k}><span>{k}</span><div><i style={{ width: `${(c / top) * 100}%` }} /></div><b>{c}</b></li>; })}</ul>
-      <div className="pair">
-        <Scroll><table><thead><tr><th>Co hráči řeší</th><th>Povedlo se</th><th>Zlepšit</th></tr></thead><tbody>{ASPECTS.map((a, i) => <tr key={a}><th>{a}</th><td>{of(r.good, (y) => y.i === i)}</td><td>{of(r.bad, (y) => y.i === i)}</td></tr>)}</tbody></table></Scroll>
-        {rounds.length > 0 && <Scroll><table><thead><tr><th>Kolo</th><th>Nejlepší</th><th>Nejslabší</th></tr></thead><tbody>{rounds.map(({ x, best, worst }) => <tr key={x.id}><th>{x.name}</th><td>{best}</td><td>{worst}</td></tr>)}</tbody></table></Scroll>}
-      </div>
-      {r.notes.length > 0 && <><h3>Vzkazy</h3><ul className="notes">{r.notes.map((x, i) => <li key={i}><p>{x.note}</p><small>{x.stars} z 5, {new Date(x.at).toLocaleDateString('cs-CZ')}, {x.notv ? 'bez televize' : 'u televize'}, {plural(x.people, 'člověk', 'lidé', 'lidí')}</small></li>)}</ul></>}
-    </section>
-  );
+
+// ---------- společné kousky ----------
+const Tile = ({ name, value, note }: { name: string; value: string; note: string }) => <div><dt>{name}</dt><dd>{value}<small>{note}</small></dd></div>;
+/** Řádek s ukazatelem: jméno a hlavní číslo hned, zbytek po klepnutí. */
+function Row({ name, value, part, note, children }: { name: ReactNode; value: string; part?: number; note?: ReactNode; children?: ReactNode }) {
+  const top = <><span className="rn">{name}{note && <small>{note}</small>}</span><b>{value}</b>{part !== undefined && <span className="bar"><i style={{ width: `${Math.max(0, Math.min(1, part)) * 100}%` }} /></span>}</>;
+  return <li>{children ? <details><summary>{top}</summary><div className="more">{children}</div></details> : <div className="plain">{top}</div>}</li>;
+}
+const Facts = ({ list }: { list: [string, ReactNode][] }) => <dl className="facts">{list.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
+function Pick<T extends string>({ list, value, onPick }: { list: readonly (readonly [T, string])[]; value: T; onPick: (v: T) => void }) {
+  return <div className="seg">{list.map(([k, t]) => <button key={k} aria-pressed={value === k} onClick={() => onPick(k)}>{t}</button>)}</div>;
+}
+/** Dlouhý seznam po částech. */
+function useMore(total: number, step: number) {
+  const [n, setN] = useState(step);
+  return { n, more: total > n ? <button className="morebtn" onClick={() => setN(n + step * 2)}>Zobrazit další ({total - n})</button> : null };
 }
 
-function Flags({ list, pass }: { list: FRow[]; pass: string }) {
-  const [gone, setGone] = useState<string[]>([]);
-  const rows = list.filter((f) => !gone.includes(f.id));
-  const solve = async (id: string) => { try { await ask(pass, { action: 'solved', text: id }); setGone((g) => [...g, id]); } catch (e) { alert((e as Error).message); } };
-  return <section className="flags"><h2>Nahlášené chyby v otázkách</h2>{rows.length === 0 && <p>Všechno vyřízeno.</p>}<ul>{rows.map((f) => (
-    <li key={f.id}><div><b>{f.q}</b><p>Správně: {f.ans}{f.cat ? `. Téma: ${f.cat}` : ''}. {(JSON.parse(f.opts) as string[]).length > 2 ? `Možnosti: ${(JSON.parse(f.opts) as string[]).join(', ')}.` : ''}</p>
-      <p><strong>{Object.entries(JSON.parse(f.why) as Record<string, number>).map(([k, v]) => `${k} ${v}×`).join(', ')}</strong>{f.answered ? `. Úspěšnost ${pct(f.points ?? 0, f.answered)} z ${plural(f.answered, 'odpovědi', 'odpovědí', 'odpovědí')}.` : ''}</p></div>
-      <button onClick={() => void solve(f.id)}>Vyřízeno</button></li>))}</ul></section>;
+// ---------- přehled ----------
+function Overview({ d, flags, go, pass, reload }: { d: Data; flags: number; go: (t: Tab) => void; pass: string; reload: () => void }) {
+  const t = d.total;
+  const reset = async () => { if (confirm('Opravdu smazat všechny statistiky? Nejde to vrátit.')) { await ask(pass, { action: 'reset' }).catch((e: Error) => alert(e.message)); reload(); } };
+  const plain = d.rounds.filter((r) => r.kind !== 'guess' && r.kind !== 'order');
+  const all = plain.reduce((s, r) => ({ seen: s.seen + r.seen, answered: s.answered + r.answered, points: s.points + r.points, ms: s.ms + r.ms }), { seen: 0, answered: 0, points: 0, ms: 0 });
+  const sorted = plain.filter((r) => r.answered >= 10).sort((a, b) => a.points / a.answered - b.points / b.answered), hard = sorted[0], easy = sorted.at(-1);
+  const loved = d.votes.filter((v) => v.offered >= 3).sort((a, b) => b.won / b.offered - a.won / a.offered)[0];
+  const stars = d.ratings.stars.reduce((s, x) => s + x.n, 0), avg = stars ? d.ratings.stars.reduce((s, x) => s + x.n * x.stars, 0) / stars : 0;
+  const news: [Tab, string, string][] = [];
+  if (flags) news.push(['ohlasy', 'Nahlášené chyby', plural(flags, 'otázka', 'otázky', 'otázek')]);
+  if (stars) news.push(['ohlasy', 'Hodnocení od hráčů', `${n(avg, 1)} z 5`]);
+  if (hard && easy && hard !== easy) news.push(['kola', 'Nejtěžší kolo', `${roundName(hard.kind)}, ${pct(hard.points, hard.answered)}`], ['kola', 'Nejlehčí kolo', `${roundName(easy.kind)}, ${pct(easy.points, easy.answered)}`]);
+  if (loved) news.push(['kola', 'Nejoblíbenější téma', loved.cat]);
+  if (d.games[0]) news.push(['hry', 'Poslední hra', new Date(d.games[0].at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })]);
+  return <>
+    <dl className="tiles">
+      <Tile name="Her" value={n(t.games)} note={`${pct(t.finished, t.games)} dohraných`} />
+      <Tile name="Různých hráčů" value={n(d.people.people)} note={`${n(d.people.back)} se vrátilo`} />
+      <Tile name="Správně" value={pct(all.points, all.answered)} note={`odpověď za ${sec(all)}`} />
+      <Tile name="Délka hry" value={t.finished ? `${n(t.ms / 60000)} min` : '–'} note={`${n(t.skips / t.games, 1)}× přeskočená řeč`} />
+      <Tile name="Lidí na hru" value={n(t.seats / t.games, 1)} note={`${pct(t.notv, t.games)} her bez televize`} />
+      <Tile name="Průměr bodů" value={n(d.scores.avg)} note={`rekord ${n(d.scores.max)}`} />
+      <Tile name="Proti botům" value={n(t.vsbots)} note={t.vsbots ? `bot vyhrál ${pct(t.botwins, t.vsbots)}` : 'dohraných her'} />
+    </dl>
+    {news.length > 0 && <ul className="news">{news.map(([k, name, v]) => <li key={name}><button onClick={() => go(k)}><span>{name}</span><b>{v}</b></button></li>)}</ul>}
+    <Days starts={d.starts} />
+    <footer><p>Počítají se jen lidé. Přezdívky se po 90 dnech smažou, výsledky zůstanou. Různí hráči se počítají podle zařízení.</p><button onClick={() => void reset()}>Smazat všechny statistiky</button></footer>
+  </>;
 }
-const Tile = ({ name, value, note }: { name: string; value: string; note: string }) => <div><dt>{name}</dt><dd>{value}<small>{note}</small></dd></div>;
-const Scroll = ({ children }: { children: ReactNode }) => <div className="scroll" tabIndex={0}>{children}</div>;
-const Rate = ({ r }: { r: Sum }) => <td className="rate"><i style={{ width: `${r.answered ? (r.points / r.answered) * 100 : 0}%` }} /><span>{pct(r.points, r.answered)}</span></td>;
 
 function Days({ starts }: { starts: number[] }) {
   const day = (x: Date) => `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`;
@@ -135,32 +144,39 @@ function Days({ starts }: { starts: number[] }) {
   );
 }
 
-function RoundTable({ d }: { d: Data }) {
-  return <Scroll><table><thead><tr><th>Kolo</th><th>Úspěšnost</th><th>Odpovědí</th><th>Nestihli</th><th>Čas</th><th>Tady skončilo her</th></tr></thead><tbody>
-    {ROUNDS.map((r) => { const x = d.rounds.find((y) => y.kind === r.id) ?? { seen: 0, answered: 0, points: 0, ms: 0 }; return <tr key={r.id}><th>{r.name}</th><Rate r={x} /><td>{n(x.answered)}</td><td>{pct(x.seen - x.answered, x.seen)}</td><td>{sec(x)}</td><td>{n(d.left.find((l) => l.step === r.id)?.n ?? 0) }</td></tr>; })}
-  </tbody></table><p>U kola Tipni číslo je úspěšnost blízkost tipu, u Seřaď to podíl položek na správném místě. Mezi nedohrané se počítá i hra, která právě běží.</p></Scroll>;
+// ---------- kola a témata ----------
+function Rounds({ d }: { d: Data }) {
+  const [view, setView] = useState<'kola' | 'temata' | 'pocty'>('kola');
+  return <><Pick list={[['kola', 'Úspěšnost kol'], ['temata', 'Témata'], ['pocty', 'Nastavené počty']] as const} value={view} onPick={setView} />{view === 'kola' ? <RoundList d={d} /> : view === 'temata' ? <Topics d={d} /> : <Settings d={d} />}</>;
 }
-
+function RoundList({ d }: { d: Data }) {
+  return <><ul className="rows">{ROUNDS.map((r) => {
+    const x = d.rounds.find((y) => y.kind === r.id), left = d.left.find((l) => l.step === r.id)?.n ?? 0;
+    if (!x) return <Row key={r.id} name={r.name} value="–" note="ještě se nehrálo" />;
+    return <Row key={r.id} name={r.name} value={pct(x.points, x.answered)} part={x.answered ? x.points / x.answered : 0}><Facts list={[['Odpovědí', n(x.answered)], ['Nestihli', pct(x.seen - x.answered, x.seen)], ['Průměrný čas', sec(x)], ['Tady skončilo her', n(left)]]} /></Row>;
+  })}</ul><p>U kola Tipni číslo je úspěšnost blízkost tipu, u Seřaď to podíl položek na správném místě. Mezi nedohrané se počítá i hra, která právě běží.</p></>;
+}
+function Topics({ d }: { d: Data }) {
+  const [by, setBy] = useState<'most' | 'hard' | 'easy' | 'loved'>('most');
+  const rate = (t: Sum) => (t.answered ? t.points / t.answered : 0);
+  const rows = d.topics.map((t) => ({ ...t, v: d.votes.find((v) => v.cat === t.cat) })), want = (t: (typeof rows)[number]) => (t.v ? t.v.won / t.v.offered : -1);
+  if (by === 'hard') rows.sort((a, b) => rate(a) - rate(b)); if (by === 'easy') rows.sort((a, b) => rate(b) - rate(a)); if (by === 'loved') rows.sort((a, b) => want(b) - want(a) || (b.v?.won ?? 0) - (a.v?.won ?? 0));
+  const m = useMore(rows.length, 12);
+  return <><label className="one">Seřadit<select value={by} onChange={(e) => setBy(e.target.value as typeof by)}><option value="most">nejhranější</option><option value="loved">nejčastěji vybraná</option><option value="hard">nejtěžší</option><option value="easy">nejlehčí</option></select></label>
+    <ul className="rows">{rows.slice(0, m.n).map((t) => <Row key={t.cat} name={t.cat} value={pct(t.points, t.answered)} part={rate(t)} note={t.v && by === 'loved' ? `vybráno ${t.v.won} z ${t.v.offered}` : undefined}><Facts list={[['Odpovědí', n(t.answered)], ['Průměrný čas', sec(t)], ['Zahraných otázek', n(t.qs)], ['Vybráno při hlasování', t.v ? `${t.v.won} z ${t.v.offered}` : '–']]} /></Row>)}</ul>{m.more}</>;
+}
 function Settings({ d }: { d: Data }) {
   const rows = d.settings.map((s) => ({ c: { ...DEFAULT_COUNTS, ...(JSON.parse(s.counts) as Partial<Counts>) }, n: s.n })), games = rows.reduce((s, r) => s + r.n, 0);
   const own = rows.filter((r) => ROUNDS.some((x) => r.c[x.id] !== DEFAULT_COUNTS[x.id]) || r.c.total !== DEFAULT_COUNTS.total).reduce((s, r) => s + r.n, 0);
-  return <><p>Výchozí počty změnilo {pct(own, games)} her. Kdo má co nastavené, je u jednotlivých her dole. V jedné hře je průměrně {n(rows.reduce((s, x) => s + x.c.total * x.n, 0) / games, 1)} kol.</p><Scroll><table><thead><tr><th>Kolo</th><th>Výchozí</th><th>Průměr</th><th>Nejčastěji</th><th>Vypnuto</th></tr></thead><tbody>
-    {ROUNDS.map((r) => {
-      const by = new Map<number, number>(); for (const x of rows) by.set(x.c[r.id], (by.get(x.c[r.id]) ?? 0) + x.n);
-      return <tr key={r.id}><th>{r.name}</th><td>{r.count}</td><td>{n(rows.reduce((s, x) => s + x.c[r.id] * x.n, 0) / games, 1)}</td><td>{[...by].sort((a, b) => b[1] - a[1])[0]![0]}</td><td>{pct(by.get(0) ?? 0, games)}</td></tr>;
-    })}
-  </tbody></table></Scroll></>;
+  return <><p>Výchozí počty změnilo {pct(own, games)} her. V jedné hře je průměrně {n(rows.reduce((s, x) => s + x.c.total * x.n, 0) / games, 1)} kol. Kdo má co nastavené, je u jednotlivých her.</p><ul className="rows">{ROUNDS.map((r) => {
+    const by = new Map<number, number>(); for (const x of rows) by.set(x.c[r.id], (by.get(x.c[r.id]) ?? 0) + x.n);
+    const often = [...by].sort((a, b) => b[1] - a[1])[0]![0], off = by.get(0) ?? 0;
+    return <Row key={r.id} name={r.name} note={off ? `vypnuto v ${pct(off, games)} her` : undefined} value={`${n(rows.reduce((s, x) => s + x.c[r.id] * x.n, 0) / games, 1)}`}><Facts list={[['Průměrně otázek', n(rows.reduce((s, x) => s + x.c[r.id] * x.n, 0) / games, 1)], ['Nejčastěji', often], ['Výchozí', r.count], ['Vypnuto', pct(off, games)]]} /></Row>;
+  })}</ul></>;
 }
 
-function Topics({ d }: { d: Data }) {
-  const [more, setMore] = useState(false);
-  const rows = d.topics.map((t) => ({ ...t, v: d.votes.find((v) => v.cat === t.cat) }));
-  return <section><h2>Témata</h2><Scroll><table><thead><tr><th>Téma</th><th>Úspěšnost</th><th>Odpovědí</th><th>Čas</th><th>Vybráno při hlasování</th></tr></thead><tbody>
-    {(more ? rows : rows.slice(0, 12)).map((t) => <tr key={t.cat}><th>{t.cat}</th><Rate r={t} /><td>{n(t.answered)}</td><td>{sec(t)}</td><td>{t.v ? `${t.v.won} z ${t.v.offered}` : '–'}</td></tr>)}
-  </tbody></table></Scroll>{rows.length > 12 && <button onClick={() => setMore(!more)}>{more ? 'Zobrazit méně' : `Zobrazit všech ${rows.length}`}</button>}</section>;
-}
-
-const SORTS = [['hard', 'nejtěžší'], ['easy', 'nejlehčí'], ['most', 'nejčastější'], ['slow', 'nejpomalejší'], ['skip', 'nejvíc nestihnuté']] as const;
+// ---------- otázky ----------
+const SORTS = [['hard', 'nejtěžší'], ['easy', 'nejlehčí'], ['most', 'nejčastější'], ['slow', 'nejpomalejší'], ['skip', 'nejvíc nestihnuté']] as const, PAGE = 20;
 function Questions({ pass, cats }: { pass: string; cats: string[] }) {
   const [f, setF] = useState({ sort: 'hard', kind: '', cat: '', text: '', min: 1, offset: 0 });
   const [r, setR] = useState<{ total: number; rows: QRow[] } | null>(null);
@@ -171,6 +187,7 @@ function Questions({ pass, cats }: { pass: string; cats: string[] }) {
     return () => { on = false; clearTimeout(t); };
   }, [f]);
   const set = (p: Partial<typeof f>) => setF({ ...f, offset: 0, ...p });
+  const turn = (by: number) => { setF({ ...f, offset: f.offset + by }); document.querySelector('.qtop')?.scrollIntoView(); };
   const save = async () => {
     try {
       const { rows } = await ask<{ rows: QRow[] }>(pass, { action: 'export' });
@@ -180,34 +197,69 @@ function Questions({ pass, cats }: { pass: string; cats: string[] }) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map((l) => l.map(cell).join(';')).join('\r\n')], { type: 'text/csv' })); a.download = 'bzum-otazky.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } catch (e) { setErr((e as Error).message); }
   };
-  return (
-    <section><h2>Otázky</h2>
-      <div className="filters">
-        <label>Seřadit<select value={f.sort} onChange={(e) => set({ sort: e.target.value })}>{SORTS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label>Druh<select value={f.kind} onChange={(e) => set({ kind: e.target.value })}><option value="">všechny</option>{Object.entries(KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label>Téma<select value={f.cat} onChange={(e) => set({ cat: e.target.value })}><option value="">všechna</option>{[...cats].sort((a, b) => a.localeCompare(b, 'cs')).map((c) => <option key={c}>{c}</option>)}</select></label>
-        <label>Aspoň odpovědí<input type="number" min={0} value={f.min} onChange={(e) => set({ min: Math.max(0, +e.target.value) })} /></label>
-        <label>Hledat v otázce<input value={f.text} onChange={(e) => set({ text: e.target.value })} /></label>
-        <button onClick={() => void save()}>Stáhnout vše (CSV)</button>
-      </div>
-      {err && <p className="err" role="alert">{err}</p>}
-      {r && <><p>{plural(r.total, 'otázka', 'otázky', 'otázek')}</p><Scroll><table className="qs"><thead><tr><th>Otázka</th><th>Úspěšnost</th><th>Odpovědí</th><th>Nestihli</th><th>Čas</th><th>Co lidé volili</th></tr></thead><tbody>
-        {r.rows.map((q) => <tr key={q.q + q.ans}><th>{q.q}<small>{q.cat ? `${q.cat}, ` : ''}{KIND[q.kind] ?? q.kind}, správně: {q.ans}</small></th><Rate r={q} /><td>{n(q.answered)}</td><td>{pct(q.seen - q.answered, q.seen)}</td><td>{sec(q)}</td><td>{Object.entries(JSON.parse(q.picks) as Record<string, number>).sort((a, b) => b[1] - a[1]).map(([k, v]) => <span key={k} className={k === q.ans ? 'good' : ''}>{k} {v}×</span>)}</td></tr>)}
-      </tbody></table></Scroll>
-      {r.total > 40 && <div className="pager"><button disabled={!f.offset} onClick={() => setF({ ...f, offset: f.offset - 40 })}>Předchozí</button><span>{f.offset + 1} až {Math.min(r.total, f.offset + 40)}</span><button disabled={f.offset + 40 >= r.total} onClick={() => setF({ ...f, offset: f.offset + 40 })}>Další</button></div>}</>}
-    </section>
-  );
+  const extra = [f.kind, f.cat, f.min !== 1].filter(Boolean).length;
+  return <>
+    <div className="filters qtop">
+      <label>Hledat v otázce<input type="search" value={f.text} onChange={(e) => set({ text: e.target.value })} /></label>
+      <label>Seřadit<select value={f.sort} onChange={(e) => set({ sort: e.target.value })}>{SORTS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+    </div>
+    <details className="extra"><summary>Další filtry{extra ? ` (${extra})` : ''}</summary><div className="filters">
+      <label>Téma<select value={f.cat} onChange={(e) => set({ cat: e.target.value })}><option value="">všechna</option>{[...cats].sort((a, b) => a.localeCompare(b, 'cs')).map((c) => <option key={c}>{c}</option>)}</select></label>
+      <label>Druh<select value={f.kind} onChange={(e) => set({ kind: e.target.value })}><option value="">všechny</option>{Object.entries(KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+      <label>Aspoň odpovědí<input type="number" min={0} value={f.min} onChange={(e) => set({ min: Math.max(0, +e.target.value) })} /></label>
+      <button onClick={() => void save()}>Stáhnout vše (CSV)</button>
+    </div></details>
+    {err && <p className="err" role="alert">{err}</p>}
+    {r && <><p>{plural(r.total, 'otázka', 'otázky', 'otázek')}. Klepnutím uvidíš, co lidé volili.</p><ul className="rows qs">{r.rows.map((q) => {
+      const picks = Object.entries(JSON.parse(q.picks) as Record<string, number>).sort((a, b) => b[1] - a[1]), sum = picks.reduce((s, x) => s + x[1], 0);
+      return <Row key={q.q + q.ans} name={q.q} note={`${plural(q.answered, 'odpověď', 'odpovědi', 'odpovědí')}${q.cat ? `, ${q.cat}` : ''}`} value={pct(q.points, q.answered)} part={q.answered ? q.points / q.answered : 0}>
+        <p>Správně: <b className="good">{q.ans}</b></p>
+        {picks.length > 0 && <ul className="picks">{picks.map(([k, v]) => <li key={k} className={k === q.ans ? 'good' : ''}><span>{k}</span><div><i style={{ width: `${(v / sum) * 100}%` }} /></div><b>{v}×</b></li>)}</ul>}
+        <Facts list={[['Nestihli', pct(q.seen - q.answered, q.seen)], ['Průměrný čas', sec(q)], ['Padla', `${q.shown}×`], ['Druh', KIND[q.kind] ?? q.kind]]} />
+      </Row>;
+    })}</ul>
+    {r.total > PAGE && <div className="pager"><button disabled={!f.offset} onClick={() => turn(-PAGE)}>Předchozí</button><span>{f.offset + 1} až {Math.min(r.total, f.offset + PAGE)}</span><button disabled={f.offset + PAGE >= r.total} onClick={() => turn(PAGE)}>Další</button></div>}</>}
+  </>;
 }
 
+// ---------- hry ----------
 function Games({ games, total }: { games: GRow[]; total: number }) {
-  return <section><h2>Jednotlivé hry</h2>{total > games.length && <p>Posledních {games.length} z {n(total)}.</p>}
-    <ul className="games">{games.map((g) => {
-      const chief = g.players.find((p) => p.chief), own = ROUNDS.filter((r) => r.id in g.counts && g.counts[r.id] !== DEFAULT_COUNTS[r.id]);
-      return <li key={g.id}><details><summary><b>{new Date(g.at).toLocaleString('cs-CZ', { dateStyle: 'medium', timeStyle: 'short' })}</b><span>{g.players.map((p) => p.name || 'bez jména').join(', ')}</span><small>{g.finished ? `${n(g.ms / 60000)} min` : `nedohráno: ${roundName(g.step)}`}</small></summary>
-        <Scroll><table><thead><tr><th>Hráč</th><th>Místo</th><th>Body</th><th>Správně</th><th>Čas na odpověď</th></tr></thead><tbody>{g.players.map((p, i) => <tr key={i}><th>{p.name || 'bez jména'}{p.far && !g.notv ? <small>na dálku</small> : null}</th><td>{p.place}.</td><td>{n(p.score)}</td><td>{p.correct} z {p.answered}</td><td>{p.answered ? `${n(p.ms / p.answered / 1000, 1)} s` : '–'}</td></tr>)}</tbody></table></Scroll>
-        <p>{g.notv ? 'Hra bez televize.' : 'Hra na televizi.'} {g.bots.length ? `Boti: ${g.bots.map(levelName).join(', ')}.` : 'Bez botů.'} Řeč přeskočena {g.skips}×.</p>
-        <p>Hru vedl hráč <b>{chief?.name || 'bez jména'}</b>. {own.length || (g.counts.total ?? DEFAULT_COUNTS.total) !== DEFAULT_COUNTS.total ? 'Nastavení (tučně změněné):' : 'Výchozí nastavení:'}</p>
-        <ul className="counts">{g.counts.total !== undefined && <li className={g.counts.total !== DEFAULT_COUNTS.total ? 'own' : ''}>Kol ve hře <b>{g.counts.total}</b></li>}{ROUNDS.filter((r) => r.id in g.counts).map((r) => <li key={r.id} className={own.includes(r) ? 'own' : ''}>{r.name} <b>{g.counts[r.id]}</b></li>)}</ul>
-      </details></li>;
-    })}</ul></section>;
+  const m = useMore(games.length, 15);
+  return <>{total > games.length && <p>Posledních {games.length} her z {n(total)}.</p>}
+    <ul className="rows games">{games.slice(0, m.n).map((g) => {
+      const chief = g.players.find((p) => p.chief), own = ROUNDS.filter((r) => r.id in g.counts && g.counts[r.id] !== DEFAULT_COUNTS[r.id]), all = g.counts.total !== undefined && g.counts.total !== DEFAULT_COUNTS.total;
+      return <Row key={g.id} name={new Date(g.at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} note={g.players.map((p) => p.name || 'bez jména').join(', ')} value={g.finished ? `${n(g.ms / 60000)} min` : 'nedohráno'}>
+        <ol className="res">{g.players.map((p, i) => <li key={i}><b>{p.place}.</b><span>{p.name || 'bez jména'}<small>{p.correct} z {p.answered} správně{p.answered ? `, ${n(p.ms / p.answered / 1000, 1)} s na odpověď` : ''}{p.far && !g.notv ? ', na dálku' : ''}</small></span><strong>{n(p.score)}</strong></li>)}</ol>
+        <Facts list={[['Kde', g.notv ? 'bez televize' : 'na televizi'], ['Hru vedl', chief?.name || 'bez jména'], ['Boti', g.bots.length ? g.bots.map(levelName).join(', ') : 'žádní'], ['Přeskočená řeč', `${g.skips}×`], ...(g.finished ? [] : [['Skončilo v kole', roundName(g.step)] as [string, ReactNode]])]} />
+        <p>{own.length || all ? <>Změněné nastavení: {[...(all ? [`kol ve hře ${g.counts.total}`] : []), ...own.map((r) => `${r.name} ${g.counts[r.id]}`)].join(', ')}.</> : 'Hrálo se s výchozím nastavením kol.'}</p>
+      </Row>;
+    })}</ul>{m.more}</>;
+}
+
+// ---------- ohlasy ----------
+function Flags({ list, pass, onSolved }: { list: FRow[]; pass: string; onSolved: (id: string) => void }) {
+  const m = useMore(list.length, 8);
+  const solve = async (id: string) => { try { await ask(pass, { action: 'solved', text: id }); onSolved(id); } catch (e) { alert((e as Error).message); } };
+  return <section className="flags"><h2>Nahlášené chyby v otázkách</h2>{!list.length && <p>Nic nečeká na vyřízení.</p>}<ul>{list.slice(0, m.n).map((f) => (
+    <li key={f.id}><div><b>{f.q}</b><p>Správně: {f.ans}{f.cat ? `. Téma: ${f.cat}` : ''}. {(JSON.parse(f.opts) as string[]).length > 2 ? `Možnosti: ${(JSON.parse(f.opts) as string[]).join(', ')}.` : ''}</p>
+      <p><strong>{Object.entries(JSON.parse(f.why) as Record<string, number>).map(([k, v]) => `${k} ${v}×`).join(', ')}</strong>{f.answered ? `. Úspěšnost ${pct(f.points ?? 0, f.answered)} z ${plural(f.answered, 'odpovědi', 'odpovědí', 'odpovědí')}.` : ''}</p></div>
+      <button onClick={() => void solve(f.id)}>Vyřízeno</button></li>))}</ul>{m.more}</section>;
+}
+/** Zpětná vazba od hráčů. */
+function Voices({ r }: { r: Ratings }) {
+  const m = useMore(r.notes.length, 6);
+  const sum = r.stars.reduce((s, x) => s + x.n, 0);
+  if (!sum) return <section><h2>Hodnocení od hráčů</h2><p>Zatím nikdo hru neohodnotil. Formulář se hráčům ukáže na mobilu po konci hry.</p></section>;
+  const avg = r.stars.reduce((s, x) => s + x.n * x.stars, 0) / sum, top = Math.max(...r.stars.map((x) => x.n)), of = (l: { n: number }[], f: (x: any) => boolean) => l.find(f)?.n ?? 0;
+  const rounds = ROUNDS.map((x) => ({ name: x.name, up: of(r.best, (y) => y.id === x.id), down: of(r.worst, (y) => y.id === x.id) })).filter((x) => x.up || x.down).sort((a, b) => b.up - b.down - (a.up - a.down));
+  const aspects = ASPECTS.map((name, i) => ({ name, up: of(r.good, (y) => y.i === i), down: of(r.bad, (y) => y.i === i) })).filter((x) => x.up || x.down);
+  const Duel = ({ title, yes, no, list }: { title: string; yes: string; no: string; list: { name: string; up: number; down: number }[] }) => <div><h3>{title}</h3><table><thead><tr><th /><th>{yes}</th><th>{no}</th></tr></thead><tbody>{list.map((x) => <tr key={x.name}><th>{x.name}</th><td>{x.up || ''}</td><td>{x.down || ''}</td></tr>)}</tbody></table></div>;
+  return (
+    <section><h2>Hodnocení od hráčů</h2>
+      <p className="avg"><b>{n(avg, 1)}</b> z 5, {plural(sum, 'hodnocení', 'hodnocení', 'hodnocení')}</p>
+      <ul className="stbars">{[5, 4, 3, 2, 1].map((k) => { const c = of(r.stars, (y) => y.stars === k); return <li key={k}><span>{k}</span><div><i style={{ width: `${(c / top) * 100}%` }} /></div><b>{c}</b></li>; })}</ul>
+      {r.notes.length > 0 && <><h3>Vzkazy</h3><ul className="notes">{r.notes.slice(0, m.n).map((x, i) => <li key={i}><p>{x.note}</p><small>{x.stars} z 5, {new Date(x.at).toLocaleDateString('cs-CZ')}, {x.notv ? 'bez televize' : 'u televize'}, {plural(x.people, 'člověk', 'lidé', 'lidí')}</small></li>)}</ul>{m.more}</>}
+      <div className="pair">{aspects.length > 0 && <Duel title="Co hráči řeší" yes="povedlo se" no="zlepšit" list={aspects} />}{rounds.length > 0 && <Duel title="Kola" yes="nejlepší" no="nejslabší" list={rounds} />}</div>
+    </section>
+  );
 }

@@ -303,4 +303,33 @@ def host():
         d = smax(base - thick, -(G.z - low), .03) + ridge; d = smax(d, -np.maximum(np.maximum(np.abs(G.x + .135 + .03 * G.y) - .004, .56 - G.z), G.y - .16), .012); out.append(G.mesh(d, 'vlasy', mat(hr, 'vlasy'), 1)); mi = mat('#0d0f12', 'plast'); out.append(G.mesh(np.minimum(G.path([(-.292, .0, .29), (-.28, -.1, .2), (-.21, -.23, .125), (-.12, -.295, .1)], .0085, .01), G.ell((-.29, .02, .3), (.02, .035, .045))), 'mikrofon', mi, 1)); out.append(G.mesh(G.ell((-.11, -.3, .1), (.03, .024, .024)), 'pena', mat('#17191d', 'plst'), 1))
     return dict(dress=dress, face=human(dict(top=.9, jaw=(.19, .195, .175), nose=(.036, .045, .032), brow=.0145), hair, host=True, iris='#2f6ea5', brow=hr, lids=(.5, .68)), hand_mat=mat('#f0b088', 'kuze'), hand_size=.98, legs=na, shoe=mat('#0b0c10', 'lak'), wrinkle=.0022, pev=.86)
 
-KOSTYMY = {0: astronaut, 1: kral, 2: dino, 3: rocker, 4: detektiv, 5: carodejka, 6: robot, 7: pirat, 8: hasic, 9: kuchar, 10: upir, 11: kovboj, 'host': host}
+def hostka():
+    sa = mat('#b3122c', 'latka'); st = mat('#dfe5e8', 'kov'); hr = '#f2cd78'; sk = mat('#f0b088', 'kuze')
+    def dress(e, add):
+        G, b = e['G'], e['body']; add(smax(smin(b, G.cap((0, .01, .5), (0, -.01, .68), .052, .05), .05) - .001, -(G.z - .3), .01), sk)                                      # pokožka dekoltu a paží
+        t = np.clip((-.02 - G.z) / .4, 0, 1); wd = .2 - .045 * t - .4 * np.clip(G.z, 0, .2); sukne = np.sqrt((G.x / wd) ** 2 + (G.y / (wd * .76)) ** 2) * wd * .84 - wd * .84
+        c = smin(b - .014, np.maximum(sukne - .0, np.maximum(G.z - .12, -.42 - G.z)), .07); c = smax(c, -(G.z + .42), .012)
+        vy = np.sqrt((G.x / .105) ** 2 + ((G.z - .56) / .105) ** 2) * .105 - .105; c = smax(c, -np.maximum(vy, G.y - .02), .012); c = smax(c, -neckline(e, .078), .01)
+        ruka = G.far()                                                                                            # rukáv končí nad loktem u předloktí
+        for s, el, wr, dr, *_ in e['hands']: x, y, z = G.x - (el + dr * .05)[0], G.y - (el + dr * .05)[1], G.z - (el + dr * .05)[2]; ruka = np.minimum(ruka, np.maximum(-(x * dr[0] + y * dr[1] + z * dr[2]), G.cap(el, wr + dr * .1, .066, .066)))
+        c = smax(c, -ruka, .008); add(c, sa); add(np.maximum(np.maximum(e['core'] - .021, c * 0 - 1), np.abs(G.z - .205) - .02), mat('#1a1416', 'kozenka'), 1); add(G.box((0, -.146, .205), (.026, .01, .024), .006), mat(GOLD, 'kov'), 0)
+        for s, el, wr, dr, hd, hn, kind in e['hands']:
+            if kind == 'grip': u = A(hd) / np.linalg.norm(hd); c0 = wr + u * .095; n = A(hn, float); n = n - (n @ u) * u; n = n / np.linalg.norm(n); v = np.cross(u, n); add(G.box(c0 + n * .033 + u * .03, (.072, .009, .1), .006, np.stack([v, n, u], 1)), mat('#f7f7f4', 'plast'), 0)
+            else: add(G.tor(tuple(wr - dr * .02), .043, .006, _k_ose(dr)), mat(GOLD, 'kov'), 0)
+    def hair(G, base, out):
+        S = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
+        h = G.ell((0, .035, .43), (.305, .3, .285)); h = np.minimum(h, base - .035)
+        for s in (1, -1): h = smin(h, G.path([(s * .235, .02, .46), (s * .282, .0, .28), (s * .285, -.03, .12), (s * .235, -.075, .035)], [.085, .078, .07, .034], .05), .06)
+        h = smin(h, G.path([(0, .2, .36), (0, .235, .16), (0, .19, .06)], [.17, .15, .09], .06), .09)
+        h = smax(h, -np.maximum(np.maximum(np.abs(G.x) - .2, G.z - .13), -.5 - G.z), .03)                              # za bradou nic, krk je v jiné vrstvě
+        px = -.085; kr = np.where(G.x > px, .585 - 1.15 * np.clip(G.x - px, 0, .4) ** 1.55, .585 - 3.4 * np.clip(px - G.x, 0, .3) ** 1.5)      # pěšinka na boku, ofina sčesaná do strany
+        obl = np.maximum(np.maximum(G.z - kr, np.abs(G.x) - (.232 - .1 * np.clip(.2 - G.z, 0, .3))), G.y + .015); h = smax(h, -obl, .03)
+        u = np.where(G.x > px, (G.x - px) * .55 + G.z * -.15, (px - G.x) * .7) + G.y * .8; low = 1 - S(G.z, .42, .6); a = np.arctan2(G.x, G.y - .02)
+        h = h + (1 - low) * (.0045 * np.sin(u * 64) + .002 * np.sin(u * 150)) + low * (.005 * np.sin(a * 24 + 2.2 * np.sin(4 * G.z)) + .002 * np.sin(a * 58 + 2 * G.z)); h = smax(h, -np.maximum(np.maximum(np.abs(G.x - px - .04 * G.y) - .004, .6 - G.z), G.y - .1), .012)
+        out.append(G.mesh(h, 'vlasy', mat(hr, 'blond'), 1)); mi = mat('#0d0f12', 'plast')
+        out.append(G.mesh(G.path([(-.235, -.12, .2), (-.19, -.225, .135), (-.115, -.285, .11)], .008, .01), 'mikrofon', mi, 1)); out.append(G.mesh(G.ell((-.105, -.29, .108), (.027, .022, .022)), 'pena', mat('#17191d', 'plst'), 1))
+    return dict(her=True, long=True, dress=dress, face=human(dict(top=.9, her=True, nose=(.026, .036, .024), brow=.0088), hair, host=True, iris='#2f7fb5', brow='#8a5f2c', lids=(.55, .7)), hand_mat=sk, hand_size=.95, legs=sk, shoe=mat('#15161a', 'lak'), sole='#15161a', wrinkle=.0014, pev=.86)
+def _k_ose(d):
+    d = A(d, float) / np.linalg.norm(d); h = np.cross(d, (0, 0, 1.)); h = h / np.linalg.norm(h); return np.stack([h, np.cross(d, h), d], 1)
+
+KOSTYMY = {0: astronaut, 1: kral, 2: dino, 3: rocker, 4: detektiv, 5: carodejka, 6: robot, 7: pirat, 8: hasic, 9: kuchar, 10: upir, 11: kovboj, 'host': host, 'hostka': hostka}

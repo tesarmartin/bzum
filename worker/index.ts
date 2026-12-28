@@ -28,21 +28,21 @@ const json = (data: unknown, status = 200) => Response.json(data, { status, head
 const hasVoice = (e: Env) => !!(e.GEMINI_API_KEY || e.ELEVENLABS_API_KEY || (e.AZURE_SPEECH_KEY && e.AZURE_SPEECH_REGION));
 
 // ---------- nabídka hlasů ----------
-export interface VoiceInfo { id: string; name: string }
+export interface VoiceInfo { id: string; name: string; /** Ženský hlas: ve studiu bude moderátorka. */ her?: boolean }
 /** Hlasy od Googlu umějí hrát: ke každé větě dostanou pokyn, jakým tónem ji říct. */
 const GEMINI_VOICES: VoiceInfo[] = [
   { id: 'gm:Fenrir', name: 'Fenrir, nadšený showman' },
   { id: 'gm:Puck', name: 'Puck, veselý' },
   { id: 'gm:Sadachbia', name: 'Sadachbia, živý' },
   { id: 'gm:Achird', name: 'Achird, přátelský' },
-  { id: 'gm:Laomedeia', name: 'Laomedeia, veselá žena' },
+  { id: 'gm:Laomedeia', name: 'Laomedeia, veselá žena', her: true },
 ];
 const AZURE_VOICES: VoiceInfo[] = [
   { id: 'az:cs-CZ-Grant:MAI-Voice-2.1', name: 'Grant, nejpřirozenější muž' },
-  { id: 'az:cs-CZ-Harper:MAI-Voice-2.1', name: 'Harper, nejpřirozenější žena' },
+  { id: 'az:cs-CZ-Harper:MAI-Voice-2.1', name: 'Harper, nejpřirozenější žena', her: true },
   { id: 'az:cs-CZ-AntoninNeural', name: 'Antonín, úsporný' },
-  { id: 'az:cs-CZ-Vlasta:DragonLatestNeural', name: 'Vlasta HD, živější žena' },
-  { id: 'az:cs-CZ-VlastaNeural', name: 'Vlasta, úsporná' },
+  { id: 'az:cs-CZ-Vlasta:DragonLatestNeural', name: 'Vlasta HD, živější žena', her: true },
+  { id: 'az:cs-CZ-VlastaNeural', name: 'Vlasta, úsporná', her: true },
 ];
 let elevenList: { at: number; list: VoiceInfo[] } | null = null;
 
@@ -52,8 +52,8 @@ async function voices(env: Env): Promise<VoiceInfo[]> {
   if (env.ELEVENLABS_API_KEY) {
     if (!elevenList || Date.now() - elevenList.at > 600_000) {
       const res = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': env.ELEVENLABS_API_KEY } }).catch(() => null);
-      const data = res?.ok ? ((await res.json()) as { voices?: { voice_id: string; name: string }[] }) : null;
-      elevenList = { at: Date.now(), list: (data?.voices ?? []).slice(0, 14).map((v) => ({ id: `el:${v.voice_id}`, name: `${v.name.slice(0, 26)} (ElevenLabs)` })) };
+      const data = res?.ok ? ((await res.json()) as { voices?: { voice_id: string; name: string; labels?: { gender?: string } }[] }) : null;
+      elevenList = { at: Date.now(), list: (data?.voices ?? []).slice(0, 14).map((v) => ({ id: `el:${v.voice_id}`, name: `${v.name.slice(0, 26)} (ElevenLabs)`, her: v.labels?.gender === 'female' })) };
     }
     const main = `el:${env.ELEVENLABS_VOICE_ID}`;
     out.push(elevenList.list.find((v) => v.id === main) ?? { id: main, name: 'Výchozí (ElevenLabs)' }, ...elevenList.list.filter((v) => v.id !== main));
@@ -276,10 +276,10 @@ export class Voice extends DurableObject<Env> {
 
   async get(text: string, want: string, buy: boolean): Promise<{ data: ArrayBuffer; voice: string } | null> {
     const list = await voices(this.env);
-    const first = list.find((v) => v.id === want)?.id ?? list[0]?.id;
+    const main = list.find((v) => v.id === want) ?? list[0], first = main?.id;
     if (!first) return null;
-    // Když zvolený hlas zrovna nejde, zkusí se záložní od Azure.
-    const spare = list.find((v) => v.id.startsWith('az:'))?.id, last = list.find((v) => v.id === 'az:cs-CZ-AntoninNeural')?.id;
+    // Když zvolený hlas zrovna nejde, zkusí se záložní od Azure: žena za ženu, muž za muže, aby seděl k postavě ve studiu.
+    const spare = list.find((v) => v.id.startsWith('az:') && !!v.her === !!main?.her)?.id, last = list.find((v) => v.id === (main?.her ? 'az:cs-CZ-VlastaNeural' : 'az:cs-CZ-AntoninNeural'))?.id;
     for (const voice of new Set([first, spare, last])) {
       if (!voice) continue;
       const data = await this.clip(voice, text, buy);

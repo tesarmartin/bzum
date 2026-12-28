@@ -108,7 +108,7 @@ export class Stats extends DurableObject<Env> {
       if (str(b.cat, 60)) { where.push('cat = ?'); args.push(str(b.cat, 60)); }
       if (str(b.text, 60)) { where.push("instr(q, ?) > 0"); args.push(str(b.text, 60)); }
       const w = where.join(' AND ');
-      return { total: all(`SELECT count(*) AS n FROM questions WHERE ${w}`, ...args)[0]!.n, rows: all(`SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions WHERE ${w} ORDER BY ${order}, id LIMIT 40 OFFSET ?`, ...args, num(b.offset, 1e6)) };
+      return { total: all(`SELECT count(*) AS n FROM questions WHERE ${w}`, ...args)[0]!.n, rows: all(`SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions WHERE ${w} ORDER BY ${order}, id LIMIT 20 OFFSET ?`, ...args, num(b.offset, 1e6)) };
     }
     const games = all('SELECT * FROM games ORDER BY at DESC LIMIT 60') as any[];
     return {

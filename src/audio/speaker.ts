@@ -59,6 +59,9 @@ export function unlockSpeech() {
 }
 
 // ---------- moderátor na TV ----------
+/** Český hlas prohlížeče pozná podle jména, jiný údaj o něm není. */
+const femaleName = (n: string) => /zuzan|vlasta|iveta|vendula|violeta|female|žena/i.test(n);
+
 export class HostVoice implements Speaker {
   mode: VoiceMode = 'auto';
   talking = false;
@@ -76,7 +79,7 @@ export class HostVoice implements Speaker {
   trouble = '';
   private troubleAt = 0;
   /** Hlasy z nabídky serveru a ten zvolený. */
-  voices: { id: string; name: string }[] = [];
+  voices: { id: string; name: string; her?: boolean }[] = [];
   voice = '';
   private auth: { code: string; key: string } | null = null;
   private clips = new Map<string, Promise<ArrayBuffer | null>>();
@@ -89,7 +92,7 @@ export class HostVoice implements Speaker {
   async connect(auth: { code: string; key: string }) {
     this.auth = auth;
     try {
-      const c = (await (await fetch('/api/config')).json()) as { tts?: boolean; voices?: { id: string; name: string }[] };
+      const c = (await (await fetch('/api/config')).json()) as { tts?: boolean; voices?: { id: string; name: string; her?: boolean }[] };
       this.cloud = c.tts === true;
       useRecorded(this.cloud);
       this.voices = c.voices ?? [];
@@ -98,6 +101,13 @@ export class HostVoice implements Speaker {
   }
   get hasCloud() { return this.cloud; }
   setVoice(id: string) { this.voice = id; this.clips.clear(); this.queue = []; }
+
+  /** Mluví teď žena? Podle toho je ve studiu moderátor, nebo moderátorka. */
+  get her(): boolean {
+    const src = this.source();
+    if (src === 'cloud') return !!this.voices.find((v) => v.id === this.voice)?.her;
+    return src === 'browser' && femaleName(czechVoice()?.name ?? '');
+  }
 
   source(): VoiceSource {
     if (this.mode === 'off') return 'off';
