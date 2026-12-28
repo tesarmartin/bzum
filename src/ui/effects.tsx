@@ -4,7 +4,14 @@ import type { Fx } from '../game/types.ts';
 
 const buzz = (p: number | number[]) => navigator.vibrate?.(p);
 
-/** Po rozbití ledu prst ještě chvíli klepe setrvačností. Neviditelná vrstva ty klepance pohltí a pustí k odpovědím, až je prst v klidu. */
+const REST = 400;
+/** Kdy se displeje někdo naposledy dotkl a jestli na něm prst pořád je. */
+let touched = -Infinity, held = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', () => { touched = performance.now(); held = true; }, true);
+  for (const e of ['pointerup', 'pointercancel']) window.addEventListener(e, () => { touched = performance.now(); held = false; }, true);
+}
+/** Po rozbití ledu nebo po bzučáku prst ještě chvíli klepe setrvačností. Neviditelná vrstva ty klepance pohltí a pustí k odpovědím, až je prst v klidu. */
 function useCalm(over: boolean, onDone: () => void) {
   const done = useRef(onDone);
   done.current = onDone;
@@ -12,13 +19,15 @@ function useCalm(over: boolean, onDone: () => void) {
     if (!over) return;
     let t: ReturnType<typeof setTimeout>;
     const arm = (ms: number) => { clearTimeout(t); t = setTimeout(() => done.current(), ms); };
-    const down = () => arm(1500), move = (e: globalThis.PointerEvent) => { if (e.pointerType !== 'mouse') arm(1500); }, up = () => arm(400);
-    arm(1500); // prst je právě na displeji, čeká se na zvednutí
+    const down = () => arm(1500), move = (e: globalThis.PointerEvent) => { if (e.pointerType !== 'mouse') arm(1500); }, up = () => arm(REST);
+    arm(held ? 1500 : REST); // leží-li prst na displeji, čeká se na zvednutí
     window.addEventListener('pointerdown', down, true); window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
     return () => { clearTimeout(t); window.removeEventListener('pointerdown', down, true); window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); };
   }, [over]);
 }
+/** Odpovědi naskočily pod prstem, který ještě buší do bzučáku. */
+function Settle({ onDone }: { onDone: () => void }) { useCalm(true, onDone); return <div className="fx done" />; }
 
 function Ice({ onDone }: { onDone: () => void }) {
   const [hits, setHits] = useState<{ x: number; y: number }[]>([]);
@@ -85,6 +94,7 @@ function Paint({ onDone }: { onDone: () => void }) {
 
 export function Effects({ fx, children }: { fx: Fx[]; children: ReactNode }) {
   const [gone, setGone] = useState<Fx[]>([]);
+  const [busy, setBusy] = useState(() => performance.now() - touched < 700);
   const box = useRef<HTMLDivElement>(null);
   const has = (f: Fx) => fx.includes(f) && !gone.includes(f);
   const dark = has('tma');
@@ -98,7 +108,8 @@ export function Effects({ fx, children }: { fx: Fx[]; children: ReactNode }) {
     <div ref={box} className={`fxbox ${has('zrcadlo') ? 'mirror' : ''} ${dark ? 'blackout' : ''}`} onPointerMove={light} onPointerDown={light}>
       {children}
       {dark && <div className="fx dark"><p>Svítíš si prstem</p></div>}
-      {has('led') ? <Ice onDone={() => setGone((g) => [...g, 'led'])} /> : has('barva') && <Paint onDone={() => setGone((g) => [...g, 'barva'])} />}
+      {busy && !has('led') && !has('barva') && <Settle onDone={() => setBusy(false)} />}
+      {has('led') ? <Ice onDone={() => { setGone((g) => [...g, 'led']); setBusy(false); }} /> : has('barva') && <Paint onDone={() => { setGone((g) => [...g, 'barva']); setBusy(false); }} />}
     </div>
   );
 }

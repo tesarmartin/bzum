@@ -46,7 +46,12 @@ const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
   const { Bank, compares } = await import('../src/game/bank.ts');
   if (!compares('Který z těchto filmů je nejnovější?') || !compares('Kdo z nich se narodil jako první?') || compares('Která řeka je v Česku nejdelší?') || compares('Které z těchto měst leží v Africe?')) fail('špatně poznané srovnávací otázky');
   const bank = new Bank(data);
-  for (let i = 0; i < 1500; i++) { bank.newGame(); for (const q of bank.take(5, null, false, true)) if (compares(q.q)) fail(`srovnávací otázka v postřehu: ${q.q}`); }
+  for (let i = 0; i < 1500; i++) { bank.newGame(); for (const q of bank.take(5, null, false, compares)) if (compares(q.q)) fail(`srovnávací otázka v postřehu: ${q.q}`); }
+  // Souboj bzučáků: možnosti se ukážou až po zabzučení, otázka musí jít zodpovědět bez nich, a to v každém tématu.
+  const offered = new Set(Array.from({ length: 400 }, () => bank.categories([], bank.blind)).flat().map((c) => c.id));
+  if (offered.size < data.topics.length - 4) fail(`do souboje bzučáků zbylo jen ${offered.size} témat`);
+  console.log('Do souboje bzučáků se nehodí:', data.topics.filter((x) => !offered.has(x.id)).map((x) => x.name).join(', '));
+  for (const t of data.topics.filter((x) => offered.has(x.id))) { bank.newGame(); for (const q of bank.take(8, t.id, false, bank.blind)) if (bank.blind(q.q) || q.cat !== t.name) fail(`otázka závislá na možnostech v souboji bzučáků: ${q.q}`); }
 }
 
 // Program hry: první a poslední kolo stojí, zbytek se losuje a postupně se vystřídá všechno.

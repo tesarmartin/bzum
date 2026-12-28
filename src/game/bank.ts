@@ -32,7 +32,10 @@ export function shuffle<T>(list: readonly T[]): T[] {
 export const styleOf = (q: string): string =>
   /^(Kter|Kdo|Co)\S* z .*(\bnej|jako (první|poslední))/.test(q) ? 'srovnání' : /^(Ve kterém roce|Do kterého roku|V jakém období|Kdo .* v letech)/.test(q) ? 'letopočet' : q.split(' ').slice(0, 3).join(' ').replace(/^(Který|Která|Které|Kterou|Kdo) z (těchto|nich)/, 'Který z');
 /** „Který z těchto filmů je nejnovější?“ jde rozhodnout, jen když jsou vidět všechny možnosti najednou. */
-export const compares = (q: string): boolean => /(těchto|těmto|těmito|z nich)(?!\p{L})/iu.test(q) && /(^|\s)(nej\p{L}|jako (první|poslední)|dřív|později)/iu.test(q);
+export const compares = (q: string): boolean => amongThese(q) && /(^|\s)(nej\p{L}|jako (první|poslední)|dřív|později)/iu.test(q);
+/** „Které z těchto měst…“ se bez zobrazených možností nedá vědět, jen hádat. */
+const amongThese = (q: string) => /(těchto|těmto|těmito|z nich|z toho)(?!\p{L})/iu.test(q);
+export const needsOptions = (q: string): boolean => amongThese(q) || /^(Která postava patří|Které slovo je|Co se stalo v|Co se v českých)/.test(q);
 const rnd = (n: number) => Math.floor(Math.random() * n);
 const hash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const fmt = (n: number) => n.toLocaleString('cs-CZ');
@@ -66,17 +69,28 @@ export class Bank {
     this.byTopic = data.topics.map(() => []);
     for (const r of data.q) this.byTopic[r[0]]!.push(r);
   }
+  private vague: Set<string> | null = null;
+  /** Otázka, která bez zobrazených možností nemá jednu jasnou odpověď: ptá se na ně, nebo má v bance víc správných řešení. */
+  blind = (q: string): boolean => {
+    if (!this.vague) {
+      const one = new Map<string, unknown>();
+      this.vague = new Set();
+      for (const r of this.data.q) { if (one.has(r[2]) && one.get(r[2]) !== r[3]) this.vague.add(r[2]); one.set(r[2], r[3]); }
+    }
+    return needsOptions(q) || this.vague.has(q);
+  };
   newGame() { this.groups.clear(); this.styles = []; }
 
-  categories(exclude: string[]): Category[] {
-    const all = this.data.topics;
+  /** Čtyři témata k hlasování. `skip` je stejný jako u `take`: téma, kterému by nezbyly otázky, se nenabídne. */
+  categories(exclude: string[], skip?: (q: string) => boolean): Category[] {
+    const all = this.data.topics.filter((_, t) => !skip || new Set(this.byTopic[t]!.filter((r) => !skip(r[2])).map((r) => r[1])).size >= Math.min(8, this.byTopic[t]!.length));
     const left = all.filter((c) => !exclude.includes(c.id));
     return shuffle(left.length >= 4 ? left : all).slice(0, 4).map(({ id, name }) => ({ id, name }));
   }
 
-  /** Otázky z tématu, nebo namíchané tak, aby každé téma mělo stejnou šanci. `short` vynechá dlouhé možnosti, `alone` otázky, kde se možnosti porovnávají mezi sebou. */
-  take(n: number, topicId: string | null, short = false, alone = false): Question[] {
-    const fits = (r: Row) => (!alone || !compares(r[2])) && (!short || (r[2].length < 80 && r.slice(3).every((o) => String(o).length <= 28)));
+  /** Otázky z tématu, nebo namíchané tak, aby každé téma mělo stejnou šanci. `short` vynechá dlouhé možnosti, `skip` otázky, které se do kola nehodí. */
+  take(n: number, topicId: string | null, short = false, skip?: (q: string) => boolean): Question[] {
+    const fits = (r: Row) => !skip?.(r[2]) && (!short || (r[2].length < 80 && r.slice(3).every((o) => String(o).length <= 28)));
     const t = this.data.topics.findIndex((x) => x.id === topicId);
     const pickFrom = (rows: Row[]): Row => {
       const ok = rows.filter(fits), fresh = ok.filter((r) => !this.groups.has(r[1]));

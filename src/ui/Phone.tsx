@@ -167,7 +167,6 @@ function useKeys(on: boolean) {
 }
 
 type Asked = NonNullable<PhoneView['flag']>;
-/** Nahlášení chyby v poslední otázce. Rozepsané hlášení počká, i když mezitím začne další otázka. */
 /** Praporek nahoře vedle bodů, daleko od odpovědí. Formulář se otevře jen klepnutím na něj a s další otázkou sám zmizí. */
 let reported = 0;
 function Flag({ f, onSend }: { f: Asked; onSend: (id: number, why: number) => void }) {

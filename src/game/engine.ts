@@ -5,7 +5,7 @@ import { ASPECTS, type Rating, type RatingStat } from './stats.ts';
 import type { AnswerStat, AskKind, FlagStat, GameStat, QuestionStat, VoteStat } from './stats.ts';
 import { botLevel, BOT_NAMES, isBot, LEVELS } from './bots.ts';
 import { Clock, Cancelled } from './clock.ts';
-import { Bank, shuffle, type BankData, type Question } from './bank.ts';
+import { Bank, compares, shuffle, type BankData, type Question } from './bank.ts';
 import { cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
 import { L, STATIC, pick, points } from './lines.ts';
 import { betAmounts, phoneView } from './views.ts';
@@ -430,7 +430,7 @@ export class Game {
 
   // ---------- hlasování ----------
   async vote() {
-    const cats = this.bank.categories(this.catsUsed);
+    const cats = this.bank.categories(this.catsUsed, this.show[this.step + 1] === 'buzzer' ? this.bank.blind : undefined);
     const votes: Record<number, number> = {};
     this.set({ k: 'vote', cats, votes, joker: null, win: null });
     this.sfx.music('think');
@@ -570,7 +570,8 @@ export class Game {
   // ---------- 3. kolo: Souboj bzučáků ----------
   async buzzer() {
     const n = this.counts.buzzer;
-    const qs = this.bank.take(n, this.cat);
+    // Bzučí se dřív, než jsou možnosti vidět.
+    const qs = this.bank.take(n, this.cat, false, this.bank.blind);
     this.speaker.prefetch([...qs.map((q) => q.q), ...STATIC.nobody]);
     const before = this.scores();
     await this.intro('Souboj bzučáků', ['Kdo zabzučí první, odpovídá', 'Správně: 400 bodů', 'Špatně: minus 200 a hrají ostatní'], pick(STATIC.buzzer));
@@ -1088,7 +1089,7 @@ export class Game {
   async snap() {
     const n = this.counts.snap;
     // Možnosti naskakují po jedné, takže se nesmějí porovnávat mezi sebou.
-    const qs = this.bank.take(n, null, false, true);
+    const qs = this.bank.take(n, null, false, compares);
     this.speaker.prefetch([...qs.map((q) => q.q), ...STATIC.nobody]);
     const before = this.scores();
     await this.intro('Postřeh', ['Možnosti naskakují po jedné', 'Bzuč, když svítí ta správná', 'První bere 300 bodů', 'Ukvapený bzuk: minus 150'], pick(STATIC.snap));
