@@ -24,6 +24,8 @@ export interface Sounds {
   music(kind: 'lobby' | 'think' | 'race' | null): void;
 }
 
+/** Označení hry. `crypto.randomUUID` chybí ve starších televizích i na stránce otevřené přes http://. */
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
 export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?: number; skips?: number; step: number; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
 export interface GameOptions { /** Zpětná vazba hráče po hře. */ onRate?: (r: RatingStat) => void; /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
@@ -240,7 +242,7 @@ export class Game {
     this.show = plan(this.counts, this.played, false, this.online().length);
     this.played = this.show;
     this.seen = [];
-    this.gid = crypto.randomUUID(); this.started = Date.now(); this.batch = this.skips = 0; this.streak.clear();
+    this.gid = newId(); this.started = Date.now(); this.batch = this.skips = 0; this.streak.clear();
     this.speaker.prefetch([...STATIC.fast, ...STATIC.bomb, ...STATIC.sabotage, ...STATIC.order, ...STATIC.race, ...STATIC.vote, ...STATIC.truth, ...STATIC.buzzer, ...STATIC.bet, ...STATIC.guess, ...STATIC.steal, ...STATIC.pie, ...STATIC.boil, ...STATIC.dare, ...STATIC.dareFail, ...STATIC.snap, ...STATIC.slow, ...STATIC.allRight, ...STATIC.noneRight, ...STATIC.someRight, ...STATIC.oneRight, ...STATIC.quip, ...STATIC.noSabotage, ...STATIC.sabotagePick, ...STATIC.podium, ...STATIC.awards, ...STATIC.bye]);
     void this.run(from);
   }
