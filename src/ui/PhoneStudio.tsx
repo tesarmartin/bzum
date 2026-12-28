@@ -28,8 +28,8 @@ export function useStudioArt(want: boolean, her: boolean) {
 type Aim = { host: true } | { seat: number } | { step: number } | { all: true };
 function aimAt(c: Scene, me: number, talking: boolean): Aim {
   switch (c.k) {
-    case 'question': return c.reveal ? { seat: me } : !c.open && !c.answered.length ? { host: true } : { all: true };
-    case 'guess': case 'order': return c.reveal ? { seat: me } : talking && !c.done.length ? { host: true } : { all: true };
+    case 'question': return c.reveal ? me < 0 ? { all: true } : { seat: me } : !c.open && !c.answered.length ? { host: true } : { all: true };
+    case 'guess': case 'order': return c.reveal ? me < 0 ? { all: true } : { seat: me } : talking && !c.done.length ? { host: true } : { all: true };
     case 'bomb': return { seat: c.holder };
     case 'buzzer': return c.holder ? { seat: c.holder } : talking ? { host: true } : { all: true };
     case 'hunt': return c.holder ? { seat: c.holder } : c.phase === 'ready' || c.phase === 'nobody' ? { host: true } : { all: true };

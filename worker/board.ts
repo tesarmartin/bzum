@@ -1,7 +1,7 @@
 // Vývěska na úvodní stránce: kolik her právě běží a do kterých se může přidat kdokoli.
 // Každá hra se ohlašuje sama. Když se odmlčí, za dvě a půl minuty z vývěsky zmizí.
 import { DurableObject } from 'cloudflare:workers';
-import type { GameCard } from '../src/game/live.ts';
+import type { GameCard, LiveGame } from '../src/game/live.ts';
 import type { Env } from './index.ts';
 
 const ALIVE = 150_000, MAX = 24;
@@ -19,6 +19,11 @@ export class Board extends DurableObject<Env> {
     const name = typeof b.name === 'string' ? b.name.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 12) : '';
     sql.exec('INSERT OR REPLACE INTO live VALUES (?,?,?,?,?,?,?,?,?,?)', code, Date.now(), running ? 1 : 0, b.open === true && name && people > 0 ? 1 : 0, b.open === true ? name : '', people, int(b.room, 12), b.noTv === true ? 1 : 0, int(b.round, 30), int(b.rounds, 30));
     sql.exec('DELETE FROM live WHERE at < ?', Date.now() - ALIVE);
+  }
+  /** Všechny živé hry pro provozovatele. Přezdívka je tu jen u zveřejněných. */
+  all(): LiveGame[] {
+    return this.ctx.storage.sql.exec<{ code: string; at: number; running: number; name: string; people: number; room: number; notv: number; round: number; rounds: number }>('SELECT * FROM live WHERE at >= ? ORDER BY running DESC, people DESC LIMIT 200', Date.now() - ALIVE).toArray()
+      .map((g) => ({ code: g.code, at: g.at, running: !!g.running, name: g.name, people: g.people, room: g.room, noTv: !!g.notv, round: g.round, rounds: g.rounds }));
   }
   list(): { running: number; open: GameCard[] } {
     const sql = this.ctx.storage.sql, since = Date.now() - ALIVE;

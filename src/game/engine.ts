@@ -8,7 +8,7 @@ import { Clock, Cancelled } from './clock.ts';
 import { Bank, compares, shuffle, type BankData, type Question } from './bank.ts';
 import { cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
 import { L, STATIC, pick, points } from './lines.ts';
-import { betAmounts, phoneView } from './views.ts';
+import { betAmounts, phoneView, watchView } from './views.ts';
 import { AVATARS, BUZZERS, FX, HEAD_START, FLAGS, MAX_PLAYERS, TRACK } from './types.ts';
 import type { FromPhone, Fx, GameState, Mode, Mood, Outcome, Pick, Player, Scene, ToPhone } from './types.ts';
 
@@ -90,7 +90,13 @@ export class Game {
   private set(scene: Scene) { this.state.scene = scene; this.emit(); }
   private patch(p: object) { this.state.scene = { ...this.state.scene, ...p } as Scene; this.emit(); }
 
+  /** Diváci ze statistik. Číslo jim dává server a začíná vlnovkou. */
+  watchers = new Set<string>();
   private syncPhones() {
+    if (this.watchers.size) {
+      const v = watchView(this), json = JSON.stringify(v);
+      for (const pid of this.watchers) if (this.sent.get(pid) !== json) { this.sent.set(pid, json); this.link.send(pid, { t: 'view', v, now: Date.now() }); }
+    }
     for (const p of this.state.players) {
       if (!p.connected) continue;
       const v = phoneView(this, p);
@@ -158,6 +164,7 @@ export class Game {
   }
 
   private presence(pid: string, on: boolean) {
+    if (pid.startsWith('~')) { this.sent.delete(pid); if (on) this.watchers.add(pid); else this.watchers.delete(pid); this.emit(); return; }
     if (this.banned.has(pid)) { if (on) this.bye(pid); return; }
     const p = this.state.players.find((x) => x.pid === pid);
     this.sent.delete(pid);
@@ -227,7 +234,7 @@ export class Game {
 
   // ---------- zprávy z mobilů ----------
   private receive(pid: string, m: FromPhone) {
-    if (!m || typeof m !== 'object') return;
+    if (!m || typeof m !== 'object' || pid.startsWith('~')) return;
     if (m.t === 'hello') return this.hello(pid, m);
     const p = this.state.players.find((x) => x.pid === pid && x.connected);
     if (!p) return;

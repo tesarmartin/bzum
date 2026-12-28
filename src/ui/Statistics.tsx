@@ -4,6 +4,7 @@ import { DEFAULT_COUNTS, ROUNDS, type Counts } from '../game/rounds.ts';
 import { ASPECTS } from '../game/stats.ts';
 import { LEVELS } from '../game/bots.ts';
 import { plural } from '../game/lines.ts';
+import { LiveGames } from './Watch.tsx';
 import { Prerecord } from './Prerecord.tsx';
 
 interface Sum { seen: number; answered: number; points: number; ms: number }
@@ -63,14 +64,14 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
   const [flags, setFlags] = useState(d.flags);
   useEffect(() => setFlags(d.flags), [d]);
   const go = (t: Tab) => { setTab(t); history.replaceState(null, '', `#${t}`); document.querySelector('.st')?.parentElement?.scrollTo(0, 0); window.scrollTo(0, 0); };
-  const none = !d.total.games && tab !== 'ohlasy' && tab !== 'hlas';
+  const none = !d.total.games && tab !== 'hry' && tab !== 'ohlasy' && tab !== 'hlas';
   return (
     <div className="st"><div className="st-in">
       <header><h1>Statistiky</h1><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={leave}>Odhlásit</button></header>
       <nav className="tabs" aria-label="Části statistik">{TABS.map(([k, t]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{t}{k === 'ohlasy' && flags.length > 0 && <b aria-label={plural(flags.length, 'nahlášená chyba', 'nahlášené chyby', 'nahlášených chyb')}>{flags.length}</b>}</button>)}</nav>
       {none ? <p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p>
         : tab === 'prehled' ? <Overview d={d} flags={flags.length} go={go} pass={pass} reload={reload} />
-        : tab === 'hry' ? <Games games={d.games} total={d.total.games} />
+        : tab === 'hry' ? <><LiveGames ask={(body) => ask(pass, body)} /><section><h2>Odehrané hry</h2>{d.games.length ? <Games games={d.games} total={d.total.games} /> : <p>Zatím žádné.</p>}</section></>
         : tab === 'kola' ? <Rounds d={d} />
         : tab === 'otazky' ? <Questions pass={pass} cats={d.topics.map((x) => x.cat)} />
         : tab === 'ohlasy' ? <><Flags list={flags} pass={pass} onSolved={(id) => setFlags((f) => f.filter((x) => x.id !== id))} /><Voices r={d.ratings} /></>

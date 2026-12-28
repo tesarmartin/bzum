@@ -11,6 +11,7 @@ import { type HostVoice, browserHush, browserSpeak, czechVoice, unlockSpeech } f
 import { FarSound } from '../audio/far.ts';
 import { CrosshairArt, useAim } from './Marks.tsx';
 import { Masked } from './Masked.tsx';
+import { Watched } from './Watch.tsx';
 import { Stage } from './Stage.tsx';
 import { PhoneStudio, useStudio, useStudioArt } from './PhoneStudio.tsx';
 import { emptyDraft, Feedback, Stars } from './Feedback.tsx';
@@ -95,6 +96,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
           <header>
             <Avatar kind={me.avatar} size={38} /><b>{me.name}</b>
             <span>{cam ? me.score.toLocaleString('cs-CZ') : points(me.score)}</span>
+            <Watched n={view.watched} />
             {passive && !view.paused && view.running && view.flag && <Flag key={view.flag.id} f={view.flag} onSend={(id, why) => link.send({ t: 'flag', id, why })} />}
             {remote && !demo && <button className="loudbtn" aria-pressed={loud} aria-label="Zvuk v mobilu" onClick={() => { store.set('loud', !loud); setLoud(!loud); }}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />{loud ? <path d="M16 8.5q3 3.5 0 7M18.500 5.500q6 6.500 0 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M16 9.500l5 5m0-5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}</svg></button>}
             {view.running && !view.noTv && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez televize' : 'S televizí'}</button>}
@@ -252,7 +254,7 @@ function Dome({ onPress, label }: { onPress: () => void; label: string }) {
 
 function Screen({ s, link, view, remote, solo, onVoices, onRemote, onEdit, onRounds, onBots, onCrew, demo, studio, onStudio }: { studio: boolean; onStudio: (on: boolean) => void; onCrew: () => void; demo?: boolean; s: PhoneScreen; link: PlayerLink; view: PhoneView; remote: boolean; solo?: Solo; onVoices: () => void; onRemote: (on: boolean) => void; onEdit: () => void; onRounds: () => void; onBots: () => void }) {
   switch (s.k) {
-    case 'join': return null;
+    case 'join': case 'watch': return null;
     case 'lobby': return (
       <div className={`plobby ${solo ? 'solobby' : ''}`}>
         <Dome label="Zabzučet" onPress={() => link.send({ t: 'buzz' })} />

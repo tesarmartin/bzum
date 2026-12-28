@@ -10,6 +10,7 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
   const timed = ['vote', 'answer', 'target', 'aim', 'sabotage', 'order', 'buzzer', 'bet', 'guess'].includes(screen.k);
   return {
     screen,
+    watched: g.watchers.size,
     noTv: g.noTv,
     rate: p ? g.rateable(p) : null,
     flag: p && g.running ? g.flaggable() : null,
@@ -28,6 +29,9 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
     timer: timed ? s.timer : null,
   };
 }
+
+/** Pohled diváka: to samé, co vidí hráč na dálku, bez ovládání. */
+export const watchView = (g: Game): PhoneView => ({ ...phoneView(g, null), screen: { k: 'watch' }, stage: stageFor(g), timer: g.state.timer });
 
 /** Televize má v datech i to, co teprve ukáže. Na mobil to smí až ve stejnou chvíli. */
 function stageFor(g: Game): Stage {

@@ -99,6 +99,7 @@ export class Stats extends DurableObject<Env> {
     if (!ok) { this.misses.push(Date.now()); return { error: 'Heslo nesedí.' }; }
     const sql = this.ctx.storage.sql, all = (q: string, ...v: (string | number)[]) => sql.exec(q, ...v).toArray();
     if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
+    if (b.action === 'live' || b.action === 'watch') return { ok: true }; // vyřídí to vývěska a místnost, tady se jen ověřilo heslo
     if (b.action === 'solved') { sql.exec('DELETE FROM flags WHERE id = ?', str(b.text, 40)); return { ok: true }; }
     if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions ORDER BY cat, q') };
     if (b.action === 'questions') {

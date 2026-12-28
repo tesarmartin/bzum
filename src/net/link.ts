@@ -128,7 +128,7 @@ export class RemoteHost implements HostLink {
 
 export function remotePhone(code: string, pid: string): PlayerLink {
   const link: PlayerLink = { onMsg: () => {}, onStatus: () => {}, send: (m) => sock.send(m), close: () => sock.close() };
-  const sock = new Socket(wsUrl(`/api/rooms/${code}/ws?role=phone&pid=${pid}`), (d) => {
+  const sock = new Socket(wsUrl(`/api/rooms/${code}/ws?role=phone&pid=${encodeURIComponent(pid)}`), (d) => {
     if (d.sys === 'host') link.onStatus(d.on ? 'online' : 'nohost');
     else link.onMsg(d);
   }, (up, c) => { if (!up) link.onStatus(c === 4004 ? 'noroom' : c === 4001 ? 'replaced' : 'connecting'); });

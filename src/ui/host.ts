@@ -13,8 +13,8 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
   const crew = new BotCrew(outside), link = crew.host;
   // Hráčům na dálku se posílá i zvuk studia.
   let music: Extract<Cue, { music: unknown }> = { music: null };
-  const far = () => game.online().filter((p) => (p.remote || game.noTv) && p.pid !== LOCAL && !p.pid.startsWith('#'));
-  const cue = (c: Cue) => { for (const p of far()) link.send(p.pid, { t: 'cue', c }); };
+  const far = () => game.online().filter((p) => (p.remote || game.noTv) && p.pid !== LOCAL && !p.pid.startsWith('#')).map((p) => p.pid).concat([...game.watchers]);
+  const cue = (c: Cue) => { for (const pid of far()) link.send(pid, { t: 'cue', c }); };
   const game: Game = new Game(link, voice, {
     play: (n) => { sounds.play(n); cue({ play: n }); },
     buzz: (k) => { sounds.buzz(k); cue({ buzz: k }); },
@@ -26,7 +26,7 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
   // Kdo se připojí nebo přepne uprostřed, dostane hudbu, která už hraje.
   let had = new Set<string>();
   const greet = game.subscribe(() => {
-    const now = far().map((p) => p.pid);
+    const now = far();
     for (const pid of now) if (!had.has(pid)) link.send(pid, { t: 'cue', c: music });
     had = new Set(now);
   });

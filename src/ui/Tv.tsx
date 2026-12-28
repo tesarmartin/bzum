@@ -5,6 +5,7 @@ import { FX, TRACK, type GameState, type Player, type Scene } from '../game/type
 import { Avatar } from './Avatar.tsx';
 import { Masked } from './Masked.tsx';
 import { CakeArt, CrosshairArt, Marks, SplatArt, useAim } from './Marks.tsx';
+import { Watched } from './Watch.tsx';
 import { Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
@@ -37,6 +38,7 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
         <Studio view={onStage(scene) ? 'quiz' : 'panel'} light={lightFor(scene)} beams={!calm} />
         {ready && <Show s={s} level={levelOf(host)} her={host.voice.her} />}
         <Bug host={host} scene={scene} />
+        <Watched n={host.game.watchers?.size ?? 0} />
         {bubble && <div className={`bubble ${say.talking ? '' : 'quiet'} ${say.text.length > 75 ? 'long' : ''}`}>{say.text}</div>}
         {scene.k === 'intro' && <div className="stinger" key={`st${scene.title}`}><i /><i /><i /></div>}
         <main className="main" key={scene.k === 'question' ? `q${scene.id}` : scene.k}>

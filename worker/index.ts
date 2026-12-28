@@ -127,6 +127,11 @@ export default {
       const b = (await req.json().catch(() => null)) as (Ask & { password?: unknown }) | null;
       if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 8) return json({ error: 'V Cloudflare chybí tajná hodnota ADMIN_PASSWORD (aspoň 8 znaků).' }, 501);
       const out = await env.STATS.getByName('all').read(await same(String(b?.password ?? ''), env.ADMIN_PASSWORD), b ?? {});
+      if (!('error' in out) && b?.action === 'live') return json({ rows: await env.BOARD.getByName('all').all() });
+      if (!('error' in out) && b?.action === 'watch') {
+        const pid = /^\d{4}$/.test(String(b.text)) ? await env.ROOMS.getByName(String(b.text)).invite() : null;
+        return pid ? json({ pid }) : json({ error: 'Tahle hra už skončila.' }, 404);
+      }
       return json(out, 'error' in out ? 403 : 200);
     }
 
@@ -146,7 +151,7 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 // ---------- Místnost: jen přeposílá zprávy mezi TV a mobily ----------
-interface Tag { role: 'host' | 'phone'; pid: string }
+interface Tag { role: 'host' | 'phone' | 'watch'; pid: string }
 const HOUR = 3600_000;
 
 export class Room extends DurableObject<Env> {
@@ -166,6 +171,14 @@ export class Room extends DurableObject<Env> {
   }
   async owns(key: string) { return (await this.ctx.storage.get('key')) === key; }
 
+  /** Propustka pro diváka ze statistik. Vlnovku v čísle si mobil sám vymyslet nesmí, takže se za diváka nikdo jiný nevydá. */
+  async invite(): Promise<string | null> {
+    if (!(await this.ctx.storage.get('key'))) return null;
+    const pid = `~${crypto.randomUUID()}`;
+    await this.ctx.storage.put(`divak:${pid}`, Date.now());
+    return pid;
+  }
+
   joined(pid: string) { return this.phones().some((p) => p.pid === pid); }
 
   /** Místnost bez televize po třech hodinách zanikne a kód se uvolní. */
@@ -182,9 +195,10 @@ export class Room extends DurableObject<Env> {
 
     const key = await this.ctx.storage.get<string>('key');
     if (!key) return refuse(4004, 'Místnost neexistuje');
-    const role = q.get('role') === 'host' ? 'host' : 'phone';
+    const role = q.get('role') === 'host' ? 'host' : q.get('pid')?.startsWith('~') ? 'watch' : 'phone';
     if (role === 'host' && q.get('key') !== key) return refuse(4003, 'Špatný klíč');
     const pid = role === 'host' ? 'host' : (q.get('pid') ?? '');
+    if (role === 'watch' && !(await this.ctx.storage.get(`divak:${pid}`))) return refuse(4003, 'Špatný divák');
     if (role === 'phone' && !/^[\w-]{16,40}$/.test(pid)) return refuse(4003, 'Špatný hráč');
     if (this.ctx.getWebSockets().length > 40) return refuse(4005, 'Plno');
 
@@ -213,6 +227,7 @@ export class Room extends DurableObject<Env> {
       for (const p of this.ctx.getWebSockets(m.to)) if (p !== ws) this.send(p, m.d);
       return;
     }
+    if (role === 'watch') return; // divák se jen dívá
     if (raw.length > 1000 || this.flooding(pid)) return;
     try { this.send(this.host(), { from: pid, d: JSON.parse(raw) }); } catch { /* nesmyslná zpráva */ }
   }
@@ -227,7 +242,7 @@ export class Room extends DurableObject<Env> {
   }
   private host() { return this.ctx.getWebSockets('host').find((w) => w.readyState === 1); }
   private phones() {
-    return this.ctx.getWebSockets().filter((w) => w.readyState === 1).map((ws) => ({ ws, ...(ws.deserializeAttachment() as Tag) })).filter((p) => p.role === 'phone');
+    return this.ctx.getWebSockets().filter((w) => w.readyState === 1).map((ws) => ({ ws, ...(ws.deserializeAttachment() as Tag) })).filter((p) => p.role !== 'host');
   }
   private send(ws: WebSocket | undefined, d: unknown) { try { ws?.send(JSON.stringify(d)); } catch { /* právě se odpojil */ } }
   private flooding(pid: string) {
