@@ -282,9 +282,9 @@ function Answer({ s, link }: { s: P<'answer'>; link: PlayerLink }) {
   const t0 = useRef(performance.now());
   const down = useRef<{ x: number; y: number } | null>(null);
   const picked = mine ?? s.picked;
-  const dark = s.fx.includes('tma');
+  const dark = s.fx.includes('tma'), bad = s.bad ?? [];
   const send = (i: number) => {
-    if (picked !== null) return;
+    if (picked !== null || bad.includes(i)) return;
     setMine(i);
     navigator.vibrate?.(45);
     link.send({ t: 'answer', id: s.id, i, ms: Math.round(performance.now() - t0.current) });
@@ -297,7 +297,7 @@ function Answer({ s, link }: { s: P<'answer'>; link: PlayerLink }) {
     <div className="pads answer">
       <h2 className="q">{s.bomb && <b>Držíš bombu! </b>}{s.q}</h2>
       <Effects fx={picked === null ? s.fx : []}>
-        {s.opts.map((o, i) => <button key={i} className={`pad c${i} ${picked === i ? 'picked' : picked !== null ? 'dim' : ''}`} {...press(i)}><b>{LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}</span></button>)}
+        {s.opts.map((o, i) => <button key={i} disabled={bad.includes(i)} aria-label={bad.includes(i) ? `${o}, špatná odpověď` : undefined} className={`pad c${i} ${bad.includes(i) ? 'bad' : picked === i ? 'picked' : picked !== null ? 'dim' : ''}`} {...press(i)}><b>{LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}</span></button>)}
       </Effects>
     </div>
   );

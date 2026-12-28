@@ -199,3 +199,12 @@ Supabase projekt na bezplatném tarifu po týdnu malé aktivity uspí a párty h
 - iPhone web nenechá vibrovat. Hra tam místo toho zatřese obrazem.
 - Starší televize mají zastaralý prohlížeč. Když se hra nenačte, připoj notebook přes HDMI.
 - Zvuk se spustí až po prvním kliknutí, takže hru zakládej přímo na televizi.
+
+## 3D studio
+
+Televize kreslí studio, moderátora i soutěžící ve 3D (knihovna three.js, složka `src/three`). Postavy jsou poskládané z tvarů v `cast.ts`, kulisy a světla v `set.ts`, kamery v `world.ts`.
+
+- Když televize nestíhá, sníží se samo rozlišení, pak stíny, a nakonec se přejde na původní kreslené studio. Ručně se 3D zapíná a vypíná na televizi v **Zvuk a hlas**.
+- Mobily 3D nepočítají. Ukazují portréty postav z `src/assets/postavy`. Po úpravě postavy je znovu vyfotí `python3 scripts/portrety/foto.py` (vedle musí běžet `npx vite --port 5199`).
+- Náhled scén bez hraní: `npx vite --port 5199` a stránka `/scripts/portrety/scena.html`, v konzoli `show(počet hráčů, scéna)`.
+

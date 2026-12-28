@@ -54,6 +54,14 @@ const COSTUME: ((f: Face) => ReactNode)[] = [
   (f) => <><Body c="#2f6fa8" trim="#b0702b" /><Head skin={SKIN2} face={f} /><path d="M32 82q18 12 36 0l-5 16-13 8-13-8z" fill={RED} /><path d="M6 36q8 14 44 12t44-12q-4 22-44 21T6 36z" fill="#8f5a26" /><path d="M28 45q-2-34 13-33 9 7 18 0 15-1 13 33-22 6-44 0z" fill="#b0702b" /><path d="M28 39q22 6 44 0v6q-22 6-44 0z" fill="#4c2d10" /></>,
 ];
 
-export function Avatar({ kind, face = 'ok', size, className }: { kind: number; face?: Face; size?: number | string; className?: string }) {
+/** Vyfocené 3D postavy (scripts/portrety). Stejně velké jako kreslené, takže zapadnou všude. */
+const PHOTO = import.meta.glob<string>('../assets/postavy/*.webp', { eager: true, query: '?url', import: 'default' });
+type Props = { kind: number; face?: Face; size?: number | string; className?: string };
+export function Avatar({ kind, face = 'ok', size, className }: Props) {
+  const src = PHOTO[`../assets/postavy/${COSTUME[kind] ? kind : 0}-${face}.webp`];
+  return <svg className={className} viewBox="0 0 100 124" width={size} aria-hidden="true"><image href={src} width="100" height="124" /></svg>;
+}
+/** Kreslená verze pro soutěžící ve studiu bez 3D. */
+export function Drawn({ kind, face = 'ok', size, className }: Props) {
   return <svg className={className} viewBox="0 0 100 124" width={size} aria-hidden="true">{(COSTUME[kind] ?? COSTUME[0]!)(face)}</svg>;
 }

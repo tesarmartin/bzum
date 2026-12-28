@@ -401,12 +401,12 @@ export class Game {
   }
 
   /** Otevře odpovídání a sbírá první odpověď každého hráče. Čas reakce měří mobil, aby nerozhodovala odezva sítě. */
-  private collect(id: number, max: number, allowed: (seat: number) => boolean, onPick: (p: Player) => void) {
+  private collect(id: number, max: number, allowed: (seat: number) => boolean, onPick: (p: Player) => void, /** Vyřazené možnosti. */ bad: number[] = []) {
     this.picks.clear();
     this.openedAt = this.clock.now;
     this.handlers = {
       answer: (p, m) => {
-        if (m.id !== id || this.picks.has(p.seat) || !allowed(p.seat) || !isInt(m.i, max)) return;
+        if (m.id !== id || this.picks.has(p.seat) || !allowed(p.seat) || !isInt(m.i, max) || bad.includes(m.i)) return;
         const host = this.clock.now - this.openedAt;
         const own = typeof m.ms === 'number' && m.ms >= 0 ? m.ms : host;
         this.picks.set(p.seat, { i: m.i, ms: Math.round(Math.min(host, Math.max(own, host - 1500))) });
@@ -574,10 +574,10 @@ export class Game {
     await this.intro('Souboj bzučáků', ['Kdo zabzučí první, odpovídá', 'Správně: 400 bodů', 'Špatně: minus 200 a hrají ostatní'], pick(STATIC.buzzer));
     for (const [i, q] of qs.entries()) {
       const id = ++this.qid;
-      const out: number[] = [];
+      const out: number[] = [], bad: number[] = [];
       this.correct = q.correct;
       this.picks.clear();
-      const scene = { k: 'buzzer' as const, id, no: i + 1, of: n, cat: q.cat, q: q.q, opts: q.opts, phase: 'listen' as const, holder: null, out, picked: null, correct: null };
+      const scene = { k: 'buzzer' as const, id, no: i + 1, of: n, cat: q.cat, q: q.q, opts: q.opts, phase: 'listen' as const, holder: null, out, bad, picked: null, correct: null };
       this.set(scene);
       this.saySoon(q.q, 'napeti');
       let winner: Player | null = null;
@@ -606,9 +606,9 @@ export class Game {
         this.speaker.cancel();
         this.sfx.buzz(h.buzz);
         this.vibe(seat, [80]);
-        this.collect(id, 4, (x) => x === seat, () => this.sfx.play('pop'));
+        this.collect(id, 4, (x) => x === seat, () => this.sfx.play('pop'), bad);
         this.setTimer(T.buzzAnswer);
-        this.patch({ phase: 'answer', holder: seat });
+        this.patch({ phase: 'answer', holder: seat, picked: null });
         this.saySoon(L.buzzes(h.name));
         await this.clock.until(() => this.picks.has(seat) || !this.isOnline(seat), T.buzzAnswer);
         this.handlers = {}; this.setTimer(null);
@@ -621,15 +621,17 @@ export class Game {
         this.vibe(seat, ok ? [40, 60, 40] : [250]);
         if (ok) { winner = h; this.patch({ phase: 'right', picked: a!.i, correct: q.correct }); break; }
         out.push(seat);
-        this.patch({ phase: 'wrong', picked: a?.i ?? null, out: [...out] });
+        if (a) bad.push(a.i);
+        this.patch({ phase: 'wrong', picked: a?.i ?? null, out: [...out], bad: [...bad] });
         await this.clock.sleep(1300);
-        if (!free()) break;
+        // Když zbývá jediná možnost, už se nehádá: ukáže se řešení a jde se dál.
+        if (!free() || bad.length >= q.opts.length - 1) break;
         this.picks.clear();
-        this.patch({ phase: 'listen', holder: null });
+        this.patch({ phase: 'listen', holder: null, picked: null });
       }
       this.shown('buzzer', q.cat, q.q, q.opts[q.correct]!, q.opts);
       if (winner) await this.say(L.fastest(winner.name), 'radost');
-      else { this.sfx.play('gong'); if (!out.length) this.sfx.play('crickets'); this.patch({ phase: 'nobody', holder: null, correct: q.correct }); await this.say(pick(STATIC.nobody), 'sok'); }
+      else { this.sfx.play('gong'); if (!out.length) this.sfx.play('crickets'); this.patch({ phase: 'nobody', holder: null, picked: null, correct: q.correct }); await this.say(pick(STATIC.nobody), 'sok'); }
       await this.clock.sleep(1300);
     }
     await this.showScores('Po souboji bzučáků', before);

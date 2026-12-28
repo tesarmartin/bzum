@@ -1,5 +1,5 @@
 // Televizní obrazovka 1920 × 1080. Jen kreslí stav hry, žádná pravidla tu nejsou.
-import { useEffect, useSyncExternalStore, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useSyncExternalStore, useState, type ReactNode } from 'react';
 import type { Host } from './host.ts';
 import { FX, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
 import { Avatar } from './Avatar.tsx';
@@ -9,7 +9,8 @@ import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
 import { MAX_PLAYERS } from '../game/types.ts';
 import { Prerecord } from './Prerecord.tsx';
-import { Contestant, Legs, type Pose } from './Contestant.tsx';
+import { gainOf, litSeats, poseOf } from './poses.ts';
+import { Contestant, Legs } from './Contestant.tsx';
 import { lightFor, Studio } from './Studio.tsx';
 import { Moderator } from './Moderator.tsx';
 import { Fit, FxIcon, LETTERS, store, useLeft } from './common.tsx';
@@ -21,6 +22,17 @@ import { czechVoice, type VoiceMode } from '../audio/speaker.ts';
 import { SAMPLES, sounds } from '../audio/sounds.ts';
 import { setSfxVolume } from '../audio/ctx.ts';
 
+const World3D = lazy(() => import('./World3D.tsx'));
+/** Scény, kde je v záběru celé pódium: otázka nahoře, odpovědi vlevo, soutěžící uprostřed. */
+const onStage = (c: Scene) => (c.k === 'question' && c.mode !== 'race') || c.k === 'buzzer' || c.k === 'bomb' || c.k === 'hunt' || c.k === 'dare';
+/** Když se 3D nenačte nebo spadne, hra běží dál s kresleným studiem. */
+class Net extends Component<{ onFail: () => void; children: ReactNode }, { bad: boolean }> {
+  state = { bad: false };
+  static getDerivedStateFromError() { return { bad: true }; }
+  componentDidCatch() { this.props.onFail(); }
+  render() { return this.state.bad ? null : this.props.children; }
+}
+
 type S<K extends Scene['k']> = Extract<Scene, { k: K }>;
 const num = (n: number) => n.toLocaleString('cs-CZ');
 const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n));
@@ -28,15 +40,16 @@ const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(
 export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; onLeave?: () => void; demo?: 'one' | 'two' }) {
   const s = useSyncExternalStore(host.game.subscribe, host.game.getState);
   const { scene, say } = s;
-  const [calm, setCalm] = useCalm();
+  const [d3, setD3, forced] = useLook(!!demo);
+  const [calm, setCalm] = useCalm(!d3);
   // Text otázky už je na obrazovce, bublina by ho jen opakovala.
   const bubble = say.text && !('q' in scene && scene.q && say.text.startsWith(scene.q));
   return (
     <Fit w={1920} h={1080} className="tv">
-      <div className={`studio ${calm || demo === 'one' ? 'calm' : ''} lt-${lightFor(scene)} sc-${scene.k} ${scene.k === 'bomb' && scene.phase === 'boom' ? 'quake' : ''}`}>
-        <Studio crowd={['lobby', 'intro', 'podium'].includes(scene.k)} />
+      <div className={`studio ${d3 ? `d3 ${onStage(scene) ? 'q3' : ''}` : ''} ${calm || (demo === 'one' && !d3) ? 'calm' : ''} lt-${lightFor(scene)} sc-${scene.k} ${scene.k === 'bomb' && scene.phase === 'boom' ? 'quake' : ''}`}>
+        {d3 ? <Net onFail={() => setD3(false, true)}><Suspense fallback={null}><World3D s={s} level={levelOf(host)} calm={calm} forced={forced} onFail={() => setD3(false, true)} /></Suspense></Net> : <Studio crowd={['lobby', 'intro', 'podium'].includes(scene.k)} />}
         <Bug host={host} scene={scene} />
-        <div className={`host-spot `}><Moderator mood={say.mood} talking={say.talking} level={levelOf(host)} /></div>
+        {!d3 && <div className="host-spot"><Moderator mood={say.mood} talking={say.talking} level={levelOf(host)} /></div>}
         {bubble && <div className={`bubble ${say.talking ? '' : 'quiet'} ${say.text.length > 75 ? 'long' : ''}`}>{say.text}</div>}
         {scene.k === 'intro' && <div className="stinger" key={`st${scene.title}`}><i /><i /><i /></div>}
         <main className="main" key={scene.k === 'question' ? `q${scene.id}` : scene.k}>
@@ -57,18 +70,24 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
           {scene.k === 'scores' && <Scores s={s} x={scene} />}
           {scene.k === 'podium' && <Podium ask={!demo} s={s} p={scene} />}
         </main>
-        {!['lobby', 'scores', 'podium'].includes(scene.k) && <Desks s={s} />}
-        <Controls host={host} s={s} onLeave={onLeave} demo={demo} calm={calm} setCalm={setCalm} />
+        {!d3 && !['lobby', 'scores', 'podium'].includes(scene.k) && <Desks s={s} />}
+        <Controls host={host} s={s} onLeave={onLeave} demo={demo} calm={calm} setCalm={setCalm} d3={d3} setD3={setD3} />
         {s.paused && <div className="paused"><h1>Pauza</h1><p>Pokračovat můžete tlačítkem nahoře nebo z mobilu prvního hráče.</p></div>}
       </div>
     </Fit>
   );
 }
+/** 3D studio, dokud ho televize zvládá. Vypne se samo, ale ručně zapnuté už ne. */
+function useLook(demo: boolean): [boolean, (v: boolean, auto?: boolean) => void, boolean] {
+  const [pick, set] = useState<boolean | null>(() => store.get<boolean>('look3d'));
+  const [can] = useState(() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } });
+  return [can && pick !== false, (v, auto) => { set(v); if (!(demo && auto)) store.set('look3d', v); }, pick === true];
+}
 /** Na slabší televizi se pohyb světel sám vypne, aby hra běžela plynule. Volba se dá kdykoli změnit. */
-function useCalm(): [boolean, (v: boolean) => void] {
+function useCalm(measure: boolean): [boolean, (v: boolean) => void] {
   const [calm, set] = useState(() => store.get<boolean>('calm') ?? false);
   useEffect(() => {
-    if (store.get<boolean>('calm') !== null) return;
+    if (!measure || store.get<boolean>('calm') !== null) return;
     let n = 0, raf = 0, from = 0;
     const count = (t: number) => {
       if (!from) from = t;
@@ -78,7 +97,7 @@ function useCalm(): [boolean, (v: boolean) => void] {
     };
     const wait = setTimeout(() => { raf = requestAnimationFrame(count); }, 1500);
     return () => { clearTimeout(wait); cancelAnimationFrame(raf); };
-  }, []);
+  }, [measure]);
   return [calm, (v) => { set(v); store.set('calm', v); }];
 }
 const levels = new WeakMap<Host, () => number>();
@@ -186,11 +205,11 @@ function Question({ s, q }: { s: GameState; q: S<'question'> }) {
     </div>
   );
 }
-function Options({ opts, visible, correct, picks, picked }: { opts: string[]; visible: boolean; correct: number | null; picks: { p: Player; i: number | null }[]; picked?: number | null }) {
+function Options({ bad = [], opts, visible, correct, picks, picked }: { bad?: number[]; opts: string[]; visible: boolean; correct: number | null; picks: { p: Player; i: number | null }[]; picked?: number | null }) {
   return (
     <div className={`opts ${visible ? 'on' : ''} ${opts.some((o) => o.length > 42) ? 'tiny' : opts.some((o) => o.length > 21) ? 'small' : ''}`}>
       {opts.map((o, i) => (
-        <div key={i} className={`opt c${i} ${correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}>
+        <div key={i} className={`opt c${i} ${bad.includes(i) ? 'bad' : correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}>
           <b>{LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}</span>
           <div className="faces">{picks.filter((x) => x.i === i).map(({ p }) => <Avatar key={p.seat} kind={p.avatar} face={correct === i ? 'radost' : 'smutek'} />)}</div>
         </div>
@@ -255,13 +274,13 @@ function Bomb({ s, b }: { s: GameState; b: S<'bomb'> }) {
 // ---------- souboj bzučáků ----------
 function Buzzer({ s, b }: { s: GameState; b: S<'buzzer'> }) {
   const h = b.holder ? who(s, b.holder) : null;
-  const title = b.phase === 'listen' ? 'Kdo zabzučí první?' : b.phase === 'answer' ? `Odpovídá ${h!.name}` : b.phase === 'right' ? `${h!.name} bere 400 bodů` : b.phase === 'wrong' ? `${h!.name} se plete` : 'Nikdo to nedal';
+  const title = b.phase === 'listen' ? (b.out.length ? 'Kdo to ví líp?' : 'Kdo zabzučí první?') : b.phase === 'answer' ? `Odpovídá ${h!.name}` : b.phase === 'right' ? `${h!.name} bere 400 bodů` : b.phase === 'wrong' ? `${h!.name} se plete` : 'Nikdo to nedal';
   return (
     <div className="question buzzer">
       <Bar title={title} s={s} right={<small>{b.cat}, otázka {b.no} z {b.of}</small>} />
       <h2 className={size(b.q)}>{b.q}</h2>
-      {b.phase === 'listen' ? <div className="stagebuzz"><i className="domebig" /></div> : (
-        <div className="duel">{h && <Avatar kind={h.avatar} face={b.phase === 'wrong' ? 'smutek' : b.phase === 'right' ? 'radost' : 'ok'} />}<Options opts={b.opts} visible correct={b.phase === 'wrong' ? null : b.correct} picks={[]} picked={b.picked} /></div>
+      {b.phase === 'listen' && !b.out.length ? <div className="stagebuzz"><i className="domebig" /></div> : (
+        <div className="duel">{h && <Avatar kind={h.avatar} face={b.phase === 'wrong' ? 'smutek' : b.phase === 'right' ? 'radost' : 'ok'} />}<Options opts={b.opts} bad={b.bad} visible correct={b.phase === 'wrong' ? null : b.correct} picks={[]} picked={b.picked} /></div>
       )}
     </div>
   );
@@ -384,41 +403,17 @@ function Order({ s, o }: { s: GameState; o: S<'order'> }) {
 // ---------- pulty hráčů ----------
 function Desks({ s }: { s: GameState }) {
   const c = s.scene;
-  const lit = new Set(c.k === 'question' ? c.answered : c.k === 'order' ? c.done : c.k === 'sabotage' ? c.ready : c.k === 'vote' ? Object.keys(c.votes).map(Number) : c.k === 'bomb' ? [c.holder] : c.k === 'buzzer' ? (c.holder ? [c.holder] : []) : c.k === 'bet' ? c.ready : c.k === 'guess' ? c.done : c.k === 'steal' ? [c.thief] : c.k === 'pie' ? [c.thrower] : c.k === 'dare' ? [c.target ?? c.chooser] : c.k === 'hunt' && c.holder ? [c.holder] : []);
-  const gain = (seat: number): string | null => {
-    if (c.k === 'question' && c.reveal && c.mode !== 'race') { const d = c.reveal.out[seat]?.delta; return d ? signed(d) : null; }
-    if (c.k === 'guess' && c.reveal) { const d = c.reveal.out[seat]?.delta; return d ? signed(d) : null; }
-    if (c.k === 'order' && c.reveal) { const d = c.reveal.out[seat]?.delta; return d ? signed(d) : null; }
-    return null;
-  };
-  /** Co zrovna soutěžící dělá, podle scény. */
-  const pose = (seat: number): Pose => {
-    switch (c.k) {
-      case 'question': { const o = c.reveal?.out[seat]; return c.reveal ? (o?.ok ? 'win' : 'lose') : c.answered.includes(seat) ? 'press' : 'think'; }
-      case 'guess': { const o = c.reveal?.out[seat]; return c.reveal ? (o?.place === 1 ? 'win' : o?.delta ? 'idle' : 'lose') : c.done.includes(seat) ? 'press' : 'think'; }
-      case 'order': { const o = c.reveal?.out[seat]; return c.reveal ? (o?.hits === 4 ? 'win' : o?.hits ? 'idle' : 'lose') : c.done.includes(seat) ? 'press' : 'think'; }
-      case 'bomb': return c.phase === 'boom' ? (c.holder === seat ? 'lose' : 'win') : c.holder === seat ? 'shake' : 'idle';
-      case 'buzzer': return c.holder === seat ? (c.phase === 'right' ? 'win' : c.phase === 'wrong' ? 'lose' : 'press') : c.out.includes(seat) ? 'lose' : c.phase === 'listen' ? 'think' : 'idle';
-      case 'pie': return c.thrower === seat ? 'sly' : c.victim === seat ? 'lose' : 'idle';
-      case 'dare': return c.phase === 'pick' ? (c.chooser === seat ? 'sly' : 'think') : c.target === seat ? (c.phase === 'answer' ? 'shake' : c.phase === 'right' ? 'win' : 'lose') : c.chooser === seat && c.phase === 'wrong' ? 'win' : 'idle';
-      case 'hunt': return c.holder === seat ? (c.phase === 'right' ? 'win' : c.phase === 'wrong' ? 'lose' : 'press') : c.out.includes(seat) ? 'lose' : c.phase === 'listen' ? 'think' : 'idle';
-      case 'steal': return c.thief === seat ? 'sly' : c.victim === seat ? 'lose' : 'idle';
-      case 'sabotage': return c.list ? (c.list.some((x) => x.to === seat) ? 'lose' : c.list.some((x) => x.from === seat) ? 'sly' : 'idle') : c.ready.includes(seat) ? 'press' : 'think';
-      case 'bet': return c.ready.includes(seat) ? 'press' : 'think';
-      case 'vote': return c.joker === seat ? 'win' : seat in c.votes ? 'press' : 'idle';
-      default: return 'idle';
-    }
-  };
+  const lit = litSeats(c);
   const race = c.k === 'question' && c.mode === 'race';
   return (
     <div className={`desks ${s.players.length > 8 ? 'tight' : ''}`} style={{ width: Math.min(1392, s.players.length * 248) }}>
       {c.k === 'bomb' && c.phase !== 'boom' && <div className="traveller" style={{ left: `${((s.players.findIndex((p) => p.seat === c.holder) + 0.5) / s.players.length) * 100}%` }}><BombArt heat={c.heat} /></div>}
       {s.players.map((p) => (
         <div key={p.seat} className={`desk ${lit.has(p.seat) ? 'lit' : ''} ${p.connected ? '' : 'off'}`}>
-          {gain(p.seat) && <em>{gain(p.seat)}</em>}
+          {gainOf(c, p.seat) && <em>{gainOf(c, p.seat)}</em>}
           {s.marks && <Marks m={s.marks} seat={p.seat} />}
           <i className="cone" />
-          {!race && <Contestant kind={p.avatar} seat={p.seat} pose={p.connected ? pose(p.seat) : 'idle'} />}
+          {!race && <Contestant kind={p.avatar} seat={p.seat} pose={p.connected ? poseOf(c, p.seat) : 'idle'} />}
           {!race && <Legs kind={p.avatar} />}
           <div className="lectern">
             <div className="top"><i className="dome" /></div>
@@ -478,7 +473,7 @@ function Podium({ s, p, ask }: { s: GameState; p: S<'podium'>; /** Připomenout 
 
 // ---------- ovládání na TV ----------
 const MODES: [VoiceMode, string][] = [['auto', 'automaticky'], ['cloud', 'studiový (AI)'], ['browser', 'z prohlížeče'], ['phone', 'z mobilu'], ['off', 'jen titulky']];
-function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: GameState; onLeave?: () => void; demo?: 'one' | 'two'; calm: boolean; setCalm: (v: boolean) => void }) {
+function Controls({ host, s, onLeave, demo, calm, setCalm, d3, setD3 }: { host: Host; s: GameState; onLeave?: () => void; demo?: 'one' | 'two'; calm: boolean; setCalm: (v: boolean) => void; d3: boolean; setD3: (v: boolean) => void }) {
   const [rounds, setRounds] = useState(false);
   const [open, setOpen] = useState(false);
   const [sfx, setSfx] = useState(true);
@@ -505,6 +500,8 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
           {!game.running && <><h3>Vyzkoušet publikum a efekty</h3>{SAMPLES.map(([k, t]) => <button key={k} onClick={() => sounds.play(k)}>{t}</button>)}</>}
           <h3>Zvuky a hudba</h3>
           <button aria-pressed={sfx} onClick={() => { setSfxVolume(!sfx); setSfx(!sfx); }}>{sfx ? 'zapnuté' : 'vypnuté'}</button>
+          <h3>3D studio</h3>
+          <button aria-pressed={d3} onClick={() => setD3(!d3)}>{d3 ? 'zapnuté' : 'vypnuté'}</button>
           <h3>Pohyb světel ve studiu</h3>
           <button aria-pressed={!calm} onClick={() => setCalm(!calm)}>{calm ? 'vypnutý' : 'zapnutý'}</button>
         </div>

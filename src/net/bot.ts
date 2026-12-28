@@ -33,8 +33,9 @@ export class Bot {
     };
     if (s.k === 'vote') later(1500, 6000, () => (s.joker && Math.random() < 0.12 ? { t: 'joker', cat: rnd(4) } : { t: 'vote', cat: rnd(4) }));
     if (s.k === 'answer' && s.picked === null) {
+      const left = s.opts.map((_, i) => i).filter((i) => !s.bad?.includes(i));
       const think = ((s.slow ? 5000 : 1800) + Math.random() * (s.slow ? 8000 : 5000) + s.fx.length * 2500) * this.delay;
-      this.timer = setTimeout(() => this.link.send({ t: 'answer', id: s.id, i: Math.random() < this.skill ? this.peek() : rnd(s.opts.length), ms: think }), think);
+      this.timer = setTimeout(() => this.link.send({ t: 'answer', id: s.id, i: Math.random() < this.skill ? this.peek() : left[rnd(left.length)]!, ms: think }), think);
     }
     if (s.k === 'buzzer' && s.show) { // Postřeh: kdo ví, zmáčkne na správné možnosti, kdo neví, občas uletí
       if (!s.locked && Math.random() < (this.lit() ? this.skill * 0.9 : (1 - this.skill) * 0.16)) later(450, 1900, () => ({ t: 'press', id: s.id, ms: 0 }));

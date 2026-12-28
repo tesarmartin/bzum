@@ -22,10 +22,10 @@ export function Stage({ v, me, full }: { v: View; me: number; /** Celé dění, 
   );
 }
 
-function Opts({ opts, correct, picked, picks }: { opts: string[]; correct: number | null; picked?: number | null; picks?: { name: string; i: number | null }[] }) {
+function Opts({ opts, correct, picked, picks, bad = [] }: { bad?: number[]; opts: string[]; correct: number | null; picked?: number | null; picks?: { name: string; i: number | null }[] }) {
   return <ul className="sopts">{opts.map((o, i) => {
     const who = picks?.filter((p) => p.i === i).map((p) => p.name).join(', ');
-    return <li key={i} className={`c${i} ${correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}><b>{LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}{who && <small>{who}</small>}</span></li>;
+    return <li key={i} className={`c${i} ${bad.includes(i) ? 'bad' : correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}><b>{LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}{who && <small>{who}</small>}</span></li>;
   })}</ul>;
 }
 
@@ -40,7 +40,7 @@ function Now({ v }: { v: View }) {
       return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.note ? <><s>{s.q}</s> {s.note}</> : s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={r?.correct ?? null} picks={r ? v.players.map((p) => ({ name: p.name, i: r.out[p.seat]?.i ?? null })) : []} />}</>;
     }
     case 'bomb': return <><small className="scat">{s.no}. bomba</small>{s.q && s.phase !== 'boom' && s.phase !== 'ready' && <><h3>{s.q}</h3><Opts opts={s.opts} correct={s.correct} picked={s.picked} /></>}</>;
-    case 'buzzer': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} />}</>;
+    case 'buzzer': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts bad={s.bad} opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} />}</>;
     case 'pie': return s.victim === null ? <Running s={s} v={v} /> : null;
     case 'dare': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={s.correct} picked={s.picked} />}</>;
     case 'hunt': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 ? <Opts opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} /> : s.show && <p className="sshow">{s.show}</p>}</>;

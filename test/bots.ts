@@ -41,7 +41,12 @@ function check(v: PhoneView) {
     if (s.mode === 'sabotage' && !s.reveal && s.opts.length) fail('sabotáž prozradila možnosti');
     if (s.reveal) { seenReveal++; if (!s.opts.length) fail('po odhalení chybí možnosti'); } else if (s.opts.length) seenOpen++;
   }
-  if (s.k === 'buzzer' && s.phase === 'listen' && (s.opts.length || s.correct !== null)) fail('bzučáky prozradily možnosti');
+  if (s.k === 'buzzer' && s.phase === 'listen' && !s.out.length && (s.opts.length || s.correct !== null)) fail('bzučáky prozradily možnosti');
+  if (s.k === 'buzzer') {
+    if (s.bad.length >= s.opts.length - 1 && s.opts.length && (s.phase === 'listen' || s.phase === 'answer')) fail('po třech chybách se hraje dál');
+    if (s.bad.includes(s.correct ?? -1) || new Set(s.bad).size !== s.bad.length) fail('vyřazená možnost nesedí');
+    if (v.screen.k === 'answer' && v.screen.bad?.join() !== s.bad.join()) fail('mobil neví o vyřazených možnostech');
+  }
   if ((s.k === 'buzzer' || s.k === 'bomb') && ['listen', 'answer'].includes(s.phase) && s.correct !== null) fail('řešení předem');
   if (s.k === 'hunt' && ['ready', 'listen'].includes(s.phase) && ((s.opts.length && s.mode === 'snap') || s.correct !== null)) fail('postřeh prozradil možnosti');
   if (s.k === 'hunt' && s.mode === 'slow' && s.phase === 'listen' && s.worth > 260 && s.opts.every((o) => !o.includes('_'))) fail('odkrývačka ukázala odpovědi celé');

@@ -45,7 +45,7 @@ export type Scene =
     }
   | {
       k: 'buzzer'; id: number; no: number; of: number; cat: string; q: string; opts: string[];
-      phase: 'listen' | 'answer' | 'right' | 'wrong' | 'nobody'; holder: number | null; out: number[]; picked: number | null; correct: number | null;
+      phase: 'listen' | 'answer' | 'right' | 'wrong' | 'nobody'; holder: number | null; out: number[]; /** Už vyvrácené možnosti. */ bad: number[]; picked: number | null; correct: number | null;
     }
   | { k: 'bet'; no: number; of: number; cat: string; ready: number[] }
   | { k: 'steal'; thief: number; victim: number | null; amount: number }
@@ -92,7 +92,7 @@ export type PhoneScreen =
   | { k: 'wait'; title: string; text: string }
   | { k: 'vote'; cats: Category[]; picked: number | null; joker: boolean }
   /** `slow`: možnosti se teprve odkrývají, chybějící písmena jsou _. */
-  | { k: 'answer'; slow?: boolean; id: number; q: string; opts: string[]; picked: number | null; fx: Fx[]; bomb: boolean }
+  | { k: 'answer'; slow?: boolean; /** Vyřazené možnosti, nejdou zmáčknout. */ bad?: number[]; id: number; q: string; opts: string[]; picked: number | null; fx: Fx[]; bomb: boolean }
   | { k: 'target'; title: string; targets: Target[] }
   /** `show` je možnost, která zrovna svítí v kole Postřeh. */
   /** Terč běhá po `targets` v tomhle pořadí, hráč ho zastaví. */
