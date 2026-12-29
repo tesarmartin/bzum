@@ -283,7 +283,6 @@ export class Game {
     this.played = this.show;
     this.seen = [];
     this.gid = newId(); this.started = Date.now(); this.batch = this.skips = 0; this.streak.clear();
-    this.speaker.prefetch([...STATIC.fast, ...STATIC.bomb, ...STATIC.sabotage, ...STATIC.order, ...STATIC.race, ...STATIC.vote, ...STATIC.truth, ...STATIC.buzzer, ...STATIC.bet, ...STATIC.guess, ...STATIC.steal, ...STATIC.pie, ...STATIC.boil, ...STATIC.dare, ...STATIC.dareFail, ...STATIC.snap, ...STATIC.slow, ...STATIC.allRight, ...STATIC.noneRight, ...STATIC.someRight, ...STATIC.oneRight, ...STATIC.quip, ...STATIC.noSabotage, ...STATIC.sabotagePick, ...STATIC.podium, ...STATIC.awards, ...STATIC.bye]);
     void this.run(from);
   }
   resume() {
@@ -384,6 +383,18 @@ export class Game {
     this.asked = []; this.voted = [];
   }
 
+  /** Hlášky se stahují postupně: pro kolo, které začíná, a pro to po něm. Kdo hru hned vypne, nestáhne zbytek nadarmo. */
+  private warm() {
+    const S = STATIC, common = [...S.allRight, ...S.noneRight, ...S.someRight, ...S.oneRight];
+    const lines: Record<Step, string[]> = {
+      vote: S.vote, fast: [...S.fast, ...common], truth: S.truth, buzzer: S.buzzer, bomb: S.bomb, bet: S.bet, guess: S.guess, steal: S.steal, sabotage: [...S.sabotage, ...S.sabotagePick, ...S.noSabotage], order: S.order,
+      race: S.race, pie: S.pie, boil: S.boil, dare: [...S.dare, ...S.dareFail], snap: S.snap, slow: S.slow, podium: [...S.podium, ...S.awards, ...S.bye],
+    };
+    // Hlasování patří ke kolu za ním, proto se počítají jen kola.
+    const next = this.show.slice(this.step), at = next.findIndex((x) => x !== 'vote'), after = next.findIndex((x, i) => i > at && x !== 'vote');
+    this.speaker.prefetch([...next.slice(0, (after < 0 ? at : after) + 1).flatMap((x) => lines[x]), ...common, ...(this.step ? S.quip : [])]);
+  }
+
   private async run(from: number) {
     this.stop();
     const first = !this.running;
@@ -399,6 +410,7 @@ export class Game {
         if (this.show[this.step] === 'podium') this.report(true);
         else if (this.show[this.step - 1] !== 'vote') this.report(false);
         this.opt.onSnapshot?.({ show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, limit: this.limit, open: this.open, banned: [...this.banned], counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
+        this.warm();
         this.bank.progress = this.show.length > 1 ? this.step / (this.show.length - 1) : 0.5;
         await this[this.show[this.step]!]();
         this.opt.onHistory?.(this.bank.history());
