@@ -18,6 +18,8 @@ export interface Env {
   ADMIN_PASSWORD?: string;
   /** Účet a jméno příjemce darů. Bez nich se tlačítko Podpoř tento projekt neukáže. */
   PODPORA_UCET?: string; PODPORA_JMENO?: string;
+  /** Tajná adresa, na kterou přijde zpráva o každé začaté hře (třeba webhook z Home Assistanta). Bez ní se nic neposílá. */
+  UPOZORNENI_URL?: string;
   TTS_DAILY_CHARS?: string;
   ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string;
   AZURE_SPEECH_KEY?: string; AZURE_SPEECH_REGION?: string; AZURE_VOICE?: string;
