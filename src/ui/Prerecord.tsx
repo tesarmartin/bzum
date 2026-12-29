@@ -1,6 +1,7 @@
 // Namluvit všechno dopředu: jednou se nahraje celá banka a další hry už skoro nic nestojí. Práce běží na serveru.
 import { useEffect, useRef, useState } from 'react';
 import { SAMPLE } from '../game/sample.ts';
+import { perform } from '../game/tone.ts';
 
 interface Job { voice: string; on: boolean; total: number; chars: number; done: number; doneChars: number; bought: number; boughtChars: number; ms: number; note: string; price: number }
 const n = (x: number) => Math.round(x).toLocaleString('cs-CZ');
@@ -38,7 +39,7 @@ const post = (body: object) => fetch('/api/statistiky', { method: 'POST', header
 export function VoiceTest({ pass }: { pass: string }) {
   const [info, setInfo] = useState<{ key: boolean; live: boolean; voices: { id: string; name: string }[]; error?: string } | null>(null);
   const [voice, setVoice] = useState(''), [at, setAt] = useState<{ who: string; i: number } | null>(null), [err, setErr] = useState('');
-  const run = useRef(0), sound = useRef<HTMLAudioElement | null>(null), clips = useRef(new Map<string, string>());
+  const [style, setStyle] = useState<'naplno' | 'zive'>('naplno'), run = useRef(0), sound = useRef<HTMLAudioElement | null>(null), clips = useRef(new Map<string, string>());
   useEffect(() => {
     let on = true;
     void post({ password: pass, action: 'eleven' }).then((r) => r.json()).then((d) => { if (on && d.voices) { setInfo(d); setVoice(d.voices[0]?.id ?? ''); } }).catch(() => {});
@@ -46,9 +47,9 @@ export function VoiceTest({ pass }: { pass: string }) {
   }, [pass]);
   const stop = () => { run.current++; sound.current?.pause(); setAt(null); };
   const load = async (who: string, i: number) => {
-    const key = `${who}|${i}`, hit = clips.current.get(key);
+    const key = `${who}|${who === 'azure' ? '' : style}|${i}`, hit = clips.current.get(key);
     if (hit) return hit;
-    const r = await post({ password: pass, action: 'sample', kind: who, text: String(i) });
+    const r = await post({ password: pass, action: 'sample', kind: who, sort: style, text: String(i) });
     if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? 'Ukázku se nepodařilo načíst.');
     const url = URL.createObjectURL(await r.blob()); clips.current.set(key, url); return url;
   };
@@ -70,12 +71,13 @@ export function VoiceTest({ pass }: { pass: string }) {
     } catch (e) { if (me === run.current) { setErr((e as Error).message); setAt(null); } }
   };
   if (!info) return null;
-  const last = SAMPLE.length - 1, size = SAMPLE.join('').length;
+  const last = SAMPLE.length - 1, size = SAMPLE.reduce((s, t) => s + perform(t, style === 'naplno').length, 0);
   return (
     <section className="voicetest"><h2>Ukázka hlasů z ElevenLabs</h2>
       {!info.key ? <p>Klíč z ElevenLabs zatím není nastavený. V Cloudflare ho přidej jako Secret <b>ELEVENLABS_API_KEY</b>. Do hry se tím nic nepustí.</p> : info.error ? <p className="err" role="alert">{info.error}</p> : !info.voices.length ? <p>Na účtu nejsou žádné hlasy. V ElevenLabs si je přidej do My Voices.</p> : <>
-        <p>{info.live ? 'Hlasy z ElevenLabs jsou puštěné do hry.' : 'Hráči pořád slyší Granta, tohle je jen pro tebe.'} Celá ukázka stojí asi {n(size)} znaků z tvého účtu, ale jen poprvé.</p>
+        <p>{info.live ? 'Hlasy z ElevenLabs jsou puštěné do hry.' : 'Hráči pořád slyší Granta, tohle je jen pro tebe.'} Celá ukázka stojí asi {n(size)} znaků z tvého účtu, ale jen poprvé. Každý hlas a projev se platí zvlášť.</p>
         <div className="pickvoice"><label>Hlas<select value={voice} onChange={(e) => { stop(); setErr(''); setVoice(e.target.value); }}>{info.voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label></div>
+        <div className="seg">{([['naplno', 'Naplno'], ['zive', 'Živě']] as const).map(([k, t]) => <button key={k} aria-pressed={style === k} onClick={() => { stop(); setErr(''); setStyle(k); }}>{t}</button>)}</div>
         <div className="tests"><button onClick={() => void play(voice, 0, last)}>Přehrát ElevenLabs</button><button onClick={() => void play('azure', 0, last)}>Přehrát Granta</button><button onClick={stop} disabled={!at}>Zastavit</button></div>
         <ol>{SAMPLE.map((t, i) => <li key={t} className={at?.i === i ? 'on' : ''}><span>{t}</span><button aria-label={`ElevenLabs: ${t}`} aria-pressed={at?.i === i && at.who !== 'azure'} onClick={() => void play(voice, i, i)}>Nový</button><button aria-label={`Grant: ${t}`} aria-pressed={at?.i === i && at.who === 'azure'} onClick={() => void play('azure', i, i)}>Grant</button></li>)}</ol>
       </>}

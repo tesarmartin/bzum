@@ -30,3 +30,22 @@ export const ACTING: Record<Tone, string> = {
   klid: 'warm, relaxed, conversational',
 };
 export const HOST_STYLE = 'Charismatic male host of a live prime-time TV game show, native Czech speaker with natural colloquial Czech intonation, quick-witted, warm and funny, talking to friends in a living room, never monotone, never like reading from paper';
+
+/** Režijní pokyny pro ElevenLabs. Počítají se do placených znaků, takže u otázek, kterých je nejvíc, jsou co nejkratší. */
+const CUES: Record<Tone, [zive: string, naplno: string]> = {
+  vitani: ['[excited] [loudly] ', '[shouting, thrilled game show host] '],
+  radost: ['[excited] ', '[shouting] [excited] '],
+  uvod: ['[excited] ', '[excited, loud game show host] '],
+  napeti: ['[whispers] ', '[whispers] [suspenseful] '],
+  otazka: ['[curious] ', '[excited] '],
+  smich: ['[mischievously] ', '[mischievously] [chuckles] '],
+  soucit: ['[sarcastic] ', '[sighs] [sarcastic] '],
+  klid: ['', '[cheerfully] '],
+};
+const LOUD = new Set<Tone>(['vitani', 'radost', 'uvod', 'smich']);
+/** Připraví větu tak, aby ji hlas zahrál. V plné verzi se krátký úvodní výkřik napíše velkými písmeny, to model čte jako důraz. */
+export function perform(text: string, full: boolean): string {
+  const t = toneOf(text), first = /^[^.!?…]{3,40}!/.exec(text)?.[0];
+  const body = full && first && LOUD.has(t) && first.split(' ').length <= 4 ? first.toLocaleUpperCase('cs-CZ') + text.slice(first.length) : text;
+  return CUES[t][full ? 1 : 0] + body;
+}

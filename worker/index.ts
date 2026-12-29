@@ -1,5 +1,5 @@
 // Server: statické soubory + místnosti (Durable Object) + hlas moderátora s mezipamětí.
-import { ACTING, HOST_STYLE, toneOf } from '../src/game/tone.ts';
+import { perform, ACTING, HOST_STYLE, toneOf } from '../src/game/tone.ts';
 import { DurableObject } from 'cloudflare:workers';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { Stats, type Ask } from './stats.ts';
@@ -22,7 +22,7 @@ export interface Env {
   /** Tajná adresa, na kterou přijde zpráva o každé začaté hře (třeba webhook z Home Assistanta). Bez ní se nic neposílá. */
   UPOZORNENI_URL?: string;
   TTS_DAILY_CHARS?: string;
-  ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string; /** „1“ pustí hlasy z ElevenLabs do hry. Bez toho slouží klíč jen k ukázce ve statistikách. */ ELEVENLABS_LIVE?: string; ELEVENLABS_TEST_URL?: string;
+  ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string; /** „1“ pustí hlasy z ElevenLabs do hry. Bez toho slouží klíč jen k ukázce ve statistikách. */ ELEVENLABS_LIVE?: string; /** „zive“ nebo „naplno“ (výchozí), viz game/tone.ts. */ ELEVENLABS_STYLE?: string; ELEVENLABS_TEST_URL?: string;
   AZURE_SPEECH_KEY?: string; AZURE_SPEECH_REGION?: string; AZURE_VOICE?: string;
   /** Jen pro zkoušky na počítači: náhradní adresa místo Azure. */
   AZURE_TEST_URL?: string; GEMINI_TEST_URL?: string;
@@ -187,7 +187,7 @@ export default {
       if (!('error' in out) && b?.action === 'sample') {
         const line = LINES[Number(b.text)], voice = String(b.kind ?? ''), main = `az:${env.AZURE_VOICE}`;
         if (!line || !(voice === 'azure' || /^el:[A-Za-z0-9]{8,40}$/.test(voice))) return json({ error: 'Špatný požadavek.' }, 400);
-        const r = await env.VOICE.getByName('cs').sample(voice === 'azure' ? main : voice, line);
+        const r = await env.VOICE.getByName('cs').sample(voice === 'azure' ? main : voice, line, b.sort === 'zive' ? 'zive' : 'naplno');
         return 'data' in r ? new Response(r.data, { headers: { 'content-type': new Uint8Array(r.data, 0, 1)[0] === 0x52 ? 'audio/wav' : 'audio/mpeg' } }) : json(r, 502);
       }
       if (!('error' in out) && b?.action === 'watch') {
@@ -334,7 +334,8 @@ export interface Job {
 const PER_ALARM = 40, SAMPLE = 100, CLIPS_PER_DAY = 25_000;
 
 /** Pod čím je věta uložená v databance i v mezipaměti. */
-const clipId = (env: Env, voice: string, text: string) => (voice.startsWith('gm:') ? `g1|${voice}|${text}` : `3|${voice}|${env.ELEVENLABS_MODEL}|${text}`);
+/** Klíč nahrávky. Slovo „eleven_v3“ u ostatních hlasů je jen pozůstatek: kdyby zmizelo, musely by se všechny hotové nahrávky koupit znovu. */
+const clipId = (env: Env, voice: string, text: string) => (voice.startsWith('gm:') ? `g1|${voice}|${text}` : voice.startsWith('el:') ? `e1|${voice}|${env.ELEVENLABS_MODEL}|${env.ELEVENLABS_STYLE === 'zive' ? 'zive' : 'naplno'}|${text}` : `3|${voice}|eleven_v3|${text}`);
 const digest = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, '0')).join('');
 
 /** Porovnání hesla, které neprozradí, kolik znaků sedí. */
@@ -357,12 +358,12 @@ export class Voice extends DurableObject<Env> {
   limited() { return this.empty === new Date().toISOString().slice(0, 10); }
 
   /** Jedna věta ukázky pro správce. Nahrává se stejně jako ve hře, takže když se hlas pustí do hry, je už hotová. */
-  async sample(voice: string, text: string): Promise<{ data: ArrayBuffer } | { error: string }> {
-    const id = this.id(voice, text), hit = this.ctx.storage.sql.exec<{ mp3: ArrayBuffer }>('SELECT mp3 FROM clips WHERE id = ?', id).toArray()[0];
+  async sample(voice: string, text: string, style: 'zive' | 'naplno'): Promise<{ data: ArrayBuffer } | { error: string }> {
+    const id = clipId({ ...this.env, ELEVENLABS_STYLE: style }, voice, text), hit = this.ctx.storage.sql.exec<{ mp3: ArrayBuffer }>('SELECT mp3 FROM clips WHERE id = ?', id).toArray()[0];
     if (hit) return { data: hit.mp3 };
     if (!voice.startsWith('el:')) { const data = await this.clip(voice, text, true); return data ? { data } : { error: 'Hlas z Azure teď neodpovídá.' }; }
     if (!this.env.ELEVENLABS_API_KEY) return { error: 'V Cloudflare chybí klíč ELEVENLABS_API_KEY.' };
-    const res = await this.eleven(voice.slice(3), text).catch(() => null);
+    const res = await this.eleven(voice.slice(3), text, style).catch(() => null);
     if (!res?.ok) return { error: await elevenError(res) };
     const data = await res.arrayBuffer();
     this.ctx.storage.sql.exec('INSERT OR REPLACE INTO clips VALUES (?, ?)', id, data);
@@ -534,15 +535,16 @@ export class Voice extends DurableObject<Env> {
     const b64 = (d.steps ?? []).filter((x) => x.type === 'model_output').flatMap((x) => x.content ?? []).filter((x) => x.type === 'audio' && x.data).at(-1)?.data;
     return b64 ? new Response(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))) : new Response('bez zvuku', { status: 502 });
   }
-  private eleven(voice: string, text: string) {
-    const e = this.env, model = e.ELEVENLABS_MODEL ?? 'eleven_v3', v3 = model.includes('v3');
-    // Model v3 poslouchá režijní poznámky v hranatých závorkách; do titulků se nedostanou.
-    const cue = !v3 ? '' : { vitani: '[excited] [loudly] ', radost: '[excited] ', uvod: '[playfully] ', napeti: '[suspenseful] ', otazka: '[curious] ', smich: '[mischievously] ', soucit: '[sarcastic] ', klid: '[warmly] ' }[toneOf(text)];
-    return fetch(`${elevenUrl(e)}/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`, {
+  private async eleven(voice: string, text: string, style = this.env.ELEVENLABS_STYLE) {
+    const e = this.env, model = e.ELEVENLABS_MODEL ?? 'eleven_v4', plays = /v[34]/.test(model), full = style !== 'zive';
+    const ask = (settings: boolean) => fetch(`${elevenUrl(e)}/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`, {
       method: 'POST',
       headers: { 'xi-api-key': e.ELEVENLABS_API_KEY!.trim(), 'content-type': 'application/json' },
-      body: JSON.stringify({ text: cue + text, model_id: model, ...(v3 ? { language_code: 'cs', voice_settings: { stability: 0.5 } } : {}) }),
+      // Nízká stabilita pustí hlas dál od klidné předlohy, ze které vznikl. Bez ní zní i pokyn „nadšeně“ jako čtení.
+      body: JSON.stringify({ text: plays ? perform(text, full) : text, model_id: model, ...(plays ? { language_code: 'cs' } : {}), ...(plays && settings ? { voice_settings: { stability: full ? 0 : 0.5 } } : {}) }),
     });
+    const res = await ask(true);
+    return res.status === 400 || res.status === 422 ? ask(false) : res;
   }
   private azure(voice: string, text: string) {
     const e = this.env;

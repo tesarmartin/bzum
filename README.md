@@ -107,7 +107,7 @@ Placený tarif stojí 9 dolarů za milion zvukových tokenů, od 1. ledna 2027 1
 
     npx wrangler secret put ELEVENLABS_API_KEY
 
-Samotný klíč slouží jen k ukázce: na `/statistiky` v záložce **Hlas** si správce poslechne hlasy z účtu vedle Granta a hráčů se to netýká. Do hry se hlasy pustí až s proměnnou `ELEVENLABS_LIVE` = `1`. Používá se model `eleven_v3`, kterému hra u výbuchů a výher dává pokyn k nadšení. Hlasy z veřejné knihovny přes API v bezplatném tarifu nefungují.
+Samotný klíč slouží jen k ukázce: na `/statistiky` v záložce **Hlas** si správce poslechne hlasy z účtu vedle Granta a hráčů se to netýká. Do hry se hlasy pustí až s proměnnou `ELEVENLABS_LIVE` = `1`. Používá se model `eleven_v4`, kterému hra u výbuchů a výher dává pokyn k nadšení. Hlasy z veřejné knihovny přes API v bezplatném tarifu nefungují.
 
 ### Dobré vědět
 
