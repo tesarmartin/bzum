@@ -130,7 +130,7 @@ Na adrese hry s `/statistiky` na konci (třeba `https://bzum.tvujnazev.workers.d
 
 Podrobný návod je na adrese `/navod` (`src/ui/Guide.tsx`). Když změníš body nebo časy v `src/game/engine.ts`, uprav je i tam.
 
-Upozornění na každou začatou hru zapneš v Cloudflare přidáním **Secretu** `UPOZORNENI_URL`. Na tu adresu přijde JSON s položkami `title`, `message`, `people`, `noTv` a `running`, bez přezdívek. Hodí se webhook z Home Assistanta.
+Upozornění na každou začatou hru zapneš v Cloudflare přidáním **Secretu** `UPOZORNENI_URL`. Na tu adresu přijde JSON s položkami `title`, `message`, `people`, `noTv` a `running`, bez přezdívek. Na stejnou adresu chodí při každé změně i průběžné počty s `typ: "stav"` (`online`, `hraci`, `hry`, `web`, `navstevy_dnes`, `hry_dnes`), nejvýš jednou za čtvrt minuty. Hodí se webhook z Home Assistanta.
 
 Tlačítko **Podpoř tento projekt** s QR platbou se na úvodní stránce ukáže, až v Cloudflare přidáš dva **Secrets**: `PODPORA_UCET` (třeba `123456789/0100` nebo IBAN) a `PODPORA_JMENO` (celé jméno příjemce). Smazáním kteréhokoli z nich tlačítko zmizí. Číslo s překlepem se pozná podle kontrolního součtu a tlačítko se neukáže.
 

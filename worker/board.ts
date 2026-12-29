@@ -10,20 +10,26 @@ const ALIVE = 150_000, MAX = 24;
 const int = (v: unknown, max: number) => (typeof v === 'number' && Number.isInteger(v) ? Math.min(max, Math.max(0, v)) : 0);
 
 export class Board extends DurableObject<Env> {
-  /** Kdo má zrovna otevřený web. Jen v paměti: náhodné číslo otevřené stránky a kdy se naposledy ozvala. */
-  private here = new Map<string, number>();
+  /** Kdo má zrovna otevřený web: náhodné číslo otevřené stránky a kdy se naposledy ozvala. Musí být v úložišti, paměť objekt po pár vteřinách klidu ztrácí. */
   present(id: string, gone: boolean) {
-    const now = Date.now();
-    if (gone) this.here.delete(id); else if (this.here.has(id) || this.here.size < 5000) this.here.set(id, now);
-    if (this.here.size > 200) for (const [k, at] of this.here) if (now - at > HERE) this.here.delete(k);
+    void this.soon();
+    const sql = this.ctx.storage.sql, now = Date.now();
+    if (gone) { sql.exec('DELETE FROM here WHERE id = ?', id); return; }
+    if (!sql.exec('SELECT 1 FROM here WHERE id = ?', id).toArray().length) {
+      sql.exec('DELETE FROM here WHERE at < ?', now - HERE);
+      if (sql.exec<{ n: number }>('SELECT count(*) AS n FROM here').toArray()[0]!.n >= 5000) return;
+    }
+    sql.exec('INSERT OR REPLACE INTO here VALUES (?,?)', id, now);
   }
-  online(): number { const now = Date.now(); let n = 0; for (const at of this.here.values()) if (now - at <= HERE) n++; return n; }
+  online(): number { return this.ctx.storage.sql.exec<{ n: number }>('SELECT count(*) AS n FROM here WHERE at >= ?', Date.now() - HERE).toArray()[0]!.n; }
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS live (code TEXT PRIMARY KEY, at INTEGER, running INTEGER, open INTEGER, name TEXT, people INTEGER, room INTEGER, notv INTEGER, round INTEGER, rounds INTEGER) WITHOUT ROWID');
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS here (id TEXT PRIMARY KEY, at INTEGER) WITHOUT ROWID');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS told (code TEXT PRIMARY KEY, at INTEGER) WITHOUT ROWID');
   }
   put(code: string, b: Record<string, unknown>) {
+    void this.soon();
     const sql = this.ctx.storage.sql, people = int(b.people, 12), running = b.running === true && people > 0;
     // Lobby, které není zveřejněné, nikoho nezajímá.
     if (b.gone === true || (!running && b.open !== true)) { sql.exec('DELETE FROM live WHERE code = ?', code); return; }
@@ -32,6 +38,29 @@ export class Board extends DurableObject<Env> {
     sql.exec('INSERT OR REPLACE INTO live VALUES (?,?,?,?,?,?,?,?,?,?)', code, Date.now(), running ? 1 : 0, b.open === true && name && people > 0 ? 1 : 0, b.open === true ? name : '', people, int(b.room, 12), b.noTv === true ? 1 : 0, int(b.round, 30), int(b.rounds, 30));
     sql.exec('DELETE FROM live WHERE at < ?', Date.now() - ALIVE);
     if (fresh) this.tell(code, people, b.noTv === true);
+  }
+  /** Změny se posílají hromadně, nejvýš jednou za čtvrt minuty. */
+  private async soon() {
+    if (!this.env.UPOZORNENI_URL) return;
+    const at = await this.ctx.storage.getAlarm(), next = Date.now() + 15_000;
+    if (!at || at > next) await this.ctx.storage.setAlarm(next);
+  }
+  /** Aktuální počty na tajnou adresu (Home Assistant). Posílá se jen změna; když nikdo není, nic neběží. */
+  async alarm() {
+    const url = this.env.UPOZORNENI_URL?.trim(), store = this.ctx.storage;
+    if (!url) return;
+    const live = this.all(), run = live.filter((g) => g.running), web = this.online(), sum = (l: LiveGame[]) => l.reduce((s, g) => s + g.people, 0);
+    const now = { online: sum(live) + web, hraci: sum(run), hry: run.length, web, ...(await this.env.STATS.getByName('all').today()) };
+    const json = JSON.stringify(now), last = (await store.get<{ json: string; miss: number }>('sent')) ?? { json: '', miss: 0 };
+    let miss = 0;
+    if (json !== last.json) {
+      const ok = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ typ: 'stav', ...now }), signal: AbortSignal.timeout(8000) }).then((r) => r.ok, () => false);
+      miss = ok ? 0 : last.miss + 1;
+      await store.put('sent', { json: ok ? json : last.json, miss });
+    }
+    // Dokud tu někdo je, za minutu znovu. Jinak stačí občas zkontrolovat, jestli nezačal nový den a dnešní počty nemají být nula.
+    const wait = miss > 5 ? 1800_000 : live.length || web || miss ? 60_000 : now.navstevy_dnes || now.hry_dnes ? 1800_000 : 0;
+    if (wait && !(await store.getAlarm())) await store.setAlarm(Date.now() + wait);
   }
   /** Upozornění provozovateli, že začala hra. Přezdívky se neposílají a na výsledek hra nečeká. */
   private tell(code: string, people: number, noTv: boolean) {

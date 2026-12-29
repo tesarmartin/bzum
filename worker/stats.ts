@@ -36,6 +36,12 @@ export class Stats extends DurableObject<Env> {
     sql.exec(`CREATE TABLE IF NOT EXISTS votes (cat TEXT PRIMARY KEY, offered INTEGER, won INTEGER) WITHOUT ROWID`);
   }
 
+  /** Dnešní počty: návštěvy webu a začaté hry. */
+  today(): { navstevy_dnes: number; hry_dnes: number } {
+    const sql = this.ctx.storage.sql, day = (t: number) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }), d = day(Date.now());
+    const seen = sql.exec<{ n: number }>("SELECT coalesce(sum(n), 0) AS n FROM visits WHERE day = ? AND page != 'mobil'", d).toArray()[0]!.n;
+    return { navstevy_dnes: seen, hry_dnes: sql.exec<{ at: number }>('SELECT at FROM games WHERE at > ?', Date.now() - 26 * 3600_000).toArray().filter((g) => day(g.at) === d).length };
+  }
   /** Jen součty po dnech, nic o konkrétním člověku. */
   visit(page: string, src: string, phone: boolean): boolean {
     if (!(PAGES as readonly string[]).includes(page) || !(SOURCES as readonly string[]).includes(src)) return false;
