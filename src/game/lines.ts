@@ -45,6 +45,7 @@ export const STATIC = {
   sabotage: ['Sabotáže! Před každou otázkou můžete někomu zavařit mobil. Odpovědi uvidíte jen na svém displeji.', 'Sabotáže! Led, barva, zrcadlo, nebo tma? Udělejte někomu radost.', 'Sabotáže! Tady se ukáže, kdo má koho doopravdy rád.', 'Sabotáže! Teď si to všichni vyříkáte!'],
   order: ['Seřaď to! Čtyři věci, jedno správné pořadí. Klepejte jednu po druhé.', 'Seřaď to! Udělejte v tom pořádek. Každá věc na svém místě se počítá.', 'Seřaď to! Pro někoho hračka, pro někoho noční můra.', 'Seřaď to! Nejpřesnější hlava vyhrává!', 'Seřaď to! Nejrychlejší pořadí vyhrává!'],
   race: ['Finálový sprint! Body se mění na náskok. Kdo ví, běží. Kdo neví, couvá!', 'A je to tady. Finálový sprint! Pořád může vyhrát úplně každý!', 'Finálový sprint! Zavažte si tkaničky, tohle rozhodne!', 'Finálový sprint! Teď se rozhodne, kdo vyhrává!'],
+  noBack: ['Pozor, změna! Od teď se necouvá!', 'Dost couvání! Teď už se běží jenom dopředu!'],
   pie: ['Dortová bitva! Kdo odpoví první, dostane dort. A dorty se tady nejedí!', 'Dortová bitva! Nejrychlejší hází. Kdo schytá moc šlehačky, končí!', 'Dortová bitva! Maminka vám říkala, že si s jídlem nemáte hrát. Tak na to dneska zapomeňte!', 'Dortová bitva! Poslední čistý obličej vyhrává!', 'Dortová bitva! Nejrychlejší ruka vyhrává!'],
   pieEnd: ['Dorty došly! Kdo zůstal čistý, bere prémii.', 'Konec bitvy! A teď otázka za milion: kdo to uklidí?'],
   dareFail: ['Vedle! A někdo se směje.', 'Ne! Přesně tohle bylo v plánu.', 'Špatně! Kdo tě vybral, ten tě zná.', 'A past sklapla!'],

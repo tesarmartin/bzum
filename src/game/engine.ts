@@ -6,7 +6,7 @@ import type { AnswerStat, AskKind, FlagStat, GameStat, QuestionStat, VoteStat } 
 import { botLevel, BOT_NAMES, isBot, LEVELS } from './bots.ts';
 import { Clock, Cancelled } from './clock.ts';
 import { Bank, compares, shuffle, type BankData, type Question } from './bank.ts';
-import { BOIL, buzzWorth, cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
+import { BOIL, RACE_BACK, buzzWorth, cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
 import { L, STATIC, pick, points } from './lines.ts';
 import { betAmounts, phoneView, watchView } from './views.ts';
 import { AVATARS, BUZZERS, FX, HEAD_START, FLAGS, MAX_PLAYERS, TRACK } from './types.ts';
@@ -388,7 +388,7 @@ export class Game {
     const S = STATIC, common = [...S.allRight, ...S.noneRight, ...S.someRight, ...S.oneRight];
     const lines: Record<Step, string[]> = {
       vote: S.vote, fast: [...S.fast, ...common], truth: S.truth, buzzer: S.buzzer, bomb: S.bomb, bet: S.bet, guess: S.guess, steal: S.steal, sabotage: [...S.sabotage, ...S.sabotagePick, ...S.noSabotage], order: S.order,
-      race: S.race, pie: S.pie, boil: S.boil, dare: [...S.dare, ...S.dareFail], snap: S.snap, slow: S.slow, podium: [...S.podium, ...S.awards, ...S.bye],
+      race: [...S.race, ...S.noBack], pie: S.pie, boil: S.boil, dare: [...S.dare, ...S.dareFail], snap: S.snap, slow: S.slow, podium: [...S.podium, ...S.awards, ...S.bye],
     };
     // Hlasování patří ke kolu za ním, proto se počítají jen kola.
     const next = this.show.slice(this.step), at = next.findIndex((x) => x !== 'vote'), after = next.findIndex((x, i) => i > at && x !== 'vote');
@@ -1292,14 +1292,16 @@ export class Game {
     more(); more();
     const top = Math.max(1, ...this.state.players.map((p) => p.score));
     for (const p of this.state.players) p.pos = Math.round((p.score / top) * HEAD_START);
-    await this.intro('Finálový sprint', [`Náskok podle bodů: 0 až ${HEAD_START} metrů`, 'Správně: až 40 metrů vpřed', 'Špatně: 10 metrů zpátky', `Cíl je na ${TRACK}. metru`], pick(STATIC.race));
+    await this.intro('Finálový sprint', [`Náskok podle bodů: 0 až ${HEAD_START} metrů`, 'Správně: až 40 metrů vpřed', `Špatně: 10 metrů zpátky, po ${RACE_BACK}. otázce už ne`, `Cíl je na ${TRACK}. metru`], pick(STATIC.race));
     let lead = -1, i = 0;
     // Když pětkrát po sobě nikdo ani neodpoví, nikdo už nehraje a závod skončí sám.
     for (let quiet = 0; quiet < 5; i++) {
       if (qs.length - i < 4) more();
+      // Po patnácté otázce se už necouvá, aby závod netrval věčně.
+      if (i === RACE_BACK) { this.sfx.play('reveal'); await this.say(pick(STATIC.noBack), 'radost'); }
       const { right, out } = await this.ask(qs[i]!, 'race', i + 1, 0, T.race, {}, (p, ok, answered, ms) => {
         const from = p.pos;
-        p.pos = ok ? from + 25 + Math.round((15 * (T.race - ms)) / T.race) : answered ? Math.max(0, from - 10) : from;
+        p.pos = ok ? from + 25 + Math.round((15 * (T.race - ms)) / T.race) : answered && i < RACE_BACK ? Math.max(0, from - 10) : from;
         return p.pos - from;
       });
       quiet = Object.values(out).some((o) => o.i !== null) ? 0 : quiet + 1;

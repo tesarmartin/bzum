@@ -18,6 +18,8 @@ export interface Round {
 
 /** Stupeň, na kterém se v Bodu varu vaří. */
 export const BOIL = 8;
+/** Kolik otázek se ve finále za chybu couvá. */
+export const RACE_BACK = 15;
 
 export const ROUNDS: Round[] = [
   { id: 'fast', name: 'Rychlé prsty', unit: 'počet otázek', count: 5, max: 15, vote: true, each: 19, fixed: 45 },

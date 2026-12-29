@@ -154,7 +154,7 @@ Hra má normálně 10 kol a víc jich nastavit nejde. **Rychlé prsty jsou vždy
 | Hoď to na druhého | nejméně 6 otázek | jeden vybírá, kdo odpoví; když se splete, má body on |
 | Postřeh | 4 otázky | možnosti naskakují po jedné, všechny proběhnou dvakrát, bzučí se na správnou |
 | Odkrývačka | 4 otázky | odpovědi se odkrývají po písmenkách, první správné klepnutí bere 500 až 200 bodů |
-| Finálový sprint (poslední) | bez omezení | body = náskok, hraje se, dokud někdo neproběhne cílem na 250. metru |
+| Finálový sprint (poslední) | bez omezení | body = náskok, hraje se, dokud někdo neproběhne cílem na 250. metru; po 15. otázce se za chybu necouvá |
 
 Počet kol ve hře i počty otázek změníš tlačítkem **Nastavit kola** na televizi nebo na mobilu prvního hráče. Kolo s nulou se nelosuje. Televize si nastavení pamatuje. Trvalé výchozí hodnoty jsou v `src/game/rounds.ts`.
 
