@@ -61,7 +61,7 @@ export type Scene =
       reveal: { items: [string, string][]; out: Record<number, { hits: number; delta: number }> } | null;
     }
   /** `order` = kudy běhá terč, `stop` = kde ho hráč zastavil. */
-  | { k: 'pie'; thrower: number; order: number[]; stop: number | null; victim: number | null; out: boolean }
+  | { k: 'pie'; thrower: number; order: number[]; stop: number | null; victim: number | null; /** Dort už přistál. */ landed: boolean; out: boolean }
   | {
       /** Hoď to na druhého: `chooser` vybírá, kdo odpoví. Možnosti přijdou, až je vybráno. */
       k: 'dare'; id: number; no: number; of: number; cat: string; q: string; opts: string[]; chooser: number; target: number | null;

@@ -5,7 +5,8 @@ import type { GameState, Mood } from '../game/types.ts';
 import { gainOf, litSeats, poseOf, type Pose } from './poses.ts';
 import { asset, preload } from './Studio.tsx';
 import { onStage, shotFor, type Spot } from './shots.ts';
-import { Marks, SplatArt } from './Marks.tsx';
+import { Marks } from './Marks.tsx';
+import { Cream, facePose, pieArt, PieFly, Tin } from './Pie.tsx';
 import { botLevel } from '../game/bots.ts';
 
 const num = (n: number) => n.toLocaleString('cs-CZ');
@@ -40,22 +41,24 @@ function frame(p: Pose, t: number, seed: number): number {
     default: return q % 4100 < 140 ? 1 : q % 9100 > 7600 ? 2 : 0;
   }
 }
-function Actor({ kind, pose, spot, seed, size, creamed = 0, late = 0, near = true }: { near?: boolean; kind: number; pose: Pose; spot: Spot; seed: number; size: 's' | 'm' | 'l'; creamed?: number; late?: number }) {
+function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late = 0, near = true }: { /** Dort právě přistál, ať se zásah přehraje. */ fresh?: boolean; near?: boolean; kind: number; pose: Pose; spot: Spot; seed: number; size: 's' | 'm' | 'l'; creamed?: number; late?: number }) {
   const img = useRef<HTMLImageElement>(null), joy = useRef<HTMLImageElement>(null), since = useRef(performance.now()), was = useRef(-1), prev = useRef(pose);
   if (prev.current !== pose) { prev.current = pose; since.current = performance.now(); }
-  const win = pose === 'win';
+  const win = pose === 'win', k = spot.s / CELL.m, w = CELL.w * k, h = CELL.h * k, mask = useRef<HTMLDivElement>(null);
+  // Šlehačka drží na obličeji, i když postava hýbe hlavou.
+  const stick = (f: number) => { if (mask.current) mask.current.style.transform = facePose(win, f, w, h); };
   useBeat((t) => {
-    if (win) { const f = Math.floor((t + seed * 137) / JOY.ms) % JOY.n; if (joy.current) joy.current.style.transform = `translate3d(${-(f % 4) * 25}%, ${-Math.floor(f / 4) * (100 / JOY.rows)}%, 0)`; return; }
+    if (win) { const f = Math.floor((t + seed * 137) / JOY.ms) % JOY.n; stick(f); if (joy.current) joy.current.style.transform = `translate3d(${-(f % 4) * 25}%, ${-Math.floor(f / 4) * (100 / JOY.rows)}%, 0)`; return; }
     const f = frame(pose, t - since.current, seed);
+    stick(f);
     if (f === was.current || !img.current) return;
     was.current = f; img.current.style.transform = `translate3d(${-(f % 4) * 25}%, ${-Math.floor(f / 4) * 25}%, 0)`;
   });
-  const k = spot.s / CELL.m, w = CELL.w * k, h = CELL.h * k;
   return (
-    <div className={`actor a-${pose}`} style={{ left: spot.x - w / 2, top: spot.y - h + CELL.foot * k, width: w, height: h, zIndex: spot.z, ['--late' as string]: `${-((seed * 0.77) % 3.2)}s`, animationDelay: `${late}s` }}>
+    <div className={`actor a-${pose} ${fresh ? 'hit3' : ''}`} style={{ left: spot.x - w / 2, top: spot.y - h + CELL.foot * k, width: w, height: h, zIndex: spot.z, ['--late' as string]: `${-((seed * 0.77) % 3.2)}s`, animationDelay: `${late}s` }}>
       <i className="shade" />
       <div className="act3"><div className="cut"><img ref={img} src={asset(`postavy/${kind}-${size}.webp`)} alt="" decoding="async" style={win ? { visibility: 'hidden' } : undefined} />{near && <img ref={joy} src={asset(`postavy/${kind}-radost-${size}.webp`)} alt="" decoding="async" style={win ? undefined : { visibility: 'hidden' }} />}</div>
-        {creamed > 0 && <b className="slehacka cr1"><SplatArt /></b>}{creamed > 1 && <b className="slehacka cr2"><SplatArt /></b>}{creamed > 2 && <b className="slehacka cr3"><SplatArt /></b>}</div>
+        {creamed > 0 && <div className="onface" ref={mask}>{Array.from({ length: Math.min(3, creamed) }, (_, i) => <Cream key={i} n={i} play={fresh && i === creamed - 1} size={size === 'l' ? 'l' : 'm'} />)}{fresh && <Tin size={size === 'l' ? 'l' : 'm'} />}</div>}</div>
     </div>
   );
 }
@@ -153,6 +156,8 @@ export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil.
   // Obrázky soutěžících se chystají už v lobby, první kolo pak začne bez čekání.
   const kinds = s.players.map((p) => p.avatar).join();
   useEffect(() => { for (const k of new Set(kinds.split(',').filter(Boolean))) { void preload(asset(`postavy/${k}-${size}.webp`)).catch(() => {}); setTimeout(() => void preload(asset(`postavy/${k}-radost-${size}.webp`)).catch(() => {}), 1500); } }, [kinds, size]);
+  const pie = s.marks?.kind === 'pie'; useEffect(() => { if (pie) pieArt(size === 'l' ? 'l' : 'm'); }, [pie, size]);
+  const at = (seat: number) => shot.spots[s.players.findIndex((p) => p.seat === seat)], from = c.k === 'pie' && c.victim !== null && !c.landed ? at(c.thrower) : undefined, to = c.k === 'pie' && c.victim !== null ? at(c.victim) : undefined;
   const holder = c.k === 'bomb' ? shot.spots[s.players.findIndex((p) => p.seat === c.holder)] : undefined;
   return (
     <div className="show">
@@ -165,12 +170,13 @@ export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil.
         return (
           <div key={p.seat} className={`place ${p.connected ? '' : 'off'}`}>
             {at.y < 900 && shot.view === 'quiz' && n > 6 && <i className="riser" style={{ left: at.x - at.s * 0.5, top: at.y - 4, width: at.s, zIndex: at.z - 1 }} />}
-            <Actor kind={p.avatar} pose={pose} spot={at} seed={p.seat} size={size} creamed={s.marks?.kind === 'pie' ? s.marks.n[p.seat] ?? 0 : 0} />
+            <Actor kind={p.avatar} pose={pose} spot={at} seed={p.seat} size={size} creamed={s.marks?.kind === 'pie' ? s.marks.n[p.seat] ?? 0 : 0} fresh={c.k === 'pie' && c.landed && c.victim === p.seat} />
             <Desk at={shot.desks[i]!} name={p.name} bot={!!botLevel(p.pid)} value={!p.connected ? 'odpojen' : race ? `${p.pos} m` : num(p.score)} on={on} />
             {(gain || s.marks) && <div className="tag3" style={{ zIndex: 300, transform: `translate(${at.x}px, ${at.y - at.s * 2.05}px) scale(${Math.min(1.25, Math.max(0.72, k))})` }}>{s.marks && <Marks m={s.marks} seat={p.seat} />}{gain && <em key={gain} className={gain.startsWith('+') ? 'up' : 'down'}>{gain}</em>}</div>}
           </div>
         );
       })}
+      {from && to && <PieFly from={from} to={to} size={size === 'l' ? 'l' : 'm'} beat={useBeat} />}
       {c.k === 'bomb' && holder && c.phase !== 'boom' && <div className="bomb3" style={{ width: holder.s * 0.94, height: holder.s * 0.94, zIndex: holder.z + 8, transform: `translate(${holder.x - holder.s * 0.47}px, ${holder.y - holder.s * 1.5}px)` }}>
         <div style={{ animationDuration: `${0.9 - c.heat * 0.7}s` }}><img src={asset('rekvizity/bomba.webp')} alt="" /><img src={asset('rekvizity/bomba-zhava.webp')} alt="" style={{ opacity: c.heat }} /><u /></div>
       </div>}

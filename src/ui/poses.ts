@@ -19,7 +19,7 @@ export function poseOf(c: Scene, seat: number): Pose {
     case 'order': { const o = c.reveal?.out[seat]; return c.reveal ? (o?.hits === 4 ? 'win' : o?.hits ? 'idle' : 'lose') : c.done.includes(seat) ? 'press' : 'think'; }
     case 'bomb': return c.phase === 'boom' ? (c.holder === seat ? 'lose' : 'win') : c.holder === seat ? 'shake' : 'idle';
     case 'buzzer': return c.holder === seat ? (c.phase === 'right' ? 'win' : c.phase === 'wrong' ? 'lose' : 'press') : c.out.includes(seat) ? 'lose' : c.phase === 'listen' ? 'think' : 'idle';
-    case 'pie': return c.thrower === seat ? 'sly' : c.victim === seat ? 'lose' : 'idle';
+    case 'pie': return c.thrower === seat ? 'sly' : c.victim === seat ? (c.landed ? 'lose' : 'shake') : 'idle';
     case 'dare': return c.phase === 'pick' ? (c.chooser === seat ? 'sly' : 'think') : c.target === seat ? (c.phase === 'answer' ? 'shake' : c.phase === 'right' ? 'win' : 'lose') : c.chooser === seat && c.phase === 'wrong' ? 'win' : 'idle';
     case 'hunt': return c.holder === seat ? (c.phase === 'right' ? 'win' : c.phase === 'wrong' ? 'lose' : 'press') : c.out.includes(seat) ? 'lose' : c.phase === 'listen' ? 'think' : 'idle';
     case 'steal': return c.thief === seat ? 'sly' : c.victim === seat ? 'lose' : 'idle';

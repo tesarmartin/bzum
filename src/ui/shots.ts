@@ -1,7 +1,7 @@
 // Záběry kamery v bodech obrazovky 1920 × 1080. Stejná čísla má scripts/blender/studio.py, proto postavy sedí na pódiu.
 import type { Scene } from '../game/types.ts';
 
-export const onStage = (c: Scene) => (c.k === 'question' && c.mode !== 'race') || c.k === 'buzzer' || c.k === 'bomb' || c.k === 'hunt' || c.k === 'dare';
+export const onStage = (c: Scene) => (c.k === 'question' && c.mode !== 'race') || c.k === 'buzzer' || c.k === 'bomb' || c.k === 'hunt' || c.k === 'dare' || (c.k === 'pie' && c.victim !== null);
 /** Kde kdo stojí: bod mezi chodidly a kolik bodů má metr. */
 export interface Spot { x: number; y: number; s: number; z: number }
 export interface Shot { view: 'quiz' | 'panel'; host: Spot; spots: Spot[]; /** Pultík stojí půl metru před soutěžícím. */ desks: Spot[] }

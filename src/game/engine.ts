@@ -30,7 +30,7 @@ export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?
 export interface GameOptions { /** Zpětná vazba hráče po hře. */ onRate?: (r: RatingStat) => void; /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; /** Nejvíc hráčů ve hře. */ limit?: number; onLimit?: (n: number) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
 
-const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzHide: 3000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, pie: 13000, pieThrow: 8000, boil: 13000, darePick: 9000, dareAnswer: 11000, drum: 1400, drumBig: 3000, snap: 2600, slowEnd: 5000, steal: 15000, stealPick: 8000, guess: 25000 };
+const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzHide: 3000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, pie: 13000, pieThrow: 8000, boil: 13000, darePick: 9000, dareAnswer: 11000, drum: 1400, drumBig: 3000, /** Stejně dlouho letí dort v ui/Pie.tsx. */ pieFly: 900, snap: 2600, slowEnd: 5000, steal: 15000, stealPick: 8000, guess: 25000 };
 const isInt = (v: unknown, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < max;
 
 const cleanLimit = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) ? Math.min(MAX_PLAYERS, Math.max(2, n)) : MAX_PLAYERS);
@@ -1018,7 +1018,7 @@ export class Game {
       await this.clock.sleep(1500);
       // Na jediného soupeře není co zastavovat, dort letí rovnou.
       const solo = prey.length === 1, seat = solo ? prey[0]!.seat : await this.aim(thrower, prey);
-      if (solo) this.set({ k: 'pie', thrower: thrower.seat, order: [seat], stop: seat, victim: null, out: false });
+      if (solo) this.set({ k: 'pie', thrower: thrower.seat, order: [seat], stop: seat, victim: null, landed: false, out: false });
       this.sfx.play('reveal');
       this.patch({ stop: seat });
       await this.clock.sleep(600);
@@ -1027,11 +1027,11 @@ export class Game {
       const gone = hits[v.seat]! >= lives;
       this.sfx.play('whoosh');
       this.patch({ victim: v.seat, out: gone });
-      await this.clock.sleep(650);
+      await this.clock.sleep(T.pieFly);
       this.sfx.play('splat'); this.sfx.play('laugh');
       this.vibe(v.seat, [300]);
       this.state.marks = { kind: 'pie', max: lives, n: { ...hits } };
-      this.emit();
+      this.patch({ landed: true });
       await this.say(gone ? L.pieOut(v.name) : L.pieHit(thrower.name, v.name), 'sok');
       await this.clock.sleep(900);
       if (alive().length < 2) break;
@@ -1052,7 +1052,7 @@ export class Game {
     const t0 = this.clock.now;
     this.handlers = { target: (p, m) => { if (p.seat === who.seat && seat === null && order.includes(m.seat)) seat = m.seat; } };
     this.setTimer(T.pieThrow);
-    this.set({ k: 'pie', thrower: who.seat, order, stop: null, victim: null, out: false });
+    this.set({ k: 'pie', thrower: who.seat, order, stop: null, victim: null, landed: false, out: false });
     this.vibe(who.seat, [80, 40, 80]);
     this.saySoon(L.pieThrow(who.name), 'napeti');
     const free = () => seat !== null || !this.isOnline(who.seat);

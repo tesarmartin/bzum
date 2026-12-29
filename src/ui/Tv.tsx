@@ -4,13 +4,13 @@ import type { Host } from './host.ts';
 import { FX, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
 import { Avatar } from './Avatar.tsx';
 import { Masked } from './Masked.tsx';
-import { CakeArt, CrosshairArt, Marks, SplatArt, useAim } from './Marks.tsx';
+import { CrosshairArt, Marks, useAim } from './Marks.tsx';
 import { Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
 import { Show, usePropsReady } from './Show.tsx';
 import { onStage } from './shots.ts';
-import { lightFor, Studio } from './Studio.tsx';
+import { asset, lightFor, Studio } from './Studio.tsx';
 import { Verdict, Fit, FxIcon, LETTERS, store, useLeft } from './common.tsx';
 import { RoundSettings } from './RoundSettings.tsx';
 import { minutes, roundsIn } from '../game/rounds.ts';
@@ -270,20 +270,14 @@ function Buzzer({ s, b }: { s: GameState; b: S<'buzzer'> }) {
 
 // ---------- dorty, předávání, postřeh a odkrývačka ----------
 function Pie({ s, x }: { s: GameState; x: S<'pie'> }) {
-  const a = who(s, x.thrower), v = x.victim ? who(s, x.victim) : null, lit = useAim(x.order, x.stop);
-  const title = !v ? (x.stop === null ? `${a.name} zastavuje terč` : 'Letí!') : x.out ? `${v.name} končí v bitvě` : 'Zásah!';
+  const a = who(s, x.thrower), v = x.victim !== null ? who(s, x.victim) : null, lit = useAim(x.order, x.stop);
+  const title = !v ? (x.stop === null ? `${a.name} zastavuje terč` : 'Letí!') : !x.landed ? 'Letí!' : x.out ? `${v.name} končí v bitvě` : 'Zásah!';
   return (
     <div className="pie">
       <Bar title={title} s={s} />
-      {v ? (
-        <div className="heist">
-          <div><Avatar kind={a.avatar} face="radost" /><b>{a.name}</b></div>
-          <div className="flight"><span className="throw"><CakeArt /></span></div>
-          <div className="face"><Avatar kind={v.avatar} face="smutek" /><SplatArt /><b>{v.name}</b></div>
-        </div>
-      ) : (
+      {!v && (
         <div className="gallery">
-          <div className="hand"><Avatar kind={a.avatar} face="radost" /><CakeArt /></div>
+          <div className="hand"><Avatar kind={a.avatar} face="radost" /><img className="cake" src={asset('rekvizity/dort.webp')} alt="" /></div>
           <ul className={x.order.length > 5 ? 'many' : ''}>{x.order.map((seat) => { const p = who(s, seat); return <li key={seat} className={lit === seat ? (x.stop !== null ? 'lit locked' : 'lit') : ''}><Avatar kind={p.avatar} face={lit === seat ? 'smutek' : 'ok'} />{lit === seat && <CrosshairArt />}<b>{p.name}</b></li>; })}</ul>
         </div>
       )}
