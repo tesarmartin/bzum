@@ -57,9 +57,10 @@ function screenFor(g: Game, p: Player): PhoneScreen {
     case 'lobby': return g.running ? wait('Začínáme!') : { k: 'lobby', count: g.online().length };
     case 'intro': return wait(s.title, s.rules.join('. ') + '.');
     case 'vote':
-      if (s.win !== null) return wait(s.cats[s.win]!.name, s.joker === p.seat ? 'Tvůj žolík rozhodl.' : 'Téma je vybrané.');
-      return { k: 'vote', cats: s.cats, picked: s.votes[p.seat] ?? null, joker: p.joker };
+      if (s.win !== null) return wait(s.cats[s.win]!.name, s.joker === p.seat ? `Tvůj žolík rozhodl. Hraje se ${s.round}.` : `Téma je vybrané. Hraje se ${s.round}.`);
+      return { k: 'vote', round: s.round, cats: s.cats, picked: s.votes[p.seat] ?? null, joker: p.joker };
     case 'question': {
+      if (s.bench?.includes(p.seat)) return wait('Teď nehraješ', 'Máš plný obličej šlehačky. V dalším kole jsi zpátky.');
       if (s.reveal) {
         const o = s.reveal.out[p.seat];
         if (!o) return wait('Hned jdeš na řadu');
@@ -99,7 +100,7 @@ function screenFor(g: Game, p: Player): PhoneScreen {
         if (p.seat !== s.thrower) return wait('Pozor, dort!', s.stop === null ? `${g.name(s.thrower)} zastavuje terč.` : s.stop === p.seat ? 'Letí na tebe!' : 'Už letí!');
         return s.stop === null ? { k: 'aim', targets } : { k: 'result', ok: true, title: 'Letí!', text: '' };
       }
-      if (p.seat === s.victim) return { k: 'result', ok: false, title: 'Dort!', text: s.out ? 'V bitvě končíš, body sbírej dál.' : 'Ještě to ustojíš.' };
+      if (p.seat === s.victim) return { k: 'result', ok: false, title: 'Dort!', text: s.out ? 'V bitvě končíš. V dalším kole jsi zpátky.' : 'Ještě to ustojíš.' };
       return p.seat === s.thrower ? { k: 'result', ok: true, title: 'Trefa!', text: `Dort má ${g.name(s.victim)}.` } : wait('Uf, tebe ne', `Dort má ${g.name(s.victim)}.`);
     case 'dare': {
       const mine = s.target === p.seat, chose = s.chooser === p.seat;

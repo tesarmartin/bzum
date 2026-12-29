@@ -14,7 +14,7 @@ export function gainOf(c: Scene, seat: number): string | null {
 
 export function poseOf(c: Scene, seat: number): Pose {
   switch (c.k) {
-    case 'question': { const o = c.reveal?.out[seat]; return c.reveal ? (o?.ok ? 'win' : 'lose') : c.answered.includes(seat) ? 'press' : 'think'; }
+    case 'question': { if (c.bench?.includes(seat)) return 'idle'; const o = c.reveal?.out[seat]; return c.reveal ? (o?.ok ? 'win' : 'lose') : c.answered.includes(seat) ? 'press' : 'think'; }
     case 'guess': { const o = c.reveal?.out[seat]; return c.reveal ? (o?.place === 1 ? 'win' : o?.delta ? 'idle' : 'lose') : c.done.includes(seat) ? 'press' : 'think'; }
     case 'order': { const o = c.reveal?.out[seat]; return c.reveal ? (o?.hits === 4 ? 'win' : o?.hits ? 'idle' : 'lose') : c.done.includes(seat) ? 'press' : 'think'; }
     case 'bomb': return c.phase === 'boom' ? (c.holder === seat ? 'lose' : 'win') : c.holder === seat ? 'shake' : 'idle';

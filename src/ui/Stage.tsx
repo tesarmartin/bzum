@@ -45,7 +45,7 @@ function Now({ v: all, brief }: { v: View; /** Místo hráče, který kouká na 
   const name = (seat: number) => v.players.find((p) => p.seat === seat)?.name ?? '';
   switch (s.k) {
     case 'intro': return <ul className="srules">{s.rules.map((r) => <li key={r}>{r}</li>)}</ul>;
-    case 'vote': return <ul className="stext">{s.cats.map((c, i) => <li key={c.id} className={s.win === i ? 'win' : ''}><b>{c.name}</b> {v.players.filter((p) => s.votes[p.seat] === i).map((p) => p.name).join(', ')}</li>)}</ul>;
+    case 'vote': return <><small className="scat">Další kolo: {s.round}</small><ul className="stext">{s.cats.map((c, i) => <li key={c.id} className={s.win === i ? 'win' : ''}><b>{c.name}</b> {v.players.filter((p) => s.votes[p.seat] === i).map((p) => p.name).join(', ')}</li>)}</ul></>;
     case 'question': {
       const r = s.reveal;
       if (brief !== undefined) return <><h3>{s.note ? <><s>{s.q}</s> {s.note}</> : s.q}</h3>{r && s.opts.length > 0 && <Short opts={s.opts} correct={r.correct ?? null} mine={r.out[brief]?.i ?? null} />}</>;

@@ -473,7 +473,7 @@ export class Game {
   async vote() {
     const cats = this.bank.categories(this.catsUsed, this.show[this.step + 1] === 'buzzer' ? this.bank.blind : undefined);
     const votes: Record<number, number> = {};
-    this.set({ k: 'vote', cats, votes, joker: null, win: null });
+    this.set({ k: 'vote', round: ROUNDS.find((r) => r.id === this.show[this.step + 1])?.name ?? '', cats, votes, joker: null, win: null });
     this.sfx.music('think');
     let joker: { seat: number; cat: number } | null = null;
     this.handlers = {
@@ -507,44 +507,45 @@ export class Game {
   }
 
   // ---------- společná otázka pro všechny ----------
-  private async ask(q: Question, mode: Mode, no: number, of: number, limit: number, fx: Record<number, Fx[]>, score: (p: Player, ok: boolean, answered: boolean, ms: number) => number) {
+  private async ask(q: Question, mode: Mode, no: number, of: number, limit: number, fx: Record<number, Fx[]>, score: (p: Player, ok: boolean, answered: boolean, ms: number) => number, /** Kdo v tomhle kole skončil a už neodpovídá. */ bench: number[] = []) {
     const id = ++this.qid;
     this.picks.clear();
     this.correct = q.correct;
-    const scene = { k: 'question' as const, mode, id, no, of, cat: q.cat, q: q.q, note: null, opts: q.opts, open: false, answered: [] as number[], fx, reveal: null };
+    const scene = { k: 'question' as const, mode, id, no, of, cat: q.cat, q: q.q, note: null, opts: q.opts, open: false, answered: [] as number[], fx, bench, reveal: null };
     this.set(scene);
     this.sfx.play('whoosh');
     await this.clock.sleep(250);
     await this.say(q.q, 'napeti');
     const answered: number[] = [];
-    this.collect(id, q.opts.length, () => true, (p) => { answered.push(p.seat); this.sfx.buzz(p.buzz); this.patch({ answered: [...answered] }); });
+    this.collect(id, q.opts.length, (seat) => !bench.includes(seat), (p) => { answered.push(p.seat); this.sfx.buzz(p.buzz); this.patch({ answered: [...answered] }); });
     this.setTimer(limit);
     this.sfx.music(mode === 'race' ? 'race' : 'think');
     this.vibe(null, [40]);
     this.patch({ open: true });
-    await this.clock.until(() => this.everyone((s) => this.picks.has(s)), limit);
-    const late = !this.everyone((s) => this.picks.has(s));
+    await this.clock.until(() => this.everyone((s) => this.picks.has(s) || bench.includes(s)), limit);
+    const late = !this.everyone((s) => this.picks.has(s) || bench.includes(s));
     this.handlers = {}; this.setTimer(null); this.sfx.music(null);
     this.patch({ open: false });
     if (late) this.sfx.play('gong');
     await this.clock.sleep(700);
 
     const out: Record<number, Outcome> = {};
-    for (const p of this.state.players) {
+    const playing = this.state.players.filter((p) => !bench.includes(p.seat));
+    for (const p of playing) {
       const a = this.picks.get(p.seat);
       const ok = a?.i === q.correct;
       if (a) this.note(p, ok, a.ms, limit);
       else if (p.connected) this.note(p, false, limit, limit);
       out[p.seat] = { i: a?.i ?? null, ok, ms: a?.ms ?? null, delta: score(p, ok, !!a, a?.ms ?? limit) };
     }
-    this.log(mode, q.cat, q.q, q.opts[q.correct]!, this.state.players.filter((p) => p.connected || this.picks.has(p.seat)).map((p) => { const a = this.picks.get(p.seat); return { p, part: a?.i === q.correct ? 1 : 0, ms: a?.ms ?? null, pick: a ? q.opts[a.i]! : null }; }));
-    const right = this.online().filter((p) => out[p.seat]!.ok);
+    this.log(mode, q.cat, q.q, q.opts[q.correct]!, playing.filter((p) => p.connected || this.picks.has(p.seat)).map((p) => { const a = this.picks.get(p.seat); return { p, part: a?.i === q.correct ? 1 : 0, ms: a?.ms ?? null, pick: a ? q.opts[a.i]! : null }; }));
+    const right = this.online().filter((p) => out[p.seat]?.ok);
     this.sfx.play(right.length ? 'right' : 'wrong');
     this.crowd(right.length, mode === 'truth' && q.correct === 1);
-    for (const p of this.state.players) this.streak.set(p.seat, out[p.seat]!.ok ? (this.streak.get(p.seat) ?? 0) + 1 : 0);
+    for (const p of playing) this.streak.set(p.seat, out[p.seat]!.ok ? (this.streak.get(p.seat) ?? 0) + 1 : 0);
     this.shown(mode, q.cat, q.q, q.opts[q.correct]!, q.opts);
     this.patch({ reveal: { correct: q.correct, out } });
-    for (const p of this.online()) this.vibe(p.seat, out[p.seat]!.ok ? [40, 60, 40] : [250]);
+    for (const p of this.online()) if (out[p.seat]) this.vibe(p.seat, out[p.seat]!.ok ? [40, 60, 40] : [250]);
     return { out, right };
   }
 
@@ -982,7 +983,7 @@ export class Game {
     await this.showScores('Po řazení', before);
   }
 
-  // ---------- Dortová bitva: nejrychlejší hází, kdo dostane moc zásahů, je ze hry o prémii ----------
+  // ---------- Dortová bitva: nejrychlejší hází, kdo dostane moc zásahů, do konce kola neodpovídá a prémii nemá ----------
   async pie() {
     const n = this.counts.pie, lives = this.online().length < 3 ? 3 : 2;
     const qs = this.bank.take(n, this.cat);
@@ -990,9 +991,9 @@ export class Game {
     const before = this.scores(), hits: Record<number, number> = {};
     const alive = () => this.online().filter((p) => (hits[p.seat] ?? 0) < lives);
     this.state.marks = { kind: 'pie', max: lives, n: {} };
-    await this.intro('Dortová bitva', ['Správně: 100 bodů', 'Nejrychlejší zastaví běžící terč a hodí dort', `Po ${lives === 2 ? 'dvou' : 'třech'} zásazích je konec`, 'Kdo vydrží, bere prémii 300 bodů'], pick(STATIC.pie));
+    await this.intro('Dortová bitva', ['Správně: 100 bodů', 'Nejrychlejší zastaví běžící terč a hodí dort', `Po ${lives === 2 ? 'dvou' : 'třech'} zásazích už neodpovídáš`, 'Kdo vydrží, bere prémii 300 bodů'], pick(STATIC.pie));
     for (const [i, q] of qs.entries()) {
-      const { right, out } = await this.ask(q, 'pie', i + 1, n, T.pie, {}, (p, ok) => (ok ? this.add(p, 100) : 0));
+      const { right, out } = await this.ask(q, 'pie', i + 1, n, T.pie, {}, (p, ok) => (ok ? this.add(p, 100) : 0), this.state.players.filter((p) => (hits[p.seat] ?? 0) >= lives).map((p) => p.seat));
       const thrower = right.filter((p) => alive().some((a) => a.seat === p.seat)).sort((a, b) => out[a.seat]!.ms! - out[b.seat]!.ms!)[0];
       const prey = alive().filter((p) => p.seat !== thrower?.seat);
       if (!thrower || !prey.length) { await this.react(right, out); if (alive().length < 2) break; continue; }

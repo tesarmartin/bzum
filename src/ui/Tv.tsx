@@ -140,7 +140,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
 function Vote({ s, v }: { s: GameState; v: S<'vote'> }) {
   return (
     <div className="vote">
-      <Bar title="O čem budeme hrát?" s={s} />
+      <Bar title={<><span className="nextup">{v.round}</span> O čem budeme hrát?</>} s={s} />
       <div className="cats">
         {v.cats.map((c, i) => (
           <div key={c.id} className={`cat c${i} ${v.win === null ? '' : v.win === i ? 'win' : 'lose'}`}>

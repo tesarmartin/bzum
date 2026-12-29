@@ -35,9 +35,9 @@ export interface Outcome { i: number | null; ok: boolean; delta: number; ms: num
 export type Scene =
   | { k: 'lobby' }
   | { k: 'intro'; title: string; rules: string[] }
-  | { k: 'vote'; cats: Category[]; votes: Record<number, number>; joker: number | null; win: number | null }
+  | { k: 'vote'; /** Kolo, pro které se vybírá téma. */ round: string; cats: Category[]; votes: Record<number, number>; joker: number | null; win: number | null }
   | {
-      k: 'question'; mode: Mode; id: number; no: number; of: number; cat: string;
+      k: 'question'; /** Kdo v tomhle kole už neodpovídá. */ bench?: number[]; mode: Mode; id: number; no: number; of: number; cat: string;
       q: string; /** Správné znění, které se ukáže po odhalení lži. */ note: string | null; opts: string[]; open: boolean; answered: number[]; fx: Record<number, Fx[]>;
       reveal: { correct: number; out: Record<number, Outcome> } | null;
     }
@@ -94,7 +94,7 @@ export type PhoneScreen =
   /** Divák: všechno podstatné má ve `stage`. */
   | { k: 'watch' }
   | { k: 'wait'; title: string; text: string }
-  | { k: 'vote'; cats: Category[]; picked: number | null; joker: boolean }
+  | { k: 'vote'; round: string; cats: Category[]; picked: number | null; joker: boolean }
   /** `slow`: možnosti se teprve odkrývají, chybějící písmena jsou _. */
   | { k: 'answer'; slow?: boolean; /** Vyřazené možnosti, nejdou zmáčknout. */ bad?: number[]; id: number; q: string; opts: string[]; picked: number | null; fx: Fx[]; bomb: boolean }
   | { k: 'target'; title: string; targets: Target[] }

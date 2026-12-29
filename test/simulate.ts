@@ -88,6 +88,7 @@ const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
   if (plan({ ...NORMAL, total: 1 }).filter((x) => x !== 'vote' && x !== 'podium').join() !== 'fast,race') fail('nejkratší hra');
 }
 
+let benched = 0;
 async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, big = true) {
   let talk = 0;
   const hub = new LocalHub();
@@ -106,6 +107,9 @@ async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, 
       }
       views.set(`p${i}`, m.v);
       if (JSON.stringify(m.v).includes('correct')) fail('mobil vidí správnou odpověď');
+      if (sc.k === 'vote' && !sc.round) fail('při hlasování není vidět, jaké kolo přijde');
+      const c = game.state.scene, mk = game.state.marks;
+      if (c.k === 'question' && c.mode === 'pie' && mk && (mk.n[i + 1] ?? 0) >= mk.max) { benched++; if (sc.k === 'answer' || c.answered.includes(i + 1)) fail('vyřazený z dortové bitvy pořád odpovídá'); }
     };
     l.send({ t: 'hello', name: ['Petr', 'Jana', 'Rychlík', 'Petr'][i % 4]! + (i > 3 ? i : ''), avatar: 2, buzz: i % 8 });
     return l;
@@ -163,4 +167,5 @@ await play(3, false, { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.id === '
 await play(4, false, { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.max])), total: 15 } as Counts);
 await play(4, false, DEFAULT_COUNTS, false);
 if (process.argv.includes('--say')) console.log(sample.join('\n'));
+if (!benched) fail('dortová bitva nikoho nevyřadila');
 console.log('Vše v pořádku.');

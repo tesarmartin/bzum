@@ -125,7 +125,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
         ) : rounds && view.counts ? (
           <div className="roundsheet"><h2>Počty otázek</h2><RoundSettings counts={view.counts} onChange={(counts) => link.send({ t: 'counts', counts })} /><button className="btn red" onClick={() => setRounds(false)}>Hotovo</button></div>
         ) : cam && waiting && s.k === 'answer' ? (
-          <div className="pads sent"><h2 className="q">{s.q}</h2><div className={`pad c${s.picked} picked`}><b>{LETTERS[s.picked!]}</b><span>{s.opts[s.picked!]}</span></div>{cam.scene.k === 'question' && <p>Odpověděli {cam.scene.answered.length} z {cam.players.filter((p) => p.connected).length}</p>}</div>
+          <div className="pads sent"><h2 className="q">{s.q}</h2><div className={`pad c${s.picked} picked`}><b>{LETTERS[s.picked!]}</b><span>{s.opts[s.picked!]}</span></div>{cam.scene.k === 'question' && <p>Odpověděli {cam.scene.answered.length} z {cam.players.filter((p) => p.connected && !(cam.scene.k === 'question' && cam.scene.bench?.includes(p.seat))).length}</p>}</div>
         ) : <Screen studio={studio} onStudio={setStudio} key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} remote={remote} solo={solo} onVoices={() => setVoices(true)} onRemote={far} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} onBots={() => setBots(true)} onCrew={() => setCrew(true)} demo={demo} />}
         {me && !view.paused && !joining && !rating && (s.k === 'end' || (s.k === 'lobby' && !rounds && !bots && !voices && !crew)) && (view.rate && view.rate.id !== rated
           ? <div className="ratebox"><p>{s.k === 'end' ? 'Jak se ti hra líbila?' : 'Jak se ti líbila poslední hra?'}</p><Stars value={draft.stars} onPick={(stars) => { setDraft({ ...draft, stars }); setRating(true); }} /></div>
@@ -296,7 +296,7 @@ function Vote({ s, link }: { s: P<'vote'>; link: PlayerLink }) {
   const [joker, setJoker] = useState(false);
   return (
     <div className="pads">
-      <h2>{joker ? 'Které téma vnutíš?' : 'Vyber téma'}</h2>
+      <h2><small className="nextup">Další kolo: <b>{s.round}</b></small>{joker ? 'Které téma vnutíš?' : 'Vyber téma'}</h2>
       {s.cats.map((c, i) => <button key={c.id} className={`pad c${i} ${s.picked === i ? 'picked' : ''}`} onClick={() => { navigator.vibrate?.(30); link.send({ t: joker ? 'joker' : 'vote', cat: i }); }}><span>{c.name}</span></button>)}
       {s.joker && <button className="btn gold" aria-pressed={joker} onClick={() => setJoker(!joker)}>{joker ? 'Schovat žolíka' : 'Použít zlatého žolíka'}</button>}
     </div>
