@@ -356,17 +356,25 @@ function Bet({ s, link }: { s: P<'bet'>; link: PlayerLink }) {
 
 function Guess({ s, link }: { s: P<'guess'>; link: PlayerLink }) {
   const [v, setV] = useState(() => Math.round((s.min + s.max) / 2 / s.step) * s.step);
+  const [typed, setTyped] = useState<string | null>(null), box = useRef<HTMLInputElement>(null);
   if (s.done) return <Note title="Odesláno" text="Čeká se na ostatní." />;
   const year = s.unit === '';
   const move = (d: number) => setV((x) => Math.max(s.min, Math.min(s.max, x + d)));
-  const big = Math.max(s.step * 10, 1);
+  // Přesně se dá trefit vždycky: tlačítka jdou až na nejmenší dílek a na číslo se dá klepnout a napsat ho.
+  const wide = s.max - s.min, jumps = [s.step, s.step * 10, s.step * 100].filter((d) => d === s.step || d * 4 <= wide);
+  const take = () => { const x = typed === null ? NaN : parseInt(typed, 10); const y = Number.isFinite(x) ? Math.max(s.min, Math.min(s.max, x)) : v; setTyped(null); setV(y); return y; };
   return (
     <div className="gpick">
       <h2 className="q">{s.q}</h2>
-      <output>{year ? v : v.toLocaleString('cs-CZ')}<small>{s.unit}</small></output>
-      <input type="range" aria-label="Tvůj tip" min={s.min} max={s.max} step={s.step} value={v} onChange={(e) => setV(+e.target.value)} />
-      <div className="nudge">{[-big, -s.step, s.step, big].map((d) => <button key={d} onClick={() => move(d)}>{d > 0 ? '+' : '−'}{Math.abs(d).toLocaleString('cs-CZ')}</button>)}</div>
-      <button className="btn red" onClick={() => link.send({ t: 'guess', id: s.id, value: v })}>Odeslat tip</button>
+      <div className="gnum">
+        <input ref={box} type="text" inputMode="numeric" aria-label="Napiš číslo" value={typed ?? (year ? String(v) : v.toLocaleString('cs-CZ'))} style={{ width: `${Math.max(3, (typed ?? (year ? String(v) : v.toLocaleString('cs-CZ'))).length) * 0.72 + 0.6}em` }}
+          onFocus={() => setTyped('')} onChange={(e) => setTyped(e.target.value.replace(/\D/g, '').slice(0, 12))} onBlur={take} onKeyDown={(e) => { if (e.key === 'Enter') box.current?.blur(); }} />
+        <small>{s.unit}</small>
+      </div>
+      <p className="ghint">Klepni na číslo a můžeš ho napsat přesně.</p>
+      <input type="range" aria-label="Tvůj tip" min={s.min} max={s.max} step={s.step} value={v} onChange={(e) => { setTyped(null); setV(+e.target.value); }} />
+      {[-1, 1].map((k) => <div className="nudge" key={k}>{jumps.map((d) => <button key={d} onClick={() => move(k * d)}>{k > 0 ? '+' : '−'}{d.toLocaleString('cs-CZ')}</button>)}</div>)}
+      <button className="btn red" onClick={() => link.send({ t: 'guess', id: s.id, value: take() })}>Odeslat tip</button>
     </div>
   );
 }

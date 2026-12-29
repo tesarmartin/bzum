@@ -145,14 +145,14 @@ Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint
 | Souboj bzučáků | 5 otázek | kdo zabzučí první, odpovídá |
 | Horká brambora | 2 bomby | jde po řadě: správná odpověď ji předá dalšímu, špatná ji nechá v ruce |
 | Vsaď si | 3 otázky | sázka jen podle tématu |
-| Tipni číslo | 3 otázky | nejbližší odhad bere nejvíc |
+| Tipni číslo | 3 otázky | nejbližší odhad bere nejvíc, číslo jde i napsat |
 | Sabotáže | 4 otázky | led, barva, zrcadlo, tma |
 | Zlodějna | 4 otázky | nejrychlejší okrade soupeře |
 | Seřaď to | 2 zadání | čtyři položky ve správném pořadí |
 | Dortová bitva | nejvýš 6 otázek | po soupeřích běhá terč, nejrychlejší ho zastaví a hodí dort (na jediného soupeře letí rovnou); po dvou zásazích už neodpovídáš a přijdeš o prémii |
 | Bod varu | nejvýš 8 otázek | správné odpovědi zvedají teplotu, první na pátém stupni bere 500 |
 | Hoď to na druhého | nejméně 6 otázek | jeden vybírá, kdo odpoví; když se splete, má body on |
-| Postřeh | 4 otázky | možnosti naskakují po jedné, bzučí se na správnou |
+| Postřeh | 4 otázky | možnosti naskakují po jedné, všechny proběhnou dvakrát, bzučí se na správnou |
 | Odkrývačka | 4 otázky | odpovědi se odkrývají po písmenkách, první správné klepnutí bere 500 až 200 bodů |
 | Finálový sprint (poslední) | nejvýš 12 otázek | body = náskok, vyhrává první v cíli |
 

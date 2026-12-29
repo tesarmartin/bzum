@@ -27,7 +27,7 @@ export const ROUNDS: Round[] = [
   { id: 'pie', name: 'Dortová bitva', unit: 'nejvyšší počet otázek', count: 6, max: 12, vote: true, each: 25, fixed: 45 },
   { id: 'boil', name: 'Bod varu', unit: 'nejvyšší počet otázek', count: 8, max: 15, vote: true, each: 17, fixed: 45 },
   { id: 'dare', name: 'Hoď to na druhého', unit: 'nejnižší počet otázek', count: 6, max: 12, vote: false, each: 24, fixed: 30 },
-  { id: 'snap', name: 'Postřeh', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 18, fixed: 30 },
+  { id: 'snap', name: 'Postřeh', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 21, fixed: 30 },
   { id: 'slow', name: 'Odkrývačka', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 25, fixed: 30 },
   { id: 'race', name: 'Finálový sprint', unit: 'nejvyšší počet otázek', count: 12, max: 30, vote: false, each: 13, fixed: 70 },
 ];

@@ -251,7 +251,8 @@ export class Bank {
       }
       const size = 10 ** Math.floor(Math.log10(value));
       const max = Math.ceil((value * (1.3 + Math.random() * 1.5)) / size) * size;
-      return { q, value, unit, min: 0, max, step: Math.max(1, size / 100) };
+      // Do dvaceti tisíc jde posuvník po jedné, výš hruběji. Přesné číslo se dá vždycky napsat.
+      return { q, value, unit, min: 0, max, step: max <= 20000 ? 1 : 10 ** Math.max(0, Math.floor(Math.log10(max)) - 3) };
     });
   }
 

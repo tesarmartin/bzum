@@ -1156,9 +1156,14 @@ export class Game {
       await this.say(q.q, 'napeti');
       await this.clock.sleep(500);
       const free = () => this.online().some((p) => !out.includes(p.seat)), row = shuffle(q.opts);
+      // Když se nikdo nechytí, všechny možnosti proběhnou ještě jednou v jiném pořadí. Stejná nesmí naskočit dvakrát za sebou.
+      const again = shuffle(q.opts);
+      if (again[0] === row[row.length - 1]) again.push(again.shift()!);
+      row.push(...again);
       let winner: Player | null = null, prev: string | null = null;
       for (let k = 0; k < row.length && free() && !winner; k++) {
         const now = row[k]!, t0 = this.clock.now;
+        if (bad.includes(q.opts.indexOf(now))) continue; // na tuhle už někdo doplatil
         let hit: { p: Player; at: number } | null = null;
         this.handlers = { press: (p, m) => { if (m.id === id && !out.includes(p.seat) && !hit) hit = { p, at: this.clock.now - t0 }; } };
         this.flash = now === right;
@@ -1184,7 +1189,7 @@ export class Game {
           if (late) { k--; prev = null; } else prev = null;
           continue;
         }
-        if (now === right && free()) { // chvilka pro stisky, které jsou ještě na cestě
+        if (now === right && free() && !row.slice(k + 1).some((o) => !bad.includes(q.opts.indexOf(o)))) { // chvilka pro stisky, které jsou ještě na cestě
           let p2: Player | null = null;
           this.handlers = { press: (p, m) => { if (m.id === id && !out.includes(p.seat)) p2 ??= p; } };
           await this.clock.until(() => !!p2, 250);
