@@ -79,7 +79,7 @@ const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
     r.forEach((x) => seen.add(x)); last = p;
   }
   for (let i = 0; i < 4000; i++) {
-    const c = { ...NORMAL, total: 1 + (i % 15) }, players = 2 + (i % 3), r = plan(c, [], false, players).filter((x) => x !== 'vote' && x !== 'podium');
+    const c = { ...NORMAL, total: 1 + (i % 10) }, players = 2 + (i % 3), r = plan(c, [], false, players).filter((x) => x !== 'vote' && x !== 'podium');
     if ((r.includes('steal') || r.includes('pie') || r.includes('sabotage')) && players < 3) fail('zlodějna, dorty nebo sabotáže ve dvou');
     if (r.includes('bet') && r.indexOf('bet') < 4) fail(`sázky už v ${r.indexOf('bet') + 1}. kole`);
     if (r[0] !== 'fast' || r.at(-1) !== 'race' || new Set(r).size !== r.length || r.length !== Math.max(2, Math.min(c.total, players < 3 ? 12 : 15))) fail(`špatný program: ${r}`);
@@ -117,6 +117,8 @@ async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, 
   await flush();
   if (new Set(game.state.players.map((p) => p.name)).size !== n || new Set(game.state.players.map((p) => p.avatar)).size !== n) fail('jména a kostýmy se nesmí opakovat');
   links[0]!.send({ t: 'chief', cmd: 'start' });
+  // Lidé mají nejvýš deset kol, zkouška projede všechna.
+  if (counts === DEFAULT_COUNTS) { await flush(); game.show = plan(NORMAL, [], true, n); }
   const acted = new Map<string, string>();
   let bomb = 0, passes = 0, steps = 0, off = -1;
   while (game.step < game.show.length) {

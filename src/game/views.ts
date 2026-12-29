@@ -38,7 +38,7 @@ function stageFor(g: Game): Stage {
   const { scene: s, say, players } = g.state;
   let scene: Scene = s;
   if (s.k === 'question' && !s.reveal && (s.mode === 'sabotage' || (!s.open && !s.answered.length))) scene = { ...s, opts: [] };
-  if (s.k === 'buzzer' && s.phase === 'listen' && !s.out.length) scene = { ...s, opts: [] };
+  if (s.k === 'buzzer' && s.phase === 'listen' && !s.open) scene = { ...s, opts: [] };
   if (s.k === 'podium') {
     const all = Math.min(3, s.order.length);
     scene = { ...s, order: s.shown < all ? s.order.map((seat, i) => (i < all && all - 1 - i < s.shown ? seat : 0)) : s.order, awards: s.awards.slice(0, s.awardsShown) };
@@ -84,7 +84,7 @@ function screenFor(g: Game, p: Player): PhoneScreen {
     }
     case 'buzzer': {
       const mine = s.holder === p.seat;
-      if (s.phase === 'listen') return { k: 'buzzer', id: s.id, q: s.q, locked: s.out.includes(p.seat), worth: s.worth };
+      if (s.phase === 'listen') return { k: 'buzzer', id: s.id, q: s.q, locked: s.out.includes(p.seat), worth: s.worth, open: s.open, ...(s.open && (p.remote || g.noTv) ? { opts: s.opts, bad: s.bad } : {}) };
       if (s.phase === 'nobody') return wait('Nikdo to nedal', 'Správná odpověď je na televizi.');
       if (!mine) return wait(s.phase === 'answer' ? `Bzučí ${g.name(s.holder!)}` : s.phase === 'right' ? `${g.name(s.holder!)} bere body` : `${g.name(s.holder!)} se plete`, s.phase === 'wrong' && !s.out.includes(p.seat) && s.bad.length < s.opts.length - 1 ? 'Prst na bzučák, hraje se dál!' : 'Sleduj televizi.');
       if (s.phase === 'answer') return { k: 'answer', id: s.id, q: s.q, opts: s.opts, picked: g.picks.get(p.seat)?.i ?? null, fx: [], bomb: false, bad: s.bad };

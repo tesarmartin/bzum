@@ -41,7 +41,7 @@ function check(v: PhoneView) {
     if (s.mode === 'sabotage' && !s.reveal && s.opts.length) fail('sabotáž prozradila možnosti');
     if (s.reveal) { seenReveal++; if (!s.opts.length) fail('po odhalení chybí možnosti'); } else if (s.opts.length) seenOpen++;
   }
-  if (s.k === 'buzzer' && s.phase === 'listen' && !s.out.length && (s.opts.length || s.correct !== null)) fail('bzučáky prozradily možnosti');
+  if (s.k === 'buzzer' && s.phase === 'listen' && ((!s.open && s.opts.length) || s.correct !== null)) fail('bzučáky prozradily možnosti');
   if (s.k === 'buzzer') {
     if (s.bad.length >= s.opts.length - 1 && s.opts.length && (s.phase === 'listen' || s.phase === 'answer')) fail('po třech chybách se hraje dál');
     if (s.bad.includes(s.correct ?? -1) || new Set(s.bad).size !== s.bad.length) fail('vyřazená možnost nesedí');

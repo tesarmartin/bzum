@@ -136,13 +136,13 @@ Tlačítko **Podpoř tento projekt** s QR platbou se na úvodní stránce ukáž
 
 ## Kola a počty otázek
 
-Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost. Zlodějna, Dortová bitva a Sabotáže se hrají až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.
+Hra má normálně 10 kol a víc jich nastavit nejde. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost. Zlodějna, Dortová bitva a Sabotáže se hrají až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.
 
 | Kolo | Výchozí počet | O co jde |
 |---|---|---|
 | Rychlé prsty (první) | 5 otázek | rychlejší správná odpověď = víc bodů |
 | Pravda, nebo lež | 6 otázek | je tvrzení pravdivé? |
-| Souboj bzučáků | 5 otázek | kdo zabzučí první, odpovídá |
+| Souboj bzučáků | 5 otázek | kdo zabzučí první, odpovídá; možnosti se ukážou až 3 vteřiny po dočtení otázky |
 | Horká brambora | 2 bomby | jde po řadě: správná odpověď ji předá dalšímu, špatná ji nechá v ruce |
 | Vsaď si | 3 otázky | sázka jen podle tématu |
 | Tipni číslo | 3 otázky | nejbližší odhad bere nejvíc, číslo jde i napsat |

@@ -46,7 +46,7 @@ export type Scene =
       phase: 'ready' | 'answer' | 'right' | 'wrong' | 'boom'; heat: number; picked: number | null; correct: number | null;
     }
   | {
-      k: 'buzzer'; worth: number; id: number; no: number; of: number; cat: string; q: string; opts: string[];
+      k: 'buzzer'; /** Možnosti už jsou vidět, i když se ještě nikdo nepřihlásil. */ open: boolean; worth: number; id: number; no: number; of: number; cat: string; q: string; opts: string[];
       phase: 'listen' | 'answer' | 'right' | 'wrong' | 'nobody'; holder: number | null; out: number[]; /** Už vyvrácené možnosti. */ bad: number[]; picked: number | null; correct: number | null;
     }
   | { k: 'bet'; no: number; of: number; cat: string; ready: number[] }
@@ -101,7 +101,7 @@ export type PhoneScreen =
   /** `show` je možnost, která zrovna svítí v kole Postřeh. */
   /** Terč běhá po `targets` v tomhle pořadí, hráč ho zastaví. */
   | { k: 'aim'; targets: Target[] }
-  | { k: 'buzzer'; id: number; q: string; locked: boolean; show?: string; worth?: number }
+  | { k: 'buzzer'; id: number; q: string; locked: boolean; show?: string; worth?: number; /** Možnosti už jsou vidět na televizi. */ open?: boolean; /** Kdo hraje bez televize, dostane je do mobilu. */ opts?: string[]; bad?: number[] }
   | { k: 'bet'; cat: string; amounts: number[] }
   | { k: 'guess'; id: number; q: string; unit: string; min: number; max: number; step: number; done: boolean }
   | { k: 'sabotage'; fx: Fx[]; targets: Target[] }

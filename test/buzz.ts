@@ -46,5 +46,15 @@ if ([...tried.values()].some((x) => x.length !== 3 || new Set(x).size !== 3)) fa
 // Chyby stojí 400, 300 a 200 bodů.
 const lost = game.state.players.reduce((s, p) => s + 5000 - p.score, 0);
 if (lost !== 900 * solved) fail(`chyby stály ${lost} místo ${900 * solved}`);
-console.log('Souboj bzučáků: chyby stojí 400, 300 a 200, po třech se ukáže řešení.');
+// Bez přihlášení se možnosti ukážou tři vteřiny po dočtení a kolo jede dál.
+{
+  const h2 = new LocalHub(), g2 = new Game(h2, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, {});
+  let shut = 0, open = 0, end = false, leak = false;
+  for (let i = 0; i < 2; i++) { const l = h2.phone(`tichy-${i}`); l.onMsg = (m: ToPhone) => { if (m.t === 'view' && m.v.stage?.scene.k === 'buzzer') { const c = m.v.stage.scene; if (c.phase === 'listen' && !c.open && c.opts.length) leak = true; } }; l.send({ t: 'hello', name: `Tichý ${i}`, avatar: i, buzz: i, remote: true }); }
+  await flush();
+  void g2.buzzer().then(() => { end = true; });
+  for (let i = 0; i < 20000 && !end; i++) { g2.tick(50); await flush(); const s = g2.state.scene; if (s.k === 'buzzer' && s.no === 1 && s.phase === 'listen') { if (s.open) open += 50; else shut += 50; } }
+  if (!end || leak || Math.abs(shut - 3000) > 300 || Math.abs(open - 9000) > 300) fail(`schované ${shut} ms, vidět ${open} ms, únik ${leak}`);
+}
+console.log('Souboj bzučáků: možnosti jsou tři vteřiny schované, chyby stojí 400, 300 a 200, po třech se ukáže řešení.');
 process.exit(0);

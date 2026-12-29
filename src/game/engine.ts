@@ -30,7 +30,7 @@ export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?
 export interface GameOptions { /** Zpětná vazba hráče po hře. */ onRate?: (r: RatingStat) => void; /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; /** Nejvíc hráčů ve hře. */ limit?: number; onLimit?: (n: number) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
 
-const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, pie: 13000, pieThrow: 8000, boil: 13000, darePick: 9000, dareAnswer: 11000, drum: 1400, drumBig: 3000, snap: 2600, slowEnd: 5000, steal: 15000, stealPick: 8000, guess: 25000 };
+const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzHide: 3000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, pie: 13000, pieThrow: 8000, boil: 13000, darePick: 9000, dareAnswer: 11000, drum: 1400, drumBig: 3000, snap: 2600, slowEnd: 5000, steal: 15000, stealPick: 8000, guess: 25000 };
 const isInt = (v: unknown, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < max;
 
 const cleanLimit = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) ? Math.min(MAX_PLAYERS, Math.max(2, n)) : MAX_PLAYERS);
@@ -628,17 +628,18 @@ export class Game {
     const qs = this.bank.take(n, this.cat, false, this.bank.blind);
     this.speaker.prefetch([...qs.map((q) => q.q), ...STATIC.nobody]);
     const before = this.scores();
-    await this.intro('Souboj bzučáků', ['Kdo zabzučí první, odpovídá', 'Napoprvé: plus, nebo minus 400 bodů', 'Po chybě ubude možnost: hraje se o 300, pak o 200'], pick(STATIC.buzzer));
+    await this.intro('Souboj bzučáků', ['Kdo zabzučí první, odpovídá', 'Možnosti jsou první 3 vteřiny schované', 'Napoprvé: plus, nebo minus 400 bodů', 'Po chybě ubude možnost: hraje se o 300, pak o 200'], pick(STATIC.buzzer));
     for (const [i, q] of qs.entries()) {
       const id = ++this.qid;
       const out: number[] = [], bad: number[] = [];
       this.correct = q.correct;
       this.picks.clear();
-      const scene = { k: 'buzzer' as const, worth: buzzWorth(q.opts.length), id, no: i + 1, of: n, cat: q.cat, q: q.q, opts: q.opts, phase: 'listen' as const, holder: null, out, bad, picked: null, correct: null };
+      const scene = { k: 'buzzer' as const, worth: buzzWorth(q.opts.length), id, no: i + 1, of: n, cat: q.cat, q: q.q, opts: q.opts, phase: 'listen' as const, open: false, holder: null, out, bad, picked: null, correct: null };
       this.set(scene);
       this.saySoon(q.q, 'napeti');
       let winner: Player | null = null;
-      // Na bzučák se smí už během čtení; po dočtení běží ještě devět sekund.
+      // Na bzučák se smí už během čtení. Po dočtení zůstanou možnosti tři vteřiny schované, pak se ukážou a běží ještě devět sekund.
+      let open = false;
       for (;;) {
         const t0 = this.clock.now;
         const pressed = new Map<number, number>();
@@ -652,20 +653,25 @@ export class Game {
         const free = () => this.online().some((p) => !out.includes(p.seat));
         await this.clock.until(() => pressed.size > 0 || !this.state.say.talking || !free(), 25000);
         if (!pressed.size && free()) {
-          this.setTimer(T.buzz);
+          this.setTimer(T.buzz + (open ? 0 : T.buzzHide));
           this.emit();
+          if (!open) {
+            await this.clock.until(() => pressed.size > 0 || !free(), T.buzzHide);
+            if (!pressed.size && free()) { open = true; this.sfx.play('pop'); this.patch({ open }); }
+          }
           await this.clock.until(() => pressed.size > 0 || !free(), T.buzz);
         }
         if (!pressed.size) { this.handlers = {}; this.setTimer(null); break; }
         await this.clock.sleep(250); // dojdou i stisky z pomalejšího připojení
         this.handlers = {};
         const seat = [...pressed].sort((a, b) => a[1] - b[1])[0]![0], h = this.bySeat(seat), worth = buzzWorth(q.opts.length - bad.length);
+        open = true;
         this.speaker.cancel();
         this.sfx.buzz(h.buzz);
         this.vibe(seat, [80]);
         this.collect(id, 4, (x) => x === seat, () => this.sfx.play('pop'), bad);
         this.setTimer(T.buzzAnswer);
-        this.patch({ phase: 'answer', holder: seat, picked: null });
+        this.patch({ phase: 'answer', open, holder: seat, picked: null });
         this.saySoon(L.buzzes(h.name));
         await this.clock.until(() => this.picks.has(seat) || !this.isOnline(seat), T.buzzAnswer);
         this.handlers = {}; this.setTimer(null);

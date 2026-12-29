@@ -39,7 +39,7 @@ export const ROUNDS: Round[] = [
 
 /** Tohle kolo hru vždy otevírá a tohle ji vždy končí. Ostatní se losují. */
 export const FIRST: RoundId = 'fast', LAST: RoundId = 'race';
-export const TOTAL = { min: 1, max: ROUNDS.length, normal: 10 };
+export const TOTAL = { min: 1, max: 10, normal: 10 };
 export const DEFAULT_COUNTS = { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.count])), total: TOTAL.normal } as Counts;
 
 export function cleanCounts(v: unknown): Counts {

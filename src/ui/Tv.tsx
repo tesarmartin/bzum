@@ -261,7 +261,7 @@ function Buzzer({ s, b }: { s: GameState; b: S<'buzzer'> }) {
     <div className="question buzzer">
       <Bar title={title} s={s} right={<small>{b.cat}, otázka {b.no} z {b.of}</small>} />
       <h2 className={size(b.q)}>{b.q}</h2>
-      {b.phase === 'listen' && !b.out.length ? <div className="stagebuzz"><i className="domebig" /></div> : (
+      {b.phase === 'listen' && !b.open ? <div className="stagebuzz"><i className="domebig" /></div> : (
         <div className="duel">{h && <Avatar kind={h.avatar} face={b.phase === 'wrong' ? 'smutek' : b.phase === 'right' ? 'radost' : 'ok'} />}<Options opts={b.opts} bad={b.bad} visible correct={b.phase === 'wrong' ? null : b.correct} picks={[]} picked={b.picked} /></div>
       )}
     </div>

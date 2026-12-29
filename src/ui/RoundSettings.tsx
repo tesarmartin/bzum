@@ -13,7 +13,7 @@ export function RoundSettings({ counts: from, onChange: send }: { counts: Counts
   return (
     <div className="rset">
       <ol className="total"><li>
-        <span>Kol v jedné hře<small>První a poslední je dané, ostatní se losují</small></span>
+        <span>Kol v jedné hře<small>Nejvýš {TOTAL.max}. První a poslední je dané, ostatní se losují</small></span>
         <button type="button" aria-label="Ubrat kolo" disabled={plays <= 2} onClick={() => onChange({ ...counts, total: plays - 1 })}>−</button>
         <b>{plays}</b>
         <button type="button" aria-label="Přidat kolo" disabled={plays >= Math.min(TOTAL.max, ROUNDS.filter((r) => counts[r.id] > 0).length)} onClick={() => onChange({ ...counts, total: plays + 1 })}>+</button>
