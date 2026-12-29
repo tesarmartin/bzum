@@ -2,6 +2,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Název = začátek adresy: https://bzum.<tvuj-ucet>.workers.dev
   "name": "bzum",
+  // Vlastní doména. Kdo si hru nasazuje k sobě, řádek "routes" smaže nebo přepíše na svou.
+  "routes": [{ "pattern": "hrajbzum.cz", "custom_domain": true }, { "pattern": "www.hrajbzum.cz", "custom_domain": true }],
+  // Původní adresa zůstává v provozu.
+  "workers_dev": true,
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": { "binding": "ASSETS", "directory": "./dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
