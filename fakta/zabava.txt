@@ -1111,7 +1111,7 @@ Linet|Česko|nemocniční postele
 Prim|Česko|hodinky
 Botas|Česko|sportovní boty a oblečení
 Tonak|Česko|klobouky
-Student Agency|Česko|žluté autobusy
+RegioJet|Česko|dopravu vlaky a autobusy
 Eset|Slovensko|antivirový software
 Reserved|Polsko|oblečení
 Rimac|Chorvatsko|elektrické supersporty

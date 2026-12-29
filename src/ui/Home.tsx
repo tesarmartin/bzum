@@ -39,6 +39,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
   const label = (kind: Kind, text: string) => (busy === kind ? 'Zakládám…' : text);
   return (
     <div className="home">
+      <p className="devnote"><b>Hra je ve vývoji a může obsahovat chyby.</b> Špatnou otázku můžeš nahlásit přímo při hře.</p>
       <header className="lt-main"><Studio />
         <div className="home-top">
           <div><p className="logo">Bzum!</p><h1>Kvízová show do obýváku, na chatu i na dálku</h1>{live && <p className={`live ${live.running ? 'on' : ''}`}><i />{live.running ? `Právě běží ${plural(live.running, 'hra', 'hry', 'her')}` : 'Teď zrovna žádná hra neběží'}</p>}</div>

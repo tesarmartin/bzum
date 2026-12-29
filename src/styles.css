@@ -418,3 +418,5 @@ fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-column
 .sopts.peek { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; } .sopts.peek li { margin: 0; padding: 7px 10px; font-size: 15px; } .sopts.peek li > b { width: 20px; }
 @media (max-width: 560px) { .st .st-in header { flex-wrap: wrap; } .st header h1 { flex: 1 0 100%; margin-bottom: 10px; } .st header button { flex: 1 1 auto; margin-left: 0; margin-right: 8px; padding: 0 10px; } .st header button:last-child { margin-right: 0; } }
 @media (max-width: 560px) { .flags li { display: block; } .flags li button { width: 100%; margin: 8px 0 0; } .tabs b { position: absolute; top: 0; right: 0; margin: 0; } }
+.devnote { margin: 0; padding: 10px 16px; background: var(--gold); color: #1a1400; font-size: 16px; line-height: 1.35; text-align: center; }
+@media (max-width: 560px) { .watch header { flex-wrap: wrap; } .watch header b { flex: 1 0 100%; margin-bottom: 8px; } .watch header button { flex: 1 1 0; } .watch header b + button { margin-left: 0; } }
