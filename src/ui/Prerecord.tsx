@@ -1,5 +1,6 @@
 // Namluvit všechno dopředu: jednou se nahraje celá banka a další hry už skoro nic nestojí. Práce běží na serveru.
 import { useEffect, useRef, useState } from 'react';
+import { SAMPLE } from '../game/sample.ts';
 
 interface Job { voice: string; on: boolean; total: number; chars: number; done: number; doneChars: number; bought: number; boughtChars: number; ms: number; note: string; price: number }
 const n = (x: number) => Math.round(x).toLocaleString('cs-CZ');
@@ -28,6 +29,57 @@ export function VoiceUse({ pass }: { pass: string }) {
       <p><b>Dnes {n(used)} z {n(u.limit)} znaků, {part > 0 && part < 0.01 ? 'méně než 1' : n(part * 100)} %.</b> {part >= 0.99 ? 'Limit je vyčerpaný, nové věty se do obnovení nenamluví.' : `Zbývá ${n(u.limit - used)}.`} Obnoví se v {zero.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' })}.</p>
       <p>Počítají se jen věty, které se namlouvají poprvé. Uložených nahrávek je {n(u.clips)} a ty se přehrávají zdarma.</p>
       {before.length > 0 && <dl className="usedays">{before.map((d) => <div key={d.day}><dt>{new Date(`${d.day}T12:00:00Z`).toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })}</dt><dd>{n(d.chars)} znaků</dd></div>)}</dl>}
+    </section>
+  );
+}
+
+const post = (body: object) => fetch('/api/statistiky', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+/** Porovnání: stejné věty ze hry řekne hlas z ElevenLabs a dnešní Grant. */
+export function VoiceTest({ pass }: { pass: string }) {
+  const [info, setInfo] = useState<{ key: boolean; live: boolean; voices: { id: string; name: string }[]; error?: string } | null>(null);
+  const [voice, setVoice] = useState(''), [at, setAt] = useState<{ who: string; i: number } | null>(null), [err, setErr] = useState('');
+  const run = useRef(0), sound = useRef<HTMLAudioElement | null>(null), clips = useRef(new Map<string, string>());
+  useEffect(() => {
+    let on = true;
+    void post({ password: pass, action: 'eleven' }).then((r) => r.json()).then((d) => { if (on && d.voices) { setInfo(d); setVoice(d.voices[0]?.id ?? ''); } }).catch(() => {});
+    return () => { on = false; run.current++; sound.current?.pause(); };
+  }, [pass]);
+  const stop = () => { run.current++; sound.current?.pause(); setAt(null); };
+  const load = async (who: string, i: number) => {
+    const key = `${who}|${i}`, hit = clips.current.get(key);
+    if (hit) return hit;
+    const r = await post({ password: pass, action: 'sample', kind: who, text: String(i) });
+    if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? 'Ukázku se nepodařilo načíst.');
+    const url = URL.createObjectURL(await r.blob()); clips.current.set(key, url); return url;
+  };
+  const play = async (who: string, from: number, to: number) => {
+    stop(); setErr('');
+    // iPhone pustí zvuk jen z klepnutí, proto se pro celou ukázku používá jeden přehrávač.
+    const me = run.current, a = (sound.current ??= new Audio());
+    a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; void a.play().catch(() => {});
+    try {
+      for (let i = from; i <= to; i++) {
+        setAt({ who, i });
+        const url = await load(who, i); if (me !== run.current) return;
+        if (i < to) void load(who, i + 1).catch(() => {});
+        await new Promise<void>((ok, no) => { a.onended = () => ok(); a.onpause = () => { if (me !== run.current) ok(); }; a.onerror = () => no(new Error('Nahrávka nejde přehrát.')); a.src = url; a.play().catch(no); });
+        if (me !== run.current) return;
+        await new Promise((ok) => setTimeout(ok, 350)); if (me !== run.current) return;
+      }
+      setAt(null);
+    } catch (e) { if (me === run.current) { setErr((e as Error).message); setAt(null); } }
+  };
+  if (!info) return null;
+  const last = SAMPLE.length - 1, size = SAMPLE.join('').length;
+  return (
+    <section className="voicetest"><h2>Ukázka hlasů z ElevenLabs</h2>
+      {!info.key ? <p>Klíč z ElevenLabs zatím není nastavený. V Cloudflare ho přidej jako Secret <b>ELEVENLABS_API_KEY</b>. Do hry se tím nic nepustí.</p> : info.error ? <p className="err" role="alert">{info.error}</p> : !info.voices.length ? <p>Na účtu nejsou žádné hlasy. V ElevenLabs si je přidej do My Voices.</p> : <>
+        <p>{info.live ? 'Hlasy z ElevenLabs jsou puštěné do hry.' : 'Hráči pořád slyší Granta, tohle je jen pro tebe.'} Celá ukázka stojí asi {n(size)} znaků z tvého účtu, ale jen poprvé.</p>
+        <div className="pickvoice"><label>Hlas<select value={voice} onChange={(e) => { stop(); setErr(''); setVoice(e.target.value); }}>{info.voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label></div>
+        <div className="tests"><button onClick={() => void play(voice, 0, last)}>Přehrát ElevenLabs</button><button onClick={() => void play('azure', 0, last)}>Přehrát Granta</button><button onClick={stop} disabled={!at}>Zastavit</button></div>
+        <ol>{SAMPLE.map((t, i) => <li key={t} className={at?.i === i ? 'on' : ''}><span>{t}</span><button aria-label={`ElevenLabs: ${t}`} aria-pressed={at?.i === i && at.who !== 'azure'} onClick={() => void play(voice, i, i)}>Nový</button><button aria-label={`Grant: ${t}`} aria-pressed={at?.i === i && at.who === 'azure'} onClick={() => void play('azure', i, i)}>Grant</button></li>)}</ol>
+      </>}
+      {err && <p className="err" role="alert">{err}</p>}
     </section>
   );
 }

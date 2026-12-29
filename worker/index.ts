@@ -4,6 +4,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { Stats, type Ask } from './stats.ts';
 import { Board } from './board.ts';
+import { SAMPLE as LINES } from '../src/game/sample.ts';
 import { toIban, validIco } from '../src/game/support.ts';
 import { price, script, type BankFile } from './batch.ts';
 
@@ -21,7 +22,7 @@ export interface Env {
   /** Tajná adresa, na kterou přijde zpráva o každé začaté hře (třeba webhook z Home Assistanta). Bez ní se nic neposílá. */
   UPOZORNENI_URL?: string;
   TTS_DAILY_CHARS?: string;
-  ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string;
+  ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string; /** „1“ pustí hlasy z ElevenLabs do hry. Bez toho slouží klíč jen k ukázce ve statistikách. */ ELEVENLABS_LIVE?: string; ELEVENLABS_TEST_URL?: string;
   AZURE_SPEECH_KEY?: string; AZURE_SPEECH_REGION?: string; AZURE_VOICE?: string;
   /** Jen pro zkoušky na počítači: náhradní adresa místo Azure. */
   AZURE_TEST_URL?: string; GEMINI_TEST_URL?: string;
@@ -30,7 +31,8 @@ export interface Env {
 }
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'no-store' } });
-const hasVoice = (e: Env) => !!(e.GEMINI_API_KEY || e.ELEVENLABS_API_KEY || (e.AZURE_SPEECH_KEY && e.AZURE_SPEECH_REGION));
+const elevenOn = (e: Env) => !!e.ELEVENLABS_API_KEY && e.ELEVENLABS_LIVE === '1', elevenUrl = (e: Env) => e.ELEVENLABS_TEST_URL ?? 'https://api.elevenlabs.io';
+const hasVoice = (e: Env) => !!(e.GEMINI_API_KEY || elevenOn(e) || (e.AZURE_SPEECH_KEY && e.AZURE_SPEECH_REGION));
 
 // ---------- nabídka hlasů ----------
 export interface VoiceInfo { id: string; name: string; /** Ženský hlas: ve studiu bude moderátorka. */ her?: boolean }
@@ -54,9 +56,9 @@ let elevenList: { at: number; list: VoiceInfo[] } | null = null;
 /** Hlasy, které jdou s nastavenými klíči použít. První v pořadí je výchozí. */
 async function voices(env: Env): Promise<VoiceInfo[]> {
   const out: VoiceInfo[] = [];
-  if (env.ELEVENLABS_API_KEY) {
+  if (elevenOn(env)) {
     if (!elevenList || Date.now() - elevenList.at > 600_000) {
-      const res = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': env.ELEVENLABS_API_KEY } }).catch(() => null);
+      const res = await fetch(`${elevenUrl(env)}/v1/voices`, { headers: { 'xi-api-key': env.ELEVENLABS_API_KEY! } }).catch(() => null);
       const data = res?.ok ? ((await res.json()) as { voices?: { voice_id: string; name: string; labels?: { gender?: string } }[] }) : null;
       elevenList = { at: Date.now(), list: (data?.voices ?? []).slice(0, 14).map((v) => ({ id: `el:${v.voice_id}`, name: `${v.name.slice(0, 26)} (ElevenLabs)`, her: v.labels?.gender === 'female' })) };
     }
@@ -70,6 +72,26 @@ async function voices(env: Env): Promise<VoiceInfo[]> {
   // Google pustí jen pár nahrávek za minutu a desítky za den, takže živou hru neutáhne: hlas by se uprostřed změnil a zpožďoval.
   if (env.GEMINI_API_KEY && (!out.length || env.GEMINI_LIVE === '1')) out.push(...GEMINI_VOICES);
   return out;
+}
+
+/** Hlasy z účtu ElevenLabs pro ukázku ve statistikách. */
+async function elevenVoices(env: Env): Promise<{ key: boolean; live: boolean; voices: VoiceInfo[]; error?: string }> {
+  if (!env.ELEVENLABS_API_KEY) return { key: false, live: false, voices: [] };
+  const res = await fetch(`${elevenUrl(env)}/v1/voices`, { headers: { 'xi-api-key': env.ELEVENLABS_API_KEY.trim() } }).catch(() => null), live = elevenOn(env);
+  if (!res?.ok) return { key: true, live, voices: [], error: await elevenError(res) };
+  const d = (await res.json()) as { voices?: { voice_id: string; name: string; category?: string; labels?: { gender?: string } }[] };
+  // Vlastní a přidané hlasy napřed, výchozí hlasy od ElevenLabs až za nimi.
+  const list = (d.voices ?? []).sort((a, b) => +(a.category === 'premade') - +(b.category === 'premade')).slice(0, 40);
+  return { key: true, live, voices: list.map((v) => ({ id: `el:${v.voice_id}`, name: v.name.slice(0, 60), her: v.labels?.gender === 'female' })) };
+}
+async function elevenError(res: Response | null): Promise<string> {
+  if (!res) return 'ElevenLabs neodpovídá, zkus to za chvíli.';
+  const d = (await res.json().catch(() => null)) as { detail?: { status?: string; message?: string } | string } | null, det = d?.detail, code = typeof det === 'object' ? String(det?.status ?? '') : '', why = (typeof det === 'object' ? det?.message : det) ?? '';
+  if (/quota/.test(code)) return 'Na účtu ElevenLabs došly kredity.';
+  if (/missing_permissions/.test(code)) return `Klíč nemá povolené všechno potřebné. V ElevenLabs mu zapni Text to Speech a čtení Voices. ${String(why).slice(0, 160)}`;
+  if (res.status === 401) return 'Klíč z ElevenLabs neplatí. Zkontroluj, že je v Cloudflare vložený celý a bez mezer.';
+  if (res.status === 402 || /paid|subscription/.test(code)) return `Tenhle hlas chce vyšší tarif. ${String(why).slice(0, 160)}`;
+  return `ElevenLabs vrátil chybu ${res.status}. ${String(why).slice(0, 200)}`;
 }
 
 export default {
@@ -161,6 +183,13 @@ export default {
       const out = await env.STATS.getByName('all').read(await same(String(b?.password ?? ''), env.ADMIN_PASSWORD), b ?? {});
       if (!('error' in out) && b?.action === 'live') { const board = env.BOARD.getByName('all'), [rows, web] = await Promise.all([board.all(), board.online()]); return json({ rows, web }); }
       if (!('error' in out) && b?.action === 'voice') return json(await env.VOICE.getByName('cs').usage());
+      if (!('error' in out) && b?.action === 'eleven') return json(await elevenVoices(env));
+      if (!('error' in out) && b?.action === 'sample') {
+        const line = LINES[Number(b.text)], voice = String(b.kind ?? ''), main = `az:${env.AZURE_VOICE}`;
+        if (!line || !(voice === 'azure' || /^el:[A-Za-z0-9]{8,40}$/.test(voice))) return json({ error: 'Špatný požadavek.' }, 400);
+        const r = await env.VOICE.getByName('cs').sample(voice === 'azure' ? main : voice, line);
+        return 'data' in r ? new Response(r.data, { headers: { 'content-type': new Uint8Array(r.data, 0, 1)[0] === 0x52 ? 'audio/wav' : 'audio/mpeg' } }) : json(r, 502);
+      }
       if (!('error' in out) && b?.action === 'watch') {
         const pid = /^\d{4}$/.test(String(b.text)) ? await env.ROOMS.getByName(String(b.text)).invite() : null;
         return pid ? json({ pid }) : json({ error: 'Tahle hra už skončila.' }, 404);
@@ -326,6 +355,19 @@ export class Voice extends DurableObject<Env> {
   private rest = 0;
   /** Den, kdy došel denní limit nových nahrávek. */
   limited() { return this.empty === new Date().toISOString().slice(0, 10); }
+
+  /** Jedna věta ukázky pro správce. Nahrává se stejně jako ve hře, takže když se hlas pustí do hry, je už hotová. */
+  async sample(voice: string, text: string): Promise<{ data: ArrayBuffer } | { error: string }> {
+    const id = this.id(voice, text), hit = this.ctx.storage.sql.exec<{ mp3: ArrayBuffer }>('SELECT mp3 FROM clips WHERE id = ?', id).toArray()[0];
+    if (hit) return { data: hit.mp3 };
+    if (!voice.startsWith('el:')) { const data = await this.clip(voice, text, true); return data ? { data } : { error: 'Hlas z Azure teď neodpovídá.' }; }
+    if (!this.env.ELEVENLABS_API_KEY) return { error: 'V Cloudflare chybí klíč ELEVENLABS_API_KEY.' };
+    const res = await this.eleven(voice.slice(3), text).catch(() => null);
+    if (!res?.ok) return { error: await elevenError(res) };
+    const data = await res.arrayBuffer();
+    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO clips VALUES (?, ?)', id, data);
+    return { data };
+  }
 
   /** Kolik znaků nových nahrávek se koupilo v posledních dnech. */
   usage() {
@@ -496,9 +538,9 @@ export class Voice extends DurableObject<Env> {
     const e = this.env, model = e.ELEVENLABS_MODEL ?? 'eleven_v3', v3 = model.includes('v3');
     // Model v3 poslouchá režijní poznámky v hranatých závorkách; do titulků se nedostanou.
     const cue = !v3 ? '' : { vitani: '[excited] [loudly] ', radost: '[excited] ', uvod: '[playfully] ', napeti: '[suspenseful] ', otazka: '[curious] ', smich: '[mischievously] ', soucit: '[sarcastic] ', klid: '[warmly] ' }[toneOf(text)];
-    return fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`, {
+    return fetch(`${elevenUrl(e)}/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`, {
       method: 'POST',
-      headers: { 'xi-api-key': e.ELEVENLABS_API_KEY!, 'content-type': 'application/json' },
+      headers: { 'xi-api-key': e.ELEVENLABS_API_KEY!.trim(), 'content-type': 'application/json' },
       body: JSON.stringify({ text: cue + text, model_id: model, ...(v3 ? { language_code: 'cs', voice_settings: { stability: 0.5 } } : {}) }),
     });
   }

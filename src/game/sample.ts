@@ -1,0 +1,21 @@
+/** Věty do ukázky hlasu ve statistikách. Většina je doslova ze hry, takže se po zapnutí hlasu znovu neplatí. */
+export const SAMPLE = [
+  'Vítejte v Bzum! Studio je vyhřáté, bzučáky namazané, chybíte jenom vy.',
+  'Kamarádství si odložte u dveří, po hře vám ho vrátíme. Začínáme!',
+  'Rychlé prsty! Kdo je nejrychlejší, vyhrává!',
+  'Která hora je nejvyšší v Česku?',
+  'Nejrychlejší je Martin!',
+  'Páni! Vy jste se snad učili!',
+  'Nikdo? Vážně vůbec nikdo?',
+  'Paní učitelka by teď tiše plakala.',
+  'Zlodějna! Schovejte si body, zloděj sedí mezi vámi!',
+  'Začíná Gabča. Tik… tak…',
+  'Bum! Gabča má kostým na odpis!',
+  'Dortová bitva! Maminka vám říkala, že si s jídlem nemáte hrát. Tak na to dneska zapomeňte!',
+  'V kterém roce začal vysílat Československý rozhlas?',
+  'Lež jako věž!',
+  'Finálový sprint! Teď se rozhodne, kdo vyhrává!',
+  'Bubny, prosím! Jdeme vyhlásit vítěze.',
+  'A vítězem je… Martin! Obrovský potlesk!',
+  'To byl Bzum! Usmiřte se, dojezte zbytky a příště na viděnou!',
+];
