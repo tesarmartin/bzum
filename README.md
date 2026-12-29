@@ -132,7 +132,7 @@ Podrobný návod je na adrese `/navod` (`src/ui/Guide.tsx`). Když změníš bod
 
 Upozornění na každou začatou hru zapneš v Cloudflare přidáním **Secretu** `UPOZORNENI_URL`. Na tu adresu přijde JSON s položkami `title`, `message`, `people`, `noTv` a `running`, bez přezdívek. Na stejnou adresu chodí při každé změně i průběžné počty s `typ: "stav"` (`online`, `hraci`, `hry`, `web`, `navstevy_dnes`, `hry_dnes`), nejvýš jednou za čtvrt minuty. Hodí se webhook z Home Assistanta.
 
-Tlačítko **Podpoř tento projekt** s QR platbou se na úvodní stránce ukáže, až v Cloudflare přidáš dva **Secrets**: `PODPORA_UCET` (třeba `123456789/0100` nebo IBAN) a `PODPORA_JMENO` (celé jméno příjemce). Když mají příspěvky jít na podnikatele, přidej ještě `PODPORA_ICO` a `PODPORA_SIDLO`: na stránce se pak ukáže provozovatel a místo o daru se mluví o příspěvku na provoz. Smazáním účtu nebo jména tlačítko zmizí. Číslo s překlepem se pozná podle kontrolního součtu a tlačítko se neukáže.
+Tlačítko **Podpoř tento projekt** s QR platbou se na úvodní stránce ukáže, až v Cloudflare přidáš **Secret** `PODPORA_UCET` (třeba `123456789/0100` nebo IBAN). Jméno, IČO a sídlo příjemce jsou ve `wrangler.jsonc` jako `PODPORA_JMENO`, `PODPORA_ICO` a `PODPORA_SIDLO`; kdo si hru nasazuje k sobě, dá tam svoje, nebo IČO a sídlo smaže a na stránce se pak mluví o daru. Číslo účtu nebo IČO s překlepem se pozná podle kontrolního součtu a tlačítko se neukáže. Smazáním účtu tlačítko zmizí.
 
 ## Kola a počty otázek
 
