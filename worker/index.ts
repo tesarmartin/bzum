@@ -135,6 +135,13 @@ export default {
       if (b.flag) return json({ ok: await env.STATS.getByName('all').flag(b.flag as FlagStat) });
       return json({ ok: await env.STATS.getByName('all').add(b.game as GameStat) });
     }
+    if (url.pathname === '/api/navsteva' && req.method === 'POST') {
+      // Roboti a cizí weby se nepočítají.
+      const from = req.headers.get('origin'), robot = /bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(req.headers.get('user-agent') ?? '');
+      const b = robot || (from && from !== url.origin) ? null : ((await req.json().catch(() => null)) as { page?: unknown; src?: unknown; phone?: unknown } | null);
+      if (b) ctx.waitUntil(env.STATS.getByName('all').visit(String(b.page), String(b.src), b.phone === true));
+      return json({ ok: true });
+    }
     // Co už se hrálo na kterémkoli zařízení, ať se otázky neopakují ani po přechodu z notebooku na televizi.
     if (url.pathname === '/api/odehrane' && req.method === 'POST') {
       const b = (await req.json().catch(() => null)) as { code?: unknown; key?: unknown } | null;

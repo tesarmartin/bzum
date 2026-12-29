@@ -76,7 +76,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
           </ol>
           <div className="homebtns"><a className="btn" href="/navod">Podrobný návod</a><Support /></div>
         </section>
-        <footer><button onClick={onDemo}>Podívat se na ukázku hry</button><p>Bez instalace a registrace. Přezdívky, body a odpovědi se ukládají do soukromých statistik provozovatele, přezdívky se po 90 dnech mažou. Když hru zveřejníš, uvidí každý na téhle stránce tvou přezdívku a počet hráčů. Provozovatel se může na hru podívat jako divák.</p></footer>
+        <footer><button onClick={onDemo}>Podívat se na ukázku hry</button><p>Bez instalace a registrace. Přezdívky, body a odpovědi se ukládají do soukromých statistik provozovatele, přezdívky se po 90 dnech mažou. Návštěvy webu se jen sčítají, bez cookies. Když hru zveřejníš, uvidí každý na téhle stránce tvou přezdívku a počet hráčů. Provozovatel se může na hru podívat jako divák.</p></footer>
       </main>
     </div>
   );

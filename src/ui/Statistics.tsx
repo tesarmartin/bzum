@@ -15,10 +15,11 @@ interface GRow { voices?: { voice: string; n: number; say: string[] }[]; id: str
 interface Tally { n: number }
 interface Ratings { stars: (Tally & { stars: number })[]; good: (Tally & { i: number })[]; bad: (Tally & { i: number })[]; best: (Tally & { id: string })[]; worst: (Tally & { id: string })[]; notes: { at: number; stars: number; note: string; notv: number; people: number }[] }
 interface FRow { id: string; cat: string; q: string; ans: string; opts: string; why: string; n: number; at: number; answered: number | null; points: number | null }
+interface Visit { day: string; page: string; src: string; phone: number; n: number; at: number }
 interface Data {
   total: { games: number; finished: number; seats: number; notv: number; skips: number; ms: number; vsbots: number; botwins: number };
   people: { people: number; back: number }; scores: { avg: number; max: number };
-  ratings: Ratings; flags: FRow[]; starts: number[]; left: { step: string; n: number }[]; settings: { counts: string; n: number }[];
+  visits?: Visit[]; ratings: Ratings; flags: FRow[]; starts: number[]; left: { step: string; n: number }[]; settings: { counts: string; n: number }[];
   rounds: (Sum & { kind: string; shown: number })[]; topics: (Sum & { cat: string; qs: number })[]; votes: { cat: string; offered: number; won: number }[]; games: GRow[];
 }
 
@@ -70,7 +71,7 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
     <div className="st"><div className="st-in">
       <header><h1>Statistiky</h1><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={leave}>Odhlásit</button></header>
       <nav className="tabs" aria-label="Části statistik">{TABS.map(([k, t]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{t}{k === 'ohlasy' && flags.length > 0 && <b aria-label={plural(flags.length, 'nahlášená chyba', 'nahlášené chyby', 'nahlášených chyb')}>{flags.length}</b>}</button>)}</nav>
-      {none ? <p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p>
+      {none ? <>{tab === 'prehled' && <Visits list={d.visits ?? []} starts={d.starts} />}<p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p></>
         : tab === 'prehled' ? <Overview d={d} flags={flags.length} go={go} pass={pass} reload={reload} />
         : tab === 'hry' ? <><LiveGames ask={(body) => ask(pass, body)} /><section><h2>Odehrané hry</h2>{d.games.length ? <Games games={d.games} total={d.total.games} /> : <p>Zatím žádné.</p>}</section></>
         : tab === 'kola' ? <Rounds d={d} />
@@ -124,9 +125,31 @@ function Overview({ d, flags, go, pass, reload }: { d: Data; flags: number; go: 
       <Tile name="Proti botům" value={n(t.vsbots)} note={t.vsbots ? `bot vyhrál ${pct(t.botwins, t.vsbots)}` : 'dohraných her'} />
     </dl>
     {news.length > 0 && <ul className="news">{news.map(([k, name, v]) => <li key={name}><button onClick={() => go(k)}><span>{name}</span><b>{v}</b></button></li>)}</ul>}
+    <Visits list={d.visits ?? []} starts={d.starts} />
     <Days starts={d.starts} />
     <footer><p>Počítají se jen lidé. Přezdívky se po 90 dnech smažou, výsledky zůstanou. Různí hráči se počítají podle zařízení.</p><button onClick={() => void reset()}>Smazat všechny statistiky</button></footer>
   </>;
+}
+
+const SRC: Record<string, string> = { reklama: 'Reklama', facebook: 'Facebook', instagram: 'Instagram', vyhledavac: 'Vyhledávač', odjinud: 'Jiný web', primo: 'Přímo nebo neznámé' };
+/** Návštěvy webu. Hráči, kteří se připojili mobilem přes kód, jsou zvlášť, web nehledali. */
+function Visits({ list, starts }: { list: Visit[]; starts: number[] }) {
+  const web = list.filter((v) => v.page !== 'mobil'), sum = (l: Visit[]) => l.reduce((s, v) => s + v.n, 0);
+  const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`, now = new Date();
+  const days = Array.from({ length: 30 }, (_, i) => { const x = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29 + i); return { x, n: sum(web.filter((v) => v.day === key(x))) }; });
+  const total = sum(web), top = Math.max(1, ...days.map((x) => x.n)), since = Math.min(...list.map((v) => v.at)), games = starts.filter((s) => s >= since).length;
+  const by = Object.keys(SRC).map((k) => ({ k, n: sum(web.filter((v) => v.src === k)) })).filter((x) => x.n).sort((a, b) => b.n - a.n);
+  return (
+    <section><h2>Návštěvy webu</h2>
+      {!list.length ? <p>Počítají se od teď, první se ukáže s příštím návštěvníkem.</p> : <>
+        <Facts list={[['Dnes', n(days[29]!.n)], ['Za 7 dní', n(days.slice(-7).reduce((s, x) => s + x.n, 0))], ['Celkem', n(total)], ['Z mobilu', pct(sum(web.filter((v) => v.phone)), total)], ['Začatých her za stejnou dobu', n(games)], ['Připojení mobilem do hry', n(sum(list.filter((v) => v.page === 'mobil')))]]} />
+        <div className="days">{days.map(({ x, n: c }) => <div key={+x} title={`${x.toLocaleDateString('cs-CZ')}: ${plural(c, 'návštěva', 'návštěvy', 'návštěv')}`}><b>{c || ''}</b><i style={{ height: `${(c / top) * 100}%` }} /></div>)}</div>
+        <div className="days-x"><span>{days[0]!.x.toLocaleDateString('cs-CZ')}</span><span>dnes</span></div>
+        {by.length > 0 && <><h3>Odkud přišli</h3><ul className="rows">{by.map((x) => <Row key={x.k} name={SRC[x.k]} value={n(x.n)} part={x.n / total} note={pct(x.n, total)} />)}</ul></>}
+        <p>Počítá se od {new Date(since).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}. Obnovení stránky se nepočítá, opakovaný příchod stejného člověka ano. Patří sem i tvoje vlastní návštěvy.</p>
+      </>}
+    </section>
+  );
 }
 
 function Days({ starts }: { starts: number[] }) {

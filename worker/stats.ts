@@ -2,6 +2,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { hash } from '../src/game/hash.ts';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
+import { PAGES, SOURCES } from '../src/game/visits.ts';
 import type { Env } from './index.ts';
 
 const DAY = 86400_000;
@@ -31,7 +32,16 @@ export class Stats extends DurableObject<Env> {
     sql.exec(`CREATE TABLE IF NOT EXISTS flags (id TEXT PRIMARY KEY, cat TEXT, q TEXT, ans TEXT, opts TEXT, why TEXT, n INTEGER, at INTEGER) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS ratings (game TEXT, who TEXT, at INTEGER, stars INTEGER, good TEXT, bad TEXT, best TEXT, worst TEXT, note TEXT, notv INTEGER, people INTEGER, PRIMARY KEY (game, who)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS voices (game TEXT, voice TEXT, n INTEGER, say TEXT, PRIMARY KEY (game, voice)) WITHOUT ROWID`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS visits (day TEXT, page TEXT, src TEXT, phone INTEGER, n INTEGER, at INTEGER, PRIMARY KEY (day, page, src, phone)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS votes (cat TEXT PRIMARY KEY, offered INTEGER, won INTEGER) WITHOUT ROWID`);
+  }
+
+  /** Jen součty po dnech, nic o konkrétním člověku. */
+  visit(page: string, src: string, phone: boolean): boolean {
+    if (!(PAGES as readonly string[]).includes(page) || !(SOURCES as readonly string[]).includes(src)) return false;
+    const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+    this.ctx.storage.sql.exec('INSERT INTO visits VALUES (?,?,?,?,1,?) ON CONFLICT(day, page, src, phone) DO UPDATE SET n = n + 1', day, page, src, phone ? 1 : 0, Date.now());
+    return true;
   }
 
   async rate(r: RatingStat): Promise<boolean> {
@@ -108,7 +118,7 @@ export class Stats extends DurableObject<Env> {
     if (this.misses.length >= 10) return { error: 'Příliš mnoho pokusů. Zkus to za deset minut.' };
     if (!ok) { this.misses.push(Date.now()); return { error: 'Heslo nesedí.' }; }
     const sql = this.ctx.storage.sql, all = (q: string, ...v: (string | number)[]) => sql.exec(q, ...v).toArray();
-    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings', 'voices']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
+    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings', 'voices', 'visits']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
     if (b.action === 'live' || b.action === 'watch') return { ok: true }; // vyřídí to vývěska a místnost, tady se jen ověřilo heslo
     if (b.action === 'solved') { sql.exec('DELETE FROM flags WHERE id = ?', str(b.text, 40)); return { ok: true }; }
     if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions ORDER BY cat, q') };
@@ -133,6 +143,7 @@ export class Stats extends DurableObject<Env> {
         notes: all("SELECT at, stars, note, notv, people FROM ratings WHERE note != '' ORDER BY at DESC LIMIT 200"),
       },
       flags: all('SELECT f.*, q.answered, q.points FROM flags f LEFT JOIN questions q ON q.id = f.id ORDER BY f.n DESC, f.at DESC LIMIT 200'),
+      visits: all('SELECT day, page, src, phone, n, at FROM visits ORDER BY day DESC LIMIT 5000'),
       starts: all('SELECT at FROM games ORDER BY at DESC LIMIT 5000').map((r) => r.at),
       left: all('SELECT step, count(*) AS n FROM games WHERE finished = 0 GROUP BY step'),
       settings: all('SELECT counts, count(*) AS n FROM games GROUP BY counts ORDER BY n DESC LIMIT 400'),
