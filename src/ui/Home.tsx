@@ -42,7 +42,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
       <p className="devnote"><b>Hra je ve vývoji a může obsahovat chyby.</b> Špatnou otázku můžeš nahlásit přímo při hře.</p>
       <header className="lt-main"><Studio />
         <div className="home-top">
-          <div><p className="logo">Bzum!</p><h1>Kvízová show do obýváku, na chatu i na dálku</h1>{live && <p className={`live ${live.running ? 'on' : ''}`}><i />{live.running ? `Právě běží ${plural(live.running, 'hra', 'hry', 'her')}` : 'Teď zrovna žádná hra neběží'}</p>}</div>
+          <div><p className="logo">Bzum!</p><h1>Kvízová show do obýváku, na chatu i na dálku</h1>{live && <p className={`live ${live.running ? 'on' : ''}`}><i />{live.running ? `Právě běží ${plural(live.running, 'hra', 'hry', 'her')}` : 'Teď zrovna žádná hra neběží'}</p>}<Support /></div>
           <form onSubmit={(e) => { e.preventDefault(); if (/^\d{4}$/.test(code)) { unlockAudio(); location.href = `/${code}`; } else { setErr('Číslo místnosti má čtyři číslice.'); input.current?.focus(); } }}>
             <label htmlFor="kod">Máš číslo místnosti? Připoj se</label>
             <div><input id="kod" ref={input} value={code} inputMode="numeric" maxLength={4} placeholder="1234" autoComplete="off" onChange={(e) => { setErr(''); setCode(e.target.value.replace(/\D/g, '')); }} /><button>Připojit</button></div>
