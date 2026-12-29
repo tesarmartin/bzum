@@ -134,7 +134,7 @@ Tlačítko **Podpoř tento projekt** s QR platbou se na úvodní stránce ukáž
 
 ## Kola a počty otázek
 
-Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost. Zlodějna a Dortová bitva se hrají až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.
+Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost. Zlodějna, Dortová bitva a Sabotáže se hrají až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.
 
 | Kolo | Výchozí počet | O co jde |
 |---|---|---|

@@ -56,7 +56,9 @@ export const roundsIn = (c: Counts) => active(c).length - middle(c).length + roo
 const mix = <X>(a: X[]) => a.map((x) => [Math.random(), x] as const).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 /** Tahle kola mají smysl, jen když je z koho vybírat: hrají se od tří hráčů. */
 export const CROWD_FROM = 3;
-export const needsCrowd = (id: Step | undefined) => id === 'steal' || id === 'pie';
+export const needsCrowd = (id: Step | undefined) => id === 'steal' || id === 'pie' || id === 'sabotage';
+/** Souboj bzučáků: čím míň možností zbývá, tím méně se dá získat i ztratit. Čtyři 400, tři 300, dvě 200. */
+export const buzzWorth = (left: number) => Math.max(2, Math.min(4, left)) * 100;
 /** Sázet se dá, až když je co: Vsaď si přijde nejdřív jako páté kolo. */
 export const BET_FROM = 5;
 /** Program jedné hry: první a poslední kolo jsou dané, mezi nimi náhodný výběr. Kola, která minule nevyšla, mají přednost. */

@@ -82,11 +82,11 @@ function screenFor(g: Game, p: Player): PhoneScreen {
     }
     case 'buzzer': {
       const mine = s.holder === p.seat;
-      if (s.phase === 'listen') return { k: 'buzzer', id: s.id, q: s.q, locked: s.out.includes(p.seat) };
+      if (s.phase === 'listen') return { k: 'buzzer', id: s.id, q: s.q, locked: s.out.includes(p.seat), worth: s.worth };
       if (s.phase === 'nobody') return wait('Nikdo to nedal', 'Správná odpověď je na televizi.');
       if (!mine) return wait(s.phase === 'answer' ? `Bzučí ${g.name(s.holder!)}` : s.phase === 'right' ? `${g.name(s.holder!)} bere body` : `${g.name(s.holder!)} se plete`, s.phase === 'wrong' && !s.out.includes(p.seat) && s.bad.length < s.opts.length - 1 ? 'Prst na bzučák, hraje se dál!' : 'Sleduj televizi.');
       if (s.phase === 'answer') return { k: 'answer', id: s.id, q: s.q, opts: s.opts, picked: g.picks.get(p.seat)?.i ?? null, fx: [], bomb: false, bad: s.bad };
-      return { k: 'result', ok: s.phase === 'right', title: s.phase === 'right' ? 'Správně!' : 'Špatně', text: s.phase === 'right' ? '+400 bodů' : 'Až −200 bodů' };
+      return { k: 'result', ok: s.phase === 'right', title: s.phase === 'right' ? 'Správně!' : 'Špatně', text: s.phase === 'right' ? `+${s.worth} bodů` : `Až −${s.worth} bodů` };
     }
     case 'bet': return s.ready.includes(p.seat) ? wait('Vsazeno', 'Čeká se na ostatní.') : { k: 'bet', cat: s.cat, amounts: betAmounts(p.score) };
     case 'steal':

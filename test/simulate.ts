@@ -80,9 +80,9 @@ const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
   }
   for (let i = 0; i < 4000; i++) {
     const c = { ...NORMAL, total: 1 + (i % 15) }, players = 2 + (i % 3), r = plan(c, [], false, players).filter((x) => x !== 'vote' && x !== 'podium');
-    if ((r.includes('steal') || r.includes('pie')) && players < 3) fail('zlodějna nebo dorty ve dvou');
+    if ((r.includes('steal') || r.includes('pie') || r.includes('sabotage')) && players < 3) fail('zlodějna, dorty nebo sabotáže ve dvou');
     if (r.includes('bet') && r.indexOf('bet') < 4) fail(`sázky už v ${r.indexOf('bet') + 1}. kole`);
-    if (r[0] !== 'fast' || r.at(-1) !== 'race' || new Set(r).size !== r.length || r.length !== Math.max(2, Math.min(c.total, players < 3 ? 13 : 15))) fail(`špatný program: ${r}`);
+    if (r[0] !== 'fast' || r.at(-1) !== 'race' || new Set(r).size !== r.length || r.length !== Math.max(2, Math.min(c.total, players < 3 ? 12 : 15))) fail(`špatný program: ${r}`);
   }
   if (seen.size !== ROUNDS.length) fail('některé kolo se nikdy nevylosuje');
   if (plan({ ...NORMAL, total: 1 }).filter((x) => x !== 'vote' && x !== 'podium').join() !== 'fast,race') fail('nejkratší hra');
@@ -147,8 +147,8 @@ async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, 
     }
     game.tick(100);
   }
-  for (const k of counts === DEFAULT_COUNTS ? ['vote', 'question', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', ...(n > 2 && !chaos ? ['steal', 'pie'] : []), 'order', 'dare', 'hunt', 'scores', 'podium'] : ['podium']) if (!seen.has(k)) fail(`chybí scéna ${k}`);
-  if (n < 3 && (seen.has('steal') || seen.has('pie'))) fail('zlodějna nebo dorty ve dvou');
+  for (const k of counts === DEFAULT_COUNTS ? ['vote', 'question', 'buzzer', 'bomb', 'bet', 'guess', ...(n > 2 && !chaos ? ['steal', 'pie', 'sabotage'] : []), 'order', 'dare', 'hunt', 'scores', 'podium'] : ['podium']) if (!seen.has(k)) fail(`chybí scéna ${k}`);
+  if (n < 3 && (seen.has('steal') || seen.has('pie') || seen.has('sabotage'))) fail('zlodějna, dorty nebo sabotáže ve dvou');
   if (!chaos && counts === DEFAULT_COUNTS && !passes) fail('bomba se nepohnula');
   if (game.state.players.some((p) => p.score < 0 || p.pos < 0)) fail('záporné skóre');
   const w = game.ranking()[0]!;

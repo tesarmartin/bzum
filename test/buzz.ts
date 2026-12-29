@@ -29,6 +29,7 @@ for (let i = 0; i < 5; i++) {
   l.send({ t: 'hello', name: `Hráč ${i}`, avatar: i, buzz: i });
 }
 await flush();
+for (const p of game.state.players) p.score = 5000;
 let done = false, solved = 0, was = '';
 void game.buzzer().then(() => { done = true; });
 for (let i = 0; i < 20000 && !done; i++) {
@@ -42,5 +43,8 @@ for (let i = 0; i < 20000 && !done; i++) {
 }
 if (!done || solved !== game.counts.buzzer) fail(`kolo nedoběhlo (${solved} řešení)`);
 if ([...tried.values()].some((x) => x.length !== 3 || new Set(x).size !== 3)) fail('špatný počet pokusů');
-console.log('Souboj bzučáků: po třech chybách se ukáže řešení.');
+// Chyby stojí 400, 300 a 200 bodů.
+const lost = game.state.players.reduce((s, p) => s + 5000 - p.score, 0);
+if (lost !== 900 * solved) fail(`chyby stály ${lost} místo ${900 * solved}`);
+console.log('Souboj bzučáků: chyby stojí 400, 300 a 200, po třech se ukáže řešení.');
 process.exit(0);

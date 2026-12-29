@@ -340,7 +340,7 @@ function Buzz({ s, link }: { s: P<'buzzer'>; link: PlayerLink }) {
       <h2 className="q">{s.q}</h2>
       {s.show && <p className="flashopt" key={s.show}>{s.show}</p>}
       <Dome label="Zabzučet" onPress={() => { if (!sent) { setSent(true); link.send({ t: 'press', id: s.id, ms: Math.round(performance.now() - t0.current) }); } }} />
-      <p>{sent ? 'Bzuk!' : s.show ? 'Zabzuč, až naskočí správná odpověď.' : 'Víš to? Zabzuč, možnosti uvidíš až potom.'}</p>
+      <p>{sent ? 'Bzuk!' : s.show ? 'Zabzuč, až naskočí správná odpověď.' : `Víš to? Zabzuč, možnosti uvidíš až potom.${s.worth ? ` Hraje se o ${s.worth} bodů.` : ''}`}</p>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import type { AnswerStat, AskKind, FlagStat, GameStat, QuestionStat, VoteStat } 
 import { botLevel, BOT_NAMES, isBot, LEVELS } from './bots.ts';
 import { Clock, Cancelled } from './clock.ts';
 import { Bank, compares, shuffle, type BankData, type Question } from './bank.ts';
-import { cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
+import { buzzWorth, cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
 import { L, STATIC, pick, points } from './lines.ts';
 import { betAmounts, phoneView, watchView } from './views.ts';
 import { AVATARS, BUZZERS, FX, HEAD_START, FLAGS, MAX_PLAYERS, TRACK } from './types.ts';
@@ -393,7 +393,7 @@ export class Game {
     try {
       if (first && from === 0) { this.sfx.play('cheer'); await this.say(pick(STATIC.start), 'radost'); }
       for (; this.step < this.show.length; this.step++) {
-        // Zbyli jen dva? Zlodějna i Dortová bitva se vynechají, i s hlasováním před nimi.
+        // Zbyli jen dva? Zlodějna, Dortová bitva i Sabotáže se vynechají, i s hlasováním před nimi.
         const crowd = needsCrowd(this.show[this.step]) || (this.show[this.step] === 'vote' && needsCrowd(this.show[this.step + 1]));
         if (crowd && this.step !== from && this.online().length < CROWD_FROM) continue;
         if (this.show[this.step] === 'podium') this.report(true);
@@ -615,13 +615,13 @@ export class Game {
     const qs = this.bank.take(n, this.cat, false, this.bank.blind);
     this.speaker.prefetch([...qs.map((q) => q.q), ...STATIC.nobody]);
     const before = this.scores();
-    await this.intro('Souboj bzučáků', ['Kdo zabzučí první, odpovídá', 'Správně: 400 bodů', 'Špatně: minus 200 a hrají ostatní'], pick(STATIC.buzzer));
+    await this.intro('Souboj bzučáků', ['Kdo zabzučí první, odpovídá', 'Napoprvé: plus, nebo minus 400 bodů', 'Po chybě ubude možnost: hraje se o 300, pak o 200'], pick(STATIC.buzzer));
     for (const [i, q] of qs.entries()) {
       const id = ++this.qid;
       const out: number[] = [], bad: number[] = [];
       this.correct = q.correct;
       this.picks.clear();
-      const scene = { k: 'buzzer' as const, id, no: i + 1, of: n, cat: q.cat, q: q.q, opts: q.opts, phase: 'listen' as const, holder: null, out, bad, picked: null, correct: null };
+      const scene = { k: 'buzzer' as const, worth: buzzWorth(q.opts.length), id, no: i + 1, of: n, cat: q.cat, q: q.q, opts: q.opts, phase: 'listen' as const, holder: null, out, bad, picked: null, correct: null };
       this.set(scene);
       this.saySoon(q.q, 'napeti');
       let winner: Player | null = null;
@@ -646,7 +646,7 @@ export class Game {
         if (!pressed.size) { this.handlers = {}; this.setTimer(null); break; }
         await this.clock.sleep(250); // dojdou i stisky z pomalejšího připojení
         this.handlers = {};
-        const seat = [...pressed].sort((a, b) => a[1] - b[1])[0]![0], h = this.bySeat(seat);
+        const seat = [...pressed].sort((a, b) => a[1] - b[1])[0]![0], h = this.bySeat(seat), worth = buzzWorth(q.opts.length - bad.length);
         this.speaker.cancel();
         this.sfx.buzz(h.buzz);
         this.vibe(seat, [80]);
@@ -659,7 +659,7 @@ export class Game {
         const a = this.picks.get(seat), ok = a?.i === q.correct;
         this.note(h, ok, a?.ms ?? T.buzzAnswer, T.buzzAnswer);
         this.log('buzzer', q.cat, q.q, q.opts[q.correct]!, [{ p: h, part: ok ? 1 : 0, ms: a?.ms ?? null, pick: a ? q.opts[a.i]! : null }]);
-        this.add(this.bySeat(seat), ok ? 400 : -200);
+        this.add(this.bySeat(seat), ok ? worth : -worth);
         this.sfx.play(ok ? 'right' : 'wrong');
         this.sfx.play(ok ? 'clap' : 'aww');
         this.vibe(seat, ok ? [40, 60, 40] : [250]);
@@ -671,7 +671,7 @@ export class Game {
         // Když zbývá jediná možnost, už se nehádá: ukáže se řešení a jde se dál.
         if (!free() || bad.length >= q.opts.length - 1) break;
         this.picks.clear();
-        this.patch({ phase: 'listen', holder: null, picked: null });
+        this.patch({ phase: 'listen', holder: null, picked: null, worth: buzzWorth(q.opts.length - bad.length) });
       }
       this.shown('buzzer', q.cat, q.q, q.opts[q.correct]!, q.opts);
       if (winner) await this.say(L.fastest(winner.name), 'radost');

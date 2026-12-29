@@ -256,7 +256,7 @@ function Bomb({ s, b }: { s: GameState; b: S<'bomb'> }) {
 // ---------- souboj bzučáků ----------
 function Buzzer({ s, b }: { s: GameState; b: S<'buzzer'> }) {
   const h = b.holder ? who(s, b.holder) : null;
-  const title = b.phase === 'listen' ? (b.out.length ? 'Kdo to ví líp?' : 'Kdo zabzučí první?') : b.phase === 'answer' ? `Odpovídá ${h!.name}` : b.phase === 'right' ? `${h!.name} bere 400 bodů` : b.phase === 'wrong' ? `${h!.name} se plete` : 'Nikdo to nedal';
+  const title = b.phase === 'listen' ? (b.out.length ? `Kdo to ví líp? Hraje se o ${b.worth}` : 'Kdo zabzučí první?') : b.phase === 'answer' ? `Odpovídá ${h!.name}` : b.phase === 'right' ? `${h!.name} bere ${b.worth} bodů` : b.phase === 'wrong' ? `${h!.name} se plete` : 'Nikdo to nedal';
   return (
     <div className="question buzzer">
       <Bar title={title} s={s} right={<small>{b.cat}, otázka {b.no} z {b.of}</small>} />
