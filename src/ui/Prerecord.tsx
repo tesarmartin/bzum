@@ -10,6 +10,28 @@ type Voice = { id: string; name: string };
 let room: Promise<{ code: string; key: string }> | null = null;
 const getRoom = () => (room ??= fetch('/api/rooms', { method: 'POST' }).then((r) => (r.ok ? r.json() : Promise.reject())).catch((e) => { room = null; throw e; }));
 
+interface Use { limit: number; today: string; days: { day: string; chars: number }[]; clips: number }
+/** Kolik z denního limitu nových nahrávek už je pryč. */
+export function VoiceUse({ pass }: { pass: string }) {
+  const [u, setU] = useState<Use | null>(null), [err, setErr] = useState('');
+  useEffect(() => {
+    let on = true;
+    fetch('/api/statistiky', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: pass, action: 'voice' }) }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d: Use) => { if (on) setU(d); }, () => { if (on) setErr('Údaje o limitu se nepodařilo načíst.'); });
+    return () => { on = false; };
+  }, [pass]);
+  if (!u) return <section><h2>Denní limit hlasu</h2><p className={err ? 'err' : ''}>{err || 'Načítám…'}</p></section>;
+  const used = u.days.find((d) => d.day === u.today)?.chars ?? 0, part = u.limit ? used / u.limit : 0, before = u.days.filter((d) => d.day !== u.today && d.chars > 0).slice(0, 7);
+  const zero = new Date(`${u.today}T00:00:00Z`); zero.setUTCDate(zero.getUTCDate() + 1);
+  return (
+    <section className="voiceuse"><h2>Denní limit hlasu</h2>
+      <div className={`meter ${part > 0.8 ? 'full' : ''}`}><i style={{ width: `${Math.min(100, part * 100)}%` }} /></div>
+      <p><b>Dnes {n(used)} z {n(u.limit)} znaků, {part > 0 && part < 0.01 ? 'méně než 1' : n(part * 100)} %.</b> {part >= 0.99 ? 'Limit je vyčerpaný, nové věty se do obnovení nenamluví.' : `Zbývá ${n(u.limit - used)}.`} Obnoví se v {zero.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' })}.</p>
+      <p>Počítají se jen věty, které se namlouvají poprvé. Uložených nahrávek je {n(u.clips)} a ty se přehrávají zdarma.</p>
+      {before.length > 0 && <dl className="usedays">{before.map((d) => <div key={d.day}><dt>{new Date(`${d.day}T12:00:00Z`).toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })}</dt><dd>{n(d.chars)} znaků</dd></div>)}</dl>}
+    </section>
+  );
+}
+
 /** Namluvení celé banky dopředu. Je na stránce statistik, aby nepřekáželo ve hře. */
 export function Prerecord({ pass }: { pass: string }) {
   const [voices, setVoices] = useState<Voice[] | null>(null);

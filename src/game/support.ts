@@ -1,5 +1,12 @@
 /** Údaje pro QR platbu. Bez platného účtu se podpora na stránce vůbec neukáže. */
-export interface Support { iban: string; name: string }
+export interface Support { iban: string; name: string; /** Vyplněné, když příspěvky jdou na podnikatele. */ ico?: string; seat?: string }
+
+/** IČO má osm číslic a poslední je kontrolní. */
+export function validIco(raw: string): string | null {
+  const s = raw.replace(/\s/g, '').padStart(8, '0');
+  if (!/^\d{8}$/.test(s) || s === '00000000') return null;
+  return (11 - ([...s.slice(0, 7)].reduce((r, d, i) => r + +d * (8 - i), 0) % 11)) % 10 === +s[7]! ? s : null;
+}
 
 /** Český účet (123-456/0100) nebo IBAN převede na IBAN. Překlep pozná podle kontrolních součtů a vrátí null. */
 export function toIban(raw: string): string | null {
@@ -14,4 +21,4 @@ export function toIban(raw: string): string | null {
 }
 export const toCzech = (iban: string) => { const pre = iban.slice(8, 14).replace(/^0+/, ''), no = iban.slice(14).replace(/^0+/, ''); return `${pre ? `${pre}-` : ''}${no}/${iban.slice(4, 8)}`; };
 /** Formát QR Platba (Short Payment Descriptor), který čtou české bankovní aplikace. */
-export const payload = (s: Support, amount: number | null) => ['SPD*1.0', `ACC:${s.iban}`, ...(amount ? [`AM:${amount.toFixed(2)}`] : []), 'CC:CZK', 'MSG:DAR BZUM', ''].join('*').slice(0, -1);
+export const payload = (s: Support, amount: number | null) => ['SPD*1.0', `ACC:${s.iban}`, ...(amount ? [`AM:${amount.toFixed(2)}`] : []), 'CC:CZK', s.ico ? 'MSG:PRISPEVEK BZUM' : 'MSG:DAR BZUM', ''].join('*').slice(0, -1);

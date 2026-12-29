@@ -4,9 +4,19 @@ import { payload, toCzech, type Support as Data } from '../game/support.ts';
 import { Qr } from './Qr.tsx';
 
 const AMOUNTS: [number | null, string][] = [[50, '50 Kč'], [100, '100 Kč'], [200, '200 Kč'], [null, 'Jiná částka']];
+let once: Promise<Data | null> | null = null;
+function useSupport() {
+  const [data, setData] = useState<Data | null>(null);
+  useEffect(() => { let on = true; once ??= fetch('/api/podpora').then((r) => (r.ok ? r.json() : null)).catch(() => null); void once.then((d) => { if (on && d?.iban) setData(d); }); return () => { on = false; }; }, []);
+  return data;
+}
+/** Údaje, které musí mít podnikatel na svém webu. */
+export function Operator() {
+  const d = useSupport();
+  return d?.ico ? <p>Provozovatel: {d.name}, IČO {d.ico}, sídlo {d.seat}.</p> : null;
+}
 export function Support() {
-  const [data, setData] = useState<Data | null>(null), [open, setOpen] = useState(false), [amount, setAmount] = useState<number | null>(100), [copied, setCopied] = useState(false), close = useRef<HTMLButtonElement>(null);
-  useEffect(() => { let on = true; void fetch('/api/podpora').then((r) => (r.ok ? r.json() : null)).then((d: Data | null) => { if (on && d?.iban) setData(d); }).catch(() => {}); return () => { on = false; }; }, []);
+  const data = useSupport(), [open, setOpen] = useState(false), [amount, setAmount] = useState<number | null>(100), [copied, setCopied] = useState(false), close = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (!open) return; close.current?.focus(); const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc); }, [open]);
   if (!data) return null;
   const account = toCzech(data.iban);
@@ -19,7 +29,7 @@ export function Support() {
       <Qr text={payload(data, amount)} label="QR kód pro platbu" />
       <p>Naskenuj kód v aplikaci své banky{amount ? '' : ' a částku zadej sám'}. Na tomhle mobilu použij číslo účtu:</p>
       <div className="acct"><b>{account}</b><button onClick={() => { void navigator.clipboard?.writeText(account).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); }).catch(() => {}); }}>{copied ? 'Zkopírováno' : 'Kopírovat'}</button></div>
-      <p className="fine">Příjemce: {data.name}. Je to dobrovolný dar, ne platba za službu. Nic tím neodemkneš a hra zůstává pro všechny stejná. Nejde o veřejnou sbírku. Jméno a číslo účtu dárce uvidím ve výpisu z banky a použiju je jen pro evidenci darů.</p>
+      <p className="fine">Příjemce: {data.name}{data.ico ? `, IČO ${data.ico}, sídlo ${data.seat}` : ''}. Je to {data.ico ? 'dobrovolný příspěvek na provoz hry' : 'dobrovolný dar'}, ne platba za službu. Nic tím neodemkneš a hra zůstává pro všechny stejná. Nejde o veřejnou sbírku. {data.ico ? 'Jméno a číslo účtu odesílatele uvidím ve výpisu z banky a použiju je jen pro účetnictví.' : 'Jméno a číslo účtu dárce uvidím ve výpisu z banky a použiju je jen pro evidenci darů.'}</p>
       <button ref={close} className="btn" onClick={() => setOpen(false)}>Zavřít</button>
     </div></div>}
   </>;

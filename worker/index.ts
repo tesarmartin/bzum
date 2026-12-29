@@ -4,7 +4,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { Stats, type Ask } from './stats.ts';
 import { Board } from './board.ts';
-import { toIban } from '../src/game/support.ts';
+import { toIban, validIco } from '../src/game/support.ts';
 import { price, script, type BankFile } from './batch.ts';
 
 export { Stats, Board };
@@ -17,7 +17,7 @@ export interface Env {
   /** Heslo správce: bez něj nejde spustit namluvení dopředu, aby cizí člověk neutrácel tvůj kredit. */
   ADMIN_PASSWORD?: string;
   /** Účet a jméno příjemce darů. Bez nich se tlačítko Podpoř tento projekt neukáže. */
-  PODPORA_UCET?: string; PODPORA_JMENO?: string;
+  PODPORA_UCET?: string; PODPORA_JMENO?: string; PODPORA_ICO?: string; PODPORA_SIDLO?: string;
   /** Tajná adresa, na kterou přijde zpráva o každé začaté hře (třeba webhook z Home Assistanta). Bez ní se nic neposílá. */
   UPOZORNENI_URL?: string;
   TTS_DAILY_CHARS?: string;
@@ -79,9 +79,11 @@ export default {
     if (url.pathname === '/api/config') return json({ tts: hasVoice(env), voices: await voices(env) });
 
     if (url.pathname === '/api/podpora') {
-      const iban = toIban(env.PODPORA_UCET ?? ''), name = (env.PODPORA_JMENO ?? '').trim().slice(0, 60);
+      const iban = toIban(env.PODPORA_UCET ?? ''), name = (env.PODPORA_JMENO ?? '').trim().slice(0, 60), seat = (env.PODPORA_SIDLO ?? '').trim().slice(0, 120), ico = env.PODPORA_ICO ? validIco(env.PODPORA_ICO) : undefined;
       if (env.PODPORA_UCET && !iban) console.warn('PODPORA_UCET není platné číslo účtu.');
-      return json(iban && name ? { iban, name } : null);
+      // Podnikatel musí mít na webu jméno, sídlo i IČO, takže bez kteréhokoli z nich se tlačítko neukáže.
+      if (ico === null || (ico && !seat)) { console.warn(ico === null ? 'PODPORA_ICO není platné IČO.' : 'K PODPORA_ICO chybí PODPORA_SIDLO.'); return json({}); }
+      return json(iban && name ? { iban, name, ...(ico ? { ico, seat } : {}) } : {});
     }
 
     if (url.pathname === '/api/rooms' && req.method === 'POST') {
@@ -158,6 +160,7 @@ export default {
       if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 8) return json({ error: 'V Cloudflare chybí tajná hodnota ADMIN_PASSWORD (aspoň 8 znaků).' }, 501);
       const out = await env.STATS.getByName('all').read(await same(String(b?.password ?? ''), env.ADMIN_PASSWORD), b ?? {});
       if (!('error' in out) && b?.action === 'live') { const board = env.BOARD.getByName('all'), [rows, web] = await Promise.all([board.all(), board.online()]); return json({ rows, web }); }
+      if (!('error' in out) && b?.action === 'voice') return json(await env.VOICE.getByName('cs').usage());
       if (!('error' in out) && b?.action === 'watch') {
         const pid = /^\d{4}$/.test(String(b.text)) ? await env.ROOMS.getByName(String(b.text)).invite() : null;
         return pid ? json({ pid }) : json({ error: 'Tahle hra už skončila.' }, 404);
@@ -323,6 +326,12 @@ export class Voice extends DurableObject<Env> {
   private rest = 0;
   /** Den, kdy došel denní limit nových nahrávek. */
   limited() { return this.empty === new Date().toISOString().slice(0, 10); }
+
+  /** Kolik znaků nových nahrávek se koupilo v posledních dnech. */
+  usage() {
+    const sql = this.ctx.storage.sql;
+    return { limit: Number(this.env.TTS_DAILY_CHARS || 15000), today: new Date().toISOString().slice(0, 10), days: sql.exec<{ day: string; chars: number }>('SELECT day, chars FROM usage ORDER BY day DESC LIMIT 14').toArray(), clips: sql.exec<{ n: number }>('SELECT count(*) AS n FROM clips').toArray()[0]!.n };
+  }
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);

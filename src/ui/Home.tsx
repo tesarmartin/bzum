@@ -14,7 +14,7 @@ import { useLive, type GameCard } from '../net/board.ts';
 import { plural } from '../game/lines.ts';
 import { store } from './common.tsx';
 import { Studio } from './Studio.tsx';
-import { Support } from './Support.tsx';
+import { Operator, Support } from './Support.tsx';
 import type { Saved } from './App.tsx';
 
 type Kind = 'tv' | 'bots' | 'far';
@@ -79,7 +79,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
           </ol>
           <div className="homebtns"><a className="btn" href="/navod">Podrobný návod</a><Support /></div>
         </section>
-        <footer><button onClick={onDemo}>Podívat se na ukázku hry</button><p>Bez instalace a registrace. Přezdívky, body a odpovědi se ukládají do soukromých statistik provozovatele, přezdívky se po 90 dnech mažou. Návštěvy webu se jen sčítají, bez cookies. Když hru zveřejníš, uvidí každý na téhle stránce tvou přezdívku a počet hráčů. Provozovatel se může na hru podívat jako divák.</p></footer>
+        <footer><button onClick={onDemo}>Podívat se na ukázku hry</button><Operator /><p>Bez instalace a registrace. Přezdívky, body a odpovědi se ukládají do soukromých statistik provozovatele, přezdívky se po 90 dnech mažou. Návštěvy webu se jen sčítají, bez cookies. Když hru zveřejníš, uvidí každý na téhle stránce tvou přezdívku a počet hráčů. Provozovatel se může na hru podívat jako divák.</p></footer>
       </main>
     </div>
   );
