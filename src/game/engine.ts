@@ -1287,26 +1287,30 @@ export class Game {
 
   // ---------- 10. kolo: Finálový sprint ----------
   async race() {
-    const max = this.counts.race;
-    const qs = this.bank.take(max, null, true);
-    this.speaker.prefetch(qs.map((q) => q.q));
+    // Hraje se bez omezení, dokud někdo neproběhne cílem.
+    const qs: Question[] = [], more = () => { const next = this.bank.take(4, null, true); qs.push(...next); this.speaker.prefetch(next.map((q) => q.q)); };
+    more(); more();
     const top = Math.max(1, ...this.state.players.map((p) => p.score));
     for (const p of this.state.players) p.pos = Math.round((p.score / top) * HEAD_START);
     await this.intro('Finálový sprint', [`Náskok podle bodů: 0 až ${HEAD_START} metrů`, 'Správně: až 40 metrů vpřed', 'Špatně: 10 metrů zpátky', `Cíl je na ${TRACK}. metru`], pick(STATIC.race));
-    let lead = -1;
-    for (const [i, q] of qs.entries()) {
-      const { right } = await this.ask(q, 'race', i + 1, max, T.race, {}, (p, ok, answered, ms) => {
+    let lead = -1, i = 0;
+    // Když pětkrát po sobě nikdo ani neodpoví, nikdo už nehraje a závod skončí sám.
+    for (let quiet = 0; quiet < 5; i++) {
+      if (qs.length - i < 4) more();
+      const { right, out } = await this.ask(qs[i]!, 'race', i + 1, 0, T.race, {}, (p, ok, answered, ms) => {
         const from = p.pos;
         p.pos = ok ? from + 25 + Math.round((15 * (T.race - ms)) / T.race) : answered ? Math.max(0, from - 10) : from;
         return p.pos - from;
       });
+      quiet = Object.values(out).some((o) => o.i !== null) ? 0 : quiet + 1;
       if (right.length) this.sfx.play('run');
       await this.clock.sleep(1600);
       const first = this.ranking()[0]!;
-      if (first.pos >= TRACK) { this.sfx.play('cheer'); await this.say(L.finish(first.name), 'radost'); await this.clock.sleep(600); return; }
+      if (first.pos >= TRACK) { this.bank.release(qs.slice(i + 1)); this.sfx.play('cheer'); await this.say(L.finish(first.name), 'radost'); await this.clock.sleep(600); return; }
       if (first.seat !== lead) { lead = first.seat; await this.say(L.raceLead(first.name)); }
       else await this.clock.sleep(900);
     }
+    this.bank.release(qs.slice(i));
     this.sfx.play('gong');
     await this.say(L.raceEnd(this.ranking()[0]!.name), 'radost');
   }

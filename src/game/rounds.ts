@@ -34,7 +34,7 @@ export const ROUNDS: Round[] = [
   { id: 'dare', name: 'Hoď to na druhého', unit: 'nejnižší počet otázek', count: 6, max: 12, vote: false, each: 24, fixed: 30 },
   { id: 'snap', name: 'Postřeh', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 21, fixed: 30 },
   { id: 'slow', name: 'Odkrývačka', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 25, fixed: 30 },
-  { id: 'race', name: 'Finálový sprint', unit: 'nejvyšší počet otázek', count: 12, max: 30, vote: false, each: 13, fixed: 70 },
+  { id: 'race', name: 'Finálový sprint', unit: 'hraje se, dokud někdo není v cíli', count: 1, max: 1, endless: true, vote: false, each: 150, fixed: 70 },
 ];
 
 /** Tohle kolo hru vždy otevírá a tohle ji vždy končí. Ostatní se losují. */

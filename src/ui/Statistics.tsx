@@ -53,6 +53,7 @@ export function Statistics() {
     <div className="st"><form className="st-login" onSubmit={(e) => { e.preventDefault(); void load(); }}>
       <h1>Statistiky</h1><label>Heslo správce<input type="password" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
       <button className="btn red" disabled={busy || !pass}>{busy ? 'Načítám…' : 'Otevřít'}</button>{err && <p className="err" role="alert">{err}</p>}
+      <button type="button" className="btn ghost" onClick={() => location.assign('/')}>Hlavní stránka</button>
     </form></div>
   );
   return <Report d={data} pass={pass} busy={busy} reload={() => void load()} leave={() => { kept.set(''); setPass(''); setData(null); }} />;
@@ -69,7 +70,7 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
   const none = !d.total.games && tab !== 'hry' && tab !== 'ohlasy' && tab !== 'hlas';
   return (
     <div className="st"><div className="st-in">
-      <header><h1>Statistiky</h1><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={leave}>Odhlásit</button></header>
+      <header><h1>Statistiky</h1><button onClick={() => location.assign('/')}>Hlavní stránka</button><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={leave}>Odhlásit</button></header>
       <nav className="tabs" aria-label="Části statistik">{TABS.map(([k, t]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{t}{k === 'ohlasy' && flags.length > 0 && <b aria-label={plural(flags.length, 'nahlášená chyba', 'nahlášené chyby', 'nahlášených chyb')}>{flags.length}</b>}</button>)}</nav>
       {tab === 'prehled' && <Online ask={(body) => ask(pass, body)} />}
       {none ? <>{tab === 'prehled' && <Visits list={d.visits ?? []} starts={d.starts} />}<p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p></>
@@ -192,7 +193,7 @@ function Topics({ d }: { d: Data }) {
     <ul className="rows">{rows.slice(0, m.n).map((t) => <Row key={t.cat} name={t.cat} value={pct(t.points, t.answered)} part={rate(t)} note={t.v && by === 'loved' ? `vybráno ${t.v.won} z ${t.v.offered}` : undefined}><Facts list={[['Odpovědí', n(t.answered)], ['Průměrný čas', sec(t)], ['Zahraných otázek', n(t.qs)], ['Vybráno při hlasování', t.v ? `${t.v.won} z ${t.v.offered}` : '–']]} /></Row>)}</ul>{m.more}</>;
 }
 function Settings({ d }: { d: Data }) {
-  const rows = d.settings.map((s) => ({ c: { ...DEFAULT_COUNTS, ...(JSON.parse(s.counts) as Partial<Counts>) }, n: s.n })).map((r) => ({ ...r, c: { ...r.c, boil: Math.min(1, r.c.boil) } })), games = rows.reduce((s, r) => s + r.n, 0);
+  const rows = d.settings.map((s) => ({ c: { ...DEFAULT_COUNTS, ...(JSON.parse(s.counts) as Partial<Counts>) }, n: s.n })).map((r) => ({ ...r, c: { ...r.c, boil: Math.min(1, r.c.boil), race: Math.min(1, r.c.race) } })), games = rows.reduce((s, r) => s + r.n, 0);
   const own = rows.filter((r) => ROUNDS.some((x) => r.c[x.id] !== DEFAULT_COUNTS[x.id]) || r.c.total !== DEFAULT_COUNTS.total).reduce((s, r) => s + r.n, 0);
   return <><p>Výchozí počty změnilo {pct(own, games)} her. V jedné hře je průměrně {n(rows.reduce((s, x) => s + x.c.total * x.n, 0) / games, 1)} kol. Kdo má co nastavené, je u jednotlivých her.</p><ul className="rows">{ROUNDS.map((r) => {
     const by = new Map<number, number>(); for (const x of rows) by.set(x.c[r.id], (by.get(x.c[r.id]) ?? 0) + x.n);

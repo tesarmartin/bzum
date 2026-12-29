@@ -2,12 +2,12 @@
 import { Game } from '../src/game/engine.ts';
 import { LocalHub } from '../src/net/link.ts';
 import { BOIL } from '../src/game/rounds.ts';
-import type { ToPhone } from '../src/game/types.ts';
+import { TRACK, type ToPhone } from '../src/game/types.ts';
 
 const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise<void>((r) => setImmediate(r)); };
 /** Každý hráč odpoví správně jen na každou `every`-tou otázku; nula znamená, že neodpovídá vůbec. */
-async function play(every: number) {
+async function play(every: number, round: 'boil' | 'race' = 'boil') {
   const hub = new LocalHub();
   const game = new Game(hub, { speak: async () => {}, cancel() {}, prefetch() {} }, { play() {}, buzz() {}, tick() {}, music() {} }, {});
   let asked = 0, top = 0, last = -1;
@@ -27,14 +27,17 @@ async function play(every: number) {
   }
   await flush();
   let done = false;
-  void game.boil().then(() => { done = true; });
+  void game[round]().then(() => { done = true; });
   for (let i = 0; i < 60000 && !done; i++) { game.tick(50); await flush(); top = Math.max(top, ...Object.values(game.state.marks?.n ?? {})); }
   if (!done) fail('kolo neskončilo');
-  return { asked, top };
+  return { asked, top, far: Math.max(...game.state.players.map((p) => p.pos)) };
 }
 const a = await play(1), b = await play(5), c = await play(0);
 if (a.top !== BOIL || a.asked !== 4) fail(`samé správné: ${JSON.stringify(a)}`);
 if (b.top !== BOIL || b.asked !== 20) fail(`každá pátá správně: ${JSON.stringify(b)}`);
 if (c.asked !== 5) fail(`nikdo neodpovídá: ${JSON.stringify(c)}`);
+const d = await play(1, 'race'), e = await play(2, 'race'), f = await play(0, 'race');
+if (d.far < TRACK || e.far < TRACK || e.asked <= 12 || f.asked !== 5) fail(`finále: ${JSON.stringify([d, e, f])}`);
+console.log(`Finále se běží až do cíle, tady ${e.asked} otázek.`);
 console.log(`Bod varu se hraje do ${BOIL}, klidně i dvacet otázek.`);
 process.exit(0);

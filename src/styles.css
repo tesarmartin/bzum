@@ -416,3 +416,4 @@ fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-column
 .gpick .nudge { display: flex; margin-left: -4px; margin-right: -4px; } .gpick .nudge button { flex: 1 1 0; margin: 0 4px; }
 .rset li .flip { grid-column: 2 / 5; font-size: 16px; } .sheet .rset li .flip { font-size: 21px; }
 .sopts.peek { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; } .sopts.peek li { margin: 0; padding: 7px 10px; font-size: 15px; } .sopts.peek li > b { width: 20px; }
+@media (max-width: 560px) { .st .st-in header { flex-wrap: wrap; } .st header h1 { flex: 1 0 100%; margin-bottom: 10px; } .st header button { flex: 1 1 auto; margin-left: 0; margin-right: 8px; padding: 0 10px; } .st header button:last-child { margin-right: 0; } }
