@@ -150,7 +150,7 @@ Hra má normálně 10 kol. **Rychlé prsty jsou vždy první a Finálový sprint
 | Zlodějna | 4 otázky | nejrychlejší okrade soupeře |
 | Seřaď to | 2 zadání | čtyři položky ve správném pořadí |
 | Dortová bitva | nejvýš 6 otázek | po soupeřích běhá terč, nejrychlejší ho zastaví a hodí dort (na jediného soupeře letí rovnou); po dvou zásazích už neodpovídáš a přijdeš o prémii |
-| Bod varu | nejvýš 8 otázek | správné odpovědi zvedají teplotu, první na pátém stupni bere 500 |
+| Bod varu | bez omezení | správné odpovědi zvedají teplotu, hraje se, dokud někdo nedojde na osmý stupeň; bere 500 (jde jen zapnout a vypnout) |
 | Hoď to na druhého | nejméně 6 otázek | jeden vybírá, kdo odpoví; když se splete, má body on |
 | Postřeh | 4 otázky | možnosti naskakují po jedné, všechny proběhnou dvakrát, bzučí se na správnou |
 | Odkrývačka | 4 otázky | odpovědi se odkrývají po písmenkách, první správné klepnutí bere 500 až 200 bodů |

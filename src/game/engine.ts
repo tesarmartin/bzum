@@ -6,7 +6,7 @@ import type { AnswerStat, AskKind, FlagStat, GameStat, QuestionStat, VoteStat } 
 import { botLevel, BOT_NAMES, isBot, LEVELS } from './bots.ts';
 import { Clock, Cancelled } from './clock.ts';
 import { Bank, compares, shuffle, type BankData, type Question } from './bank.ts';
-import { buzzWorth, cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
+import { BOIL, buzzWorth, cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
 import { L, STATIC, pick, points } from './lines.ts';
 import { betAmounts, phoneView, watchView } from './views.ts';
 import { AVATARS, BUZZERS, FX, HEAD_START, FLAGS, MAX_PLAYERS, TRACK } from './types.ts';
@@ -30,7 +30,7 @@ export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?
 export interface GameOptions { /** Zpětná vazba hráče po hře. */ onRate?: (r: RatingStat) => void; /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; /** Nejvíc hráčů ve hře. */ limit?: number; onLimit?: (n: number) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
 
-const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, pie: 13000, pieThrow: 8000, boil: 13000, darePick: 9000, dareAnswer: 11000, snap: 2600, slowEnd: 5000, steal: 15000, stealPick: 8000, guess: 25000 };
+const T = { vote: 15000, fast: 15000, bomb: 12000, sabotagePick: 12000, sabotage: 25000, order: 35000, race: 11000, truth: 9000, buzz: 9000, buzzAnswer: 8000, bet: 11000, betAnswer: 15000, pie: 13000, pieThrow: 8000, boil: 13000, darePick: 9000, dareAnswer: 11000, drum: 1400, drumBig: 3000, snap: 2600, slowEnd: 5000, steal: 15000, stealPick: 8000, guess: 25000 };
 const isInt = (v: unknown, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < max;
 
 const cleanLimit = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) ? Math.min(MAX_PLAYERS, Math.max(2, n)) : MAX_PLAYERS);
@@ -765,7 +765,7 @@ export class Game {
       }
       this.log('guess', '', t.q, `${t.value} ${t.unit}`.trim(), this.state.players.filter((p) => p.connected || got.has(p.seat)).map((p) => ({ p, part: got.has(p.seat) ? 1 - Math.min(1, miss(p.seat) / (t.max - t.min)) : 0, ms: took.get(p.seat) ?? null, pick: got.has(p.seat) ? String(got.get(p.seat)) : null })));
       this.sfx.play('drum');
-      await this.clock.sleep(1000);
+      await this.clock.sleep(T.drum);
       this.sfx.play('reveal');
       this.sfx.play(distances[0] === 0 ? 'cheer' : got.size ? 'clap' : 'crickets');
       this.shown('guess', '', t.q, `${t.value} ${t.unit}`.trim(), []);
@@ -1061,15 +1061,20 @@ export class Game {
 
   // ---------- Bod varu: správné odpovědi zvedají teplotu ----------
   async boil() {
-    const n = this.counts.boil, top = 5;
-    const qs = this.bank.take(n, this.cat);
-    this.speaker.prefetch(qs.map((q) => q.q));
+    const top = BOIL;
+    // Hraje se bez omezení, dokud se někdo neuvaří. Otázky se berou po kouscích, ať je hlas stihne připravit.
+    const qs: Question[] = [], more = () => { const next = this.bank.take(4, this.cat); qs.push(...next); this.speaker.prefetch(next.map((q) => q.q)); };
+    more(); more();
     const before = this.scores(), heat: Record<number, number> = {};
     this.state.marks = { kind: 'heat', max: top, n: {} };
-    await this.intro('Bod varu', ['Správně: o stupeň výš', 'Nejrychlejší správná odpověď: o dva', 'Kdo první dojde na pátý, bere 500 bodů', 'Ostatní mají 50 za každý stupeň'], pick(STATIC.boil));
-    let winner: Player | null = null;
-    for (const [i, q] of qs.entries()) {
-      const { right, out } = await this.ask(q, 'boil', i + 1, n, T.boil, {}, () => 0);
+    await this.intro('Bod varu', ['Správně: o stupeň výš', 'Nejrychlejší správná odpověď: o dva', `Kdo první dojde na ${top}, bere 500 bodů`, 'Ostatní mají 50 za každý stupeň'], pick(STATIC.boil));
+    let winner: Player | null = null, asked = 0;
+    // Když pětkrát po sobě nikdo ani neodpoví, nikdo už nehraje a kolo skončí samo.
+    for (let i = 0, quiet = 0; quiet < 5; i++) {
+      if (qs.length - i < 4) more();
+      asked = i + 1;
+      const { right, out } = await this.ask(qs[i]!, 'boil', i + 1, 0, T.boil, {}, () => 0);
+      quiet = Object.values(out).some((o) => o.i !== null) ? 0 : quiet + 1;
       right.sort((a, b) => out[a.seat]!.ms! - out[b.seat]!.ms!);
       const bonus = this.online().length > 1 ? 2 : 1;
       for (const [k, p] of right.entries()) heat[p.seat] = Math.min(top, (heat[p.seat] ?? 0) + (k ? 1 : bonus));
@@ -1081,6 +1086,7 @@ export class Game {
       if (winner) { await this.clock.sleep(1300); break; }
       await this.react(right, out);
     }
+    this.bank.release(qs.slice(asked)); // na co se nedostalo, zůstane na příště
     if (!winner) winner = [...this.online()].filter((p) => heat[p.seat]).sort((a, b) => heat[b.seat]! - heat[a.seat]!)[0] ?? null;
     for (const p of this.state.players) this.add(p, p.seat === winner?.seat ? 500 : (heat[p.seat] ?? 0) * 50);
     if (winner) { this.sfx.play('kettle'); this.sfx.play('cheer'); await this.say(L.boilWin(winner.name), 'radost'); }
@@ -1307,11 +1313,11 @@ export class Game {
     const order = this.ranking();
     const awards = this.awards();
     this.set({ k: 'podium', order: order.map((p) => p.seat), shown: 0, awards, awardsShown: 0 });
-    this.sfx.play('drum');
+    this.sfx.play('whoosh');
     await this.say(pick(STATIC.podium), 'napeti');
     for (let place = Math.min(3, order.length); place >= 1; place--) {
-      this.sfx.play('drum'); if (place === 1) this.sfx.play('riser');
-      await this.clock.sleep(place === 1 ? 1500 : 900);
+      this.sfx.play(place === 1 ? 'drumBig' : 'drum');
+      await this.clock.sleep(place === 1 ? T.drumBig : T.drum);
       this.patch({ shown: Math.min(3, order.length) - place + 1 });
       this.sfx.play(place === 1 ? 'fanfare' : 'reveal');
       if (place !== 1) this.sfx.play('clap');

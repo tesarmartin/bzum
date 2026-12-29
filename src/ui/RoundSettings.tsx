@@ -24,9 +24,10 @@ export function RoundSettings({ counts: from, onChange: send }: { counts: Counts
           return (
             <li key={r.id} className={n ? '' : 'off'}>
               <span>{r.name}<small>{!n ? 'kolo se nelosuje' : r.id === FIRST ? `vždy první, ${r.unit}` : r.id === LAST ? `vždy poslední, ${r.unit}` : r.unit}</small></span>
+              {r.endless ? <button type="button" className="flip" disabled={last && n > 0} onClick={() => set(r.id, n ? 0 : 1, 1)}>{n ? 'Vypnout' : 'Zapnout'}</button> : <>
               <button type="button" aria-label={`Ubrat: ${r.name}`} disabled={n === 0 || (last && n === 1)} onClick={() => set(r.id, n - 1, r.max)}>−</button>
               <b>{n}</b>
-              <button type="button" aria-label={`Přidat: ${r.name}`} disabled={n === r.max} onClick={() => set(r.id, n + 1, r.max)}>+</button>
+              <button type="button" aria-label={`Přidat: ${r.name}`} disabled={n === r.max} onClick={() => set(r.id, n + 1, r.max)}>+</button></>}
             </li>
           );
         })}

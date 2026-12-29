@@ -1,4 +1,5 @@
 // Převod stavu hry na to, co smí vidět jeden konkrétní mobil.
+import { BOIL } from './rounds.ts';
 import type { Game } from './engine.ts';
 import { points } from './lines.ts';
 import { botLevel } from './bots.ts';
@@ -66,7 +67,7 @@ function screenFor(g: Game, p: Player): PhoneScreen {
         if (!o) return wait('Hned jdeš na řadu');
         const gain = s.mode === 'race' ? (o.delta ? `${o.delta > 0 ? '+' : '−'}${Math.abs(o.delta)} m` : 'Stojíš na místě') : o.delta > 0 ? `+${points(o.delta)}` : o.delta < 0 ? `−${points(-o.delta)}` : 'Bez bodů';
         const heat = g.state.marks?.n[p.seat] ?? 0;
-        if (s.mode === 'boil') return { k: 'result', ok: o.ok, title: o.ok ? 'Správně!' : o.i === null ? 'Nestihl se čas' : 'Špatně', text: `Teplota ${heat} z ${g.state.marks?.max ?? 5}` };
+        if (s.mode === 'boil') return { k: 'result', ok: o.ok, title: o.ok ? 'Správně!' : o.i === null ? 'Nestihl se čas' : 'Špatně', text: `Teplota ${heat} z ${g.state.marks?.max ?? BOIL}` };
         return { k: 'result', ok: o.ok, title: o.ok ? 'Správně!' : o.i === null ? 'Nestihl se čas' : 'Špatně', text: gain };
       }
       if (!s.open && !g.picks.has(p.seat)) return s.answered.length ? wait('Konec času') : wait('Poslouchej otázku', s.fx[p.seat]?.length ? 'Někdo ti právě zavařil mobil!' : 'Odpovědi se za chvíli rozsvítí.');

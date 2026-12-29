@@ -1,7 +1,9 @@
 // Demo na jedné obrazovce: TV nahoře, dva mobily dole, dva počítačoví soupeři.
 import { useEffect, useMemo, useState } from 'react';
-import { createHost } from './host.ts';
+import { createHost, type Host } from './host.ts';
+import { unlockSpeech } from '../audio/speaker.ts';
 import { Studio } from './Studio.tsx';
+import { store } from './common.tsx';
 import { Tv } from './Tv.tsx';
 import { Phone } from './Phone.tsx';
 import { Fit } from './common.tsx';
@@ -19,20 +21,30 @@ const kept = {
   get(): Snapshot | null { try { const s = JSON.parse(sessionStorage.getItem('bzum-demo') ?? 'null') as Snapshot | null; return s && Date.now() - s.at < 3600_000 ? s : null; } catch { return null; } },
   set(s: Snapshot | null) { try { s ? sessionStorage.setItem('bzum-demo', JSON.stringify(s)) : sessionStorage.removeItem('bzum-demo'); } catch { /* soukromé okno */ } },
 };
+/** Ukázka mluví stejným hlasem jako hra. Nahrávky vydává server jen místnosti, tak si ji potichu založí. Když to nejde, mluví prohlížeč. */
+async function connectVoice(host: Host) {
+  host.voice.voice = store.get<string>('voice') ?? '';
+  if (import.meta.env.VITE_DEMO_ONLY) return;
+  const slow = new Promise<null>((ok) => setTimeout(() => ok(null), 5000));
+  const room = await Promise.race([fetch('/api/rooms', { method: 'POST' }).then((r) => (r.ok ? (r.json() as Promise<{ code: string; key: string }>) : null)).catch(() => null), slow]);
+  if (room) await Promise.race([host.voice.connect(room), slow]);
+}
 /** Na telefonu je místo jen na televizi a jeden ovladač, druhého hráče vede počítač. */
 const isSmall = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
 
 export function Demo({ onLeave }: { onLeave?: () => void }) {
   const [on, setOn] = useState(() => !!kept.get());
   const [data, setData] = useState<BankData | null>(null);
-  useEffect(() => { void loadBank().then(setData); }, []);
+  // Hlas telefonu se musí odemknout klepnutím, ale jen když nejsou nahrávky ze serveru.
+  const [recorded, setRecorded] = useState<boolean | null>(import.meta.env.VITE_DEMO_ONLY ? false : null);
+  useEffect(() => { void loadBank().then(setData); if (!import.meta.env.VITE_DEMO_ONLY) void fetch('/api/config').then((r) => r.json()).then((c: { tts?: boolean }) => setRecorded(c.tts === true)).catch(() => setRecorded(false)); }, []);
   if (!on || !data) return (
     <div className="notice demo-intro lt-main"><Studio /><div>
       <h1 className="logo">Bzum!</h1>
       <p>Demo na jedné obrazovce. {isSmall() ? 'Nahoře poběží televize, dole budeš mít svůj ovladač. Soupeře hraje počítač.' : 'Nahoře poběží televize, dole budou dva mobily, které ovládáš ty. Další dva soupeře hraje počítač.'}</p>
-      <button className="btn red" disabled={!data} onClick={() => { unlockAudio(); setOn(true); }}>{data ? 'Spustit demo' : 'Načítám otázky…'}</button>
+      <button className="btn red" disabled={!data} onClick={() => { unlockAudio(); if (recorded === false) unlockSpeech(); setOn(true); }}>{data ? 'Spustit demo' : 'Načítám otázky…'}</button>
       {data && <p>V bance je {data.q.length.toLocaleString('cs-CZ')} otázek, témat: {data.topics.length}.</p>}
-      <p className="hint">Zapni si zvuk. Moderátor mluví česky, pokud má tvůj prohlížeč český hlas, jinak běží titulky.</p>
+      <p className="hint">{recorded === false ? 'Zapni si zvuk. Moderátor mluví česky, pokud má tvůj prohlížeč český hlas, jinak běží titulky.' : 'Zapni si zvuk, hrou tě provede moderátor.'}</p>
       {onLeave && <button className="btn ghost" onClick={onLeave}>Zpět</button>}
     </div></div>
   );
@@ -56,16 +68,21 @@ function DemoGame({ onLeave, data }: { onLeave: () => void; data: BankData }) {
     return { host, phones, pilots, bots, snap };
   }, []);
   const [auto, setAuto] = useState([false, false]);
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(0), [ready, setReady] = useState(false);
   useEffect(() => {
-    if (!kit.snap) void kit.host.game.openLobby();
+    let gone = false;
     const t = kit.bots.map((b, i) => setTimeout(b.hello, kit.snap ? 0 : 5000 + i * 2200));
-    if (kit.snap) t.push(setTimeout(() => kit.host.game.resume(), 1200));
+    void connectVoice(kit.host).then(() => {
+      if (gone) return;
+      setReady(true);
+      if (kit.snap) t.push(setTimeout(() => kit.host.game.resume(), 1200)); else if (!kit.host.game.running) void kit.host.game.openLobby();
+    });
     const off = kit.host.game.subscribe(() => setCount(kit.host.game.online().length));
-    return () => { t.forEach(clearTimeout); off(); kit.bots.forEach((b) => b.bot.stop()); kit.pilots.forEach((b) => b.stop()); kit.host.stop(); };
+    return () => { gone = true; t.forEach(clearTimeout); off(); kit.bots.forEach((b) => b.bot.stop()); kit.pilots.forEach((b) => b.stop()); kit.host.stop(); };
   }, [kit]);
   const jump = (s: Step) => { kit.bots.forEach((b) => { if (kit.host.game.state.players.length < 4) b.hello(); }); kit.host.game.jump(s); };
 
+  if (!ready) return <div className="notice lt-main"><div><h1>Rozsvěcím studio…</h1></div></div>;
   return (
     <div className={`demo ${small ? 'one' : ''}`}>
       <nav>

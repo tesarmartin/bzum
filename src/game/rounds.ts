@@ -8,11 +8,16 @@ export interface Round {
   /** Co se počítá: otázky, bomby… */
   unit: string;
   count: number; max: number;
+  /** Počet otázek se nenastavuje, kolo jde jen zapnout a vypnout. */
+  endless?: boolean;
   /** Hlasuje se před kolem o tématu? Ostatní kola míchají všechna témata. */
   vote: boolean;
   /** Odhad sekund: na jednu otázku a na úvod s vyhodnocením. */
   each: number; fixed: number;
 }
+
+/** Stupeň, na kterém se v Bodu varu vaří. */
+export const BOIL = 8;
 
 export const ROUNDS: Round[] = [
   { id: 'fast', name: 'Rychlé prsty', unit: 'počet otázek', count: 5, max: 15, vote: true, each: 19, fixed: 45 },
@@ -25,7 +30,7 @@ export const ROUNDS: Round[] = [
   { id: 'steal', name: 'Zlodějna', unit: 'počet otázek', count: 4, max: 10, vote: true, each: 26, fixed: 45 },
   { id: 'order', name: 'Seřaď to', unit: 'počet zadání', count: 2, max: 8, vote: false, each: 34, fixed: 30 },
   { id: 'pie', name: 'Dortová bitva', unit: 'nejvyšší počet otázek', count: 6, max: 12, vote: true, each: 25, fixed: 45 },
-  { id: 'boil', name: 'Bod varu', unit: 'nejvyšší počet otázek', count: 8, max: 15, vote: true, each: 17, fixed: 45 },
+  { id: 'boil', name: 'Bod varu', unit: 'hraje se, dokud se někdo neuvaří', count: 1, max: 1, endless: true, vote: true, each: 190, fixed: 45 },
   { id: 'dare', name: 'Hoď to na druhého', unit: 'nejnižší počet otázek', count: 6, max: 12, vote: false, each: 24, fixed: 30 },
   { id: 'snap', name: 'Postřeh', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 21, fixed: 30 },
   { id: 'slow', name: 'Odkrývačka', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 25, fixed: 30 },

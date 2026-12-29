@@ -51,6 +51,18 @@ function noise(at: number, len: number, o: { type?: BiquadFilterType; f?: number
 
 const chord = (notes: number[], at: number, len: number, wave: Wave = 'sawtooth', vol = 0.1, cut = 2600) => notes.forEach((n) => tone(mtof(n), at, len, { wave, vol, cut }));
 
+/** Víření končí ranou přesně za tolik sekund; stejně dlouho čeká hra v engine.ts (T.drum a T.drumBig). */
+const DRUM = [1.4, 3];
+const drums: (AudioBuffer | undefined)[] = [];
+function playDrum(k: 0 | 1) {
+  const b = drums[k], { ctx, master } = audio();
+  if (b) { const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.9; s.buffer = b; s.connect(g); g.connect(master); s.start(); return; }
+  warmCrowd();
+  const len = DRUM[k]!, n = Math.round(len * 24);
+  for (let i = 0; i < n; i++) { const at = (i / n) * len + Math.random() * 0.006, v = 0.08 + 0.3 * (i / n) ** 2; noise(at, 0.07, { type: 'highpass', f: 1800, vol: v }); tone(190, at, 0.05, { wave: 'triangle', to: 150, vol: v * 0.7 }); }
+  noise(len, 0.3, { type: 'highpass', f: 1200, vol: 0.6 }); tone(110, len, 0.4, { wave: 'sine', to: 48, vol: 0.8 });
+}
+
 const PLAY: Record<string, () => void> = {
   pop: () => tone(520, 0, 0.09, { to: 880, vol: 0.18 }),
   join: () => [67, 72, 76].forEach((n, i) => tone(mtof(n), i * 0.07, 0.16, { vol: 0.2 })),
@@ -79,7 +91,9 @@ const PLAY: Record<string, () => void> = {
   trombone: () => [[58, 0, 0.32], [57, 0.36, 0.32], [56, 0.72, 0.32], [55, 1.08, 1.1]].forEach(([n, t, l], i) => tone(mtof(n!), t!, l!, { wave: 'sawtooth', cut: 950, vol: 0.3, vib: i === 3 ? [5.5, 7] : undefined })),
   /** Napětí před vyhlášením. */
   riser: () => { noise(0, 1.5, { f: 300, to: 5200, q: 1.5, vol: 0.2 }); tone(110, 0, 1.5, { wave: 'sawtooth', to: 440, cut: 1600, vol: 0.14 }); },
-  drum: () => { for (let i = 0; i < 24; i++) noise(i * 0.045, 0.06, { f: 260, q: 0.6, vol: 0.1 + i * 0.009 }); },
+  /** Víření na bubínek a rána na konci. Hraje se nahrávka, tohle je jen náhrada, než se stáhne. */
+  drum: () => playDrum(0),
+  drumBig: () => playDrum(1),
   boom: () => { noise(0, 1.6, { type: 'lowpass', f: 2400, to: 60, vol: 1 }); tone(120, 0, 1.1, { wave: 'sine', to: 28, vol: 0.9 }); noise(0.05, 0.5, { type: 'highpass', f: 3000, vol: 0.25 }); },
   run: () => { for (let i = 0; i < 9; i++) noise(i * 0.09, 0.05, { type: 'lowpass', f: 500, vol: 0.28 }); },
   led: () => [2200, 2900, 3700, 4500].forEach((f, i) => tone(f, i * 0.06, 0.4, { wave: 'sine', vol: 0.09 })),
@@ -171,12 +185,13 @@ let warming = false;
 export function warmCrowd() {
   if (warming) return;
   warming = true;
-  const todo = [1, 2].flatMap((v) => (small && v > 1 ? [] : CROWD.map((n) => [n, v] as const)));
+  const todo: (readonly [string, number])[] = [...[1, 2].flatMap((v) => (small && v > 1 ? [] : CROWD.map((n) => [n, v] as const))), ['drum', 1], ['drum', 2]];
+  const get = (file: string, done: (b: AudioBuffer) => void) => fetch(`${import.meta.env.BASE_URL}zvuky/${file}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+    .then((d) => new Promise<void>((ok) => { void audio().ctx.decodeAudioData(d, (b) => { done(b); ok(); }, () => ok()); })).catch(() => {});
   const next = () => {
     const k = todo.shift();
     if (!k) return;
-    fetch(`${import.meta.env.BASE_URL}zvuky/${k[0]}-${k[1]}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
-      .then((d) => new Promise<void>((ok) => { void audio().ctx.decodeAudioData(d, (b) => { crowds.set(k[0], [...(crowds.get(k[0]) ?? []), b]); ok(); }, () => ok()); })).catch(() => {}).then(() => setTimeout(next, 60));
+    void get(`${k[0]}-${k[1]}`, (b) => { if (k[0] === 'drum') drums[k[1] - 1] = b; else crowds.set(k[0], [...(crowds.get(k[0]) ?? []), b]); }).then(() => setTimeout(next, 60));
   };
   setTimeout(next, 1500);
 }
@@ -189,7 +204,7 @@ function playCrowd(name: string) {
 }
 
 /** Ukázky do nastavení. */
-export const SAMPLES: [string, string][] = [['clap', 'Potlesk'], ['cheer', 'Jásot'], ['laugh', 'Smích'], ['aww', 'Zklamání'], ['ooh', 'Údiv'], ['gasp', 'Leknutí'], ['crickets', 'Cvrčci'], ['trombone', 'Pozoun'], ['cash', 'Pokladna'], ['splat', 'Dort'], ['bubble', 'Bublání'], ['kettle', 'Konvice']];
+export const SAMPLES: [string, string][] = [['clap', 'Potlesk'], ['cheer', 'Jásot'], ['laugh', 'Smích'], ['aww', 'Zklamání'], ['ooh', 'Údiv'], ['gasp', 'Leknutí'], ['crickets', 'Cvrčci'], ['trombone', 'Pozoun'], ['cash', 'Pokladna'], ['splat', 'Dort'], ['bubble', 'Bublání'], ['kettle', 'Konvice'], ['drumBig', 'Bubny']];
 
 export const sounds: Sounds = {
   play: (n) => { if (CROWD.includes(n)) playCrowd(n); else PLAY[n]?.(); },

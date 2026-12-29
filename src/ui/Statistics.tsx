@@ -192,7 +192,7 @@ function Topics({ d }: { d: Data }) {
     <ul className="rows">{rows.slice(0, m.n).map((t) => <Row key={t.cat} name={t.cat} value={pct(t.points, t.answered)} part={rate(t)} note={t.v && by === 'loved' ? `vybráno ${t.v.won} z ${t.v.offered}` : undefined}><Facts list={[['Odpovědí', n(t.answered)], ['Průměrný čas', sec(t)], ['Zahraných otázek', n(t.qs)], ['Vybráno při hlasování', t.v ? `${t.v.won} z ${t.v.offered}` : '–']]} /></Row>)}</ul>{m.more}</>;
 }
 function Settings({ d }: { d: Data }) {
-  const rows = d.settings.map((s) => ({ c: { ...DEFAULT_COUNTS, ...(JSON.parse(s.counts) as Partial<Counts>) }, n: s.n })), games = rows.reduce((s, r) => s + r.n, 0);
+  const rows = d.settings.map((s) => ({ c: { ...DEFAULT_COUNTS, ...(JSON.parse(s.counts) as Partial<Counts>) }, n: s.n })).map((r) => ({ ...r, c: { ...r.c, boil: Math.min(1, r.c.boil) } })), games = rows.reduce((s, r) => s + r.n, 0);
   const own = rows.filter((r) => ROUNDS.some((x) => r.c[x.id] !== DEFAULT_COUNTS[x.id]) || r.c.total !== DEFAULT_COUNTS.total).reduce((s, r) => s + r.n, 0);
   return <><p>Výchozí počty změnilo {pct(own, games)} her. V jedné hře je průměrně {n(rows.reduce((s, x) => s + x.c.total * x.n, 0) / games, 1)} kol. Kdo má co nastavené, je u jednotlivých her.</p><ul className="rows">{ROUNDS.map((r) => {
     const by = new Map<number, number>(); for (const x of rows) by.set(x.c[r.id], (by.get(x.c[r.id]) ?? 0) + x.n);
@@ -300,7 +300,7 @@ function Games({ games, total }: { games: GRow[]; total: number }) {
   const m = useMore(games.length, 15);
   return <>{total > games.length && <p>Posledních {games.length} her z {n(total)}.</p>}
     <ul className="rows games">{games.slice(0, m.n).map((g) => {
-      const chief = g.players.find((p) => p.chief), own = ROUNDS.filter((r) => r.id in g.counts && g.counts[r.id] !== DEFAULT_COUNTS[r.id]), all = g.counts.total !== undefined && g.counts.total !== DEFAULT_COUNTS.total;
+      const chief = g.players.find((p) => p.chief), own = ROUNDS.filter((r) => r.id in g.counts && (r.endless ? !g.counts[r.id] : g.counts[r.id] !== DEFAULT_COUNTS[r.id])), all = g.counts.total !== undefined && g.counts.total !== DEFAULT_COUNTS.total;
       return <Row key={g.id} name={new Date(g.at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} note={g.players.map((p) => p.name || 'bez jména').join(', ')} value={g.finished ? `${n(g.ms / 60000)} min` : 'nedohráno'}>
         <ol className="res">{g.players.map((p, i) => <li key={i}><b>{p.place}.</b><span>{p.name || 'bez jména'}<small>{p.correct} z {p.answered} správně{p.answered ? `, ${n(p.ms / p.answered / 1000, 1)} s na odpověď` : ''}{p.far && !g.notv ? ', na dálku' : ''}</small></span><strong>{n(p.score)}</strong></li>)}</ol>
         <Facts list={[['Kde', g.notv ? 'bez televize' : 'na televizi'], ['Hru vedl', chief?.name || 'bez jména'], ['Boti', g.bots.length ? g.bots.map(levelName).join(', ') : 'žádní'], ['Přeskočená řeč', `${g.skips}×`], ['Mluvil', g.voices?.length ? g.voices.map((v) => `${voiceName(v.voice)} ${plural(v.n, 'věta', 'věty', 'vět')}`).join(', ') : 'nezaznamenáno'], ...(g.finished ? [] : [['Skončilo v kole', roundName(g.step)] as [string, ReactNode]])]} />

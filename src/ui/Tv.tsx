@@ -174,7 +174,7 @@ function Question({ s, q }: { s: GameState; q: S<'question'> }) {
   return (
     <div className={`question ${q.mode}`}>
       {q.mode === 'race' && <Track s={s} q={q} />}
-      <Bar title={`${q.cat}, otázka ${q.no}${q.mode === 'race' ? '' : ` z ${q.of}`}`} s={s} />
+      <Bar title={`${q.cat}, otázka ${q.no}${q.mode === 'race' || q.mode === 'boil' ? '' : ` z ${q.of}`}`} s={s} />
       <h2 className={size(q.note ? q.q + q.note : q.q)}>{q.note ? <><s>{q.q}</s><strong className="claim">{q.note}</strong></> : q.q}</h2>
       {secret ? (
         <div className="victims">
