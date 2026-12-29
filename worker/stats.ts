@@ -30,6 +30,7 @@ export class Stats extends DurableObject<Env> {
     sql.exec(`CREATE TABLE IF NOT EXISTS rounds (kind TEXT PRIMARY KEY, shown INTEGER, seen INTEGER, answered INTEGER, points REAL, ms INTEGER) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS flags (id TEXT PRIMARY KEY, cat TEXT, q TEXT, ans TEXT, opts TEXT, why TEXT, n INTEGER, at INTEGER) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS ratings (game TEXT, who TEXT, at INTEGER, stars INTEGER, good TEXT, bad TEXT, best TEXT, worst TEXT, note TEXT, notv INTEGER, people INTEGER, PRIMARY KEY (game, who)) WITHOUT ROWID`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS voices (game TEXT, voice TEXT, n INTEGER, say TEXT, PRIMARY KEY (game, voice)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS votes (cat TEXT PRIMARY KEY, offered INTEGER, won INTEGER) WITHOUT ROWID`);
   }
 
@@ -81,6 +82,15 @@ export class Stats extends DurableObject<Env> {
         sql.exec(`INSERT INTO rounds VALUES (?,1,?,?,?,?) ON CONFLICT(kind) DO UPDATE SET shown = shown + 1, seen = seen + excluded.seen, answered = answered + excluded.answered, points = points + excluded.points, ms = ms + excluded.ms`, q.kind, as.length, done.length, points, ms);
       }
       for (const v of arr(g.votes, 12)) for (const c of arr(v?.offered, 4)) sql.exec('INSERT INTO votes VALUES (?,1,?) ON CONFLICT(cat) DO UPDATE SET offered = offered + 1, won = won + excluded.won', str(c, 60), c === v.won ? 1 : 0);
+      for (const v of arr(g.voices, 8)) {
+        const voice = str(v?.voice, 60), n = num(v?.n, 999);
+        if (!voice || !n) continue;
+        const old = sql.exec<{ say: string }>('SELECT say FROM voices WHERE game = ? AND voice = ?', id, voice).toArray()[0];
+        const say = [...new Set([...(old ? JSON.parse(old.say) : []), ...arr(v.say, 30).map((t) => str(t, 200))])].filter(Boolean).slice(0, 60);
+        sql.exec('INSERT INTO voices VALUES (?,?,?,?) ON CONFLICT(game, voice) DO UPDATE SET n = n + excluded.n, say = excluded.say', id, voice, n, JSON.stringify(say));
+      }
+      // Ve větách bývají přezdívky, proto mizí spolu s nimi.
+      if (!last) sql.exec("UPDATE voices SET say = '[]' WHERE say != '[]' AND game IN (SELECT id FROM games WHERE at < ?)", Date.now() - KEEP_NAMES);
       if (!last) sql.exec("UPDATE players SET name = '' WHERE name != '' AND game IN (SELECT id FROM games WHERE at < ?)", Date.now() - KEEP_NAMES);
       return true;
     });
@@ -98,7 +108,7 @@ export class Stats extends DurableObject<Env> {
     if (this.misses.length >= 10) return { error: 'Příliš mnoho pokusů. Zkus to za deset minut.' };
     if (!ok) { this.misses.push(Date.now()); return { error: 'Heslo nesedí.' }; }
     const sql = this.ctx.storage.sql, all = (q: string, ...v: (string | number)[]) => sql.exec(q, ...v).toArray();
-    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
+    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings', 'voices']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
     if (b.action === 'live' || b.action === 'watch') return { ok: true }; // vyřídí to vývěska a místnost, tady se jen ověřilo heslo
     if (b.action === 'solved') { sql.exec('DELETE FROM flags WHERE id = ?', str(b.text, 40)); return { ok: true }; }
     if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions ORDER BY cat, q') };
@@ -129,7 +139,7 @@ export class Stats extends DurableObject<Env> {
       rounds: all('SELECT * FROM rounds'),
       topics: all('SELECT cat, count(*) AS qs, sum(seen) AS seen, sum(answered) AS answered, sum(points) AS points, sum(ms) AS ms FROM questions WHERE cat != \'\' GROUP BY cat ORDER BY seen DESC'),
       votes: all('SELECT * FROM votes ORDER BY won * 1.0 / offered DESC'),
-      games: games.map((g) => ({ ...g, counts: JSON.parse(g.counts), bots: JSON.parse(g.bots), players: all('SELECT name, score, place, answered, correct, ms, chief, far FROM players WHERE game = ? ORDER BY place', g.id) })),
+      games: games.map((g) => ({ ...g, counts: JSON.parse(g.counts), bots: JSON.parse(g.bots), voices: all('SELECT voice, n, say FROM voices WHERE game = ? ORDER BY n DESC', g.id).map((v) => ({ ...v, say: JSON.parse(v.say as string) })), players: all('SELECT name, score, place, answered, correct, ms, chief, far FROM players WHERE game = ? ORDER BY place', g.id) })),
     };
   }
 }

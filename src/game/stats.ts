@@ -12,6 +12,8 @@ export interface Rating { /** Hra, které se hodnocení týká. */ id: string; s
 export interface RatingStat extends Rating { pid: string; noTv: boolean; people: number }
 export interface VoteStat { offered: string[]; won: string; joker: boolean }
 export interface PersonStat { pid: string; name: string; score: number; place: number; answered: number; correct: number; ms: number; chief: boolean; far: boolean }
+/** Hlas, který v dávce mluvil. `say` jsou věty, které neřekl zvolený moderátor. */
+export interface VoiceStat { voice: string; n: number; say: string[] }
 export interface GameStat {
   id: string; /** Kolikátá dávka hry; opakovaná se zahodí. */ no: number;
   started: number; ms: number; noTv: boolean; counts: Counts;
@@ -19,4 +21,5 @@ export interface GameStat {
   step: Step; finished: boolean; skips: number;
   bots: string[]; people: PersonStat[];
   questions: QuestionStat[]; votes: VoteStat[];
+  voices?: VoiceStat[];
 }

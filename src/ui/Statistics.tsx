@@ -11,7 +11,7 @@ import { Prerecord } from './Prerecord.tsx';
 interface Sum { seen: number; answered: number; points: number; ms: number }
 interface QRow extends Sum { kind: string; cat: string; q: string; ans: string; shown: number; picks: string }
 interface PRow { name: string; score: number; place: number; answered: number; correct: number; ms: number; chief: number; far: number }
-interface GRow { id: string; at: number; ms: number; notv: number; counts: Counts; step: string; finished: number; skips: number; bots: string[]; people: number; players: PRow[] }
+interface GRow { voices?: { voice: string; n: number; say: string[] }[]; id: string; at: number; ms: number; notv: number; counts: Counts; step: string; finished: number; skips: number; bots: string[]; people: number; players: PRow[] }
 interface Tally { n: number }
 interface Ratings { stars: (Tally & { stars: number })[]; good: (Tally & { i: number })[]; bad: (Tally & { i: number })[]; best: (Tally & { id: string })[]; worst: (Tally & { id: string })[]; notes: { at: number; stars: number; note: string; notv: number; people: number }[] }
 interface FRow { id: string; cat: string; q: string; ans: string; opts: string; why: string; n: number; at: number; answered: number | null; points: number | null }
@@ -257,6 +257,21 @@ function QuestionList({ pass, cats }: { pass: string; cats: string[] }) {
 }
 
 // ---------- hry ----------
+const SPOKE: Record<string, string> = { prohlizec: 'hlas prohlížeče', mobil: 'hlas mobilu', ticho: 'jen text bez zvuku' };
+/** az:cs-CZ-Grant:MAI-Voice-2.1 je pro čtenáře Grant. */
+function voiceName(id: string): string {
+  if (SPOKE[id]) return SPOKE[id];
+  if (id.startsWith('gm:')) return `${id.slice(3)} (Gemini)`;
+  if (id.startsWith('el:')) return 'ElevenLabs';
+  const name = id.split('-').slice(2).join('-').replace(/:.*/, '').replace('Neural', '').replace('Antonin', 'Antonín');
+  return id.includes('Dragon') ? `${name} HD` : name || id;
+}
+/** Kdo ve hře mluvil a které věty neřekl zvolený moderátor. */
+function Spoke({ list }: { list: NonNullable<GRow['voices']> }) {
+  const other = list.filter((v) => v.say.length);
+  if (!other.length) return null;
+  return <div className="spoke"><p>Věty, které neřekl zvolený moderátor:</p>{other.map((v) => <details key={v.voice}><summary>{voiceName(v.voice)}</summary><ul>{v.say.map((t) => <li key={t}>{t}</li>)}</ul></details>)}</div>;
+}
 function Games({ games, total }: { games: GRow[]; total: number }) {
   const m = useMore(games.length, 15);
   return <>{total > games.length && <p>Posledních {games.length} her z {n(total)}.</p>}
@@ -264,7 +279,8 @@ function Games({ games, total }: { games: GRow[]; total: number }) {
       const chief = g.players.find((p) => p.chief), own = ROUNDS.filter((r) => r.id in g.counts && g.counts[r.id] !== DEFAULT_COUNTS[r.id]), all = g.counts.total !== undefined && g.counts.total !== DEFAULT_COUNTS.total;
       return <Row key={g.id} name={new Date(g.at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} note={g.players.map((p) => p.name || 'bez jména').join(', ')} value={g.finished ? `${n(g.ms / 60000)} min` : 'nedohráno'}>
         <ol className="res">{g.players.map((p, i) => <li key={i}><b>{p.place}.</b><span>{p.name || 'bez jména'}<small>{p.correct} z {p.answered} správně{p.answered ? `, ${n(p.ms / p.answered / 1000, 1)} s na odpověď` : ''}{p.far && !g.notv ? ', na dálku' : ''}</small></span><strong>{n(p.score)}</strong></li>)}</ol>
-        <Facts list={[['Kde', g.notv ? 'bez televize' : 'na televizi'], ['Hru vedl', chief?.name || 'bez jména'], ['Boti', g.bots.length ? g.bots.map(levelName).join(', ') : 'žádní'], ['Přeskočená řeč', `${g.skips}×`], ...(g.finished ? [] : [['Skončilo v kole', roundName(g.step)] as [string, ReactNode]])]} />
+        <Facts list={[['Kde', g.notv ? 'bez televize' : 'na televizi'], ['Hru vedl', chief?.name || 'bez jména'], ['Boti', g.bots.length ? g.bots.map(levelName).join(', ') : 'žádní'], ['Přeskočená řeč', `${g.skips}×`], ['Mluvil', g.voices?.length ? g.voices.map((v) => `${voiceName(v.voice)} ${plural(v.n, 'věta', 'věty', 'vět')}`).join(', ') : 'nezaznamenáno'], ...(g.finished ? [] : [['Skončilo v kole', roundName(g.step)] as [string, ReactNode]])]} />
+        <Spoke list={g.voices ?? []} />
         <p>{own.length || all ? <>Změněné nastavení: {[...(all ? [`kol ve hře ${g.counts.total}`] : []), ...own.map((r) => `${r.name} ${g.counts[r.id]}`)].join(', ')}.</> : 'Hrálo se s výchozím nastavením kol.'}</p>
       </Row>;
     })}</ul>{m.more}</>;

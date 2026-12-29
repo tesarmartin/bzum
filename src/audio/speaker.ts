@@ -3,6 +3,7 @@
 //   2. prohlížeč – Web Speech API s českým hlasem, zdarma a bez klíčů
 //   3. mobil    – když televize česky neumí, mluví telefon prvního hráče
 // Titulky běží vždy, takže se dá hrát i bez hlasu.
+import type { VoiceStat } from '../game/stats.ts';
 import { audio, duck } from './ctx.ts';
 import type { Speaker } from '../game/engine.ts';
 
@@ -71,6 +72,18 @@ export class HostVoice implements Speaker {
   hasPhone: () => boolean = () => false;
   /** Ohlásí, co moderátor právě začal říkat (`voice` jen u nahrávky ze serveru), nebo že ho někdo utnul. */
   onSay: (text: string, voice: string | null) => void = () => {};
+  /** Kdo doopravdy mluvil: kolik vět a u náhradních hlasů i které. Jde to do soukromých statistik. */
+  private heard = new Map<string, VoiceStat>();
+  private note(who: string, text: string) {
+    let v = this.heard.get(who);
+    if (!v) this.heard.set(who, (v = { voice: who, n: 0, say: [] }));
+    v.n++;
+    if (who !== this.voice && v.say.length < 30 && !v.say.includes(text)) v.say.push(text);
+  }
+  /** Vydá, co se namluvilo od minula, a počítá znovu. */
+  takeHeard(): VoiceStat[] { const out = [...this.heard.values()]; this.heard.clear(); return out; }
+  /** Čí je nahrávka věty: když zvolený hlas nejde, pošle server jiný. */
+  private by = new Map<string, string>();
   onHush: () => void = () => {};
   /** Hráč si zvuk ztlumil; hra běží dál stejným tempem. */
   mute = false;
@@ -100,7 +113,7 @@ export class HostVoice implements Speaker {
     } catch { this.cloud = false; }
   }
   get hasCloud() { return this.cloud; }
-  setVoice(id: string) { this.voice = id; this.clips.clear(); this.queue = []; }
+  setVoice(id: string) { this.voice = id; this.clips.clear(); this.by.clear(); this.queue = []; }
 
   /** Mluví teď žena? Podle toho je ve studiu moderátor, nebo moderátorka. */
   get her(): boolean {
@@ -130,6 +143,7 @@ export class HostVoice implements Speaker {
       if (src === 'cloud' && (await this.playClip(text, me))) return;
       if (me !== this.turn) return;
       if (this.mode !== 'off') this.onSay(text, null);
+      this.note(this.mute ? 'ticho' : src === 'phone' ? 'mobil' : src === 'browser' || (src === 'cloud' && czechVoice()) ? 'prohlizec' : 'ticho', text);
       if (src === 'phone') { await (this.viaPhone(text) ?? wait(readingTime(text))); return; }
       if (this.mute) { await wait(readingTime(text)); return; }
       if (src === 'browser' || (src === 'cloud' && czechVoice())) { await browserSpeak(text); return; }
@@ -195,6 +209,7 @@ export class HostVoice implements Speaker {
       // Náhradní hlas si natrvalo neukládáme, příště se zase zkusí ten zvolený.
       if (res.headers.get('x-voice') === this.voice) await store?.put(id, res.clone()).catch(() => {});
     }
+    this.by.set(text, res.headers.get('x-voice') || this.voice);
     // Rozbalená nahrávka má v paměti přes megabajt, proto se dekóduje až těsně před hraním.
     return res.arrayBuffer();
   }
@@ -208,6 +223,7 @@ export class HostVoice implements Speaker {
     const s = (this.src = ctx.createBufferSource());
     s.buffer = buf; s.connect(voice);
     this.onSay(text, this.voice);
+    this.note(this.by.get(text) ?? this.voice, text);
     await new Promise<void>((done) => { s.onended = () => done(); s.start(); setTimeout(done, buf.duration * 1000 + 800); });
     if (this.src === s) this.src = null;
     return true;

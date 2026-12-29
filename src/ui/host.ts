@@ -20,12 +20,14 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
     buzz: (k) => { sounds.buzz(k); cue({ buzz: k }); },
     tick: (h) => { sounds.tick(h); cue({ tick: h }); },
     music: (m) => { sounds.music(m); if (m !== music.music) { music = { music: m }; cue(music); } },
-  }, opt);
+  }, { ...opt, onStat: opt.onStat && ((g) => opt.onStat!({ ...g, voices: voice.takeHeard() })) });
   voice.onSay = (say, v) => cue({ say, voice: v });
   voice.onHush = () => cue({ hush: true });
   // Kdo se připojí nebo přepne uprostřed, dostane hudbu, která už hraje.
-  let had = new Set<string>();
+  let had = new Set<string>(), ran = false;
   const greet = game.subscribe(() => {
+    if (game.running && !ran) voice.takeHeard(); // věty z lobby a z minulé hry sem nepatří
+    ran = game.running;
     const now = far();
     for (const pid of now) if (!had.has(pid)) link.send(pid, { t: 'cue', c: music });
     had = new Set(now);
