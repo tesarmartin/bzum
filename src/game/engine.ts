@@ -399,6 +399,7 @@ export class Game {
         if (this.show[this.step] === 'podium') this.report(true);
         else if (this.show[this.step - 1] !== 'vote') this.report(false);
         this.opt.onSnapshot?.({ show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, limit: this.limit, open: this.open, banned: [...this.banned], counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
+        this.bank.progress = this.show.length > 1 ? this.step / (this.show.length - 1) : 0.5;
         await this[this.show[this.step]!]();
         this.opt.onHistory?.(this.bank.history());
       }

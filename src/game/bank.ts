@@ -5,13 +5,18 @@ import handGuesses from '../data/guesses.json' with { type: 'json' };
 import handClaims from '../data/claims.json' with { type: 'json' };
 import type { Category } from './types.ts';
 
-export interface Question { key: string; cat: string; q: string; opts: string[]; correct: number }
+export interface Question { key: string; cat: string; q: string; opts: string[]; correct: number; level?: Level }
 /** Tvrzení do kola Pravda, nebo lež. `fix` je věta, jak je to doopravdy. */
 export interface Claim { key: string; cat: string; text: string; yes: boolean; fix: string }
 export interface OrderTask { key: string; q: string; items: [string, string][] }
 export interface GuessTask { q: string; value: number; unit: string; min: number; max: number; step: number }
 
-type Row = [topic: number, group: number, q: string, right: string, ...wrong: string[]];
+/** Osmý údaj je obtížnost: 1 lehká, 2 střední, 3 těžká. Bez něj se otázka bere jako střední. */
+type Row = [topic: number, group: number, q: string, right: string, w1: string, w2: string, w3: string, level?: Level];
+export type Level = 1 | 2 | 3;
+const levelOf = (r: Row): Level => r[7] ?? 2;
+/** Kolik lehkých, středních a těžkých připadá na začátek a na konec hry. Přes celou hru vyjde 40 : 40 : 20. */
+const MIX_START = [0.55, 0.35, 0.1], MIX_END = [0.25, 0.45, 0.3];
 export interface BankData {
   topics: { id: string; name: string }[];
   q: Row[];
@@ -64,6 +69,12 @@ export class Bank {
   private groups = new Set<number>();
   /** Styly otázek z téhle hry, nejnovější na konci. */
   private styles: string[] = [];
+  /** Jak daleko hra je, od 0 do 1. Ke konci přibývá těžších otázek. */
+  progress = 0.5;
+  /** Kolik otázek které obtížnosti hra ještě „dluží“; drží poměr i v krátké hře. */
+  private owed = [0, 0, 0];
+  /** Obtížnost faktu, aby se podle ní daly vybírat i pravdy a lži. */
+  private factLevel: Map<number, Level> | null = null;
   /** Kolikrát už v téhle hře přišlo které téma na řadu. */
   private drawn = new Map<number, number>();
   constructor(data: BankData = SMALL, used: string[] = []) {
@@ -97,14 +108,22 @@ export class Bank {
     this.used.delete(key); this.used.add(key); // nejnovější patří na konec
     if (group !== undefined) { this.groups.add(group); this.heard().add(group); }
   }
+  /** Připíše, kolik otázek které obtížnosti má za dalších `n` otázek padnout. */
+  private due(n: number) { this.owed = this.owed.map((x, i) => x + n * (MIX_START[i]! + (MIX_END[i]! - MIX_START[i]!) * this.progress)); }
+  /** Z hromádky nechá jen položky té obtížnosti, která chybí nejvíc; když tam žádná není, další v pořadí. */
+  private atLevel<T>(list: T[], level: (x: T) => Level): T[] {
+    for (const [, l] of this.owed.map((x, i) => [x, i + 1] as const).sort((a, b) => b[0] - a[0])) { const some = list.filter((x) => level(x) === l); if (some.length) return some; }
+    return list;
+  }
+  private paid(l: Level) { this.owed[l - 1]! -= 1; }
   /** Vrátí nepoužité otázky do hry. */
-  release(qs: Question[]) { for (const q of qs) this.used.delete(q.key); }
+  release(qs: Question[]) { for (const q of qs) { this.used.delete(q.key); if (q.level) this.owed[q.level - 1]! += 1; } this.due(-qs.length); }
   /** Když už padlo všechno, přijdou na řadu věci, které zazněly nejdávněji. */
   private oldest<T>(list: T[], key: (x: T) => string): T[] {
     const at = new Map([...this.used].map((k, i) => [k, i]));
     return [...list].sort((x, y) => (at.get(key(x)) ?? -1) - (at.get(key(y)) ?? -1)).slice(0, Math.max(1, Math.ceil(list.length / 4)));
   }
-  newGame() { this.groups.clear(); this.styles = []; this.drawn.clear(); }
+  newGame() { this.groups.clear(); this.styles = []; this.drawn.clear(); this.progress = 0; this.owed = [0, 0, 0].map(() => Math.random() * 0.5); }
 
   /** Čtyři témata k hlasování. `skip` je stejný jako u `take`: téma, kterému by nezbyly otázky, se nenabídne. */
   categories(exclude: string[], skip?: (q: string) => boolean): Category[] {
@@ -117,7 +136,7 @@ export class Bank {
 
   /** Otázky z tématu, nebo namíchané tak, aby každé téma mělo stejnou šanci. `short` vynechá dlouhé možnosti, `skip` otázky, které se do kola nehodí. */
   take(n: number, topicId: string | null, short = false, skip?: (q: string) => boolean): Question[] {
-    const fits = (r: Row) => !skip?.(r[2]) && (!short || (r[2].length < 80 && r.slice(3).every((o) => String(o).length <= 28)));
+    const fits = (r: Row) => !skip?.(r[2]) && (!short || (r[2].length < 80 && r.slice(3, 7).every((o) => String(o).length <= 28)));
     const t = this.data.topics.findIndex((x) => x.id === topicId);
     const unused = (r: Row) => !this.used.has(hash(r[2] + r[3]));
     // Losuje se jen z témat, kde zbývá něco, co ještě nepadlo.
@@ -130,7 +149,8 @@ export class Bank {
     const pickFrom = (rows: Row[]): Row => {
       const ok = rows.filter(fits), fresh = ok.filter((r) => !this.groups.has(r[1]));
       const best = fresh.filter(unused), first = best.filter((r) => !this.heard().has(r[1]));
-      const pool = first.length ? first : best.length ? best : this.oldest(fresh.length ? fresh : ok.length ? ok : rows, (r) => hash(r[2] + r[3]));
+      this.due(1);
+      const pool = this.atLevel(first.length ? first : best.length ? best : this.oldest(fresh.length ? fresh : ok.length ? ok : rows, (r) => hash(r[2] + r[3])), levelOf);
       // Ze stylů, které v posledních otázkách zazněly nejméně, se jeden vylosuje.
       const by = new Map<string, Row[]>();
       for (const r of pool) { const s = styleOf(r[2]); by.set(s, [...(by.get(s) ?? []), r]); }
@@ -149,10 +169,15 @@ export class Bank {
       while (!(own && alive(own)) && order.length > 1 && !alive(order.at(-1)!)) order.pop();
       const r = pickFrom(own && alive(own) ? own : order.pop()!);
       const key = hash(r[2] + r[3]);
-      this.mark(key, r[1]); this.drawn.set(r[0], (this.drawn.get(r[0]) ?? 0) + 1);
-      const opts = shuffle(r.slice(3).map(String));
-      return { key, cat: this.data.topics[r[0]]!.name, q: r[2], opts, correct: opts.indexOf(r[3]) };
+      this.mark(key, r[1]); this.paid(levelOf(r)); this.drawn.set(r[0], (this.drawn.get(r[0]) ?? 0) + 1);
+      const opts = shuffle(r.slice(3, 7).map(String));
+      return { key, cat: this.data.topics[r[0]]!.name, q: r[2], opts, correct: opts.indexOf(r[3]), level: levelOf(r) };
     });
+  }
+
+  private fact(group: number): Level {
+    if (!this.factLevel) { this.factLevel = new Map(); for (const r of this.data.q) this.factLevel.set(r[1], Math.min(this.factLevel.get(r[1]) ?? 3, levelOf(r)) as Level); }
+    return this.factLevel.get(group) ?? 2;
   }
 
   /** Půlka z ručně psaných tvrzení, půlka z velké banky; pravd a lží je zhruba stejně a pořadí je náhodné. */
@@ -176,8 +201,9 @@ export class Bank {
       const list = (mine ? next(own, a, yes) ?? next(big, b, yes) : next(big, b, yes) ?? next(own, a, yes)) ?? spare();
       const right = list.filter((c) => c[2] === yes), pool = right.length ? right : list;
       const fresh = pool.filter((c) => !this.groups.has(c[1])), best = fresh.filter((c) => !this.used.has(hash(c[3]))), first = best.filter((c) => !this.heard().has(c[1]));
-      const from = first.length ? first : best.length ? best : this.oldest(fresh.length ? fresh : pool, (c) => hash(c[3])), c = from[rnd(from.length)]!, key = hash(c[3]);
-      this.mark(key, c[1]);
+      this.due(1);
+      const from = this.atLevel(first.length ? first : best.length ? best : this.oldest(fresh.length ? fresh : pool, (c) => hash(c[3])), (c) => this.fact(c[1])), c = from[rnd(from.length)]!, key = hash(c[3]);
+      this.mark(key, c[1]); this.paid(this.fact(c[1]));
       return { key, cat: typeof c[0] === 'string' ? c[0] : this.data.topics[c[0]]!.name, text: c[3], yes: c[2] === 1, fix: c[4] };
     });
   }

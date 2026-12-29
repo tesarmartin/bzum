@@ -1,5 +1,5 @@
 // Skládá otázky z tabulek ve složce fakta/ a z ručně psané banky. Výsledek: public/otazky.json
-// Spuštění: npm run otazky
+// Spuštění: npm run otazky, potom python3 scripts/obtiznost.py (doplní obtížnost)
 //
 // Zápis v tabulkách:
 //   == id | Název tématu          začátek tématu
