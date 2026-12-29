@@ -142,6 +142,11 @@ export default {
       if (b) ctx.waitUntil(env.STATS.getByName('all').visit(String(b.page), String(b.src), b.phone === true));
       return json({ ok: true });
     }
+    if (url.pathname === '/api/tady' && req.method === 'POST') {
+      const from = req.headers.get('origin'), b = from && from !== url.origin ? null : ((await req.json().catch(() => null)) as { id?: unknown; gone?: unknown } | null);
+      if (typeof b?.id === 'string' && /^[a-z0-9]{10,24}$/.test(b.id)) ctx.waitUntil(env.BOARD.getByName('all').present(b.id, b.gone === true));
+      return json({ ok: true });
+    }
     // Co už se hrálo na kterémkoli zařízení, ať se otázky neopakují ani po přechodu z notebooku na televizi.
     if (url.pathname === '/api/odehrane' && req.method === 'POST') {
       const b = (await req.json().catch(() => null)) as { code?: unknown; key?: unknown } | null;
@@ -152,7 +157,7 @@ export default {
       const b = (await req.json().catch(() => null)) as (Ask & { password?: unknown }) | null;
       if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 8) return json({ error: 'V Cloudflare chybí tajná hodnota ADMIN_PASSWORD (aspoň 8 znaků).' }, 501);
       const out = await env.STATS.getByName('all').read(await same(String(b?.password ?? ''), env.ADMIN_PASSWORD), b ?? {});
-      if (!('error' in out) && b?.action === 'live') return json({ rows: await env.BOARD.getByName('all').all() });
+      if (!('error' in out) && b?.action === 'live') { const board = env.BOARD.getByName('all'), [rows, web] = await Promise.all([board.all(), board.online()]); return json({ rows, web }); }
       if (!('error' in out) && b?.action === 'watch') {
         const pid = /^\d{4}$/.test(String(b.text)) ? await env.ROOMS.getByName(String(b.text)).invite() : null;
         return pid ? json({ pid }) : json({ error: 'Tahle hra už skončila.' }, 404);

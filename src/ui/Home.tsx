@@ -9,6 +9,7 @@ import farRival from '../assets/dalka-souperi.webp';
 import farFinal from '../assets/dalka-final.webp';
 import { unlockAudio } from '../audio/ctx.ts';
 import { createRoom } from '../net/link.ts';
+import { usePresence } from '../net/visit.ts';
 import { useLive, type GameCard } from '../net/board.ts';
 import { plural } from '../game/lines.ts';
 import { store } from './common.tsx';
@@ -24,6 +25,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
   const [busy, setBusy] = useState<Kind | null>(null);
   const [onPhone, setOnPhone] = useState(false);
   const live = useLive();
+  usePresence();
   const input = useRef<HTMLInputElement>(null);
   const old = useMemo(() => { const s = store.get<Saved>('tv'); return s && Date.now() - s.at < 2 * 3600_000 ? s : null; }, []);
   const open = async (kind: Kind) => {

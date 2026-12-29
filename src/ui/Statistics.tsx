@@ -5,7 +5,7 @@ import { ASPECTS } from '../game/stats.ts';
 import { LEVELS } from '../game/bots.ts';
 import { loadBank, type Level } from '../game/bank.ts';
 import { plural } from '../game/lines.ts';
-import { LiveGames } from './Watch.tsx';
+import { LiveGames, Online } from './Watch.tsx';
 import { Prerecord } from './Prerecord.tsx';
 
 interface Sum { seen: number; answered: number; points: number; ms: number }
@@ -71,6 +71,7 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
     <div className="st"><div className="st-in">
       <header><h1>Statistiky</h1><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={leave}>Odhlásit</button></header>
       <nav className="tabs" aria-label="Části statistik">{TABS.map(([k, t]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{t}{k === 'ohlasy' && flags.length > 0 && <b aria-label={plural(flags.length, 'nahlášená chyba', 'nahlášené chyby', 'nahlášených chyb')}>{flags.length}</b>}</button>)}</nav>
+      {tab === 'prehled' && <Online ask={(body) => ask(pass, body)} />}
       {none ? <>{tab === 'prehled' && <Visits list={d.visits ?? []} starts={d.starts} />}<p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p></>
         : tab === 'prehled' ? <Overview d={d} flags={flags.length} go={go} pass={pass} reload={reload} />
         : tab === 'hry' ? <><LiveGames ask={(body) => ask(pass, body)} /><section><h2>Odehrané hry</h2>{d.games.length ? <Games games={d.games} total={d.total.games} /> : <p>Zatím žádné.</p>}</section></>

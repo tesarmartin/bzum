@@ -1,4 +1,5 @@
 // Podrobný návod na adrese /navod. Body a časy odpovídají pravidlům v src/game/engine.ts.
+import { usePresence } from '../net/visit.ts';
 import { useEffect, type ReactNode } from 'react';
 import tvShot from '../assets/tv.webp';
 import soloAsk from '../assets/sam-otazka.webp';
@@ -27,6 +28,7 @@ const RULES: Record<RoundId, Rule> = {
 const Part = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => <section id={id}><h2>{title}</h2>{children}</section>;
 
 export function Guide() {
+  usePresence();
   useEffect(() => { document.title = 'Bzum! Návod'; const go = () => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); }; go(); }, []);
   return (
     <div className="guide"><div className="gin">

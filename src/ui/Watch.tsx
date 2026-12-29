@@ -12,6 +12,23 @@ import { Stage } from './Stage.tsx';
 
 type Ask = <T>(body: object) => Promise<T>;
 
+/** Kolik lidí je tu právě teď: hráči v běžících hrách a lidé, kteří mají otevřený web. */
+export function Online({ ask }: { ask: Ask }) {
+  const [d, setD] = useState<{ rows: LiveGame[]; web?: number } | null>(null);
+  useEffect(() => {
+    let on = true;
+    const load = () => { if (document.visibilityState === 'visible') void ask<{ rows: LiveGame[]; web?: number }>({ action: 'live' }).then((x) => { if (on) setD(x); }, () => {}); };
+    load(); const t = setInterval(load, 20_000); document.addEventListener('visibilitychange', load);
+    return () => { on = false; clearInterval(t); document.removeEventListener('visibilitychange', load); };
+  }, []);
+  const run = d?.rows.filter((g) => g.running) ?? [], play = run.reduce((s, g) => s + g.people, 0), wait = (d?.rows ?? []).filter((g) => !g.running).reduce((s, g) => s + g.people, 0), web = d?.web ?? 0;
+  return (
+    <section className="online" aria-live="polite"><h2>Právě online</h2>
+      <p><b>{d ? play + wait + web : '–'}</b><span>{!d ? 'Zjišťuji…' : <>{run.length ? `${plural(play, 'člověk hraje', 'lidé hrají', 'lidí hraje')}, ${plural(run.length, 'hra', 'hry', 'her')}` : 'Nikdo zrovna nehraje'}{wait > 0 && <><br />{plural(wait, 'člověk čeká', 'lidé čekají', 'lidí čeká')} ve zveřejněném lobby</>}<br />{web ? `${plural(web, 'člověk si prohlíží', 'lidé si prohlíží', 'lidí si prohlíží')} web` : 'Web si nikdo neprohlíží'}</>}</span></p>
+    </section>
+  );
+}
+
 export function LiveGames({ ask }: { ask: Ask }) {
   const [rows, setRows] = useState<LiveGame[] | null>(null), [err, setErr] = useState(''), [open, setOpen] = useState<{ code: string; pid: string } | null>(null);
   useEffect(() => {

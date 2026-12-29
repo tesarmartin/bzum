@@ -4,10 +4,20 @@ import { DurableObject } from 'cloudflare:workers';
 import type { GameCard, LiveGame } from '../src/game/live.ts';
 import type { Env } from './index.ts';
 
+/** Stránka se hlásí každou minutu, dokud je vidět. */
+const HERE = 95_000;
 const ALIVE = 150_000, MAX = 24;
 const int = (v: unknown, max: number) => (typeof v === 'number' && Number.isInteger(v) ? Math.min(max, Math.max(0, v)) : 0);
 
 export class Board extends DurableObject<Env> {
+  /** Kdo má zrovna otevřený web. Jen v paměti: náhodné číslo otevřené stránky a kdy se naposledy ozvala. */
+  private here = new Map<string, number>();
+  present(id: string, gone: boolean) {
+    const now = Date.now();
+    if (gone) this.here.delete(id); else if (this.here.has(id) || this.here.size < 5000) this.here.set(id, now);
+    if (this.here.size > 200) for (const [k, at] of this.here) if (now - at > HERE) this.here.delete(k);
+  }
+  online(): number { const now = Date.now(); let n = 0; for (const at of this.here.values()) if (now - at <= HERE) n++; return n; }
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS live (code TEXT PRIMARY KEY, at INTEGER, running INTEGER, open INTEGER, name TEXT, people INTEGER, room INTEGER, notv INTEGER, round INTEGER, rounds INTEGER) WITHOUT ROWID');
