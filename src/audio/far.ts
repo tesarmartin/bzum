@@ -76,8 +76,12 @@ export class FarSound {
   private async load(text: string, voice: string): Promise<AudioBuffer | null> {
     const stop = new AbortController(), guard = setTimeout(() => stop.abort(), 5000);
     try {
-      const res = await fetch('/api/tts', { method: 'POST', signal: stop.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, voice, ...this.who }) });
+      // Věty se opakují, tak si je mobil nechává do dalších her (stejně jako televize).
+      const id = new Request(`/hlas/${encodeURIComponent(voice)}/${encodeURIComponent(text)}`);
+      const store = 'caches' in window ? await caches.open('bzum-hlas-2').catch(() => null) : null;
+      const res = (await store?.match(id).catch(() => undefined)) ?? await fetch('/api/tts', { method: 'POST', signal: stop.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, voice, ...this.who }) });
       if (!res.ok) return null;
+      if (res.headers.get('x-voice') === voice) void store?.put(id, res.clone()).catch(() => {});
       const data = await res.arrayBuffer();
       return await new Promise((ok, no) => audio().ctx.decodeAudioData(data, ok, no));
     } finally { clearTimeout(guard); }

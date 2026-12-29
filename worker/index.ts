@@ -71,7 +71,7 @@ async function voices(env: Env): Promise<VoiceInfo[]> {
 }
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
 
     if (url.pathname === '/api/config') return json({ tts: hasVoice(env), voices: await voices(env) });
@@ -92,7 +92,14 @@ export default {
     }
 
     // Kolik her běží a které jsou zveřejněné. Hlásí se jen televize s klíčem od místnosti.
-    if (url.pathname === '/api/hry') return json(await env.BOARD.getByName('all').list());
+    // Odpověď je pro všechny stejná, proto chvíli stačí ta z mezipaměti.
+    if (url.pathname === '/api/hry') {
+      const id = new Request(`${url.origin}/api/hry`), hit = await caches.default.match(id);
+      if (hit) return json(await hit.json());
+      const list = await env.BOARD.getByName('all').list();
+      ctx.waitUntil(caches.default.put(id, new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json', 'cache-control': 's-maxage=15' } })));
+      return json(list);
+    }
     if (url.pathname === '/api/hra' && req.method === 'POST') {
       const b = (await req.json().catch(() => null)) as { code?: unknown; key?: unknown } | null;
       if (!b || !/^\d{4}$/.test(String(b.code)) || typeof b.key !== 'string' || !(await env.ROOMS.getByName(String(b.code)).owns(b.key))) return json({ error: 'Neplatná místnost.' }, 403);
@@ -148,12 +155,19 @@ export default {
       if (!hasVoice(env)) return json({ error: 'Hlas není nastavený.' }, 501);
       const b = (await req.json().catch(() => null)) as { text?: unknown; code?: unknown; key?: unknown; pid?: unknown; voice?: unknown } | null;
       if (!b || typeof b.text !== 'string' || !b.text.trim() || b.text.length > 300 || !/^\d{4}$/.test(String(b.code))) return json({ error: 'Špatný požadavek.' }, 400);
+      // Už namluvená věta nic nestojí, takže z mezipaměti jde rovnou a místnost ani databanka hlasu se nebudí.
+      const text = b.text.trim(), want = typeof b.voice === 'string' ? b.voice : '';
+      const id = new Request(`${url.origin}/hlas/${await digest(clipId(env, want, text))}`), hit = want ? await caches.default.match(id) : undefined;
+      if (hit) return new Response(hit.body, { headers: { 'content-type': hit.headers.get('content-type') ?? 'audio/mpeg', 'x-voice': want } });
       // Hlas smí objednat jen televize s klíčem od živé místnosti. Připojený mobil dostane jen to, co už je nahrané.
       const room = env.ROOMS.getByName(String(b.code)), host = typeof b.key === 'string' && (await room.owns(b.key));
       if (!host && !(typeof b.pid === 'string' && (await room.joined(b.pid)))) return json({ error: 'Neplatná místnost.' }, 403);
-      const mp3 = await env.VOICE.getByName('cs').get(b.text.trim(), typeof b.voice === 'string' ? b.voice : '', host);
+      const mp3 = await env.VOICE.getByName('cs').get(text, want, host);
       if (!mp3) return json({ error: (await env.VOICE.getByName('cs').limited()) ? 'Denní limit nových nahrávek je vyčerpaný. Pomůže namluvit všechno dopředu, nebo počkat do zítřka.' : 'Služba s hlasem teď neodpovídá.' }, 503);
-      return new Response(mp3.data, { headers: { 'content-type': new Uint8Array(mp3.data, 0, 1)[0] === 0x52 ? 'audio/wav' : 'audio/mpeg', 'x-voice': mp3.voice } });
+      const type = new Uint8Array(mp3.data, 0, 1)[0] === 0x52 ? 'audio/wav' : 'audio/mpeg';
+      // Náhradní hlas se neukládá, příště se zase zkusí ten zvolený.
+      if (mp3.voice === want) ctx.waitUntil(caches.default.put(id, new Response(mp3.data.slice(0), { headers: { 'content-type': type, 'cache-control': 's-maxage=2592000' } })));
+      return new Response(mp3.data, { headers: { 'content-type': type, 'x-voice': mp3.voice } });
     }
     return json({ error: 'Nenalezeno.' }, 404);
   },
@@ -231,9 +245,10 @@ export class Room extends DurableObject<Env> {
     if (typeof raw !== 'string') return;
     const { role, pid } = ws.deserializeAttachment() as Tag;
     if (role === 'host') {
-      if (raw.length > 32000) return;
-      const m = JSON.parse(raw) as { to: string; d: unknown };
-      for (const p of this.ctx.getWebSockets(m.to)) if (p !== ws) this.send(p, m.d);
+      if (raw.length > 500_000) return;
+      const m = JSON.parse(raw) as { all?: { to: string[]; d: unknown }[]; to?: string; d?: unknown };
+      // Televize posílá víc zpráv v jednom balíku. Jednotlivě chodí jen ze stránek otevřených před touhle úpravou.
+      for (const x of m.all ?? [{ to: [m.to ?? ''], d: m.d }]) for (const pid of x.to) for (const p of this.ctx.getWebSockets(pid)) if (p !== ws) this.send(p, x.d);
       return;
     }
     if (role === 'watch') return; // divák se jen dívá
@@ -271,6 +286,10 @@ export interface Job {
 }
 /** Bezplatný Cloudflare povolí 50 dotazů ven na jedno spuštění. */
 const PER_ALARM = 40, SAMPLE = 100, CLIPS_PER_DAY = 25_000;
+
+/** Pod čím je věta uložená v databance i v mezipaměti. */
+const clipId = (env: Env, voice: string, text: string) => (voice.startsWith('gm:') ? `g1|${voice}|${text}` : `3|${voice}|${env.ELEVENLABS_MODEL}|${text}`);
+const digest = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, '0')).join('');
 
 /** Porovnání hesla, které neprozradí, kolik znaků sedí. */
 async function same(a: string, b: string): Promise<boolean> {
@@ -351,7 +370,7 @@ export class Voice extends DurableObject<Env> {
   }
   private save(j: Job) { this.ctx.storage.sql.exec('INSERT OR REPLACE INTO job VALUES (1, ?)', JSON.stringify(j)); }
   private has(id: string) { return this.ctx.storage.sql.exec('SELECT 1 FROM clips WHERE id = ?', id).toArray().length > 0; }
-  private id(voice: string, text: string) { return voice.startsWith('gm:') ? `g1|${voice}|${text}` : `3|${voice}|${this.env.ELEVENLABS_MODEL}|${text}`; }
+  private id(voice: string, text: string) { return clipId(this.env, voice, text); }
   private async list(origin: string): Promise<string[]> {
     if (!this.texts) {
       const res = await this.env.ASSETS.fetch(`${origin}/otazky.json`);

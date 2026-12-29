@@ -32,14 +32,14 @@ export function announce(game: Game, room: Room): () => void {
   return () => { off(); clearTimeout(soon); clearInterval(beat); window.removeEventListener('pagehide', bye); window.removeEventListener('pageshow', back); bye(); };
 }
 
-/** Vývěska pro úvodní stránku, obnovuje se každých dvacet vteřin. */
+/** Vývěska pro úvodní stránku, obnovuje se jednou za minutu a při návratu na stránku. */
 export function useLive(): Live | null {
   const [live, setLive] = useState<Live | null>(null);
   useEffect(() => {
     let on = true;
     const load = () => { if (document.visibilityState === 'visible') void fetch('/api/hry').then((r) => (r.ok ? r.json() : null)).then((d: Live | null) => { if (on && d && Array.isArray(d.open)) setLive(d); }).catch(() => {}); };
     load();
-    const t = setInterval(load, 20_000);
+    const t = setInterval(load, 60_000);
     document.addEventListener('visibilitychange', load);
     return () => { on = false; clearInterval(t); document.removeEventListener('visibilitychange', load); };
   }, []);

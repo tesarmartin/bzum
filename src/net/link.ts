@@ -122,8 +122,23 @@ export class RemoteHost implements HostLink {
   }
   /** Kdo se ohlásil dřív, než se hra stihla načíst. */
   replay() { for (const p of this.here) this.onPresence(p, true); }
-  send(pid: string, msg: ToPhone) { this.sock.send({ to: pid, d: msg }); }
-  close() { this.sock.close(); }
+  private box: { to: string[]; d: ToPhone }[] = [];
+  private post: ReturnType<typeof setTimeout> | undefined;
+  /** Zprávy ze stejné chvíle odejdou v jednom balíku a místnost je rozdělí. Cloudflare počítá příchozí balík jako jednu zprávu. */
+  send(pid: string, msg: ToPhone) {
+    const last = this.box[this.box.length - 1];
+    // Zvukový povel dostávají všichni stejný, stačí ho poslat jednou.
+    if (last && last.d.t === 'cue' && msg.t === 'cue' && last.d.c === msg.c && !last.to.includes(pid)) last.to.push(pid);
+    else this.box.push({ to: [pid], d: msg });
+    this.post ??= setTimeout(this.flush, 15);
+  }
+  private flush = () => {
+    clearTimeout(this.post); this.post = undefined;
+    if (!this.box.length) return;
+    const all = this.box; this.box = [];
+    this.sock.send({ all });
+  };
+  close() { this.flush(); this.sock.close(); }
 }
 
 export function remotePhone(code: string, pid: string): PlayerLink {
