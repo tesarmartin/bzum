@@ -1,5 +1,6 @@
 // Vývěska na úvodní stránce: kolik her právě běží a do kterých se může přidat kdokoli.
 // Každá hra se ohlašuje sama. Když se odmlčí, za dvě a půl minuty z vývěsky zmizí.
+import { rude } from '../src/game/rude.ts';
 import { DurableObject } from 'cloudflare:workers';
 import type { GameCard, LiveGame } from '../src/game/live.ts';
 import type { Env } from './index.ts';
@@ -33,7 +34,7 @@ export class Board extends DurableObject<Env> {
     const sql = this.ctx.storage.sql, people = int(b.people, 12), running = b.running === true && people > 0;
     // Lobby, které není zveřejněné, nikoho nezajímá.
     if (b.gone === true || (!running && b.open !== true)) { sql.exec('DELETE FROM live WHERE code = ?', code); return; }
-    const name = typeof b.name === 'string' ? b.name.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 12) : '';
+    const asked = typeof b.name === 'string' ? b.name.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 12) : '', name = rude(asked) ? 'Hráč' : asked;
     const fresh = running && int(b.round, 30) <= 1 && !sql.exec('SELECT 1 FROM live WHERE code = ? AND running = 1', code).toArray().length;
     sql.exec('INSERT OR REPLACE INTO live VALUES (?,?,?,?,?,?,?,?,?,?)', code, Date.now(), running ? 1 : 0, b.open === true && name && people > 0 ? 1 : 0, b.open === true ? name : '', people, int(b.room, 12), b.noTv === true ? 1 : 0, int(b.round, 30), int(b.rounds, 30));
     sql.exec('DELETE FROM live WHERE at < ?', Date.now() - ALIVE);

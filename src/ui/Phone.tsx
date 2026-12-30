@@ -18,6 +18,7 @@ import { PhoneStudio, useStudio, useStudioArt } from './PhoneStudio.tsx';
 import { TalkBar, TalkButton } from './Talk.tsx';
 import { emptyDraft, Feedback, Stars } from './Feedback.tsx';
 import { Bots } from './Bots.tsx';
+import { rude } from '../game/rude.ts';
 import { Avatar } from './Avatar.tsx';
 import { Effects } from './effects.tsx';
 import { RoundSettings } from './RoundSettings.tsx';
@@ -151,13 +152,14 @@ function Join({ me, taken, full, max, known, onJoin, demo }: { max: number; me: 
   const [m, setM] = useState<Me>({ name: me.name, avatar: me.avatar, buzz: me.buzz });
   const free = AVATARS.map((_, i) => i).filter((i) => !taken.includes(i));
   const avatar = taken.includes(m.avatar) ? (free[0] ?? 0) : m.avatar;
+  const [refused, setRefused] = useState<string | null>(null);
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => { const r = row.current, b = r?.children[avatar] as HTMLElement | undefined; if (r && b) r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; }, [avatar, full]);
   if (full) return <Note title="Studio je plné" text={`Míst je v téhle hře ${max} a všechna jsou obsazená.`} />;
   const move = (d: number) => setM({ ...m, avatar: free[(free.indexOf(avatar) + d + free.length) % free.length]! });
   const ok = m.name.trim().length > 0;
   return (
-    <form className="joinform" onSubmit={(e) => { e.preventDefault(); if (ok) onJoin({ ...m, name: m.name.trim(), avatar }); }}>
+    <form className="joinform" onSubmit={(e) => { e.preventDefault(); if (!ok) return; if (rude(m.name)) return setRefused(m.name); onJoin({ ...m, name: m.name.trim(), avatar }); }}>
       <div className="pickav">
         <button type="button" aria-label="Předchozí kostým" onClick={() => move(-1)}>‹</button>
         <div><Avatar kind={avatar} face="radost" /><b>{AVATARS[avatar]}</b></div>
@@ -165,6 +167,7 @@ function Join({ me, taken, full, max, known, onJoin, demo }: { max: number; me: 
       </div>
       <div className="wardrobe" ref={row} role="group" aria-label="Všechny kostýmy">{AVATARS.map((a, i) => <button type="button" key={a} aria-label={taken.includes(i) ? `${a}, obsazeno` : a} aria-pressed={i === avatar} disabled={taken.includes(i)} onClick={() => setM({ ...m, avatar: i })}><Avatar kind={i} /></button>)}</div>
       <label>Jméno<input value={m.name} maxLength={12} autoComplete="off" enterKeyHint="done" onChange={(e) => setM({ ...m, name: e.target.value })} /></label>
+      {refused !== null && refused === m.name && <p className="badname" role="alert">Tahle přezdívka neprojde, je vulgární. Vyber si prosím jinou.</p>}
       <fieldset><legend>Zvuk bzučáku</legend>
         {BUZZERS.map((b, i) => <button type="button" key={b} aria-pressed={m.buzz === i} onClick={() => { unlockAudio(); playBuzz(i); if (!demo) navigator.vibrate?.(30); setM({ ...m, buzz: i }); }}>{b}</button>)}
       </fieldset>

@@ -7,8 +7,9 @@ import { botLevel, BOT_NAMES, isBot, LEVELS } from './bots.ts';
 import { Clock, Cancelled } from './clock.ts';
 import { Bank, compares, shuffle, type BankData, type Question } from './bank.ts';
 import { BOIL, RACE_BACK, buzzWorth, AGES, SLOWER, type Age, cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
-import { KIDS, L, STATIC, pick, points } from './lines.ts';
+import { ahead, KIDS, L, STATIC, pick, points } from './lines.ts';
 import { betAmounts, phoneView, watchView } from './views.ts';
+import { rude } from './rude.ts';
 import { AVATARS, BUZZERS, CHAT_MAX, FX, HEAD_START, FLAGS, MAX_PLAYERS, REACTIONS, TRACK } from './types.ts';
 import type { ChatLine, Media, Tried, FromPhone, Fx, GameState, Mode, Mood, Outcome, Pick, Player, Scene, ToPhone } from './types.ts';
 
@@ -211,7 +212,8 @@ export class Game {
     if (this.banned.has(pid)) return this.bye(pid);
     let p = this.state.players.find((x) => x.pid === pid);
     if (p && !p.connected) p.connected = true;
-    const name = typeof m.name === 'string' ? m.name.replace(/\s+/g, ' ').trim().slice(0, 12) : '';
+    // Vulgární jméno zastaví už formulář. Kdo ho obejde, je ve hře jako Hráč.
+    const typed = typeof m.name === 'string' ? m.name.replace(/\s+/g, ' ').trim().slice(0, 12) : '', name = rude(typed) ? 'Hráč' : typed;
     let hi = '';
     if (!p) {
       if (!name) return this.presence(pid, true);
@@ -435,14 +437,14 @@ export class Game {
 
   /** Hlášky se stahují postupně: pro kolo, které začíná, a pro to po něm. Kdo hru hned vypne, nestáhne zbytek nadarmo. */
   private warm() {
-    const S = this.S, common = [...S.allRight, ...S.noneRight, ...S.someRight, ...S.oneRight];
+    const S = this.S, common = [...ahead(S.allRight, 2), ...ahead(S.noneRight, 4), ...ahead(S.someRight, 8), ...ahead(S.oneRight, 2)];
     const lines: Record<Step, string[]> = {
-      vote: S.vote, fast: [...S.fast, ...common], truth: S.truth, buzzer: S.buzzer, bomb: S.bomb, bet: S.bet, guess: S.guess, steal: S.steal, sabotage: [...S.sabotage, ...S.sabotagePick, ...S.noSabotage], order: S.order,
-      look: S.look, race: [...S.race, ...S.noBack], pie: S.pie, boil: S.boil, dare: [...S.dare, ...S.dareFail], snap: S.snap, slow: S.slow, podium: [...S.podium, ...S.awards, ...S.bye],
+      vote: ahead(S.vote, 1), fast: [...ahead(S.fast, 1), ...common], truth: ahead(S.truth, 1), buzzer: ahead(S.buzzer, 1), bomb: ahead(S.bomb, 1), bet: ahead(S.bet, 1), guess: ahead(S.guess, 1), steal: ahead(S.steal, 1), sabotage: [...ahead(S.sabotage, 1), ...ahead(S.sabotagePick, 5), ...ahead(S.noSabotage, 1)], order: ahead(S.order, 1),
+      look: ahead(S.look, 1), race: [...ahead(S.race, 1), ...ahead(S.noBack, 1)], pie: ahead(S.pie, 1), boil: ahead(S.boil, 1), dare: [...ahead(S.dare, 1), ...ahead(S.dareFail, 3)], snap: ahead(S.snap, 1), slow: ahead(S.slow, 1), podium: [...ahead(S.podium, 1), ...ahead(S.awards, 1), ...ahead(S.bye, 1)],
     };
     // Hlasování patří ke kolu za ním, proto se počítají jen kola.
     const next = this.show.slice(this.step), at = next.findIndex((x) => x !== 'vote'), after = next.findIndex((x, i) => i > at && x !== 'vote');
-    this.speaker.prefetch([...next.slice(0, (after < 0 ? at : after) + 1).flatMap((x) => lines[x]), ...common, ...(this.step ? S.quip : [])]);
+    this.speaker.prefetch([...next.slice(0, (after < 0 ? at : after) + 1).flatMap((x) => lines[x]), ...common, ...(this.step ? ahead(S.quip, 1) : [])]);
   }
 
   private async run(from: number) {
@@ -669,7 +671,7 @@ export class Game {
   async truth() {
     const n = this.counts.truth;
     const qs = this.bank.takeClaims(n);
-    this.speaker.prefetch([...qs.map((x) => x.text), ...qs.filter((x) => !x.yes).map((x) => x.fix), ...this.S.truthYes, ...this.S.truthNo]);
+    this.speaker.prefetch([...qs.map((x) => x.text), ...qs.filter((x) => !x.yes).map((x) => x.fix), ...ahead(this.S.truthYes, qs.length), ...ahead(this.S.truthNo, qs.length)]);
     const before = this.scores();
     await this.intro('Pravda, nebo lež', ['Uslyšíš jedno tvrzení', 'Správně: 150 až 300 bodů', this.rule('Špatně: minus 100 bodů', 'Za chybu se nic nestrhává')], pick(this.S.truth));
     for (const [i, x] of qs.entries()) {
@@ -688,7 +690,7 @@ export class Game {
     const n = this.counts.buzzer;
     // Bzučí se dřív, než jsou možnosti vidět.
     const qs = this.bank.take(n, this.cat, false, this.bank.blind);
-    this.speaker.prefetch([...this.texts(qs), ...this.S.nobody]);
+    this.speaker.prefetch([...this.texts(qs), ...ahead(this.S.nobody, 3)]);
     const before = this.scores();
     await this.intro('Souboj bzučáků', ['Kdo zabzučí první, odpovídá', 'Možnosti jsou první 3 vteřiny schované', this.rule('Napoprvé: plus, nebo minus 400 bodů', 'Napoprvé: 400 bodů, za chybu se nic nestrhává'), 'Po chybě ubude možnost: hraje se o 300, pak o 200'], pick(this.S.buzzer));
     for (const [i, q] of qs.entries()) {
@@ -766,7 +768,7 @@ export class Game {
   async bet() {
     const n = this.counts.bet;
     const qs = this.bank.take(n, null);
-    this.speaker.prefetch([...this.texts(qs), ...this.S.betGo]);
+    this.speaker.prefetch([...this.texts(qs), ...ahead(this.S.betGo, qs.length)]);
     const before = this.scores();
     await this.intro('Vsaď si', ['Vidíš jen téma', 'Vsaď, kolik si troufneš', 'Správně sázku získáš, špatně ji ztratíš'], pick(this.S.bet));
     for (const [i, q] of qs.entries()) {
@@ -1069,7 +1071,7 @@ export class Game {
   async pie() {
     const n = this.counts.pie, lives = this.online().length < 3 ? 3 : 2;
     const qs = this.bank.take(n, this.cat);
-    this.speaker.prefetch([...this.texts(qs), ...this.S.pieEnd]);
+    this.speaker.prefetch([...this.texts(qs), ...ahead(this.S.pieEnd, 1)]);
     const before = this.scores(), hits: Record<number, number> = {};
     const alive = () => this.online().filter((p) => (hits[p.seat] ?? 0) < lives);
     this.state.marks = { kind: 'pie', max: lives, n: {} };
@@ -1219,7 +1221,7 @@ export class Game {
     const n = this.counts.snap;
     // Možnosti naskakují po jedné, takže se nesmějí porovnávat mezi sebou.
     const qs = this.bank.take(n, null, false, compares);
-    this.speaker.prefetch([...this.texts(qs), ...this.S.nobody]);
+    this.speaker.prefetch([...this.texts(qs), ...ahead(this.S.nobody, 3)]);
     const before = this.scores();
     await this.intro('Postřeh', ['Možnosti naskakují po jedné', 'Bzuč, když svítí ta správná', 'První bere 300 bodů', this.rule('Ukvapený bzuk: minus 150', 'Kdo se splete, čeká na další otázku')], pick(this.S.snap));
     for (const [i, q] of qs.entries()) {
@@ -1289,7 +1291,7 @@ export class Game {
     const long = (q: Question) => Math.min(...q.opts.map((o) => o.length));
     const more = this.bank.take(n * 3, null, true).sort((a, b) => +(long(a) < 5) - +(long(b) < 5)), qs = more.slice(0, n);
     this.bank.release(more.slice(n));
-    this.speaker.prefetch([...this.texts(qs), ...this.S.nobody]);
+    this.speaker.prefetch([...this.texts(qs), ...ahead(this.S.nobody, 3)]);
     const before = this.scores();
     await this.intro('Odkrývačka', ['Odpovědi se odkrývají po písmenkách', 'Klepni na správnou, jakmile ji poznáš', 'První správná: 500 až 200 bodů, čím dřív, tím víc', this.rule('Špatně: minus 150 a konec pokusů', 'Každý má jen jeden pokus')], pick(this.S.slow));
     for (const [i, q] of qs.entries()) {
