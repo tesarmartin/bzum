@@ -73,7 +73,7 @@ export type Scene =
       phase: 'pick' | 'answer' | 'right' | 'wrong'; picked: number | null; correct: number | null;
     }
   | {
-      /** Postřeh (snap): možnosti naskakují po jedné v `show`. Odkrývačka (slow): neúplná odpověď v `opts` končí třemi tečkami. */
+      /** Postřeh (snap): možnosti naskakují po jedné v `show`. Odkrývačka (slow): v `opts` jsou ještě skrytá písmena jako _. */
       k: 'hunt'; /** U odkrývačky až po konci, ať se neradí ostatním. */ tried: Tried[]; mode: 'snap' | 'slow'; id: number; no: number; of: number; cat: string; q: string; show: string | null; opts: string[]; worth: number;
       phase: 'ready' | 'listen' | 'answer' | 'right' | 'wrong' | 'nobody'; holder: number | null; out: number[]; picked: number | null; correct: number | null; /** Možnosti, na které v postřehu někdo zabzučel špatně. */ bad?: number[];
     }
@@ -112,7 +112,7 @@ export type PhoneScreen =
   | { k: 'watch' }
   | { k: 'wait'; title: string; text: string }
   | { k: 'vote'; round: string; cats: Category[]; picked: number | null; joker: boolean }
-  /** `slow`: možnosti se teprve odkrývají, neúplné končí třemi tečkami. */
+  /** `slow`: možnosti se teprve odkrývají, chybějící písmena jsou _. */
   | { k: 'answer'; slow?: boolean; /** Vyřazené možnosti, nejdou zmáčknout. */ bad?: number[]; id: number; q: string; opts: string[]; picked: number | null; fx: Fx[]; bomb: boolean }
   | { k: 'target'; title: string; targets: Target[] }
   /** `show` je možnost, která zrovna svítí v kole Postřeh. */

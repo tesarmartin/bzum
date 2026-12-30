@@ -12,6 +12,7 @@ import { AgePick, Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { type HostVoice, browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
 import { FarSound } from '../audio/far.ts';
 import { CrosshairArt, useAim } from './Marks.tsx';
+import { Masked } from './Masked.tsx';
 import { Stage } from './Stage.tsx';
 import { PhoneStudio, useStudio, useStudioArt } from './PhoneStudio.tsx';
 import { TalkBar, TalkButton } from './Talk.tsx';
@@ -333,7 +334,7 @@ function Answer({ s, link }: { s: P<'answer'>; link: PlayerLink }) {
     <div className="pads answer">
       <h2 className="q">{s.bomb && <b>Držíš bombu! </b>}{s.q}</h2>
       <Effects fx={picked === null ? s.fx : []}>
-        {s.opts.map((o, i) => <button key={i} disabled={bad.includes(i)} aria-label={bad.includes(i) ? `${o}, špatná odpověď` : undefined} className={`pad c${i} ${bad.includes(i) ? 'bad' : picked === i ? 'picked' : picked !== null ? 'dim' : ''}`} {...press(i)}><b>{LETTERS[i]}</b><span className={o.endsWith('…') ? 'part' : undefined}>{o}</span></button>)}
+        {s.opts.map((o, i) => <button key={i} disabled={bad.includes(i)} aria-label={bad.includes(i) ? `${o}, špatná odpověď` : undefined} className={`pad c${i} ${bad.includes(i) ? 'bad' : picked === i ? 'picked' : picked !== null ? 'dim' : ''}`} {...press(i)}><b>{LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}</span></button>)}
       </Effects>
     </div>
   );

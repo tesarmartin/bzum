@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore, useState, type ReactNode } from 'react
 import type { Host } from './host.ts';
 import { FX, REACTIONS, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
 import { Avatar } from './Avatar.tsx';
+import { Masked } from './Masked.tsx';
 import { CrosshairArt, Marks, useAim } from './Marks.tsx';
 import { Media } from './Media.tsx';
 import { AgePick, Crew, LimitPick, OpenSwitch } from './Public.tsx';
@@ -201,7 +202,7 @@ function Options({ bad = [], opts, visible, correct, picks, mute = [] }: { bad?:
         return (
           <div key={i} className={`opt c${i} ${win ? 'win' : miss ? 'miss' : correct !== null ? 'lose' : ''} ${mine.length ? 'has' : ''}`}>
             <b>{win || miss ? <Verdict ok={win} /> : LETTERS[i]}</b>
-            <span className={o.endsWith('…') ? 'part' : undefined}>{o}{mine.length > 0 && <Names list={mine.map((x) => x.p)} ok={win} />}</span>
+            <span>{o.includes('_') ? <Masked q={o} /> : o}{mine.length > 0 && <Names list={mine.map((x) => x.p)} ok={win} />}</span>
           </div>
         );
       })}

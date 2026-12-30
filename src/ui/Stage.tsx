@@ -2,6 +2,7 @@
 import type { Stage as View, Tried } from '../game/types.ts';
 import { Media } from './Media.tsx';
 import { plural } from '../game/lines.ts';
+import { Masked } from './Masked.tsx';
 import { Avatar } from './Avatar.tsx';
 import { CrosshairArt, Marks, useAim } from './Marks.tsx';
 import { Verdict, FxIcon, LETTERS } from './common.tsx';
@@ -28,7 +29,7 @@ function Opts({ opts, correct, picks = [], bad = [], short }: { bad?: number[]; 
   return <ul className="sopts judge">{opts.map((o, i) => {
     const mine = picks.filter((p) => p.i === i), win = correct === i, miss = !win && (bad.includes(i) || mine.length > 0);
     if (short && !win && !miss) return null;
-    return <li key={i} className={`c${i} ${win ? 'win' : miss ? 'bad' : correct !== null ? 'lose' : ''}`}><b>{win || miss ? <Verdict ok={win} /> : LETTERS[i]}</b><span className={o.endsWith('…') ? 'part' : undefined}>{o}{mine.length > 0 && <small>{mine.map((p) => (p.me ? 'ty' : p.name)).join(', ')}</small>}</span></li>;
+    return <li key={i} className={`c${i} ${win ? 'win' : miss ? 'bad' : correct !== null ? 'lose' : ''}`}><b>{win || miss ? <Verdict ok={win} /> : LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}{mine.length > 0 && <small>{mine.map((p) => (p.me ? 'ty' : p.name)).join(', ')}</small>}</span></li>;
   })}</ul>;
 }
 function Now({ v: all, brief, me }: { me: number; v: View; /** Místo hráče, který kouká na studio. */ brief?: number }) {
