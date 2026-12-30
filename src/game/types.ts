@@ -114,7 +114,7 @@ export type PhoneScreen =
   | { k: 'result'; ok: boolean; title: string; text: string; /** Seřaď to: moje a správné pořadí. */ sorted?: { mine: string[] | null; right: [string, string][] } }
   | { k: 'end'; place: number; awards: string[] };
 
-export interface Target { seat: number; name: string; avatar: number }
+export interface Target { seat: number; name: string; avatar: number; /** Při krádeži: kolik má bodů. */ score?: number }
 
 /** Dění ve studiu pro hráče na dálku. Nic, co by na televizi ještě nebylo vidět. */
 export interface Stage { marks: Marks | null; scene: Scene; say: string; mood: Mood; talking: boolean; /** Moderuje žena. */ her: boolean; players: { bot: boolean; seat: number; name: string; avatar: number; score: number; pos: number; connected: boolean }[] }

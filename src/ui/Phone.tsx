@@ -1,7 +1,7 @@
 // Mobilní ovladač. Ukazuje, co mu televize poslala, a vrací jen klepnutí hráče.
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { LinkStatus, PlayerLink } from '../net/link.ts';
-import { AVATARS, BUZZERS, FLAGS, FX, MAX_PLAYERS, type Fx, type PhoneScreen, type PhoneView } from '../game/types.ts';
+import { AVATARS, BUZZERS, FLAGS, FX, MAX_PLAYERS, type Fx, type PhoneScreen, type PhoneView, type Target } from '../game/types.ts';
 import { points } from '../game/lines.ts';
 import { playBuzz, SAMPLES, sounds } from '../audio/sounds.ts';
 import { unlockAudio } from '../audio/ctx.ts';
@@ -388,8 +388,8 @@ function Guess({ s, link }: { s: P<'guess'>; link: PlayerLink }) {
   );
 }
 
-function Targets({ list, onPick }: { list: { seat: number; name: string; avatar: number }[]; onPick: (seat: number) => void }) {
-  return <div className={`tgrid ${list.length > 6 ? 'many' : ''}`}>{list.map((t) => <button key={t.seat} onClick={() => { navigator.vibrate?.(30); onPick(t.seat); }}><Avatar kind={t.avatar} /><span>{t.name}</span></button>)}</div>;
+function Targets({ list, onPick }: { list: Target[]; onPick: (seat: number) => void }) {
+  return <div className={`tgrid ${list.length > 6 ? 'many' : ''}`}>{list.map((t) => <button key={t.seat} onClick={() => { navigator.vibrate?.(30); onPick(t.seat); }}><Avatar kind={t.avatar} /><span>{t.name}{t.score !== undefined && <small>{points(t.score)}</small>}</span></button>)}</div>;
 }
 
 function SabotagePick({ s, link }: { s: P<'sabotage'>; link: PlayerLink }) {

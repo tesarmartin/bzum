@@ -83,7 +83,7 @@ export class Board extends DurableObject<Env> {
   list(): { running: number; open: GameCard[] } {
     const sql = this.ctx.storage.sql, since = Date.now() - ALIVE;
     const running = sql.exec<{ n: number }>('SELECT count(*) AS n FROM live WHERE running = 1 AND at >= ?', since).toArray()[0]!.n;
-    const open = sql.exec<{ code: string; running: number; name: string; people: number; room: number; notv: number; round: number; rounds: number }>('SELECT * FROM live WHERE open = 1 AND room > 0 AND at >= ? ORDER BY running, people DESC LIMIT ?', since, MAX).toArray();
+    const open = sql.exec<{ code: string; running: number; name: string; people: number; room: number; notv: number; round: number; rounds: number }>('SELECT * FROM live WHERE open = 1 AND running = 0 AND room > 0 AND at >= ? ORDER BY people DESC LIMIT ?', since, MAX).toArray();
     return { running, open: open.map((g) => ({ code: g.code, running: !!g.running, name: g.name, people: g.people, room: g.room, noTv: !!g.notv, round: g.round, rounds: g.rounds })) };
   }
 }

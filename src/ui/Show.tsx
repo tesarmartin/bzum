@@ -58,9 +58,18 @@ function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late 
   const win = pose === 'win', boom = pose === 'boom', k = spot.s / CELL.m, w = CELL.w * k, h = CELL.h * k, mask = useRef<HTMLDivElement>(null);
   // Šlehačka drží na obličeji, i když postava hýbe hlavou.
   const stick = (f: number) => { if (mask.current) mask.current.style.transform = facePose(win, f, w, h); };
+  // Nový obrázek se ukáže, až je připravený k vykreslení. Jinak by postava na okamžik zmizela.
+  const extra = boom ? burnt(kind, size) : cheer(kind, nth, size), drawn = useRef(''), live = win || boom;
+  useEffect(() => {
+    const j = joy.current; let on = true;
+    if (!live || !j) { drawn.current = ''; return; }
+    const ok = () => { if (on) drawn.current = extra; };
+    if (j.decode) j.decode().then(ok, () => {}); else if (j.complete) ok(); else j.onload = ok;
+    return () => { on = false; };
+  }, [live, extra]);
   useEffect(() => { if (win && near) void preload(cheer(kind, nth + 1, size)).catch(() => {}); }, [win, kind, nth, size, near]);
   useBeat((t) => {
-    const j = joy.current, ready = (win || boom) && !!j && j.complete && j.naturalWidth > 0;
+    const j = joy.current, ready = live && !!j && drawn.current === extra;
     if (j) j.style.visibility = ready ? 'visible' : 'hidden';
     if (img.current) img.current.style.visibility = ready ? 'hidden' : 'visible';
     // Kdo se raduje dlouho (vítěz na stupních), oslavu po chvíli vymění.
@@ -76,7 +85,7 @@ function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late 
   return (
     <div className={`actor a-${pose} ${win && nth % 3 === 2 ? 'hop' : ''} ${fresh ? 'hit3' : ''}`} style={{ left: spot.x - w / 2, top: spot.y - h + CELL.foot * k, width: w, height: h, zIndex: spot.z, ['--late' as string]: `${-((seed * 0.77) % 3.2)}s`, animationDelay: `${late}s` }}>
       <i className="shade" />
-      <div className="act3"><div className="cut"><img ref={img} src={asset(`postavy/${kind}-${size}.webp`)} alt="" decoding="async" />{near && <img ref={joy} src={boom ? burnt(kind, size) : cheer(kind, nth, size)} alt="" decoding="async" style={HIDDEN} />}</div>
+      <div className="act3"><div className="cut"><img ref={img} src={asset(`postavy/${kind}-${size}.webp`)} alt="" decoding="async" />{near && <img ref={joy} src={extra} alt="" decoding="sync" style={HIDDEN} />}</div>
         {creamed > 0 && <div className="onface" ref={mask}>{Array.from({ length: Math.min(3, creamed) }, (_, i) => <Cream key={i} n={i} play={fresh && i === creamed - 1} size={size === 'l' ? 'l' : 'm'} />)}{fresh && <Tin size={size === 'l' ? 'l' : 'm'} />}</div>}</div>
       {boom && <div className="puffs3" aria-hidden="true"><i /><i /><i /><i /></div>}
       {boom && HATS.includes(kind) && <div className={`hat3 ${seed % 2 ? 'left' : ''}`} aria-hidden="true"><div><img src={hat(kind)} alt="" /></div></div>}
@@ -178,7 +187,7 @@ export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil.
   const kinds = s.players.map((p) => p.avatar).join();
   useEffect(() => { for (const k of new Set(kinds.split(',').filter(Boolean))) { void preload(asset(`postavy/${k}-${size}.webp`)).catch(() => {}); setTimeout(() => void preload(asset(`postavy/${k}-radost-${size}.webp`)).catch(() => {}), 1500); } }, [kinds, size]);
   // Očouzené postavy a klobouky se stáhnou, jakmile bomba začne tikat.
-  const ticking = false as boolean;
+  const ticking = c.k === 'bomb';
   useEffect(() => { if (ticking) for (const k of new Set(kinds.split(',').filter(Boolean))) { void preload(burnt(+k, size)).catch(() => {}); if (HATS.includes(+k)) void preload(hat(+k)).catch(() => {}); } }, [ticking, kinds, size]);
   const pie = s.marks?.kind === 'pie'; useEffect(() => { if (pie) pieArt(size === 'l' ? 'l' : 'm'); }, [pie, size]);
   const at = (seat: number) => shot.spots[s.players.findIndex((p) => p.seat === seat)], from = c.k === 'pie' && c.victim !== null && !c.landed ? at(c.thrower) : undefined, to = c.k === 'pie' && c.victim !== null ? at(c.victim) : undefined;

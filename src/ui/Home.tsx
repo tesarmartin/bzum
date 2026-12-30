@@ -90,7 +90,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
 
 function Open({ g }: { g: GameCard }) {
   const free = plural(g.room, 'volné místo', 'volná místa', 'volných míst');
-  return <li><div><h3>Hru vede {g.name}</h3><p>{g.running ? `Hraje se ${g.round}. kolo z ${g.rounds}` : 'Ještě nezačala'}, {plural(g.people, 'hráč', 'hráči', 'hráčů')}, {free}</p></div><button className="btn gold" onClick={() => { unlockAudio(); location.href = `/${g.code}?verejna`; }}>Připojit se</button></li>;
+  return <li><div><h3>Hru vede {g.name}</h3><p>{plural(g.people, 'hráč', 'hráči', 'hráčů')}, {free}</p></div><button className="btn gold" onClick={() => { unlockAudio(); location.href = `/${g.code}?verejna`; }}>Připojit se</button></li>;
 }
 
 function Way({ kind, title, text, need, advice, art, children }: { kind: Kind; title: string; text: string; need: string; advice?: string; art: ReactNode; children: ReactNode }) {

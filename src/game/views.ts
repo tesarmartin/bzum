@@ -93,7 +93,7 @@ function screenFor(g: Game, p: Player): PhoneScreen {
     }
     case 'bet': return s.ready.includes(p.seat) ? wait('Vsazeno', 'Čeká se na ostatní.') : { k: 'bet', cat: s.cat, amounts: betAmounts(p.score) };
     case 'steal':
-      if (s.victim === null) return p.seat === s.thief ? { k: 'target', title: 'Koho okradeš?', targets: others() } : wait('Pozor na body!', `${g.name(s.thief)} si vybírá oběť.`);
+      if (s.victim === null) return p.seat === s.thief ? { k: 'target', title: 'Koho okradeš?', targets: others().map((t) => ({ ...t, score: g.state.players.find((x) => x.seat === t.seat)!.score })).sort((a, b) => b.score - a.score) } : wait('Pozor na body!', `${g.name(s.thief)} si vybírá oběť.`);
       if (p.seat === s.thief) return { k: 'result', ok: true, title: 'Lup se povedl!', text: `+${points(s.amount)}` };
       return p.seat === s.victim ? { k: 'result', ok: false, title: 'Zloději!', text: `−${points(s.amount)}` } : wait('Uf, tebe ne', `Obětí je ${g.name(s.victim)}.`);
     case 'pie':
