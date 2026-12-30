@@ -10,7 +10,7 @@ import { LiveGames, Online } from './Watch.tsx';
 import { Prerecord, VoiceTest, VoiceUse } from './Prerecord.tsx';
 
 interface Sum { seen: number; answered: number; points: number; ms: number }
-interface QRow extends Sum { kind: string; cat: string; q: string; ans: string; shown: number; picks: string }
+interface QRow extends Sum { kind: string; cat: string; q: string; ans: string; shown: number; picks: string; /** 0 dospělí, 13 nebo 9 dětská hra. */ age: number }
 interface PRow { name: string; score: number; place: number; answered: number; correct: number; ms: number; chief: number; far: number }
 interface GRow { voices?: { voice: string; n: number; say: string[] }[]; id: string; at: number; ms: number; notv: number; counts: Counts; step: string; finished: number; skips: number; bots: string[]; people: number; players: PRow[] }
 interface Tally { n: number }
@@ -212,36 +212,42 @@ const HARD: Record<Level, string> = { 1: 'lehká', 2: 'střední', 3: 'těžká'
 const real = (q: Sum): Level | null => (q.answered < ENOUGH ? null : q.points / q.answered >= 0.7 ? 1 : q.points / q.answered >= 0.45 ? 2 : 3);
 function useLevels() {
   const [map, setMap] = useState<Map<string, Level> | null>(null);
-  useEffect(() => { let on = true; void loadBank().then((b) => { if (on) setMap(new Map(b.q.map((x) => [`${x[2]}|${x[3]}`, x[7] ?? 2]))); }); return () => { on = false; }; }, []);
-  return (q: QRow): Level | null => (q.kind === 'quiz' ? map?.get(`${q.q}|${q.ans}`) ?? null : null);
+  useEffect(() => { let on = true; void loadBank().then((b) => { if (!on) return;
+    const m = new Map<string, Level>();
+    for (const [age, d] of [[0, b], [13, b.kids?.[13]], [9, b.kids?.[9]]] as const) for (const x of d?.q ?? []) m.set(`${age}|${x[2]}|${x[3]}`, x[7] ?? 2);
+    for (const x of b.looks ?? []) for (const age of x.ages) m.set(`${age}|${x.q}|${x.a}`, x.lvs?.[age] ?? x.lv);
+    setMap(m); }); return () => { on = false; }; }, []);
+  return (q: QRow): Level | null => (q.kind === 'quiz' ? map?.get(`${q.age}|${q.q}|${q.ans}`) ?? null : null);
 }
 function Questions({ pass, cats }: { pass: string; cats: string[] }) {
   const [view, setView] = useState<'seznam' | 'obtiznost'>('seznam');
   return <><Pick list={[['seznam', 'Všechny otázky'], ['obtiznost', 'Sedí obtížnost?']] as const} value={view} onPick={setView} />{view === 'seznam' ? <QuestionList pass={pass} cats={cats} /> : <Fit pass={pass} />}</>;
 }
+const WHO = { 0: 'dospělí', 13: 'děti 10–13', 9: 'děti 6–9' } as Record<number, string>;
 /** Porovná odhadnutou obtížnost s tím, jak lidé doopravdy odpovídají. */
 function Fit({ pass }: { pass: string }) {
   const [rows, setRows] = useState<QRow[] | null>(null), [err, setErr] = useState('');
-  const levelOf = useLevels();
+  const levelOf = useLevels(), [age, setAge] = useState<'0' | '13' | '9'>('0');
   useEffect(() => { let on = true; ask<{ rows: QRow[] }>(pass, { action: 'export' }).then((x) => { if (on) setRows(x.rows); }, (e: Error) => { if (on) setErr(e.message); }); return () => { on = false; }; }, []);
-  const known = (rows ?? []).flatMap((q) => { const l = levelOf(q); return l ? [{ ...q, l }] : []; });
+  const known = (rows ?? []).filter((q) => q.age === +age).flatMap((q) => { const l = levelOf(q); return l ? [{ ...q, l }] : []; });
   const off = known.filter((q) => { const x = real(q); return x && x !== q.l; }).sort((a, b) => Math.abs(real(b)! - b.l) - Math.abs(real(a)! - a.l) || b.answered - a.answered);
   const m = useMore(off.length, 20);
   if (err) return <p className="err" role="alert">{err}</p>;
   if (!rows) return <p>Načítám…</p>;
   return <>
+    <Pick list={[['0', 'Dospělí'], ['13', 'Děti 10–13'], ['9', 'Děti 6–9']] as const} value={age} onPick={setAge} />
     <ul className="rows">{([1, 2, 3] as const).map((l) => {
       const x = known.filter((q) => q.l === l), a = x.reduce((s, q) => s + q.answered, 0), p = x.reduce((s, q) => s + q.points, 0);
       return <Row key={l} name={{ 1: 'Lehké', 2: 'Střední', 3: 'Těžké' }[l]} note={`${plural(x.length, 'zahraná otázka', 'zahrané otázky', 'zahraných otázek')}, mělo by být ${{ 1: '70 % a víc', 2: '45 až 70 %', 3: 'pod 45 %' }[l]}`} value={pct(p, a)} part={a ? p / a : 0} />;
     })}</ul>
     <section><h2>Otázky, u kterých odhad nesedí</h2>
-    {off.length ? <><ul className="rows qs">{off.slice(0, m.n).map((q) => <Row key={q.q + q.ans} name={q.q} note={`zařazená jako ${HARD[q.l]}, podle hráčů ${HARD[real(q)!]} (${plural(q.answered, 'odpověď', 'odpovědi', 'odpovědí')})`} value={pct(q.points, q.answered)} part={q.points / q.answered}><p>Správně: <b className="good">{q.ans}</b></p></Row>)}</ul>{m.more}</> : <p>Zatím žádné. Otázka se sem dostane, až na ni odpoví aspoň {ENOUGH} lidí.</p>}</section>
+    {off.length ? <><ul className="rows qs">{off.slice(0, m.n).map((q) => <Row key={q.age + q.q + q.ans} name={q.q} note={`zařazená jako ${HARD[q.l]}, podle hráčů ${HARD[real(q)!]} (${plural(q.answered, 'odpověď', 'odpovědi', 'odpovědí')})`} value={pct(q.points, q.answered)} part={q.points / q.answered}><p>Správně: <b className="good">{q.ans}</b></p></Row>)}</ul>{m.more}</> : <p>Zatím žádné. Otázka se sem dostane, až na ni odpoví aspoň {ENOUGH} lidí.</p>}</section>
   </>;
 }
 const SORTS = [['hard', 'nejtěžší'], ['easy', 'nejlehčí'], ['most', 'nejčastější'], ['slow', 'nejpomalejší'], ['skip', 'nejvíc nestihnuté']] as const, PAGE = 20;
 function QuestionList({ pass, cats }: { pass: string; cats: string[] }) {
   const levelOf = useLevels();
-  const [f, setF] = useState({ sort: 'hard', kind: '', cat: '', text: '', min: 1, offset: 0 });
+  const [f, setF] = useState({ sort: 'hard', kind: '', age: '', cat: '', text: '', min: 1, offset: 0 });
   const [r, setR] = useState<{ total: number; rows: QRow[] } | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -256,17 +262,18 @@ function QuestionList({ pass, cats }: { pass: string; cats: string[] }) {
       const { rows } = await ask<{ rows: QRow[] }>(pass, { action: 'export' });
       // Apostrof před vzorcem, aby ho Excel nespustil.
       const cell = (v: string | number) => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
-      const lines = [['Druh', 'Téma', 'Otázka', 'Správně', 'Kolikrát padla', 'Vidělo lidí', 'Odpovědělo', 'Úspěšnost %', 'Průměrný čas s', 'Obtížnost', 'Podle hráčů', 'Odpovědi'], ...rows.map((q) => [KIND[q.kind] ?? q.kind, q.cat, q.q, q.ans, q.shown, q.seen, q.answered, q.answered ? n((q.points / q.answered) * 100, 1) : '', q.answered ? n(q.ms / q.answered / 1000, 1) : '', levelOf(q) ? HARD[levelOf(q)!] : '', q.kind === 'quiz' && real(q) ? HARD[real(q)!] : '', Object.entries(JSON.parse(q.picks) as Record<string, number>).map(([k, v]) => `${k}: ${v}`).join(', ')])];
+      const lines = [['Druh', 'Pro koho', 'Téma', 'Otázka', 'Správně', 'Kolikrát padla', 'Vidělo lidí', 'Odpovědělo', 'Úspěšnost %', 'Průměrný čas s', 'Obtížnost', 'Podle hráčů', 'Odpovědi'], ...rows.map((q) => [KIND[q.kind] ?? q.kind, WHO[q.age] ?? '', q.cat, q.q, q.ans, q.shown, q.seen, q.answered, q.answered ? n((q.points / q.answered) * 100, 1) : '', q.answered ? n(q.ms / q.answered / 1000, 1) : '', levelOf(q) ? HARD[levelOf(q)!] : '', q.kind === 'quiz' && real(q) ? HARD[real(q)!] : '', Object.entries(JSON.parse(q.picks) as Record<string, number>).map(([k, v]) => `${k}: ${v}`).join(', ')])];
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map((l) => l.map(cell).join(';')).join('\r\n')], { type: 'text/csv' })); a.download = 'bzum-otazky.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } catch (e) { setErr((e as Error).message); }
   };
-  const extra = [f.kind, f.cat, f.min !== 1].filter(Boolean).length;
+  const extra = [f.kind, f.age, f.cat, f.min !== 1].filter(Boolean).length;
   return <>
     <div className="filters qtop">
       <label>Hledat v otázce<input type="search" value={f.text} onChange={(e) => set({ text: e.target.value })} /></label>
       <label>Seřadit<select value={f.sort} onChange={(e) => set({ sort: e.target.value })}>{SORTS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
     </div>
     <details className="extra"><summary>Další filtry{extra ? ` (${extra})` : ''}</summary><div className="filters">
+      <label>Pro koho<select value={f.age} onChange={(e) => set({ age: e.target.value })}><option value="">všichni</option>{[0, 13, 9].map((a) => <option key={a} value={a}>{WHO[a]}</option>)}</select></label>
       <label>Téma<select value={f.cat} onChange={(e) => set({ cat: e.target.value })}><option value="">všechna</option>{[...cats].sort((a, b) => a.localeCompare(b, 'cs')).map((c) => <option key={c}>{c}</option>)}</select></label>
       <label>Druh<select value={f.kind} onChange={(e) => set({ kind: e.target.value })}><option value="">všechny</option>{Object.entries(KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <label>Aspoň odpovědí<input type="number" min={0} value={f.min} onChange={(e) => set({ min: Math.max(0, +e.target.value) })} /></label>
@@ -275,7 +282,7 @@ function QuestionList({ pass, cats }: { pass: string; cats: string[] }) {
     {err && <p className="err" role="alert">{err}</p>}
     {r && <><p>{plural(r.total, 'otázka', 'otázky', 'otázek')}. Klepnutím uvidíš, co lidé volili.</p><ul className="rows qs">{r.rows.map((q) => {
       const picks = Object.entries(JSON.parse(q.picks) as Record<string, number>).sort((a, b) => b[1] - a[1]), sum = picks.reduce((s, x) => s + x[1], 0);
-      return <Row key={q.q + q.ans} name={q.q} note={`${plural(q.answered, 'odpověď', 'odpovědi', 'odpovědí')}${q.cat ? `, ${q.cat}` : ''}`} value={pct(q.points, q.answered)} part={q.answered ? q.points / q.answered : 0}>
+      return <Row key={q.age + q.q + q.ans} name={q.q} note={`${plural(q.answered, 'odpověď', 'odpovědi', 'odpovědí')}${q.cat ? `, ${q.cat}` : ''}${q.age ? `, ${WHO[q.age]}` : ''}`} value={pct(q.points, q.answered)} part={q.answered ? q.points / q.answered : 0}>
         <p>Správně: <b className="good">{q.ans}</b></p>
         {picks.length > 0 && <ul className="picks">{picks.map(([k, v]) => <li key={k} className={k === q.ans ? 'good' : ''}><span>{k}</span><div><i style={{ width: `${(v / sum) * 100}%` }} /></div><b>{v}×</b></li>)}</ul>}
         <Facts list={[['Nestihli', pct(q.seen - q.answered, q.seen)], ['Průměrný čas', sec(q)], ['Padla', `${q.shown}×`], ['Druh', KIND[q.kind] ?? q.kind], ...(levelOf(q) ? [['Obtížnost', `${HARD[levelOf(q)!]}${real(q) && real(q) !== levelOf(q) ? `, podle hráčů ${HARD[real(q)!]}` : ''}`] as [string, string]] : [])]} />

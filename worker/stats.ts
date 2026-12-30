@@ -19,7 +19,7 @@ async function digest(text: string) {
   return Array.from(h.slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export interface Ask { action?: unknown; sort?: unknown; kind?: unknown; cat?: unknown; text?: unknown; min?: unknown; offset?: unknown }
+export interface Ask { action?: unknown; sort?: unknown; kind?: unknown; age?: unknown; cat?: unknown; text?: unknown; min?: unknown; offset?: unknown }
 
 export class Stats extends DurableObject<Env> {
   private misses: number[] = [];
@@ -29,6 +29,8 @@ export class Stats extends DurableObject<Env> {
     sql.exec(`CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, no INTEGER, at INTEGER, ms INTEGER, notv INTEGER, counts TEXT, step TEXT, finished INTEGER, skips INTEGER, bots TEXT, botwin INTEGER, people INTEGER)`);
     sql.exec(`CREATE TABLE IF NOT EXISTS players (game TEXT, who TEXT, name TEXT, score INTEGER, place INTEGER, answered INTEGER, correct INTEGER, ms INTEGER, chief INTEGER, far INTEGER, PRIMARY KEY (game, who)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY, kind TEXT, cat TEXT, q TEXT, ans TEXT, shown INTEGER, seen INTEGER, answered INTEGER, points REAL, ms INTEGER, picks TEXT) WITHOUT ROWID`);
+    // Stejná otázka má zvlášť výsledky dospělých (0) a dětí (13, 9).
+    if (!sql.exec<{ name: string }>('PRAGMA table_info(questions)').toArray().some((c) => c.name === 'age')) sql.exec('ALTER TABLE questions ADD COLUMN age INTEGER NOT NULL DEFAULT 0');
     sql.exec(`CREATE TABLE IF NOT EXISTS rounds (kind TEXT PRIMARY KEY, shown INTEGER, seen INTEGER, answered INTEGER, points REAL, ms INTEGER) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS flags (id TEXT PRIMARY KEY, cat TEXT, q TEXT, ans TEXT, opts TEXT, why TEXT, n INTEGER, at INTEGER) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS ratings (game TEXT, who TEXT, at INTEGER, stars INTEGER, good TEXT, bad TEXT, best TEXT, worst TEXT, note TEXT, notv INTEGER, people INTEGER, PRIMARY KEY (game, who)) WITHOUT ROWID`);
@@ -115,7 +117,8 @@ export class Stats extends DurableObject<Env> {
     const list = arr(g?.people, 12);
     if (!/^[\w-]{8,40}$/.test(id) || !list.length) return false;
     const people = await Promise.all(list.map(async (p) => ({ who: await digest(`bzum|${str(p?.pid, 60)}`), p })));
-    const questions = await Promise.all(arr(g.questions, 80).filter((q) => KINDS.has(q?.kind) && str(q.q, 300)).map(async (q) => ({ key: await digest(`${str(q.q, 300)}|${q.kind === 'order' ? '' : str(q.right, 200)}`), q })));
+    const age = [13, 9].includes(Number(g.counts?.age)) ? Number(g.counts.age) : 0;
+    const questions = await Promise.all(arr(g.questions, 80).filter((q) => KINDS.has(q?.kind) && str(q.q, 300)).map(async (q) => ({ key: await digest(`${str(q.q, 300)}|${q.kind === 'order' ? '' : str(q.right, 200)}${age ? `|${age}` : ''}`), q })));
     const sql = this.ctx.storage.sql;
     return this.ctx.storage.transactionSync(() => {
       const last = sql.exec<{ no: number }>('SELECT no FROM games WHERE id = ?', id).toArray()[0];
@@ -131,8 +134,8 @@ export class Stats extends DurableObject<Env> {
         const picks: Record<string, number> = old ? JSON.parse(old.picks) : {};
         // U tipů a řazení by různých odpovědí bylo nekonečně, stačí průměr.
         if (q.kind !== 'guess' && q.kind !== 'order') for (const a of done) { const t = str(a.pick, 120); if (t in picks || Object.keys(picks).length < 8) picks[t] = (picks[t] ?? 0) + 1; }
-        sql.exec(`INSERT INTO questions VALUES (?,?,?,?,?,1,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET shown = shown + 1, seen = seen + excluded.seen, answered = answered + excluded.answered, points = points + excluded.points, ms = ms + excluded.ms, picks = excluded.picks`,
-          key, q.kind === 'truth' || q.kind === 'guess' || q.kind === 'order' ? q.kind : 'quiz', str(q.cat, 60), str(q.q, 300), str(q.right, 300), as.length, done.length, points, ms, JSON.stringify(picks));
+        sql.exec(`INSERT INTO questions (id, kind, cat, q, ans, shown, seen, answered, points, ms, picks, age) VALUES (?,?,?,?,?,1,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET shown = shown + 1, seen = seen + excluded.seen, answered = answered + excluded.answered, points = points + excluded.points, ms = ms + excluded.ms, picks = excluded.picks`,
+          key, q.kind === 'truth' || q.kind === 'guess' || q.kind === 'order' ? q.kind : 'quiz', str(q.cat, 60), str(q.q, 300), str(q.right, 300), as.length, done.length, points, ms, JSON.stringify(picks), age);
         sql.exec(`INSERT INTO rounds VALUES (?,1,?,?,?,?) ON CONFLICT(kind) DO UPDATE SET shown = shown + 1, seen = seen + excluded.seen, answered = answered + excluded.answered, points = points + excluded.points, ms = ms + excluded.ms`, q.kind, as.length, done.length, points, ms);
       }
       for (const v of arr(g.votes, 12)) for (const c of arr(v?.offered, 4)) sql.exec('INSERT INTO votes VALUES (?,1,?) ON CONFLICT(cat) DO UPDATE SET offered = offered + 1, won = won + excluded.won', str(c, 60), c === v.won ? 1 : 0);
@@ -166,15 +169,16 @@ export class Stats extends DurableObject<Env> {
     if (['live', 'watch', 'voice', 'eleven', 'sample', 'ideafile'].includes(String(b.action))) return { ok: true }; // vyřídí to vývěska a místnost, tady se jen ověřilo heslo
     if (b.action === 'ideadone') { const id = str(b.text, 40); sql.exec('DELETE FROM ideas WHERE id = ?', id); sql.exec('DELETE FROM idea_files WHERE id = ?', id); return { ok: true }; }
     if (b.action === 'solved') { sql.exec('DELETE FROM flags WHERE id = ?', str(b.text, 40)); return { ok: true }; }
-    if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions ORDER BY cat, q') };
+    if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks, age FROM questions ORDER BY cat, q') };
     if (b.action === 'questions') {
       const order = { hard: 'points / answered ASC, answered DESC', easy: 'points / answered DESC, answered DESC', most: 'seen DESC', slow: 'ms / answered DESC', skip: '(seen - answered) * 1.0 / seen DESC, seen DESC' }[String(b.sort)] ?? 'seen DESC';
       const where = ['answered >= ?'], args: (string | number)[] = [Math.max(b.sort === 'skip' || b.sort === 'most' ? 0 : 1, num(b.min, 1e6))];
       if (str(b.kind, 10)) { where.push('kind = ?'); args.push(str(b.kind, 10)); }
+      if (str(b.age, 2)) { where.push('age = ?'); args.push(Number(b.age) || 0); }
       if (str(b.cat, 60)) { where.push('cat = ?'); args.push(str(b.cat, 60)); }
       if (str(b.text, 60)) { where.push("instr(q, ?) > 0"); args.push(str(b.text, 60)); }
       const w = where.join(' AND ');
-      return { total: all(`SELECT count(*) AS n FROM questions WHERE ${w}`, ...args)[0]!.n, rows: all(`SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions WHERE ${w} ORDER BY ${order}, id LIMIT 20 OFFSET ?`, ...args, num(b.offset, 1e6)) };
+      return { total: all(`SELECT count(*) AS n FROM questions WHERE ${w}`, ...args)[0]!.n, rows: all(`SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks, age FROM questions WHERE ${w} ORDER BY ${order}, id LIMIT 20 OFFSET ?`, ...args, num(b.offset, 1e6)) };
     }
     this.tidy();
     const games = all('SELECT * FROM games ORDER BY at DESC LIMIT 60') as any[];
