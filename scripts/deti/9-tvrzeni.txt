@@ -1,0 +1,52 @@
+1|Pes umí štěkat.|
+0|Kočka umí létat.|Kočka létat neumí, ale umí skákat.
+1|Žirafa má dlouhý krk.|
+0|Ryby žijí na stromech.|Ryby žijí ve vodě.
+1|Včely dělají med.|
+0|Slepice dává mléko.|Slepice snáší vejce.
+1|Netopýr spí hlavou dolů.|
+0|Slon je menší než myš.|Slon je mnohem větší než myš.
+1|Tučňák neumí létat.|
+0|Had má čtyři nohy.|Had nemá žádné nohy.
+1|Pavouk má osm nohou.|
+0|Kráva je masožravec.|Kráva jí trávu a seno.
+1|Motýl byl dřív housenka.|
+0|Želva je rychlejší než zajíc.|Zajíc je mnohem rychlejší než želva.
+1|Ježek má bodliny.|
+0|Delfín je ptáček.|Delfín je savec a žije v moři.
+1|Slunce je mnohem větší než Země.|
+0|Sníh je teplý.|Sníh je studený.
+1|Led vznikne, když zmrzne voda.|
+0|V létě u nás padá nejvíc sněhu.|Nejvíc sněhu padá v zimě.
+1|Duha se objeví, když prší a svítí slunce.|
+0|Měsíc je ze sýra.|Měsíc je z kamene.
+1|Rok má dvanáct měsíců.|
+0|Týden má deset dní.|Týden má sedm dní.
+1|Po středě je čtvrtek.|
+0|Vánoce jsou v létě.|Vánoce jsou v zimě, v prosinci.
+1|Trojúhelník má tři rohy.|
+0|Čtverec je kulatý.|Čtverec má čtyři rohy.
+1|Deset je víc než osm.|
+0|Pět a pět je jedenáct.|Pět a pět je deset.
+1|Hranolky jsou z brambor.|
+0|Čokoláda roste na smrku.|Čokoláda se vyrábí z kakaa.
+1|Mrkev roste v zemi.|
+0|Sýr se dělá z písku.|Sýr se dělá z mléka.
+1|Sladkosti můžou kazit zuby.|
+0|Banán má pecku.|Banán pecku nemá, tu má třeba třešeň.
+1|Sněhurka měla sedm trpaslíků.|
+0|Popelka ztratila deštník.|Popelka ztratila střevíček.
+1|Karkulka nesla babičce dobroty.|
+0|Perníkovou chaloupku postavila Karkulka.|V perníkové chaloupce bydlela ježibaba.
+1|Vodník žije ve vodě.|
+0|Král nosí na hlavě hrnec.|Král nosí korunu.
+1|Hasiči mají číslo sto padesát.|
+0|Na červenou se smí přecházet silnice.|Na červenou musíme stát a počkat.
+1|Na kole si máme brát helmu.|
+0|Vlak jezdí po vodě.|Vlak jezdí po kolejích.
+1|Praha je hlavní město Česka.|
+0|Vidíme ušima.|Vidíme očima, ušima slyšíme.
+1|Dětem vypadnou mléčné zuby a narostou nové.|
+0|Člověk má tři nohy.|Člověk má dvě nohy.
+1|Srdce bije, i když spíme.|
+0|Když spíme, nedýcháme.|Dýcháme pořád, i když spíme.

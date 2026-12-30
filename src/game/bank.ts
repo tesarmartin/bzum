@@ -24,6 +24,10 @@ export interface BankData {
   claims: [topic: number | string, group: number, yes: number, text: string, fix: string, own?: number][];
   orders?: { t: string; q: string; items: [string, string][] }[];
   series: { t: number; q: string; unit: string; items: [string, number][] }[];
+  /** Otázky pro dětskou hru podle věku. */
+  /** V dětské bance mají možnosti pořád stejné pořadí, ať se dají přečíst nahrávkou. */
+  kid?: boolean;
+  kids?: Partial<Record<number, BankData>>;
 }
 
 export function shuffle<T>(list: readonly T[]): T[] {
@@ -34,6 +38,8 @@ export function shuffle<T>(list: readonly T[]): T[] {
   }
   return a;
 }
+/** Zamíchá podle klíče, takže stejná otázka vypadá vždycky stejně. */
+const sameWay = (list: string[], key: string) => list.map((x) => [hash(key + x), x] as const).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((x) => x[1]);
 /** Styl otázky, aby se v kole pořád neptalo stejně: „nejstarší/nejtěžší…“, „Ve kterém roce…“, „Kdo režíroval film…“ */
 export const styleOf = (q: string): string =>
   /^(Kter|Kdo|Co)\S* z .*(\bnej|jako (první|poslední))/.test(q) ? 'srovnání' : /^(Ve kterém roce|Do kterého roku|V jakém období|Kdo .* v letech)/.test(q) ? 'letopočet' : q.split(' ').slice(0, 3).join(' ').replace(/^(Který|Která|Které|Kterou|Kdo) z (těchto|nich)/, 'Který z');
@@ -56,7 +62,9 @@ const SMALL: BankData = {
 let loaded: Promise<BankData> | null = null;
 /** Stáhne velkou banku. Když to nejde, hraje se s malou. */
 export function loadBank(): Promise<BankData> {
-  loaded ??= fetch(`${import.meta.env.BASE_URL}otazky.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))) as Promise<BankData>)
+  const get = <T,>(file: string) => fetch(`${import.meta.env.BASE_URL}${file}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))) as Promise<T>);
+  // Když se dětské otázky nestáhnou, hra jen nenabídne dětskou verzi.
+  loaded ??= Promise.all([get<BankData>('otazky.json'), get<BankData['kids']>('deti.json').catch(() => undefined)]).then(([data, kids]) => ({ ...data, kids }))
     .catch(() => { loaded = null; return SMALL; });
   return loaded;
 }
@@ -170,7 +178,7 @@ export class Bank {
       const r = pickFrom(own && alive(own) ? own : order.pop()!);
       const key = hash(r[2] + r[3]);
       this.mark(key, r[1]); this.paid(levelOf(r)); this.drawn.set(r[0], (this.drawn.get(r[0]) ?? 0) + 1);
-      const opts = shuffle(r.slice(3, 7).map(String));
+      const opts = this.data.kid ? sameWay(r.slice(3, 7).map(String), key) : shuffle(r.slice(3, 7).map(String));
       return { key, cat: this.data.topics[r[0]]!.name, q: r[2], opts, correct: opts.indexOf(r[3]), level: levelOf(r) };
     });
   }

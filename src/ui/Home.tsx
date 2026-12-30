@@ -76,6 +76,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
             <li><b>1</b><span>Vyberete si kostým a moderátor vás přivítá ve studiu.</span></li>
             <li><b>2</b><span>Čeká vás obvykle 10 kol. Házíte dorty, kradete body nebo si předáváte bombu.</span></li>
             <li><b>3</b><span>O vítězi rozhodne finálový sprint. Celé to trvá asi 25 minut.</span></li>
+            <li className="kids"><b>+</b><span>Hrajete s dětmi? Před začátkem přepněte na otázky pro 10 až 13 let.</span></li>
           </ol>
           <div className="homebtns"><a className="btn" href="/navod">Podrobný návod</a><Support /></div>
         </section>

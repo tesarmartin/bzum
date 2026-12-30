@@ -134,6 +134,10 @@ Upozornění na každou začatou hru zapneš v Cloudflare přidáním **Secretu*
 
 Tlačítko **Podpoř tento projekt** s QR platbou se na úvodní stránce ukáže, až v Cloudflare přidáš **Secret** `PODPORA_UCET` (třeba `123456789/0100` nebo IBAN). Jméno, IČO a sídlo příjemce jsou ve `wrangler.jsonc` jako `PODPORA_JMENO`, `PODPORA_ICO` a `PODPORA_SIDLO`; kdo si hru nasazuje k sobě, dá tam svoje, nebo IČO a sídlo smaže a na stránce se pak mluví o daru. Číslo účtu nebo IČO s překlepem se pozná podle kontrolního součtu a tlačítko se neukáže. Smazáním účtu tlačítko zmizí.
 
+## Dětská hra
+
+V lobby je přepínač **Všichni / Děti**. Dětská hra má vlastní banku `public/deti.json`, delší časy (`SLOWER`), bez trestných bodů, s jinými hláškami (`KIDS` v `src/game/lines.ts`) a nejde zveřejnit. Vynechaná kola jsou v `SKIP` v `src/game/rounds.ts`. Otázky se píší do `scripts/deti/<věk>.txt` (řádek `otázka|správně|špatně|špatně|špatně`) a banku složí `python3 scripts/deti.py`.
+
 ## Kola a počty otázek
 
 Hra má normálně 10 kol a víc jich nastavit nejde. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost. Zlodějna, Dortová bitva a Sabotáže se hrají až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.

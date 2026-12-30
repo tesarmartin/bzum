@@ -306,7 +306,7 @@ function Games({ games, total }: { games: GRow[]; total: number }) {
         <ol className="res">{g.players.map((p, i) => <li key={i}><b>{p.place}.</b><span>{p.name || 'bez jména'}<small>{p.correct} z {p.answered} správně{p.answered ? `, ${n(p.ms / p.answered / 1000, 1)} s na odpověď` : ''}{p.far && !g.notv ? ', na dálku' : ''}</small></span><strong>{n(p.score)}</strong></li>)}</ol>
         <Facts list={[['Kde', g.notv ? 'bez televize' : 'na televizi'], ['Hru vedl', chief?.name || 'bez jména'], ['Boti', g.bots.length ? g.bots.map(levelName).join(', ') : 'žádní'], ['Přeskočená řeč', `${g.skips}×`], ['Mluvil', g.voices?.length ? g.voices.map((v) => `${voiceName(v.voice)} ${plural(v.n, 'věta', 'věty', 'vět')}`).join(', ') : 'nezaznamenáno'], ...(g.finished ? [] : [['Skončilo v kole', roundName(g.step)] as [string, ReactNode]])]} />
         <Spoke list={g.voices ?? []} />
-        <p>{own.length || all ? <>Změněné nastavení: {[...(all ? [`kol ve hře ${g.counts.total}`] : []), ...own.map((r) => `${r.name} ${g.counts[r.id]}`)].join(', ')}.</> : 'Hrálo se s výchozím nastavením kol.'}</p>
+        <p>{g.counts.age ? <b>Dětská hra, {g.counts.age === 13 ? '10 až 13' : '6 až 9'} let. </b> : null}{own.length || all ? <>Změněné nastavení: {[...(all ? [`kol ve hře ${g.counts.total}`] : []), ...own.map((r) => `${r.name} ${g.counts[r.id]}`)].join(', ')}.</> : 'Hrálo se s výchozím nastavením kol.'}</p>
       </Row>;
     })}</ul>{m.more}</>;
 }

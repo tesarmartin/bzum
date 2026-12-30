@@ -5,7 +5,7 @@ import { FX, TRACK, type GameState, type Player, type Scene } from '../game/type
 import { Avatar } from './Avatar.tsx';
 import { Masked } from './Masked.tsx';
 import { CrosshairArt, Marks, useAim } from './Marks.tsx';
-import { Crew, LimitPick, OpenSwitch } from './Public.tsx';
+import { AgePick, Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
 import { Show, usePropsReady } from './Show.tsx';
@@ -102,7 +102,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
   const crew = s.players.flatMap((p) => { const l = botLevel(p.pid); return l ? [{ seat: p.seat, name: p.name, avatar: p.avatar, level: l.name }] : []; });
   return (
     <div className={`lobby ${s.players.length > 6 ? 'many' : ''}`}>
-      <h1 className="logo">Bzum!</h1>
+      <div className="mast"><h1 className="logo">Bzum!</h1><AgePick age={host.game.age} ages={host.game.ages().map((a) => a.id)} onChange={(age) => host.game.setCounts({ ...host.game.counts, age })} /></div>
       <div className="front">
       {code ? (
         <div className="join">
@@ -120,7 +120,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
       <button className="addbot" aria-expanded={bots} onClick={() => setBots(!bots)}>{crew.length ? `Počítačoví soupeři: ${crew.length}` : 'Přidat počítačového soupeře'}</button>
       {bots && <div className="sheet botsheet"><h3>Počítačoví soupeři</h3><Bots list={crew} full={s.players.length >= host.game.limit} onAdd={(l) => host.game.addBot(l)} onRemove={(x) => host.game.kick(x)} /><button aria-pressed onClick={() => setBots(false)}>Hotovo</button></div>}
       {code && <LimitPick max={host.game.limit} min={host.game.leastSeats()} onChange={(n) => host.game.setLimit(n)} />}
-      {code && <OpenSwitch on={host.game.open} ready={!!host.game.chief()} onChange={(on) => host.game.setOpen(on)} />}
+      {code && !host.game.age && <OpenSwitch on={host.game.open} ready={!!host.game.chief()} onChange={(on) => host.game.setOpen(on)} />}
       <p className="length">{plural(roundsIn(host.game.counts), 'kolo', 'kola', 'kol')}, asi {plural(minutes(host.game.counts), 'minuta', 'minuty', 'minut')}</p>
       </div>
       </div>
@@ -445,7 +445,7 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
       {!demo && <button onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>Celá obrazovka</button>}
       {onLeave && <button onClick={onLeave}>Ukončit</button>}
       {rounds && !game.running && <div className="sheet"><h3>Počty otázek v kolech</h3><RoundSettings counts={game.counts} onChange={(c) => game.setCounts(c)} /></div>}
-      {crew && game.running && <div className="sheet"><h3>Hráči ve hře</h3><Crew list={game.people()} onKick={(x) => game.kick(x)} /><OpenSwitch on={game.open} ready={!!game.chief()} onChange={(on) => game.setOpen(on)} /></div>}
+      {crew && game.running && <div className="sheet"><h3>Hráči ve hře</h3><Crew list={game.people()} onKick={(x) => game.kick(x)} />{!game.age && <OpenSwitch on={game.open} ready={!!game.chief()} onChange={(on) => game.setOpen(on)} />}</div>}
       {open && (
         <div className="sheet">
           <h3>Hlas moderátora</h3><p>{now}</p>{voice.trouble && <p className="trouble">{voice.trouble}</p>}

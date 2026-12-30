@@ -1,0 +1,50 @@
+1|Chobotnice má tři srdce.|
+1|Žirafa má stejně krčních obratlů jako člověk.|
+1|Nejrychlejší suchozemské zvíře je gepard.|
+0|Netopýr je pták.|Netopýr je savec.
+0|Pavouk je hmyz.|Pavouk patří mezi pavoukovce.
+1|Med se skoro nekazí.|
+0|Velryba je ryba.|Velryba je savec.
+1|Tučňák je pták, ale neumí létat.|
+0|Na severním pólu žijí tučňáci.|Tučňáci žijí na jižní polokouli.
+1|Lední medvěd má pod bílou srstí černou kůži.|
+0|Slunce je planeta.|Slunce je hvězda.
+1|Na Měsíci bys vážil méně než na Zemi.|
+0|Měsíc svítí vlastním světlem.|Měsíc odráží světlo Slunce.
+1|Jeden den na Venuši trvá déle než její rok.|
+0|Země je placatá.|Země je přibližně kulatá.
+1|Dospělý člověk má méně kostí než miminko.|
+0|Lidské srdce je na pravé straně těla.|Srdce je uprostřed hrudníku, trochu vlevo.
+1|Banán je z pohledu botaniky bobule.|
+0|Rajče je z pohledu botaniky kořen.|Rajče je z pohledu botaniky plod.
+1|Mrkev může být i fialová.|
+0|Blesk nikdy neudeří dvakrát do stejného místa.|Blesk může udeřit do stejného místa i mnohokrát.
+1|Zvuk se ve vodě šíří rychleji než ve vzduchu.|
+0|Ve vesmíru je slyšet výbuch na velkou dálku.|Ve vesmíru není vzduch, takže tam zvuk slyšet není.
+1|Olej plave na vodě.|
+0|Horká voda mrzne při sto stupních.|Voda při sto stupních vaří.
+1|Česko nemá moře.|
+0|Hlavní město Austrálie je Sydney.|Hlavní město Austrálie je Canberra.
+1|Rusko leží v Evropě i v Asii.|
+0|Praha leží na Labi.|Praha leží na Vltavě.
+1|Slovo robot vymysleli čeští bratři Čapkové.|
+0|Dinosaury lovili pravěcí lidé.|Dinosauři vyhynuli dávno před prvními lidmi.
+1|Ptáci jsou příbuzní dinosaurů.|
+0|Bobr se živí rybami.|Bobr je býložravec, jí hlavně kůru a rostliny.
+1|Krávy mají žaludek rozdělený na čtyři části.|
+0|Velbloud má v hrbu vodu.|Velbloud má v hrbu tuk.
+1|Sova neumí otáčet očima, a tak točí celou hlavou.|
+0|Zlaté rybky si pamatují jen tři vteřiny.|Zlaté rybky si pamatují věci i celé měsíce.
+1|Každý člověk má jiné otisky prstů.|
+0|Lidé používají jen desetinu mozku.|Člověk používá celý mozek.
+1|Papír se poprvé vyráběl v Číně.|
+0|Šachy se hrají s kostkou.|V šachách se kostkou nehází.
+1|Hokejový puk je z gumy.|
+0|Fotbalový brankář smí chytat míč rukama po celém hřišti.|Rukama smí chytat jen ve svém pokutovém území.
+1|Česká vlajka má modrý klín.|
+0|Duha má jen tři barvy.|V duze se počítá sedm barev.
+1|Mravenec unese mnohem víc, než sám váží.|
+0|Všechny houby v lese jsou jedlé.|Některé houby jsou i smrtelně jedovaté.
+1|Pštrosí vejce je největší ptačí vejce na světě.|
+0|Pštros umí létat.|Pštros nelétá, zato rychle běhá.
+1|Kočka má na předních tlapkách víc prstů než na zadních.|

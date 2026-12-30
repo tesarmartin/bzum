@@ -1,0 +1,29 @@
+Kolik dní má týden?|7|dní
+Kolik měsíců má rok?|12|měsíců
+Kolik dní má leden?|31|dní
+Kolik prstů mají dohromady čtyři lidé na rukou?|40|prstů
+Kolik nohou má pět psů dohromady?|20|nohou
+Kolik nohou má deset slepic dohromady?|20|nohou
+Kolik nohou mají tři pavouci dohromady?|24|nohou
+Kolik kol má deset aut dohromady?|40|kol
+Kolik minut má hodina?|60|minut
+Kolik hodin má celý den i s nocí?|24|hodin
+Kolik centimetrů má školní pravítko, to dlouhé?|30|centimetrů
+Kolik teček je na všech stranách jedné kostky?|21|teček
+Kolik mléčných zubů mají děti?|20|zubů
+Kolik zubů může mít dospělý člověk?|32|zubů
+Kolik je dohromady sedm trpaslíků a Sněhurka?|8|
+Kolik je 10 a 10?|20|
+Kolik je 25 a 25?|50|
+Kolik je 5 krát 5?|25|
+Kolik dní je do Vánoc, když je 1. prosince a čekáme na Štědrý den?|23|dní
+Kolik okýnek mívá adventní kalendář?|24|okýnek
+Kolik let spala Šípková Růženka?|100|let
+Kolik písmen má slovo hasič?|5|písmen
+Kolik písmen má slovo čokoláda?|8|písmen
+Kolik hráčů má fotbalový tým na hřišti?|11|hráčů
+Kolik kláves má velký klavír?|88|kláves
+Kolik centimetrů má metr?|100|centimetrů
+Kolik korun je dohromady padesátikoruna a dvacetikoruna?|70|korun
+Kolik nohou má stonožka jen podle jména?|100|nohou
+Kolik ročních období je za dva roky?|8|období

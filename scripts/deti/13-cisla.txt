@@ -1,0 +1,40 @@
+Kolik kostí má dospělý člověk?|206|kostí
+Kolik zubů má dospělý člověk i se zuby moudrosti?|32|zubů
+Kolik mléčných zubů má dítě?|20|zubů
+Kolik hodin má jeden týden?|168|hodin
+Kolik minut má jeden den?|1440|minut
+Kolik vteřin má jedna hodina?|3600|vteřin
+Kolik týdnů má rok?|52|týdnů
+Kolik dní má přestupný rok?|366|dní
+Kolik políček má šachovnice?|64|políček
+Kolik figurek stojí na šachovnici na začátku hry?|32|figurek
+Kolik kláves má běžný klavír?|88|kláves
+Kolik teček je dohromady na jedné hrací kostce?|21|teček
+Kolik kilometrů za hodinu dokáže běžet gepard?|110|km/h
+Kolik metrů měří Sněžka?|1603|metrů
+Kolik metrů měří Mount Everest?|8849|metrů
+Kolik metrů měří Eiffelova věž?|330|metrů
+Kolik centimetrů má metr?|100|centimetrů
+Kolik gramů má kilogram?|1000|gramů
+Kolik kilometrů měří maraton, zaokrouhleno?|42|kilometrů
+Kolik krajů má Česko i s Prahou?|14|krajů
+Kolik států má Evropská unie?|27|států
+Kolik hvězd je na americké vlajce?|50|hvězd
+Kolik hvězd je na vlajce Evropské unie?|12|hvězd
+Kolik písmen má anglická abeceda?|26|písmen
+Kolik minut trvá fotbalový zápas bez nastavení?|90|minut
+Kolik minut trvá hokejový zápas bez přestávek?|60|minut
+Kolik metrů měří olympijský bazén na délku?|50|metrů
+Kolik měsíců nosí slonice mládě?|22|měsíců
+Kolik zubů má dospělý pes?|42|zubů
+Kolik karet má balíček na prší?|32|karet
+Ve kterém roce poprvé přistáli lidé na Měsíci?|1969|rok
+Ve kterém roce vzniklo Československo?|1918|rok
+Ve kterém roce vznikla samostatná Česká republika?|1993|rok
+Ve kterém roce skončila druhá světová válka?|1945|rok
+Ve kterém roce doplul Kolumbus do Ameriky?|1492|rok
+Ve kterém roce se potopil Titanic?|1912|rok
+Ve kterém roce byla sametová revoluce?|1989|rok
+Ve kterém roce se narodil Karel IV.?|1316|rok
+Ve kterém roce začalo jezdit pražské metro?|1974|rok
+Ve kterém roce vyšel první díl Harryho Pottera anglicky?|1997|rok

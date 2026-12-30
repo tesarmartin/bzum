@@ -7,7 +7,7 @@ const bags = new Map<string, string[]>();
 const recent = new Map<string, string>();
 /** Losuje jako z pytlíku: dokud nezazní všechny varianty, žádná se neopakuje. */
 export function pick(list: string[]): string {
-  const key = list.length > 4 || Object.values(STATIC).includes(list as never) ? list.join('|') : '';
+  const key = list.length > 4 || Object.values(STATIC).includes(list as never) || Object.values(KIDS).includes(list) ? list.join('|') : '';
   if (!key) return list[Math.floor(Math.random() * list.length)]!;
   let bag = bags.get(key);
   if (!bag?.length) {
@@ -67,7 +67,45 @@ export const STATIC = {
   bye: ['To je pro dnešek všechno. Děkuju, že jste bzučeli s námi!', 'Díky za hru! Vítězům gratuluju. A ostatním připomínám, že existuje odveta.', 'To byl Bzum! Usmiřte se, dojezte zbytky a příště na viděnou!'],
 } satisfies Record<string, string[]>;
 
+/** Pro děti: povzbuzuje, nikomu se nesměje a mluví jednodušeji. Co tu není, zůstává stejné. */
+export const KIDS: Record<keyof typeof STATIC, string[]> = {
+  ...STATIC,
+  start: ['Všichni na místech? Tak jedeme!', 'Tři, dva, jedna… a začínáme!', 'Prsty připravené? Oči otevřené? Začínáme!'],
+  vote: ['O čem to bude? Hlasujte!', 'Čtyři témata, jedno vyhraje. Vyberte si!', 'Které téma máte nejradši? Hlasujte!', 'Vyberte téma. Kdo má zlatého žolíka, může rozhodnout sám!'],
+  fast: ['Rychlé prsty! Odpovídají všichni najednou a kdo je rychlejší, má víc bodů.', 'Rychlé prsty! Každá otázka je o něčem jiném. Když nevíš, zkus to uhodnout!'],
+  truth: ['Pravda, nebo lež? Něco vám řeknu a vy poznáte, jestli je to pravda.', 'Pravda, nebo lež! Dávejte pozor, budu si občas vymýšlet!'],
+  truthYes: ['Pravda!', 'Je to tak. Čistá pravda!', 'Ano, opravdu to tak je!', 'Pravda, pravdička!'],
+  truthNo: ['To byla lež!', 'Kdepak, to byl výmysl!', 'Není to pravda!', 'Chyták! Tohle neplatí.'],
+  buzzer: ['Souboj bzučáků! Kdo zabzučí první, ten odpovídá. Možnosti se ukážou po třech vteřinách!', 'Prsty na bzučáky! Kdo bude nejrychlejší?'],
+  nobody: ['Nevadí, jdeme dál!', 'Tahle byla těžká. Zkusíme další!', 'Nic se neděje, příště to vyjde!'],
+  guess: ['Tipni číslo! Přesně to vědět nemusíš. Stačí být blíž než ostatní.', 'Tipni číslo! Kdo bude nejblíž, má nejvíc bodů.'],
+  steal: ['Zlodějna! Kdo odpoví správně nejrychleji, může někomu vzít body.', 'Zlodějna! Hlídejte si body, tady se smí brát!'],
+  bomb: ['Horká brambora! Bomba jde po řadě. Správná odpověď ji pošle dál. A ona tiká!', 'Horká brambora! Odpověz správně a pošli ji dál, než bouchne!'],
+  sabotage: ['Sabotáže! Před každou otázkou můžeš někomu začarovat mobil.', 'Sabotáže! Led, barva, zrcadlo, nebo tma? Vyber si!'],
+  sabotagePick: ['Tak komu začarujeme mobil?', 'Vyberte si, komu to zkomplikujete!', 'Koho to bude?'],
+  noSabotage: ['Nikdo nikomu nic? Vy jste hodní!', 'Žádná sabotáž, tak rovnou na otázku!'],
+  race: ['Finálový sprint! Body se mění na náskok. Kdo ví, běží dopředu!', 'Finálový sprint! Pořád může vyhrát úplně každý!'],
+  pie: ['Dortová bitva! Kdo odpoví první, hází dort. A dorty se tady nejedí!', 'Dortová bitva! Pozor na šlehačku, bude lítat!'],
+  pieEnd: ['Dorty došly! Kdo zůstal čistý, má body navíc.', 'Konec bitvy! A teď utěrky, prosím!'],
+  dareFail: ['Nevadí, tahle byla těžká!', 'Tentokrát to nevyšlo.', 'Vedle, ale příště to bude!'],
+  boil: ['Bod varu! Správná odpověď zvedne teplotu, nejrychlejšímu rovnou o dva stupně. Kdo první zavře, vyhrává!', 'Bod varu! Komu to začne bublat jako prvnímu?'],
+  dare: ['Hoď to na druhého! Uslyšíš otázku a vybereš, kdo na ni odpoví.', 'Hoď to na druhého! Vyber kamaráda, nebo odpověz za sebe.'],
+  snap: ['Postřeh! Odpovědi budou naskakovat po jedné. Bzuč, až uvidíš tu správnou!', 'Postřeh! Oči na obrazovku a prst na bzučák!'],
+  slow: ['Odkrývačka! Odpovědi se skládají po písmenkách. Kdo je pozná první?', 'Odkrývačka! Hádej, co se skrývá za čárkami!'],
+  allRight: ['Všichni správně! Paráda!', 'Všichni bez chyby! Velký potlesk!', 'Páni, vy jste ale chytří!', 'Sto procent! Jen tak dál!'],
+  noneRight: ['Tahle byla těžká. Nevadí!', 'Nikdo? Nic se neděje, aspoň jsme se něco naučili!', 'Páni, to byl chyták!', 'Nevadí, další bude lehčí!'],
+  someRight: ['Přesně tak!', 'Ano! Je to tak!', 'Správně!', 'To je ono!', 'Skvěle!', 'Výborně!'],
+  oneRight: ['Jediná správná odpověď ve studiu! Potlesk!', 'Jeden to věděl! Paráda!'],
+  quip: ['Víte, proč ryby mlčí? Mají plnou pusu vody!', 'Jaký je oblíbený předmět hadů? Přece sssčítání!', 'Co dělá tučňák, když má hlad? Klepe na ledničku!', 'Potlesk pro všechny! Hrajete skvěle!', 'Protáhněte si prsty, za chvíli se zase bzučí!', 'Kdo má žízeň, ať se napije. Přemýšlení je dřina!'],
+  podium: ['A teď to nejdůležitější. Kdo to dneska vyhrál?', 'Body jsou sečtené, jdeme na stupně vítězů!', 'Bubny, prosím! Jdeme vyhlásit vítěze.'],
+  awards: ['Nevyhrává se jenom na body. Máme tu pár speciálních cen!'],
+  bye: ['To je pro dnešek všechno. Všichni jste hráli skvěle!', 'Díky za hru! Příště to může vyhrát zase někdo jiný. Ahoj!'],
+};
+
 export const L = {
+  lastKid: (n: string) => { const v = vocative(n); return v ? pick([`${v}, ještě není konec, jedeme dál!`, `${v}, držíme ti palce!`]) : `${n}, držíme palce, ještě není konec!`; },
+  boomKid: (n: string) => pick([`Bum! Tentokrát to bouchlo u hráče ${n}!`, `Bum! ${n} má kostým od sazí!`]),
+  fastestKid: (n: string) => pick([`Nejrychlejší je ${n}!`, `${n} to má v malíčku!`, `Páni, ${n}! To byla rychlost!`]),
   join: (n: string) => {
     const v = vocative(n);
     return pick(v ? [`Vítej, ${v}!`, `Ahoj, ${v}! Pojď dál.`, `Á, ${v}! Teď to začne být zajímavé.`, `${v}! Konečně, čekáme jenom na tebe.`] : [`Do studia přichází ${n}!`, `A je tady ${n}!`]);

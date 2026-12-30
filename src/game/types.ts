@@ -1,7 +1,7 @@
 // Společné datové typy: stav hry na TV, pohled jednoho mobilu a zprávy mezi nimi.
 
 import type { Rating } from './stats.ts';
-import type { Counts, RoundId } from './rounds.ts';
+import type { Age, Counts, RoundId } from './rounds.ts';
 
 export type Fx = 'led' | 'barva' | 'zrcadlo' | 'tma';
 export type Mood = 'ok' | 'radost' | 'sok' | 'napeti';
@@ -135,6 +135,8 @@ export interface PhoneView {
   open: boolean | null;
   crew: { seat: number; name: string; avatar: number }[] | null;
   /** Nejvíc hráčů, které hra pustí dovnitř, a nejméně, na kolik to teď jde stáhnout; jen pro řídícího hráče v lobby. */
+  /** Pro koho se dá hrát. */
+  ages: Age[];
   limit: { max: number; min: number } | null;
   /** První připojený hráč ovládá hru ze svého mobilu. */
   chief: boolean;

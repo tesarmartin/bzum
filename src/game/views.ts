@@ -19,6 +19,7 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
     taken: s.players.filter((x) => x !== p && x.pid !== p?.pid).map((x) => x.avatar),
     open: !!p && g.chief()?.seat === p.seat ? g.open : null,
     crew: !!p && g.chief()?.seat === p.seat && (s.paused || !g.running) ? g.people().filter((x) => x.seat !== p.seat).map(({ seat, name, avatar }) => ({ seat, name, avatar })) : null,
+    ages: g.ages().map((a) => a.id),
     limit: !!p && !g.running && g.chief()?.seat === p.seat ? { max: g.limit, min: g.leastSeats() } : null,
     chief: !!p && g.chief()?.seat === p.seat,
     canStart: g.canStart(),

@@ -8,7 +8,7 @@ import { TRACK, type PhoneView, type ToPhone } from '../src/game/types.ts';
 
 /** Pro kontrolu pravidel se hrají všechna kola najednou. */
 const DEFAULT_COUNTS: Counts = { ...NORMAL, total: 15 };
-const data = JSON.parse(readFileSync('public/otazky.json', 'utf8')) as BankData;
+const data = { ...JSON.parse(readFileSync('public/otazky.json', 'utf8')), kids: JSON.parse(readFileSync('public/deti.json', 'utf8')) } as BankData;
 const silent = { play() {}, buzz() {}, tick() {}, music() {} };
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise<void>((r) => setImmediate(r)); };
 const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
@@ -119,6 +119,8 @@ async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, 
   links[0]!.send({ t: 'chief', cmd: 'start' });
   // Lidé mají nejvýš deset kol, zkouška projede všechna.
   if (counts === DEFAULT_COUNTS) { await flush(); game.show = plan(NORMAL, [], true, n); }
+  if (counts.age) { await flush(); game.show = plan(counts, [], true, n); for (const x of ['bet', 'order', ...(counts.age === 9 ? ['steal', 'sabotage', 'snap', 'slow'] : [])]) if (game.show.includes(x as never)) fail(`${x} v dětské hře`); }
+  const kid = counts.age ? data.kids![counts.age]! : null, kidq = kid && new Set([...kid.q.map((x) => x[2]), ...kid.claims.map((x) => x[3]), ...kid.guesses.map((x) => x[1])]), was = new Map<number, number>();
   const acted = new Map<string, string>();
   let bomb = 0, passes = 0, steps = 0, off = -1;
   while (game.step < game.show.length) {
@@ -126,6 +128,10 @@ async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, 
     await flush();
     seen.add(game.state.scene.k);
     const b = game.state.scene;
+    if (kidq) {
+      if ('q' in b && b.q && !kidq.has(b.q)) fail(`v dětské hře otázka pro dospělé: ${b.q}`);
+      if (!game.show.includes('steal')) for (const p of game.state.players) { if (p.score < (was.get(p.seat) ?? 0)) fail('dětem se strhávají body'); was.set(p.seat, p.score); }
+    }
     if (b.k === 'bomb' && !chaos) { // bomba musí jít po řadě, nikoho nepřeskočit a po výbuchu pokračovat dalším
       if (bomb && b.holder !== bomb && b.holder !== (bomb % n) + 1) fail(`bomba přeskočila z místa ${bomb} na ${b.holder}`);
       if (bomb && b.holder !== bomb) passes++;
@@ -168,6 +174,12 @@ for (let i = 0; i < 6; i++) await play(4, true);
 await play(3, false, { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.id === 'truth' || r.id === 'order' ? 1 : 0])), total: 10 } as Counts);
 await play(4, false, { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.max])), total: 15 } as Counts);
 await play(4, false, DEFAULT_COUNTS, false);
+for (const age of [13, 9] as const) if (data.kids![age]) for (const n of [2, 5]) {
+  const c = { ...DEFAULT_COUNTS, age }, said = await play(n, false, c);
+  await play(n, true, c); await play(n, false, { ...c, steal: 0 });
+  if (said.some((x) => /kecám|Žádné kecy|okrademe|neumí ten vedle|plakala/.test(x))) fail('hláška pro dospělé v dětské hře');
+  if (process.argv.includes(`--deti${age}`)) console.log(said.join('\n'));
+}
 if (process.argv.includes('--say')) console.log(sample.join('\n'));
 if (!benched) fail('dortová bitva nikoho nevyřadila');
 console.log('Vše v pořádku.');

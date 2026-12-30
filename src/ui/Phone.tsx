@@ -6,7 +6,7 @@ import { points } from '../game/lines.ts';
 import { playBuzz, SAMPLES, sounds } from '../audio/sounds.ts';
 import { unlockAudio } from '../audio/ctx.ts';
 import { audioStuck, setLoud as setPageLoud } from '../audio/ctx.ts';
-import { Crew, LimitPick, OpenSwitch } from './Public.tsx';
+import { AgePick, Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { type HostVoice, browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
 import { FarSound } from '../audio/far.ts';
 import { CrosshairArt, useAim } from './Marks.tsx';
@@ -261,7 +261,8 @@ function Screen({ s, link, view, remote, solo, onVoices, onRemote, onEdit, onRou
         <Dome label="Zabzučet" onPress={() => link.send({ t: 'buzz' })} />
         <p>Zkus si bzučák.{view.noTv ? '' : ` Ozve se ${remote ? 'v mobilu i ' : ''}na televizi.`}<span className="keys"> Na klávesnici je to mezerník, odpovědi jsou 1 až 4.</span></p>
         {solo && <Invite code={solo.code} />}
-        {view.open !== null && !demo && <OpenSwitch on={view.open} onChange={(on) => link.send({ t: 'open', on })} />}
+        {view.counts && <AgePick age={view.counts.age} ages={view.ages} onChange={(age) => link.send({ t: 'counts', counts: { ...view.counts!, age } })} />}
+        {view.open !== null && !demo && !view.counts?.age && <OpenSwitch on={view.open} onChange={(on) => link.send({ t: 'open', on })} />}
         {view.limit && !demo && <LimitPick {...view.limit} onChange={(max) => link.send({ t: 'limit', max })} />}
         {!view.noTv && <button className="switch" role="switch" aria-checked={remote} onClick={() => onRemote(!remote)}><span><b>Hraju na dálku</b><small>Otázky, pořadí i zvuk budeš mít v mobilu.</small></span><i /></button>}
         {!solo && !demo && remote && <StudioSwitch on={studio} onChange={onStudio} />}

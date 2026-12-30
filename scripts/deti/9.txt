@@ -1,0 +1,512 @@
+## Zvířátka
+Co dělá kráva?|Bučí|Štěká|Mňouká|Kokrhá
+Co dělá pes?|Štěká|Bučí|Mečí|Cvrliká
+Co dělá kohout ráno?|Kokrhá|Mňouká|Řehtá|Bzučí
+Co dělá kůň?|Řehtá|Chrochtá|Kváká|Štěká
+Co dělá žába?|Kváká|Bučí|Syčí|Kokrhá
+Co dělá prase?|Chrochtá|Řehtá|Mňouká|Vrká
+Co dělá včela?|Bzučí|Štěká|Mečí|Kvoká
+Jak se jmenuje mládě psa?|Štěně|Kotě|Hříbě|Tele
+Jak se jmenuje mládě kočky?|Kotě|Štěně|Sele|Kuře
+Jak se jmenuje mládě krávy?|Tele|Hříbě|Jehně|Kůzle
+Jak se jmenuje mládě koně?|Hříbě|Tele|Štěně|House
+Jak se jmenuje mládě ovce?|Jehně|Kůzle|Sele|Kotě
+Jak se jmenuje mládě slepice?|Kuře|House|Kachně|Jehně
+Které zvíře má dlouhý chobot?|Slon|Lev|Zebra|Medvěd
+Které zvíře má nejdelší krk?|Žirafa|Slon|Kůň|Velbloud
+Které zvíře má černé a bílé pruhy?|Zebra|Tygr|Panda|Kráva
+Které zvíře má na zádech hrb?|Velbloud|Kůň|Slon|Hroch
+Které zvíře nosí mládě v kapse na břiše?|Klokan|Opice|Medvěd|Zajíc
+Které zvíře má bodliny?|Ježek|Krtek|Zajíc|Liška
+Které zvíře si nosí domeček na zádech?|Hlemýžď|Žížala|Ještěrka|Mravenec
+Které zvíře spřádá sítě?|Pavouk|Mravenec|Moucha|Motýl
+Které zvíře nám dává vlnu?|Ovce|Kráva|Prase|Slepice
+Které zvíře nám dává vejce?|Slepice|Ovce|Kráva|Koza
+Které zvíře dělá med?|Včela|Mravenec|Motýl|Moucha
+Které zvíře ryje chodby pod zemí a dělá hromádky hlíny?|Krtek|Zajíc|Veverka|Liška
+Které zvíře má rádo oříšky a skáče po stromech?|Veverka|Ježek|Krtek|Žába
+Které zvíře je král zvířat?|Lev|Tygr|Slon|Medvěd
+Který pták umí mluvit jako člověk?|Papoušek|Vrabec|Sova|Čáp
+Který pták loví v noci a houká?|Sova|Holub|Kohout|Labuť
+Který pták neumí létat a žije na ledu?|Tučňák|Labuť|Čáp|Orel
+Kolik nohou má pes?|Čtyři|Dvě|Šest|Osm
+Kolik nohou má slepice?|Dvě|Čtyři|Šest|Žádnou
+Kolik nohou má pavouk?|Osm|Šest|Čtyři|Deset
+Co jí nejradši králík?|Mrkev a trávu|Maso|Ryby|Sýr
+Co jí panda?|Bambus|Ryby|Oříšky|Med
+Kde bydlí ptáci?|V hnízdě|V úlu|V noře|V akváriu
+Kde bydlí včely?|V úlu|V hnízdě|V noře|Ve stáji
+Kde bydlí ryby?|Ve vodě|Na stromě|V noře|Ve stáji
+Kde bydlí kůň?|Ve stáji|V kurníku|V úlu|V boudě
+Kde bydlí slepice?|V kurníku|V boudě|V úlu|V noře
+Které zvíře má tlapky a mňouká?|Kočka|Pes|Myš|Králík
+Které zvíře má parohy?|Jelen|Kůň|Vlk|Medvěd
+Které zvíře má ocas a skáče z větve na větev v džungli?|Opice|Hroch|Lev|Krokodýl
+Které zelené zvíře má velkou tlamu a žije ve vodě v Africe?|Krokodýl|Tučňák|Lední medvěd|Klokan
+Které z těchto zvířat je největší?|Velryba|Slon|Žirafa|Kráva
+Které z těchto zvířat je nejmenší?|Mravenec|Myš|Vrabec|Ježek
+Které z těchto zvířat chodí nejpomaleji?|Želva|Kůň|Pes|Zajíc
+Co vznikne z housenky?|Motýl|Pavouk|Moucha|Žížala
+Co se vylíhne z vajíčka?|Kuře|Kotě|Štěně|Tele
+Jakou barvu má lední medvěd?|Bílou|Hnědou|Černou|Šedou
+Jakou barvu má plameňák?|Růžovou|Modrou|Zelenou|Černou
+Kolik puntíků má beruška sedmitečná?|Sedm|Pět|Deset|Dva
+## Pohádky
+Kdo snědl babičku v pohádce o Karkulce?|Vlk|Medvěd|Drak|Liška
+Jakou barvu měla Karkulčina čepička?|Červenou|Modrou|Zelenou|Žlutou
+Z čeho byla chaloupka, kterou našli Jeníček s Mařenkou?|Z perníku|Ze sýra|Z kamene|Z ledu
+Kdo bydlel v perníkové chaloupce?|Ježibaba|Princezna|Drak|Vodník
+Kolik trpaslíků měla Sněhurka?|Sedm|Tři|Pět|Deset
+Čím otrávila zlá královna Sněhurku?|Jablkem|Hruškou|Dortem|Polévkou
+Co ztratila Popelka?|Střevíček|Korunku|Prsten|Šálu
+Kdo vařil kaši, až zaplavila celou vesnici?|Hrneček|Babička|Kocour|Král
+Co vytahoval dědek ze země s celou rodinou?|Řepu|Mrkev|Bramboru|Strom
+Kdo dědkovi nakonec pomohl vytáhnout řepu?|Myška|Slon|Kůň|Medvěd
+Co se skutálelo z okna a zpívalo si?|Kobliha|Míč|Jablko|Bochník chleba
+Kdo snědl koblihu, co utekla?|Liška|Vlk|Zajíc|Medvěd
+Jak se jmenoval chlapeček, kterého odnesla liška?|Budulínek|Jeníček|Paleček|Honza
+Kdo zachránil Šípkovou Růženku?|Princ|Trpaslík|Kocour|Král draků
+Jak dlouho spala Šípková Růženka?|Sto let|Jeden den|Týden|Rok
+Kolik prasátek si stavělo domečky?|Tři|Dvě|Pět|Sedm
+Z čeho byl domeček, který vlk nesfoukl?|Z cihel|Ze slámy|Ze dřeva|Z papíru
+Kdo žije v rybníce a sbírá dušičky do hrníčků?|Vodník|Čert|Drak|Skřítek
+Kdo má rohy, kopýtko a žije v pekle?|Čert|Vodník|Anděl|Princ
+Kdo chrlí oheň a mívá víc hlav?|Drak|Vlk|Medvěd|Obr
+Co má princezna na hlavě?|Korunku|Přilbu|Čepici|Šátek
+Kdo vládne v království?|Král|Kuchař|Rytíř|Šašek
+Na čem létá čarodějnice?|Na koštěti|Na kole|Na polštáři|Na deštníku
+Jak začínají pohádky?|Bylo nebylo|Dobrý den|Konec|Ahoj
+Jak se jmenuje holčička velká jako palec?|Malenka|Popelka|Mařenka|Růženka
+Jak se jmenuje chlapeček velký jako palec?|Paleček|Budulínek|Jeníček|Honza
+Kdo dostal od dvanácti měsíčků jahody?|Maruška|Karkulka|Sněhurka|Popelka
+Co měla Zlatovláska zlaté?|Vlasy|Boty|Zuby|Oči
+Které káčátko vyrostlo v krásnou labuť?|Ošklivé|Líné|Zlaté|Malované
+Kdo měl dlouhý nos, když lhal?|Pinocchio|Petr Pan|Aladin|Kašpárek
+Kdo jsou Bob a Bobek?|Králíci|Medvědi|Psi|Kohouti
+Kde bydlí Bob a Bobek?|V klobouku|V pařezu|V noře|V boudě
+Kde bydlí Křemílek a Vochomůrka?|V pařezu|V klobouku|V jeskyni|Na zámku
+Jak se jmenuje loupežník z Řáholce?|Rumcajs|Lotrando|Cipísek|Honza
+Jak se jmenuje synek Rumcajse a Manky?|Cipísek|Budulínek|Pepík|Kašpárek
+Jaké zvíře je Mikeš?|Kocour|Pes|Kozel|Prase
+Jaké zvíře je Ferda s puntíkatým šátkem?|Mravenec|Brouk|Včela|Pavouk
+Co dělají Pat a Mat, když něco opravují?|Všechno popletou|Zpívají|Spí|Tancují
+Jaké zvíře leze z hlíny a říká „Ahoj“ v českém večerníčku?|Krteček|Žížala|Myška|Ježek
+Kdo leze komínem a nosí dětem na Západě dárky?|Santa Claus|Vodník|Čert|Kominík
+Kdo nosí dárky na Štědrý den u nás?|Ježíšek|Mikuláš|Čert|Zajíček
+Kdo chodí s Mikulášem?|Čert a anděl|Vlk a liška|Král a královna|Drak a princ
+## Barvy a tvary
+Jakou barvu má tráva?|Zelenou|Modrou|Červenou|Fialovou
+Jakou barvu má jasná obloha?|Modrou|Zelenou|Hnědou|Růžovou
+Jakou barvu má zralý banán?|Žlutou|Modrou|Fialovou|Bílou
+Jakou barvu má sníh?|Bílou|Černou|Žlutou|Zelenou
+Jakou barvu má rajče, když je zralé?|Červenou|Modrou|Bílou|Fialovou
+Jakou barvu má mrkev?|Oranžovou|Modrou|Černou|Růžovou
+Jakou barvu má uhlí?|Černou|Bílou|Žlutou|Zelenou
+Jakou barvu mají hasičská auta?|Červenou|Zelenou|Fialovou|Hnědou
+Jakou barvu má Slunce na obrázcích?|Žlutou|Zelenou|Černou|Hnědou
+Jakou barvu má čokoláda z kakaa?|Hnědou|Modrou|Zelenou|Červenou
+Na jakou barvu na semaforu smíme jít?|Na zelenou|Na červenou|Na modrou|Na černou
+Na jakou barvu na semaforu musíme stát?|Na červenou|Na zelenou|Na modrou|Na bílou
+Co vznikne, když smícháš modrou a žlutou?|Zelená|Červená|Hnědá|Bílá
+Co vznikne, když smícháš červenou a žlutou?|Oranžová|Modrá|Zelená|Černá
+Co vznikne, když smícháš červenou a bílou?|Růžová|Zelená|Modrá|Hnědá
+Co vznikne, když smícháš modrou a červenou?|Fialová|Žlutá|Zelená|Bílá
+Které barvy jsou na české vlajce?|Bílá, červená a modrá|Zelená a žlutá|Černá a bílá|Červená a žlutá
+Kolik stran má trojúhelník?|Tři|Čtyři|Pět|Dvě
+Kolik stran má čtverec?|Čtyři|Tři|Šest|Pět
+Kolik rohů má kruh?|Žádný|Jeden|Dva|Čtyři
+Jaký tvar má míč?|Koule|Kostka|Trojúhelník|Jehlan
+Jaký tvar má hrací kostka?|Krychle|Koule|Válec|Kužel
+Jaký tvar má mince?|Kruh|Čtverec|Trojúhelník|Hvězda
+Jaký tvar má kornout na zmrzlinu?|Kužel|Koule|Kostka|Kruh
+Jaký tvar mají dveře?|Obdélník|Kruh|Trojúhelník|Hvězda
+Co z toho má tvar koule?|Pomeranč|Kniha|Tužka|Okno
+Které ovoce je modré?|Borůvka|Jahoda|Banán|Citron
+Které ovoce je žluté a kyselé?|Citron|Švestka|Jahoda|Meloun
+Co je na duze?|Hodně barev|Jen černá|Samé puntíky|Písmenka
+Co je zelené a skáče?|Žába|Banán|Slon|Tráva
+## Jídlo a pití
+Z čeho jsou hranolky?|Z brambor|Z jablek|Z mrkve|Z rýže
+Z čeho je kečup?|Z rajčat|Z jahod|Z papriky|Z malin
+Z čeho je popcorn?|Z kukuřice|Z hrachu|Z rýže|Z brambor
+Z čeho je sýr?|Z mléka|Z vody|Z mouky|Z vajec
+Z čeho se peče chleba?|Z mouky|Z písku|Z brambor|Z ovoce
+Z čeho je omeleta?|Z vajec|Z jablek|Z rýže|Z čokolády
+Z čeho je jablečný džus?|Z jablek|Z hrušek|Z pomerančů|Z rajčat
+Z čeho je marmeláda?|Z ovoce|Ze zeleniny|Z masa|Z mouky
+Odkud je mléko?|Od krávy|Od slepice|Od včely|Od prasete
+Odkud je med?|Od včel|Od krávy|Od medvěda|Od motýla
+Které z těchto jídel je sladké?|Dort|Polévka|Párek|Okurka
+Co z toho je ovoce?|Hruška|Brambora|Cibule|Mrkev
+Co z toho je ovoce?|Švestka|Okurka|Hrášek|Zelí
+Co z toho je zelenina?|Mrkev|Jablko|Banán|Třešeň
+Co z toho je zelenina?|Okurka|Jahoda|Hruška|Meruňka
+Co z toho roste na stromě?|Jablko|Brambora|Mrkev|Jahoda
+Co z toho roste pod zemí?|Brambora|Třešeň|Jablko|Hruška
+Co z toho má pecku?|Třešeň|Jahoda|Banán|Okurka
+Co je uvnitř vajíčka?|Žloutek a bílek|Mléko|Voda|Med
+Čím jíme polévku?|Lžící|Vidličkou|Nožem|Hůlkou
+Čím krájíme chleba?|Nožem|Lžící|Hřebenem|Vidličkou
+Co je studené a líže se to?|Zmrzlina|Polévka|Čaj|Rohlík
+Co pijeme nejvíc, když máme žízeň?|Vodu|Kečup|Olej|Polévku
+Kdy snídáme?|Ráno|Večer|V poledne|V noci
+Kdy večeříme?|Večer|Ráno|V poledne|Po snídani
+Kdo peče chleba a rohlíky?|Pekař|Řezník|Zedník|Pošťák
+Co se dává na narozeninový dort?|Svíčky|Žárovky|Kolíčky|Knoflíky
+Co se u nás peče na Vánoce?|Cukroví|Pizza|Hranolky|Koblihy s kečupem
+Co se u nás jí na Štědrý den?|Kapr|Žralok|Klokan|Langoš
+Co se barví na Velikonoce?|Vajíčka|Rohlíky|Kapři|Brambory
+## Svět kolem nás
+Kdo hasí požáry?|Hasiči|Pekaři|Učitelé|Řidiči
+Kdo léčí nemocné lidi?|Lékař|Kuchař|Pilot|Zedník
+Kdo léčí zvířata?|Veterinář|Zubař|Kadeřník|Pošťák
+Kdo opravuje zuby?|Zubař|Kuchař|Řidič|Truhlář
+Kdo stříhá vlasy?|Kadeřník|Zahradník|Švadlena|Lékař
+Kdo nosí dopisy?|Pošťák|Hasič|Policista|Prodavač
+Kdo řídí letadlo?|Pilot|Kapitán lodi|Strojvedoucí|Řidič autobusu
+Kdo řídí vlak?|Strojvedoucí|Pilot|Kominík|Námořník
+Kdo staví domy?|Zedník|Pekař|Zubař|Zpěvák
+Kdo chytá zloděje?|Policista|Pošťák|Malíř|Kuchař
+Kdo učí děti ve škole?|Učitelka|Prodavačka|Pilotka|Doktorka
+Jaké číslo voláme, když hoří?|150|158|123|999
+Jaké číslo voláme, když potřebujeme záchranku?|155|150|111|200
+Jaké číslo voláme na policii?|158|155|100|222
+Co jezdí po kolejích?|Vlak|Autobus|Kolo|Letadlo
+Co létá po obloze?|Letadlo|Vlak|Ponorka|Traktor
+Co pluje po vodě?|Loď|Tramvaj|Kolo|Kočár
+Kolik kol má jízdní kolo?|Dvě|Tři|Čtyři|Jedno
+Kolik kol má osobní auto na silnici?|Čtyři|Dvě|Tři|Šest
+Co si dáme na hlavu, když jedeme na kole?|Helmu|Šálu|Korunku|Kapsu
+Co si v autě zapneme?|Pás|Knoflík|Zip u bundy|Svetr
+Kde přecházíme silnici?|Na přechodu|V zatáčce|Kdekoli|Na dálnici
+Co vypneme, když odcházíme z pokoje?|Světlo|Okno|Koberec|Židli
+Kam patří odpadky?|Do koše|Na zem|Do kapsy souseda|Do řeky
+Do které barvy popelnice patří papír?|Do modré|Do žluté|Do zelené|Do červené
+Do které barvy popelnice patří plastová lahev?|Do žluté|Do modré|Do zelené|Do černé
+Čím zameteme podlahu?|Koštětem|Hřebenem|Lžící|Kartáčkem na zuby
+Čím si čistíme zuby?|Kartáčkem|Hřebenem|Houbou na nádobí|Ručníkem
+Čím si češeme vlasy?|Hřebenem|Kartáčkem na zuby|Lžící|Tužkou
+Čím si myjeme ruce?|Mýdlem|Pastou na zuby|Moukou|Pískem
+Čím odemkneme dveře?|Klíčem|Lžící|Tužkou|Hřebenem
+Co ukazuje čas?|Hodiny|Teploměr|Váha|Kalendář s obrázky
+Co ukazuje teplotu?|Teploměr|Hodiny|Pravítko|Váha
+Čím změříme délku?|Pravítkem|Váhou|Hodinami|Teploměrem
+Co nás ochrání před deštěm?|Deštník|Brýle|Slunečník z papíru|Ponožky
+Které město je hlavní město Česka?|Praha|Brno|Ostrava|Plzeň
+Ve které zemi leží Praha?|V Česku|V Číně|V Americe|Ve Francii
+Jak se jmenují české peníze?|Koruny|Eura|Dolary|Knoflíky
+Kde si půjčíme knížku?|V knihovně|V lékárně|V pekárně|V myčce
+Kde koupíme léky?|V lékárně|V knihovně|V hračkářství|Na poště
+## Příroda a počasí
+Kdy padá sníh?|V zimě|V létě|Na začátku léta|V červenci
+Kdy padá listí ze stromů?|Na podzim|Na jaře|V létě|V květnu
+Kdy je nejtepleji?|V létě|V zimě|Na podzim|O Vánocích
+Kdy rozkvétají první květiny?|Na jaře|V zimě|Na podzim|O Vánocích
+Kolik je ročních období?|Čtyři|Tři|Pět|Dvanáct
+Které období přijde po zimě?|Jaro|Léto|Podzim|Zase zima
+Které období přijde po létě?|Podzim|Jaro|Zima|Prázdniny
+Z čeho je sněhulák?|Ze sněhu|Z písku|Z mouky|Z peří
+Co má sněhulák místo nosu?|Mrkev|Okurku|Banán|Bramboru
+Co se stane se sněhem, když se oteplí?|Roztaje|Zmodrá|Ztvrdne|Vyroste
+Co se stane s vodou, když hodně mrzne?|Změní se v led|Změní se v páru|Zčervená|Zmizí
+Co padá z mraků, když prší?|Voda|Písek|Listí|Mléko
+Co se objeví na nebi, když prší a svítí slunce?|Duha|Měsíc|Hvězdy|Sníh
+Co vidíme při bouřce?|Blesky|Duhu|Hvězdy|Sněhuláky
+Co slyšíme po blesku?|Hrom|Zvonek|Píšťalku|Kohouta
+Co svítí ve dne na obloze?|Slunce|Měsíc|Lampa|Baterka
+Co vidíme v noci na obloze?|Hvězdy|Duhu|Slunce|Motýly
+Co potřebují kytky, aby rostly?|Vodu a světlo|Čokoládu|Hudbu|Tmu
+Co roste v lese a má klobouk?|Houba|Tulipán|Jahoda|Mrkev
+Která houba je červená s bílými puntíky?|Muchomůrka|Hřib|Žampion|Liška
+Můžeme jíst houby, které neznáme?|Ne, mohou být jedovaté|Ano, všechny|Ano, ale jen červené|Ano, když jsou malé
+Který z těchto stromů má jehličí?|Smrk|Bříza|Dub|Lípa
+Který strom má bílou kůru?|Bříza|Smrk|Dub|Kaštan
+Jaký stromek zdobíme na Vánoce?|Jedličku nebo smrček|Jabloň|Břízu|Palmu
+Co roste na dubu?|Žaludy|Kaštany|Jablka|Šišky
+Co roste na smrku?|Šišky|Žaludy|Třešně|Kaštany
+Čím dýchají ryby?|Žábrami|Nosem|Ušima|Ploutvemi
+Která květina má trny?|Růže|Tulipán|Pampeliška|Sedmikráska
+Která květina se otáčí za sluncem a má semínka?|Slunečnice|Růže|Tulipán|Sněženka
+Která květina kvete ještě ve sněhu?|Sněženka|Slunečnice|Růže|Pampeliška
+Jak se jmenuje naše planeta?|Země|Mars|Měsíc|Slunce
+Co obíhá kolem Země a svítí v noci?|Měsíc|Slunce|Letadlo|Duha
+Čím se létá do vesmíru?|Raketou|Balonem|Vrtulníkem|Vlakem
+Jak se říká člověku, který letí do vesmíru?|Astronaut|Námořník|Kominík|Potápěč
+Kde je hodně písku a málo vody?|Na poušti|V lese|Na louce|Na severním pólu
+Jakou chuť má mořská voda?|Slanou|Sladkou|Kyselou|Žádnou
+## Tělo a zdraví
+Kolik prstů máš na jedné ruce?|Pět|Čtyři|Šest|Deset
+Kolik prstů máš na obou rukou?|Deset|Pět|Osm|Dvanáct
+Kolik očí má člověk?|Dvě|Jedno|Tři|Čtyři
+Kolik uší má člověk?|Dvě|Jedno|Tři|Žádné
+Čím vidíme?|Očima|Ušima|Nosem|Prsty
+Čím slyšíme?|Ušima|Očima|Nosem|Pusou
+Čím cítíme vůni?|Nosem|Ušima|Očima|Koleny
+Čím poznáme chuť?|Jazykem|Uchem|Okem|Loktem
+Co nám bije v hrudníku?|Srdce|Žaludek|Koleno|Hodiny
+Čím dýcháme?|Plícemi|Břichem|Koleny|Vlasy
+Čím přemýšlíme?|Mozkem|Srdcem|Žaludkem|Nohama
+Kam jde jídlo, když ho spolkneme?|Do žaludku|Do hlavy|Do nohy|Do plic
+Kde máš loket?|Na ruce|Na noze|Na hlavě|Na břiše
+Kde máš koleno?|Na noze|Na ruce|Na zádech|Na krku
+Kde máš řasy?|U očí|U uší|Na loktech|Na nose
+Jak se říká zubům, které dětem vypadnou?|Mléčné|Medové|Cukrové|Papírové
+Co kazí zuby?|Sladkosti|Voda|Mrkev|Čištění
+Kolikrát denně si máme čistit zuby?|Alespoň dvakrát|Jednou za týden|Nikdy|Jen o Vánocích
+Co uděláme, než začneme jíst?|Umyjeme si ruce|Obujeme si boty|Zhasneme|Zavřeme oči
+Co si dáme na malou ranku?|Náplast|Samolepku|Zmrzlinu|Čepici
+Co potřebujeme v noci, abychom měli sílu?|Spánek|Čokoládu|Televizi|Hračky
+Co si vezmeme na sebe v zimě?|Teplou bundu|Plavky|Sandály|Tričko bez rukávů
+Co si vezmeme k vodě?|Plavky|Lyžáky|Zimní čepici|Svetr
+Co si dáme na ruce, když mrzne?|Rukavice|Ponožky|Boty|Šálu
+Co si dáme na nohy?|Ponožky a boty|Rukavice|Čepici|Šálu
+Čím se namažeme na sluníčku?|Opalovacím krémem|Máslem|Kečupem|Lepidlem
+Co nám měří doktor, když jsme nemocní?|Teplotu|Boty|Vlasy|Jméno
+Co děláme, když jsme smutní?|Můžeme si s někým promluvit|Nikomu nic neřekneme|Schováme se navždy|Rozbijeme hračku
+Komu řekneš, když se ti něco stane?|Rodičům nebo učitelce|Nikomu|Cizímu pánovi|Plyšákovi a dost
+Co uděláš, když tě láká cizí člověk do auta?|Nepůjdu a řeknu to rodičům|Nastoupím si|Vezmu si bonbon|Půjdu se podívat
+## Počítání
+Kolik je 2 a 3?|5|4|6|7
+Kolik je 4 a 4?|8|7|9|6
+Kolik je 5 a 5?|10|9|11|15
+Kolik je 6 a 3?|9|8|10|7
+Kolik je 7 a 2?|9|10|8|5
+Kolik je 1 a 8?|9|7|10|18
+Kolik je 10 a 5?|15|12|20|5
+Kolik je 6 a 6?|12|10|14|11
+Kolik je 9 a 2?|11|10|12|7
+Kolik je 8 a 5?|13|12|14|11
+*Kolik je 7 a 8?|15|14|16|13
+*Kolik je 9 a 9?|18|17|19|16
+Kolik je 5 bez 2?|3|2|4|7
+Kolik je 10 bez 4?|6|5|7|4
+Kolik je 8 bez 3?|5|4|6|11
+Kolik je 7 bez 7?|0|7|1|14
+Kolik je 10 bez 1?|9|8|11|10
+*Kolik je 12 bez 5?|7|8|6|5
+*Kolik je 15 bez 6?|9|8|10|7
+*Kolik je 20 bez 10?|10|15|5|30
+*Kolik je 2 krát 4?|8|6|10|24
+*Kolik je 3 krát 3?|9|6|12|33
+*Kolik je 5 krát 2?|10|7|12|25
+Které z těchto čísel je největší?|9|3|7|5
+Které z těchto čísel je nejmenší?|2|4|8|6
+Které číslo je hned po čísle 9?|10|8|11|19
+Které číslo je hned před číslem 7?|6|8|5|9
+Které číslo chybí: 1, 2, 3, něco, 5?|4|6|0|3
+Které číslo chybí: 2, 4, 6, něco?|8|7|9|10
+Máš 3 jablka a dostaneš ještě 2. Kolik jich máš?|5|4|6|1
+Máš 6 bonbonů a 2 sníš. Kolik ti zbude?|4|3|5|8
+Na větvi sedí 5 ptáčků a 1 odletí. Kolik jich zbude?|4|5|6|3
+Kolik nohou mají dohromady dvě kočky?|8|4|6|10
+Kolik dní má týden?|7|5|10|6
+Kolik měsíců má rok?|12|10|7|24
+Kolik je půlka z deseti?|5|2|6|20
+Kolik je půlka ze čtyř?|2|1|3|8
+Kolik bot potřebují dva kamarádi?|4|2|3|6
+*Kolik kusů je jeden tucet?|12|10|6|20
+*Kolik minut má hodina?|60|100|24|10
+## Hádanky
+Má to zuby, ale nekouše to. Co je to?|Hřeben|Pes|Lev|Žralok
+Má to ručičky, ale nemá to ruce. Co je to?|Hodiny|Panenka|Míč|Stůl
+Má to nohy, ale nechodí to. Co je to?|Stůl|Pes|Kůň|Slepice
+Má to listy, ale není to strom. Co je to?|Kniha|Dub|Bříza|Tulipán
+Je to kulaté, kope se do toho a letí to do branky. Co je to?|Míč|Kámen|Jablko|Talíř
+Celý den svítí a hřeje, večer jde spát. Co je to?|Slunce|Lampa|Kamna|Svíčka
+Má to klobouk, ale nemá to hlavu. Co je to?|Houba|Pán|Kouzelník|Ryba
+Je to bílé, studené a padá to z nebe. Co je to?|Sníh|Mléko|Peří|Cukr
+Svítí to v noci na nebi a mění to tvar. Co je to?|Měsíc|Slunce|Baterka|Raketa
+Čím víc svítí slunce, tím je menší. Co je to?|Sněhulák|Kytka|Strom|Dům
+Má to klávesy a hraje to. Co je to?|Klavír|Buben|Píšťalka|Housle
+Otevře se to, když prší, a zavře se to, když je hezky. Co je to?|Deštník|Kniha|Okno|Pusa
+Běhá to po kolejích a houká to. Co je to?|Vlak|Kočka|Auto|Letadlo
+Visí to na stromě, je to červené a kulaté. Co je to?|Jablko|Banán|Míč|Okurka
+Má to čtyři nohy a sedí se na tom. Co je to?|Židle|Pes|Zem|Lampa
+Je to plné peří a dáváš si na to hlavu. Co je to?|Polštář|Kachna|Míč|Čepice
+Píše se tím na tabuli. Co je to?|Křída|Lžíce|Hřeben|Klíč
+Pije to benzin a má to volant. Co je to?|Auto|Kráva|Kolo|Loďka z papíru
+Chodí to s tebou, ale jen když svítí světlo. Co je to?|Stín|Pes|Kamarád|Babička
+Co je lehčí, peříčko, nebo kámen?|Peříčko|Kámen|Jsou stejně těžké|Ani jedno
+Který den je po pondělí?|Úterý|Středa|Neděle|Pátek
+Který den je před nedělí?|Sobota|Pondělí|Pátek|Středa
+Které dva dny je volno a nejde se do školy?|Sobota a neděle|Pondělí a úterý|Středa a čtvrtek|Pátek a pondělí
+Které z těchto slov se rýmuje se slovem kočka?|Vločka|Pes|Myš|Dům
+Které z těchto slov se rýmuje se slovem myška?|Šiška|Kočka|Sýr|Strom
+Které z těchto slov se rýmuje se slovem les?|Pes|Strom|Houba|Kos
+Které z těchto slov se rýmuje se slovem míč?|Klíč|Balon|Hra|Gól
+Kterým písmenem začíná slovo máma?|M|A|T|P
+Kterým písmenem začíná slovo zebra?|Z|S|B|E
+Kterým písmenem začíná slovo auto?|A|O|T|U
+Co je opak slova velký?|Malý|Tlustý|Vysoký|Rychlý
+Co je opak slova teplo?|Zima|Léto|Voda|Oheň
+Co je opak slova den?|Noc|Ráno|Týden|Hodina
+Co je opak slova nahoře?|Dole|Vedle|Uvnitř|Daleko
+Co je opak slova rychlý?|Pomalý|Silný|Hlasitý|Veselý
+Co z toho do řady nepatří?|Auto|Jablko|Hruška|Banán
+Co z toho do řady nepatří?|Mrkev|Pes|Kočka|Králík
+Co z toho do řady nepatří?|Židle|Čepice|Bunda|Boty
+## Hry a sport
+Čím se hraje fotbal?|Míčem|Pukem|Kostkou|Kuličkami
+Kam se ve fotbale dává gól?|Do branky|Do koše|Do vody|Do sítě na ryby
+Co má na nohou hokejista?|Brusle|Lyže|Sandály|Ploutve
+Čím hokejista střílí puk?|Hokejkou|Raketou|Nohou|Koštětem
+Na čem jezdíme z kopce v zimě?|Na sáňkách|Na koloběžce|Na bruslích po trávě|Na loďce
+Na čem jezdí lyžař?|Na lyžích|Na kole|Na prkně na žehlení|Na sáňkách
+Co potřebuješ na badminton?|Raketu a košíček|Hokejku a puk|Lyže a hůlky|Míč a koš
+Kam házíme míč v basketbalu?|Do koše|Do branky|Do jamky|Do vody
+Jakou medaili dostane vítěz?|Zlatou|Stříbrnou|Bronzovou|Dřevěnou
+Co si nasadíme pod vodou, abychom viděli?|Plavecké brýle|Helmu|Čepici|Rukavice
+Která hra se hraje s figurkami krále a dámy?|Šachy|Pexeso|Kuličky|Domino
+Co hledáme v pexesu?|Dva stejné obrázky|Nejvyšší číslo|Schovaného krále|Písmenka
+Kolik figurek má jeden hráč v Člověče, nezlob se?|Čtyři|Dvě|Šest|Deset
+Kolik teček je nejvíc na jedné straně kostky?|Šest|Pět|Sedm|Deset
+Jak se jmenuje hra, kdy se jeden schová a druhý hledá?|Schovávaná|Honěná|Pexeso|Fotbal
+Co se dělá při honěné?|Běhá se a chytá|Sedí se|Spí se|Skládá se puzzle
+Z čeho stavíme hrad u moře?|Z písku|Ze sněhu|Z čokolády|Z papíru
+Co skládáme z malých dílků do velkého obrázku?|Puzzle|Pexeso|Knížku|Karty
+Na co se hraje paličkami?|Na buben|Na flétnu|Na kytaru|Na housle
+Do čeho se fouká, aby to hrálo?|Do flétny|Do bubnu|Do klavíru|Do kytary
+Který z těchto nástrojů má struny?|Kytara|Buben|Trubka|Píšťalka
+Na čem se houpeme na hřišti?|Na houpačce|Na skluzavce|Na pískovišti|Na lavičce
+Kde si hrajeme s bábovičkami?|Na pískovišti|Ve vaně s horkou vodou|Na silnici|Na střeše
+Co létá na provázku ve větru?|Drak|Míč|Auto|Kniha
+Kdy pouštíme draky?|Když fouká vítr|Když je bouřka|Když spíme|Když mrzne
+Jak se jmenuje sněhulák z Ledového království?|Olaf|Elsa|Sven|Max
+Jakou barvu mají Šmoulové?|Modrou|Zelenou|Červenou|Žlutou
+Jakou barvu mají Mimoni?|Žlutou|Modrou|Růžovou|Černou
+Co jsou hrdinové Tlapkové patroly?|Psi|Kočky|Koně|Draci
+Jaké zvíře je Simba ze Lvího krále?|Lev|Slon|Opice|Zebra
+## První angličtina
+Co znamená anglicky „dog“?|Pes|Kočka|Dům|Myš
+Co znamená anglicky „cat“?|Kočka|Pes|Auto|Kráva
+Co znamená anglicky „red“?|Červená|Modrá|Zelená|Žlutá
+Co znamená anglicky „blue“?|Modrá|Červená|Bílá|Černá
+Co znamená anglicky „green“?|Zelená|Žlutá|Modrá|Hnědá
+Co znamená anglicky „yellow“?|Žlutá|Zelená|Růžová|Bílá
+Co znamená anglicky „black“?|Černá|Bílá|Hnědá|Červená
+Co znamená anglicky „white“?|Bílá|Černá|Modrá|Žlutá
+Co znamená anglicky „one“?|Jedna|Dva|Pět|Deset
+Co znamená anglicky „two“?|Dva|Tři|Jedna|Sedm
+Co znamená anglicky „three“?|Tři|Dva|Pět|Osm
+Co znamená anglicky „five“?|Pět|Čtyři|Šest|Devět
+Co znamená anglicky „ten“?|Deset|Dva|Pět|Osm
+Co znamená anglicky „hello“?|Ahoj|Děkuji|Prosím|Promiň
+Co znamená anglicky „thank you“?|Děkuji|Ahoj|Dobrou noc|Ano
+Co znamená anglicky „yes“?|Ano|Ne|Možná|Ahoj
+Co znamená anglicky „no“?|Ne|Ano|Dobrý den|Prosím
+Co znamená anglicky „apple“?|Jablko|Hruška|Banán|Chleba
+Co znamená anglicky „milk“?|Mléko|Voda|Čaj|Cukr
+Co znamená anglicky „mother“?|Maminka|Tatínek|Babička|Sestra
+Co znamená anglicky „father“?|Tatínek|Maminka|Bratr|Děda
+Co znamená anglicky „school“?|Škola|Dům|Les|Obchod
+Co znamená anglicky „book“?|Kniha|Tužka|Míč|Stůl
+Co znamená anglicky „ball“?|Míč|Kniha|Kolo|Panenka
+Co znamená anglicky „car“?|Auto|Vlak|Kočka|Kolo
+Co znamená anglicky „bird“?|Pták|Ryba|Pes|Včela
+Co znamená anglicky „fish“?|Ryba|Pták|Žába|Kůň
+Co znamená anglicky „sun“?|Slunce|Měsíc|Hvězda|Déšť
+Co znamená anglicky „house“?|Dům|Myš|Strom|Auto
+Co znamená anglicky „good night“?|Dobrou noc|Dobré ráno|Ahoj|Dobrou chuť
+## Doprava a stroje
+Co veze popelářské auto?|Odpadky|Mléko|Písek na pláž|Děti do školy
+Které auto má modrý maják a hadici s vodou?|Hasičské|Popelářské|Zmrzlinářské|Závodní
+Které auto odveze nemocného do nemocnice?|Sanitka|Tahač|Bagr|Traktor
+Který stroj kope díry?|Bagr|Sanitka|Autobus|Vysavač
+Který stroj zvedá těžké věci vysoko?|Jeřáb|Bagr|Traktor|Kolo
+Který stroj jezdí po poli?|Traktor|Tramvaj|Metro|Ponorka
+Který stroj seká obilí na poli?|Kombajn|Jeřáb|Vysavač|Vrtulník
+Co jezdí pod zemí ve velkém městě?|Metro|Trolejbus|Loď|Kolo
+Co má vrtuli nahoře a umí viset na místě?|Vrtulník|Raketa|Letadlo|Balon
+Co létá díky horkému vzduchu a má koš?|Balon|Vrtulník|Raketa|Drak
+Která loď pluje pod vodou?|Ponorka|Plachetnice|Vor|Kánoe
+Co pohání plachetnici?|Vítr|Benzin|Koně|Pára
+Co potřebuje auto, aby jelo?|Benzin nebo elektřinu|Mléko|Čaj|Seno
+Čím se v autě zatáčí?|Volantem|Pedálem|Klaksonem|Stěračem
+Čím se v autě troubí?|Klaksonem|Volantem|Světlem|Dveřmi
+Co čistí přední sklo auta, když prší?|Stěrače|Kola|Světla|Zrcátka
+Kde vlak zastavuje a lidé nastupují?|Na nádraží|Na letišti|V přístavu|V garáži
+Odkud létají letadla?|Z letiště|Z nádraží|Z přístavu|Z garáže
+Kde kotví lodě?|V přístavu|Na letišti|Na nádraží|V tunelu
+Kde v noci spí auto?|V garáži|Ve stáji|V kurníku|V posteli
+Čím projede vlak skrz kopec?|Tunelem|Mostem|Komínem|Schody
+Přes co přejedeme řeku?|Přes most|Přes tunel|Přes strom|Přes plot
+Kdo řídí autobus?|Řidič|Pilot|Kapitán|Kuchař
+Co musíme mít, když jedeme tramvají?|Jízdenku|Lístek do kina|Deštník|Vstupenku do zoo
+Kolik kol má tříkolka?|Tři|Dvě|Čtyři|Šest
+Co dělá vysavač?|Vysává prach|Myje nádobí|Peče dort|Pere prádlo
+Co dělá pračka?|Pere prádlo|Vaří oběd|Vysává prach|Hraje hudbu
+Co dělá lednička?|Chladí jídlo|Hřeje jídlo|Pere prádlo|Svítí na ulici
+Na čem se vaří oběd?|Na sporáku|Na stole|Na pračce|Na židli
+Čím voláme babičce, když bydlí daleko?|Telefonem|Rádiem v autě|Lampou|Vysavačem
+## Škola a svátky
+Co si nosíme do školy na zádech?|Aktovku|Kufr|Spací pytel|Peřinu
+Čím kreslíme?|Pastelkami|Lžící|Hřebenem|Mýdlem
+Čím smažeme tužku?|Gumou|Fixem|Vodou|Lepidlem
+Čím stříháme papír?|Nůžkami|Tužkou|Lžící|Pravítkem
+Čím lepíme papír?|Lepidlem|Vodou|Olejem|Mlékem
+Do čeho si píšeme úkoly?|Do sešitu|Do ubrousku|Na zeď|Do bot
+Čím ostříme tužku?|Ořezávátkem|Gumou|Pravítkem|Nůžkami na nehty
+Co dostáváme ve škole na konci roku?|Vysvědčení|Dort|Aktovku|Kolo
+Co dělají děti o prázdninách?|Mají volno|Píšou diktáty|Mají zkoušky|Každý den počítají
+Kdy jsou velké prázdniny?|V létě|Na podzim|Na jaře|V listopadu
+Které písmeno je v abecedě první?|A|B|M|Z
+Které písmeno je v abecedě poslední?|Ž|A|H|M
+Které písmeno je hned po A?|B|C|D|E
+Kolik písmen má slovo pes?|Tři|Dvě|Čtyři|Pět
+Kolik písmen má slovo máma?|Čtyři|Tři|Pět|Dvě
+Který měsíc je první v roce?|Leden|Březen|Květen|Prosinec
+Který měsíc je poslední v roce?|Prosinec|Leden|Říjen|Srpen
+Ve kterém měsíci jsou Vánoce?|V prosinci|V lednu|V květnu|V říjnu
+Co slavíme 31. prosince?|Silvestr|Velikonoce|Den dětí|Mikuláše
+Co je vidět na nebi o půlnoci na Silvestra?|Ohňostroj|Duha|Slunce|Draci
+Kdy se slaví Den dětí?|1. června|24. prosince|1. ledna|1. září
+Kdy se chodí poprvé do školy po prázdninách?|V září|V lednu|V květnu|V prosinci
+Co si zpíváme na Vánoce?|Koledy|Hymnu|Ukolébavky|Pohádky
+Čím zdobíme vánoční stromeček?|Ozdobami|Ponožkami|Listím|Nudlemi
+Co dostává oslavenec na narozeniny?|Dárky|Úkoly|Vysvědčení|Brambory
+Čím šlehají kluci holky na Velikonoce?|Pomlázkou|Koštětem|Provázkem|Peřím
+Co nosíme na karneval?|Masky|Pyžama|Aktovky|Plavky
+Kdo je maminka tvojí maminky?|Babička|Teta|Sestra|Sestřenice
+Kdo je bratr tvého tatínka?|Strýc|Děda|Bratranec|Soused
+## Zvířátka
+Které z těchto zvířat umí létat?|Čáp|Prase|Kráva|Had
+Které z těchto zvířat žije v moři?|Žralok|Lev|Velbloud|Krtek
+Které z těchto zvířat žije u nás v lese?|Srnka|Lev|Slon|Klokan
+Které z těchto zvířat žije na statku?|Husa|Tygr|Tučňák|Opice
+Které zvíře má osm chapadel?|Chobotnice|Rak|Žába|Velryba
+Které zvíře má klepeta?|Rak|Ryba|Had|Žába
+Které zvíře vyplazuje rozeklaný jazyk a syčí?|Had|Želva|Žába|Myš
+Které zvířátko patří k Velikonocům a k barevným vajíčkům?|Zajíček|Liška|Medvěd|Vlk
+Které zvíře vyje na měsíc?|Vlk|Kočka|Kráva|Zajíc
+Které zvíře má hřívu?|Lev|Slon|Prase|Myš
+Které zvíře staví hráze na řece?|Bobr|Kachna|Ryba|Žába
+Které zvíře je chytré a zrzavé?|Liška|Krtek|Vlk|Zajíc
+Kdo má rád sýr v pohádkách?|Myš|Kůň|Slepice|Kráva
+Které zvíře spí celou zimu v brlohu?|Medvěd|Vlk|Srnka|Zajíc
+Který pták nosí v pohádkách miminka?|Čáp|Sova|Vrána|Holub
+Který pták klepe zobákem do stromu?|Datel|Labuť|Kachna|Slepice
+Jak se jmenuje pán od slepic?|Kohout|Houser|Kačer|Kozel
+Jak se jmenuje pán od koz?|Kozel|Beran|Býk|Kohout
+Jak se jmenuje pán od ovcí?|Beran|Kozel|Hřebec|Kanec
+Co jí kočka nejradši?|Maso a ryby|Trávu|Mrkev|Seno
+## Počítání
+Kolik je 3 a 4?|7|6|8|5
+Kolik je 2 a 6?|8|7|9|4
+Kolik je 5 a 4?|9|8|10|1
+Kolik je 10 a 10?|20|10|30|15
+Kolik je 10 a 7?|17|16|18|7
+*Kolik je 6 a 8?|14|13|15|12
+*Kolik je 7 a 5?|12|11|13|14
+*Kolik je 20 a 30?|50|40|60|23
+Kolik je 9 bez 4?|5|4|6|13
+Kolik je 6 bez 1?|5|4|7|6
+*Kolik je 14 bez 7?|7|6|8|9
+*Kolik je 10 krát 2?|20|12|22|10
+*Kolik je 4 krát 2?|8|6|42|10
+Které číslo je hned po čísle 19?|20|18|21|91
+Které číslo je hned před číslem 10?|9|11|8|1
+Máš 10 korun a utratíš 3. Kolik ti zbude?|7|6|8|13
+Koupíš 2 rohlíky po 4 korunách. Kolik zaplatíš?|8|6|10|4
+Na talíři jsou 4 koláče, 2 snědla Anička a 1 Pepík. Kolik zbylo?|1|2|3|0
+V autobuse je 6 dětí a 3 přistoupí. Kolik jich jede?|9|8|3|10
+Kolik nohou mají dohromady pes a slepice?|6|4|8|5

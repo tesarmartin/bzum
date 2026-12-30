@@ -1,7 +1,7 @@
 // Pořadí a délka kol. Výchozí počty změníš tady, pro konkrétní večer i přímo ve hře (Nastavit kola).
 export type RoundId = 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | 'sabotage' | 'steal' | 'order' | 'race' | 'pie' | 'boil' | 'dare' | 'snap' | 'slow';
 /** Počty otázek v kolech a `total` = kolik kol má jedna hra. */
-export type Counts = Record<RoundId | 'total', number>;
+export type Counts = Record<RoundId | 'total', number> & { /** Pro koho se hraje. */ age: Age };
 
 export interface Round {
   id: RoundId; name: string;
@@ -39,10 +39,19 @@ export const ROUNDS: Round[] = [
   { id: 'race', name: 'Finálový sprint', unit: 'hraje se, dokud někdo není v cíli', count: 1, max: 1, endless: true, vote: false, each: 150, fixed: 70 },
 ];
 
+/** Pro koho se hraje: 0 všichni, 13 děti 10 až 13 let, 9 děti 6 až 9 let. */
+export type Age = 0 | 13 | 9;
+export const AGES: { id: Age; name: string; short: string }[] = [{ id: 0, name: 'Pro všechny', short: 'Všichni' }, { id: 13, name: 'Děti 10 až 13 let', short: '10–13 let' }, { id: 9, name: 'Děti 6 až 9 let', short: '6–9 let' }];
+/** Kola, která se v dětské hře nehrají. */
+const SKIP: Record<Age, RoundId[]> = { 0: [], 13: ['bet', 'order'], 9: ['bet', 'order', 'steal', 'sabotage', 'snap', 'slow'] };
+export const fitsAge = (id: RoundId, age: Age) => !(SKIP[age] ?? []).includes(id);
+/** O kolik víc času mají děti. */
+export const SLOWER: Record<Age, number> = { 0: 1, 13: 1.25, 9: 1.7 };
+
 /** Tohle kolo hru vždy otevírá a tohle ji vždy končí. Ostatní se losují. */
 export const FIRST: RoundId = 'fast', LAST: RoundId = 'race';
 export const TOTAL = { min: 1, max: 10, normal: 10 };
-export const DEFAULT_COUNTS = { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.count])), total: TOTAL.normal } as Counts;
+export const DEFAULT_COUNTS = { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.count])), total: TOTAL.normal, age: 0 } as Counts;
 
 export function cleanCounts(v: unknown): Counts {
   const src = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
@@ -50,11 +59,12 @@ export function cleanCounts(v: unknown): Counts {
   const int = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
   for (const r of ROUNDS) { const n = src[r.id]; if (int(n)) out[r.id] = Math.min(n, r.max); }
   if (int(src.total)) out.total = Math.max(TOTAL.min, Math.min(TOTAL.max, src.total));
-  return ROUNDS.some((r) => out[r.id] > 0) ? out : { ...DEFAULT_COUNTS };
+  out.age = src.age === 13 || src.age === 9 ? src.age : 0;
+  return active(out).length ? out : { ...DEFAULT_COUNTS, age: out.age };
 }
 
 export type Step = 'vote' | RoundId | 'podium';
-const active = (c: Counts) => ROUNDS.filter((r) => c[r.id] > 0);
+const active = (c: Counts) => ROUNDS.filter((r) => c[r.id] > 0 && fitsAge(r.id, c.age));
 const middle = (c: Counts) => active(c).filter((r) => r.id !== FIRST && r.id !== LAST);
 /** Kolik prostředních kol se do hry vejde. */
 const room = (c: Counts) => Math.max(0, Math.min(middle(c).length, c.total - active(c).filter((r) => r.id === FIRST || r.id === LAST).length));
@@ -83,7 +93,7 @@ export function plan(c: Counts, last: Step[] = [], all = false, players = Infini
   if (at >= 0 && at < before && chosen.length > before) { const [bet] = chosen.splice(at, 1); chosen.splice(before + Math.floor(Math.random() * (chosen.length - before + 1)), 0, bet!); }
   return [...[...pick(FIRST), ...chosen, ...pick(LAST)].flatMap((r): Step[] => (r.vote ? ['vote', r.id] : [r.id])), 'podium'];
 }
-const cost = (c: Counts, r: Round) => r.fixed + c[r.id] * r.each;
+const cost = (c: Counts, r: Round) => r.fixed + c[r.id] * r.each * (1 + ((SLOWER[c.age] ?? 1) - 1) / 2);
 export const minutes = (c: Counts) => {
   const mid = middle(c), sum = (l: Round[]) => l.reduce((s, r) => s + cost(c, r), 0);
   return Math.max(1, Math.round((50 + sum(active(c)) - sum(mid) + (mid.length ? (sum(mid) / mid.length) * room(c) : 0)) / 60));
