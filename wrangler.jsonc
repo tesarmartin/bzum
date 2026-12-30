@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Název = začátek adresy: https://bzum.<tvuj-ucet>.workers.dev
   "name": "bzum",
-  // Vlastní doména. Kdo si hru nasazuje k sobě, řádek "routes" smaže nebo přepíše na svou.
+  // Vlastní doména. Bez IČO jde o dar soukromé osobě; podnikatel přidá i PODPORA_ICO a PODPORA_SIDLO. Kdo si hru nasazuje k sobě, řádek "routes" smaže nebo přepíše na svou.
   "routes": [{ "pattern": "hrajbzum.cz", "custom_domain": true }, { "pattern": "www.hrajbzum.cz", "custom_domain": true }],
   // Původní adresa zůstává v provozu.
   "workers_dev": true,
@@ -18,9 +18,7 @@
     "ELEVENLABS_VOICE_ID": "JBFqnCBsd6RMkjVDRZzb",
     "AZURE_SPEECH_REGION": "swedencentral",
     "AZURE_VOICE": "cs-CZ-Grant:MAI-Voice-2.1",
-    // Komu jdou příspěvky přes QR platbu. Číslo účtu je tajná hodnota PODPORA_UCET. Kdo si hru nasazuje k sobě, dá sem svoje údaje.
-    "PODPORA_JMENO": "Martin Tesař",
-    "PODPORA_ICO": "04406796",
-    "PODPORA_SIDLO": "Komenského 1195, 676 02 Moravské Budějovice"
+    // Komu jdou příspěvky přes QR platbu. Číslo účtu je tajná hodnota PODPORA_UCET. Bez IČO jde o dar soukromé osobě; podnikatel přidá i PODPORA_ICO a PODPORA_SIDLO. Kdo si hru nasazuje k sobě, dá sem svoje údaje.
+    "PODPORA_JMENO": "Martin Tesař"
   }
 }

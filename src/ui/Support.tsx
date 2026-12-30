@@ -11,10 +11,10 @@ function useSupport() {
   useEffect(() => { let on = true; once ??= fetch('/api/podpora').then((r) => (r.ok ? r.json() : null)).catch(() => null); void once.then((d) => { if (on && d?.iban) setData(d); }); return () => { on = false; }; }, []);
   return data;
 }
-/** Údaje, které musí mít podnikatel na svém webu. */
+/** Kdo web provozuje. Podnikatel tu musí mít i IČO a sídlo. */
 export function Operator() {
   const d = useSupport();
-  return d?.ico ? <p>Provozovatel: {d.name}, IČO {d.ico}, sídlo {d.seat}.</p> : null;
+  return d ? <p>Provozovatel: {d.name}{d.ico ? `, IČO ${d.ico}, sídlo ${d.seat}` : ''}.</p> : null;
 }
 export function Support() {
   const data = useSupport(), [open, setOpen] = useState(false), [amount, setAmount] = useState<number | null>(100), [copied, setCopied] = useState(false), close = useRef<HTMLButtonElement>(null);
@@ -25,7 +25,7 @@ export function Support() {
     <button className="btn gold support" onClick={() => setOpen(true)}>Podpoř tento projekt</button>
     {open && createPortal(<div className="paybox" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}><div role="dialog" aria-modal="true" aria-label="Podpoř tento projekt">
       <h2>Podpoř tento projekt</h2>
-      <p>Bzum! je zdarma a bez reklam. Jestli tě baví, můžeš přispět na jeho provoz.</p>
+      <p>Bzum! je zdarma a bez reklam. {data.ico ? 'Jestli tě baví, můžeš přispět na jeho provoz.' : 'Jestli tě baví, můžeš mi poslat dar.'}</p>
       <div className="seg">{AMOUNTS.map(([a, t]) => <button key={t} aria-pressed={amount === a} onClick={() => setAmount(a)}>{t}</button>)}</div>
       <Qr text={payload(data, amount)} label="QR kód pro platbu" />
       <p>Naskenuj kód v aplikaci své banky{amount ? '' : ' a částku zadej sám'}. Když čteš tohle na mobilu, zkopíruj číslo účtu:</p>
