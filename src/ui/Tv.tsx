@@ -101,7 +101,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
   const [bots, setBots] = useState(false);
   const crew = s.players.flatMap((p) => { const l = botLevel(p.pid); return l ? [{ seat: p.seat, name: p.name, avatar: p.avatar, level: l.name }] : []; });
   return (
-    <div className="lobby">
+    <div className={`lobby ${s.players.length > 6 ? 'many' : ''}`}>
       <h1 className="logo">Bzum!</h1>
       <div className="front">
       {code ? (
@@ -124,7 +124,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
       <p className="length">{plural(roundsIn(host.game.counts), 'kolo', 'kola', 'kol')}, asi {plural(minutes(host.game.counts), 'minuta', 'minuty', 'minut')}</p>
       </div>
       </div>
-      <div className="crowd">
+      <div className={`crowd ${s.players.length > 6 ? 'many' : ''}`}>
         {s.players.map((p) => (
           <button key={p.seat} className={`guest ${p.connected ? '' : 'off'}`} title={`Odebrat hráče ${p.name}`} onClick={() => host.game.kick(p.seat)}>
             <Avatar kind={p.avatar} face="radost" /><span>{p.name}</span>{botLevel(p.pid) && <small>{botLevel(p.pid)!.name}</small>}

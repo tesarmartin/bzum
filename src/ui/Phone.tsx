@@ -144,6 +144,8 @@ function Join({ me, taken, full, max, known, onJoin, demo }: { max: number; me: 
   const [m, setM] = useState<Me>({ name: me.name, avatar: me.avatar, buzz: me.buzz });
   const free = AVATARS.map((_, i) => i).filter((i) => !taken.includes(i));
   const avatar = taken.includes(m.avatar) ? (free[0] ?? 0) : m.avatar;
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => { const r = row.current, b = r?.children[avatar] as HTMLElement | undefined; if (r && b) r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; }, [avatar, full]);
   if (full) return <Note title="Studio je plné" text={`Míst je v téhle hře ${max} a všechna jsou obsazená.`} />;
   const move = (d: number) => setM({ ...m, avatar: free[(free.indexOf(avatar) + d + free.length) % free.length]! });
   const ok = m.name.trim().length > 0;
@@ -154,6 +156,7 @@ function Join({ me, taken, full, max, known, onJoin, demo }: { max: number; me: 
         <div><Avatar kind={avatar} face="radost" /><b>{AVATARS[avatar]}</b></div>
         <button type="button" aria-label="Další kostým" onClick={() => move(1)}>›</button>
       </div>
+      <div className="wardrobe" ref={row} role="group" aria-label="Všechny kostýmy">{AVATARS.map((a, i) => <button type="button" key={a} aria-label={taken.includes(i) ? `${a}, obsazeno` : a} aria-pressed={i === avatar} disabled={taken.includes(i)} onClick={() => setM({ ...m, avatar: i })}><Avatar kind={i} /></button>)}</div>
       <label>Jméno<input value={m.name} maxLength={12} autoComplete="off" enterKeyHint="done" onChange={(e) => setM({ ...m, name: e.target.value })} /></label>
       <fieldset><legend>Zvuk bzučáku</legend>
         {BUZZERS.map((b, i) => <button type="button" key={b} aria-pressed={m.buzz === i} onClick={() => { unlockAudio(); playBuzz(i); if (!demo) navigator.vibrate?.(30); setM({ ...m, buzz: i }); }}>{b}</button>)}

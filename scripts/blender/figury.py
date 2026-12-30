@@ -1,4 +1,4 @@
-"""Postavy: 0–11 soutěžící (pořadí jako AVATARS), 'host' moderátor. Dívají se k -Y, stojí na z=0."""
+"""Postavy: 0–19 soutěžící (pořadí jako AVATARS), 'host' moderátor. Dívají se k -Y, stojí na z=0."""
 import numpy as np, bpy
 from hlina import Grid, rot, smin, smax, mat, lin
 
@@ -91,7 +91,7 @@ def head(par, spec, e='ok', gaze=(0, 0), skin=SKIN, host=False, extra=None, eyes
     d = smax(d, -np.maximum(cut, front), .008)
     n = spec.get('nose', (.041, .046, .036)); d = smin(d, G.ell((0, -.3, .262), n), .035)
     if host: d = smin(d, G.cap((0, -.24, .36), (0, -.3, .268),   .017 if not her else .009, .027 if not her else .015), .035)
-    for s in (1, -1):
+    for s in (() if spec.get('noears') else (1, -1)):
         q_ = .025 if host else 0; ear = G.ell((s * (.29 - q_), .03, .3), (.03, .056, .075), rot(0, 0, s * -.35)); ear = smax(ear, -G.ell((s * (.312 - q_), .012, .302), (.02, .034, .05)), .012); d = smin(d, ear, .025)
     up, low = {'mrk': (-.75, .72), 'zavreno': (-.75, .72), 'smutek': (.26, .74), 'radost': (.4, .42), 'usmev': (.42, .5), 'sok': (.8, .9), 'o': (.55, .75)}.get(e, lids)
     if her and up > 0: up, low = {'ok': .6, 'usmev': .56, 'radost': .54}.get(e, max(up, .66)), 1.3

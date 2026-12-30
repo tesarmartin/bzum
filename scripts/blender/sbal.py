@@ -9,7 +9,7 @@ def sheet(files, cols, rows, w, h, dst, sizes, q=84):
         W, H = round(w * k), round(h * k); o = Image.new('RGBA', (W * cols, H * rows))
         for i, f in enumerate(files): m = load(f); o.paste(m if k == 1 else m.resize((W, H), Image.LANCZOS), ((i % cols) * W, (i // cols) * H))
         o.save(f'{dst}-{name}.webp', quality=q, method=6, alpha_quality=90)
-for k in range(12):
+for k in range(20):
     fs = [f'{sn}/{k}-{i:02d}-0.png' for i in range(16)]
     if not all(map(os.path.exists, fs)): print('chybí postava', k); continue
     sheet(fs, 4, 4, 448, 704, f'{out}/postavy/{k}', (('l', 1), ('m', .75), ('s', .5)))
@@ -27,7 +27,7 @@ def arch(ims, cols, dst, sizes, q):
         for i, m in enumerate(ims): o.paste(m if k == 1 else zmensi(m, W, H), ((i % cols) * W, (i // cols) * H))
         o.save(f'{dst}-{name}.webp', quality=q, method=6, alpha_quality=92, exact=True)
 VEL = (('l', 1), ('m', .56))
-for k in range(12):
+for k in range(20):
     fs = [f'{po}/radost-{k}-{i:02d}.png' for i in range(14)]
     if all(map(os.path.exists, fs)): sheet(fs, 4, 4, 448, 704, f'{out}/postavy/{k}-radost', (('l', 1), ('m', .75), ('s', .5)), 82)
     else: print('chybí radost', k)

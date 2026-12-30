@@ -333,3 +333,5 @@ def _k_ose(d):
     d = A(d, float) / np.linalg.norm(d); h = np.cross(d, (0, 0, 1.)); h = h / np.linalg.norm(h); return np.stack([h, np.cross(d, h), d], 1)
 
 KOSTYMY = {0: astronaut, 1: kral, 2: dino, 3: rocker, 4: detektiv, 5: carodejka, 6: robot, 7: pirat, 8: hasic, 9: kuchar, 10: upir, 11: kovboj, 'host': host, 'hostka': hostka}
+from kostymy2 import DALSI  # noqa: E402
+KOSTYMY.update(DALSI)

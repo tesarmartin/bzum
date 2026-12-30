@@ -189,7 +189,7 @@ export const FX: Record<Fx, { name: string; hint: string }> = {
   tma: { name: 'Výpadek proudu', hint: 'Sviť si prstem' },
 };
 
-export const AVATARS = ['Astronaut', 'Král', 'Dinosaurus', 'Rocker', 'Detektiv', 'Čarodějnice', 'Robot', 'Pirát', 'Hasič', 'Kuchař', 'Upír', 'Kovboj'];
+export const AVATARS = ['Astronaut', 'Král', 'Dinosaurus', 'Rocker', 'Detektiv', 'Čarodějnice', 'Robot', 'Pirát', 'Hasič', 'Kuchař', 'Upír', 'Kovboj', 'Princezna', 'Viking', 'Ninja', 'Klaun', 'Panda', 'Mimozemšťan', 'Včela', 'Policistka'];
 export const COLORS = ['#f4f1e8', '#8e5bd0', '#57b847', '#2b2b33', '#b98a4e', '#5a3d8f', '#8fb0bd', '#d8433b', '#e4572e', '#ffffff', '#7a1730', '#c08a3e'];
 export const BUZZERS = ['Klakson', 'Fanfára', 'Koza', 'Laser', 'Kachna', 'Zvonek', 'Siréna', 'Pružina'];
 
