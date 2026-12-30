@@ -42,13 +42,15 @@ export function Idea() {
   };
   return <>
     <button className="btn idea" onClick={show}>Mám nápad na otázku</button>
-    {open && createPortal(<div className="paybox"><div role="dialog" aria-modal="true" aria-label="Mám nápad na otázku">
+    {open && createPortal(<div className="paybox"><div className={state === 'done' ? '' : 'wideform'} role="dialog" aria-modal="true" aria-label="Mám nápad na otázku">
       {state === 'done' ? <><h2>Díky za nápad!</h2><p>Nápad je odeslaný. Až ho projdeme, napíšeme ti na {v.contact}, jestli jsme otázku přidali.</p><button className="btn gold" onClick={() => setOpen(false)}>Zavřít</button></> : (
       <form className="ideaform" onSubmit={(e) => void send(e)}>
         <h2>Mám nápad na otázku</h2>
+        <div className="cols"><div>
         <label>Otázka<textarea ref={first} rows={3} required minLength={8} {...field('q', 200)} /></label>
         <label>Správná odpověď<input required {...field('ans', 80)} /></label>
         <fieldset><legend>Špatné odpovědi <small>nepovinné</small></legend>{(['w1', 'w2', 'w3'] as const).map((k, i) => <input key={k} aria-label={`${i + 1}. špatná odpověď`} {...field(k, 80)} />)}</fieldset>
+        </div><div>
         <fieldset><legend>Pro koho je <small>můžeš vybrat víc možností</small></legend><div className="seg many">{IDEA_FOR.map((t, i) => <button type="button" key={t} aria-pressed={who.includes(i)} onClick={() => { setErr(''); setWho(who.includes(i) ? who.filter((x) => x !== i) : [...who, i].sort()); }}><span>{t[0]!.toUpperCase() + t.slice(1).replace(/ .*/, '')}</span>{t.includes(' ') && <span>{t.slice(t.indexOf(' ') + 1)}</span>}</button>)}</div></fieldset>
         <div className="attach"><span>Fotka nebo ukázka <small>nepovinné, zvuk a video do {IDEA_FILE_MAX / 1048576} MB</small></span>
           <input ref={pick} type="file" accept="image/*,audio/*,video/mp4,video/quicktime,video/webm" hidden onChange={(e) => { setErr(''); setFile(e.target.files?.[0] ?? null); setMine(false); e.target.value = ''; }} />
@@ -57,10 +59,11 @@ export function Idea() {
         </div>
         <label>Poznámka nebo zdroj <small>nepovinné</small><input {...field('note', 300)} /></label>
         <label>E-mail <small>dáme ti vědět, jestli jsme otázku přidali</small><input required autoComplete="email" inputMode="email" autoCapitalize="off" {...field('contact', 100)} /></label>
+        </div></div>
         <label className="trap" aria-hidden="true">Web<input tabIndex={-1} autoComplete="off" {...field('web', 100)} /></label>
         {err && <p className="err" role="alert">{err}</p>}
-        <button className="btn gold" disabled={state === 'busy'}>{state === 'busy' ? 'Odesílám…' : 'Odeslat nápad'}</button>
-        <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Zavřít</button>
+        <div className="ends"><button className="btn gold" disabled={state === 'busy'}>{state === 'busy' ? 'Odesílám…' : 'Odeslat nápad'}</button>
+        <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Zavřít</button></div>
         <p className="fine">Nápad uvidí jen provozovatel hry. E-mail použije jen k odpovědi a smaže ho hned po vyřízení, nejpozději za 90 dní. Odesláním souhlasíš, že otázka i soubor můžou být ve hře. Je ti míň než 15? Dej sem e-mail rodičů.</p>
       </form>)}
     </div></div>, document.body)}

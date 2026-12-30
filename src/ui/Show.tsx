@@ -30,6 +30,9 @@ const SMALL_GPU = typeof navigator !== 'undefined' && /SMART-?TV|Tizen|Web0S|web
 const CELL = { w: 448, h: 704, m: 704 / 2.62, foot: 22 };
 /** Radost má vlastní plynulou smyčku: 14 snímků, 4 na řádek. */
 const JOY = { n: 14, rows: 4, ms: 72 };
+/** Každá postava má tři oslavy a střídá je. Které dvě má navíc, určuje scripts/blender/pohyb.py. */
+const CHEERS = ['radost'];
+const cheer = (kind: number, n: number, size: string) => asset(`postavy/${kind}-${CHEERS[n % CHEERS.length]}-${size}.webp`);
 function frame(p: Pose, t: number, seed: number): number {
   const q = t + seed * 1370;
   switch (p) {
@@ -41,23 +44,33 @@ function frame(p: Pose, t: number, seed: number): number {
     default: return q % 4100 < 140 ? 1 : q % 9100 > 7600 ? 2 : 0;
   }
 }
+const HIDDEN: CSSProperties = { visibility: 'hidden' };
 function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late = 0, near = true }: { /** Dort právě přistál, ať se zásah přehraje. */ fresh?: boolean; near?: boolean; kind: number; pose: Pose; spot: Spot; seed: number; size: 's' | 'm' | 'l'; creamed?: number; late?: number }) {
   const img = useRef<HTMLImageElement>(null), joy = useRef<HTMLImageElement>(null), since = useRef(performance.now()), was = useRef(-1), prev = useRef(pose);
-  if (prev.current !== pose) { prev.current = pose; since.current = performance.now(); }
+  // Po každé oslavě se připraví jiná, ať se příště neraduje stejně. Se šlehačkou na obličeji jen ta, ke které šlehačka sedí.
+  const [turn, setTurn] = useState(seed % CHEERS.length), nth = creamed > 0 ? 0 : turn;
+  if (prev.current !== pose) { if (prev.current === 'win') setTurn(turn + 1); prev.current = pose; since.current = performance.now(); }
   const win = pose === 'win', k = spot.s / CELL.m, w = CELL.w * k, h = CELL.h * k, mask = useRef<HTMLDivElement>(null);
   // Šlehačka drží na obličeji, i když postava hýbe hlavou.
   const stick = (f: number) => { if (mask.current) mask.current.style.transform = facePose(win, f, w, h); };
+  useEffect(() => { if (win && near) void preload(cheer(kind, nth + 1, size)).catch(() => {}); }, [win, kind, nth, size, near]);
   useBeat((t) => {
-    if (win) { const f = Math.floor((t + seed * 137) / JOY.ms) % JOY.n; stick(f); if (joy.current) joy.current.style.transform = `translate3d(${-(f % 4) * 25}%, ${-Math.floor(f / 4) * (100 / JOY.rows)}%, 0)`; return; }
-    const f = frame(pose, t - since.current, seed);
-    stick(f);
+    const j = joy.current, ready = win && !!j && j.complete && j.naturalWidth > 0;
+    if (j) j.style.visibility = ready ? 'visible' : 'hidden';
+    if (img.current) img.current.style.visibility = ready ? 'hidden' : 'visible';
+    // Kdo se raduje dlouho (vítěz na stupních), oslavu po chvíli vymění.
+    if (win && near && t - since.current > 5000) { since.current = t; setTurn((x) => x + 1); }
+    if (ready) { const f = Math.floor((t + seed * 137) / JOY.ms) % JOY.n; stick(f); j!.style.transform = `translate3d(${-(f % 4) * 25}%, ${-Math.floor(f / 4) * (100 / JOY.rows)}%, 0)`; return; }
+    // Než se obrázek oslavy stáhne, stačí klidnější jásot ze základních póz.
+    const f = win ? 7 + (Math.floor(t / 260) % 4) : frame(pose, t - since.current, seed);
+    if (!win) stick(f);
     if (f === was.current || !img.current) return;
     was.current = f; img.current.style.transform = `translate3d(${-(f % 4) * 25}%, ${-Math.floor(f / 4) * 25}%, 0)`;
   });
   return (
-    <div className={`actor a-${pose} ${fresh ? 'hit3' : ''}`} style={{ left: spot.x - w / 2, top: spot.y - h + CELL.foot * k, width: w, height: h, zIndex: spot.z, ['--late' as string]: `${-((seed * 0.77) % 3.2)}s`, animationDelay: `${late}s` }}>
+    <div className={`actor a-${pose} ${win && nth % 3 === 2 ? 'hop' : ''} ${fresh ? 'hit3' : ''}`} style={{ left: spot.x - w / 2, top: spot.y - h + CELL.foot * k, width: w, height: h, zIndex: spot.z, ['--late' as string]: `${-((seed * 0.77) % 3.2)}s`, animationDelay: `${late}s` }}>
       <i className="shade" />
-      <div className="act3"><div className="cut"><img ref={img} src={asset(`postavy/${kind}-${size}.webp`)} alt="" decoding="async" style={win ? { visibility: 'hidden' } : undefined} />{near && <img ref={joy} src={asset(`postavy/${kind}-radost-${size}.webp`)} alt="" decoding="async" style={win ? undefined : { visibility: 'hidden' }} />}</div>
+      <div className="act3"><div className="cut"><img ref={img} src={asset(`postavy/${kind}-${size}.webp`)} alt="" decoding="async" />{near && <img ref={joy} src={cheer(kind, nth, size)} alt="" decoding="async" style={HIDDEN} />}</div>
         {creamed > 0 && <div className="onface" ref={mask}>{Array.from({ length: Math.min(3, creamed) }, (_, i) => <Cream key={i} n={i} play={fresh && i === creamed - 1} size={size === 'l' ? 'l' : 'm'} />)}{fresh && <Tin size={size === 'l' ? 'l' : 'm'} />}</div>}</div>
     </div>
   );
@@ -197,6 +210,7 @@ function Desk({ at, name, value, on, bot }: { at: Spot; name: string; value: str
 }
 
 export const HEIGHT = [1.5, 1.02, 0.7];
+/** Raduje se jen ten, koho moderátor zrovna vyhlásil; dřív vyhlášení už klidně stojí. */
 function Winners({ s, order, shown, spots, size }: { s: GameState; order: number[]; shown: number; spots: Spot[]; size: 'm' | 'l' }) {
   const all = Math.min(3, order.length);
   return (
@@ -205,7 +219,7 @@ function Winners({ s, order, shown, spots, size }: { s: GameState; order: number
       return p && (
         <div key={i}>
           <div className="block3" style={{ left: at.x - w / 2, top: at.y - h * 0.935, width: w, height: h, zIndex: at.z + 2, fontSize: at.s * 0.2 }}><img src={asset(`rekvizity/stupen-${i + 1}.webp`)} alt="" /><div style={{ top: `${(1 - (0.095 + HEIGHT[i]! / 1.74)) * 100 + 9}%` }}>{on && <span>{p.name}</span>}<b>{i + 1}</b></div></div>
-          {on && <Actor kind={p.avatar} pose="win" spot={{ ...at, y: at.y - at.s * HEIGHT[i]!, z: at.z + 4 }} seed={i} size={size} />}
+          {on && <Actor kind={p.avatar} pose={all - i === shown ? 'win' : 'idle'} spot={{ ...at, y: at.y - at.s * HEIGHT[i]!, z: at.z + 4 }} seed={i} size={size} />}
         </div>
       );
     })}</>

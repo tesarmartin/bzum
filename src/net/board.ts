@@ -6,13 +6,17 @@ import type { Room } from './link.ts';
 import type { GameCard, Live } from '../game/live.ts';
 export type { GameCard, Live };
 
+const IDLE = 10 * 60_000;
 /** Dokud hra trvá, dává o sobě vědět při každé změně a pak každých 50 vteřin. Bez zveřejnění se přezdívka ani nepošle. */
 export function announce(game: Game, room: Room): () => void {
+  /** Od kdy hra stojí na pauze. Po deseti minutách se bere jako opuštěná a mezi běžící se nepočítá, dokud se zase nespustí. */
+  let stopped = 0;
   let last = '', shown = false, soon: ReturnType<typeof setTimeout> | undefined;
   const card = () => {
+    stopped = game.state.paused ? stopped || Date.now() : 0;
     const rounds = game.show.filter((s) => s !== 'vote' && s !== 'podium'), done = game.show.slice(0, game.step + 1).filter((s) => s !== 'vote' && s !== 'podium').length;
     // Na vyhlášení vítězů už hra končí, přidávat se nemá smysl.
-    const ending = game.state.scene.k === 'podium', people = game.people().length;
+    const left = !!stopped && Date.now() - stopped > IDLE, ending = left || game.state.scene.k === 'podium', people = game.people().length;
     return { running: game.running && !ending, open: game.open && !ending, name: game.open ? game.chief()?.name ?? '' : '', people, room: game.room(), noTv: game.noTv, round: Math.max(1, Math.min(rounds.length, done + (game.show[game.step] === 'vote' ? 1 : 0))), rounds: rounds.length };
   };
   const send = (force: boolean) => {

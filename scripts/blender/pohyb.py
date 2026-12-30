@@ -1,5 +1,5 @@
 """Plynulé pohyby: python3 pohyb.py <složka> <co> [první] [krok]
-co = hlava | telo | ruka-<klip> | radost-<postava>. Moderátorka: KDO=hostka. Moderátor je rozložený na nehybné tělo, hlavu a ruce, které hra skládá na sebe."""
+co = hlava | telo | ruka-<klip> | radost-<postava> | oslava-<postava>-<styl>. Moderátorka: KDO=hostka. Moderátor je rozložený na nehybné tělo, hlavu a ruce, které hra skládá na sebe."""
 import sys, os, math, time, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, bpy, foto, figury, hlina, pozy
@@ -28,6 +28,30 @@ UHLY = [(-13 + 26 * i / 10) for i in range(11)]; VYRAZY = ('ok', 'pul', 'dokoran
 def uklid(keep, heads):
     for o in list(bpy.data.objects):
         if o not in keep and not any(o in l for l in heads.values()): bpy.data.objects.remove(o)
+OSLAVY = ('tlesk', 'jo', 'vlna', 'kure', 'disko')
+def oslava(styl, i, N):
+    """Jedna smyčka oslavy: začátek navazuje na konec."""
+    a = 2 * math.pi * i / N; s1, c1, s2, c2 = math.sin(a), math.cos(a), math.sin(2 * a), math.cos(2 * a); d = .5 - .5 * c2; f = 'radost'
+    if styl == 'tlesk':  # tleská před sebou, dvakrát za smyčku a pokaždé na druhé straně
+        o = (.5 + .5 * c2) ** .8; x = .06 * s1; h = lambda sd: R((x + sd * (.03 + .3 * o), -.4 + .12 * o, .43 + .1 * o), (sd * .35 * o, -.55, 1), (-sd, -.2, 0), 'open', (sd, .2, -.6))
+        return dict(R=h(-1), L=h(1), head=(-.05 + .08 * d, .14 * s1, .07 * s1), lean=(-.04 + .05 * d, .05 * s1), squat=.06 * d, spread=.045, face=f)
+    if styl == 'jo':  # jedna pěst dvakrát za sebou stáhne „jo!“ dolů, druhá drží u těla
+        u = .5 + .5 * c2; return dict(R=R((-.32 - .02 * u, -.24 + .08 * u, .42 + .44 * u), (-.05, -.35 * (1 - u) - .1, 1), (.5, -.8, 0), 'fist', (-1, .25, -.8)), L=R((.27, -.27, .33 + .03 * d), (-.45, -1, .35), (-.6, 0, -.8), 'fist', (.9, .4, -.6)), head=(-.09 + .17 * d, -.1 + .05 * s1, .05), lean=(-.05 + .11 * d, -.035 + .03 * s1), squat=.07 * d, spread=.055, face=f)
+    if styl == 'vlna':  # obě ruce mávají společně ze strany na stranu jako na koncertě
+        h = lambda sd: R((sd * .4 + .09 * s1, -.2, .8 + .1 * sd * s1), (.6 * s1 + sd * .2, -.2, 1), (0, -1, 0), 'open', (sd, .1, -.4))
+        return dict(R=h(-1), L=h(1), head=(-.05, .1 * s1, .15 * s1), lean=(-.03, .12 * s1), squat=.055 * d, spread=.05, face=f)
+    if styl == 'kure':  # ptačí taneček: ruce v podpaží a mává lokty
+        w = .5 + .5 * c2; h = lambda sd: R((sd * (.17 + .015 * w), -.23, .5 + .02 * w), (-sd, -.45, .1 - .25 * w), (0, .5, -1), 'fist', (sd * 1, .1, -.95 + 1.45 * w))
+        return dict(R=h(-1), L=h(1), head=(-.02 + .09 * d, .22 * s1, .08 * s1), lean=(.02 + .02 * d, .045 * s1), squat=.085 * d, spread=.07, face=f)
+    # disko: pravá ukazuje nahoru do strany a dolů přes tělo, levá je v bok
+    u = .5 + .5 * c1; return dict(R=R((-.44 * u + .08 * (1 - u), -.2 - .25 * (1 - u), .87 * u + .31 * (1 - u)), (-.6 * u + .55 * (1 - u), -.2 - .5 * (1 - u), 1.1 * u - .75 * (1 - u)), (.3, -1, .1), 'point', (-1, .2, -.4)), L=R((.25, -.12, .16), (-1, -.4, -.3), (0, .3, -1), 'rest', (1, .3, -.1)), head=(-.09 * u + .04 * (1 - u), -.2 * u + .16 * (1 - u), .06 * c1), lean=(-.02, -.075 * c1), squat=.05 * d, spread=.06, face=f)
+if what.startswith('oslava-'):
+    _, k, styl = what.split('-'); k = int(k); q = int(os.environ.get('NAHLED', 0)); s = foto.scene(*((224, 352, 5) if q else (448, 704, 10))); foto.lights(1.2); foto.camera((0, 1.235), 2.62); keep = set(bpy.data.objects); heads = {}; N = 14
+    for i in range(first, N, step):
+        f = f'{out}/{what}-{i:02d}.png'
+        if os.path.exists(f): continue
+        t = time.time(); uklid(keep, heads); figury.build(k, oslava(styl, i, N), heads); foto.render(f); print('OSLAVA', k, styl, i, round(time.time() - t, 1), flush=True)
+    sys.exit()
 if what.startswith('radost-'):
     k = int(what[7:]); s = foto.scene(448, 704, 22); foto.lights(1.2); foto.camera((0, 1.235), 2.62); keep = set(bpy.data.objects); heads = {}; N = 14
     for i in range(first, N, step):

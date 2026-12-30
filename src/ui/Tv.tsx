@@ -424,7 +424,7 @@ function Podium({ s, p, ask }: { s: GameState; p: S<'podium'>; /** Připomenout 
         {[2, 1, 3].filter((x) => x <= all).map((place) => {
           const seat = p.order[place - 1]!;
           const on = all - place < p.shown;
-          return <div key={place} className={`step p${place} ${on ? 'on' : ''}`}>{on && <><Avatar kind={who(s, seat).avatar} face="radost" /><span>{who(s, seat).name}</span></>}<div><b>{place}</b></div></div>;
+          return <div key={place} className={`step p${place} ${on ? 'on' : ''}`}>{on && <><Avatar kind={who(s, seat).avatar} face={all - place + 1 === p.shown ? 'radost' : 'ok'} /><span>{who(s, seat).name}</span></>}<div><b>{place}</b></div></div>;
         })}
       </div>
       {p.awardsShown > 0 && ask && <p className="asktv">Na mobilu nám můžeš říct, jak se ti hra líbila.</p>}
