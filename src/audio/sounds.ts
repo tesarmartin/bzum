@@ -206,7 +206,32 @@ function playCrowd(name: string) {
 /** Ukázky do nastavení. */
 export const SAMPLES: [string, string][] = [['clap', 'Potlesk'], ['cheer', 'Jásot'], ['laugh', 'Smích'], ['aww', 'Zklamání'], ['ooh', 'Údiv'], ['gasp', 'Leknutí'], ['crickets', 'Cvrčci'], ['trombone', 'Pozoun'], ['cash', 'Pokladna'], ['splat', 'Dort'], ['bubble', 'Bublání'], ['kettle', 'Konvice'], ['drumBig', 'Bubny']];
 
+// ---------- ukázky k otázkám ----------
+const clips = new Map<string, Promise<AudioBuffer>>();
+let clipNow: { src: AudioBufferSourceNode; gain: GainNode } | null = null, clipNo = 0;
+export const mediaUrl = (f: string) => `${import.meta.env.BASE_URL}ukazky/${f}`;
+function clipData(f: string) {
+  let c = clips.get(f);
+  if (!c) { c = fetch(mediaUrl(f)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(f)))).then((d) => new Promise<AudioBuffer>((ok, no) => void audio().ctx.decodeAudioData(d, ok, no))); clips.set(f, c); c.catch(() => clips.delete(f)); if (clips.size > 24) clips.delete(clips.keys().next().value!); }
+  return c;
+}
+/** Hraje dokola s malou pauzou, dokud se neodpoví. */
+function playClip(f: string | null) {
+  const no = ++clipNo, { ctx, master } = audio();
+  if (clipNow) { const { src, gain } = clipNow; clipNow = null; gain.gain.setTargetAtTime(0, ctx.currentTime, 0.06); try { src.stop(ctx.currentTime + 0.4); } catch { /* už dohrálo */ } }
+  if (!f) return;
+  void clipData(f).then((buf) => {
+    if (no !== clipNo) return;
+    const src = ctx.createBufferSource(), gain = ctx.createGain();
+    src.buffer = buf; src.connect(gain); gain.gain.value = 1.1; gain.connect(master); src.start(ctx.currentTime + 0.1);
+    clipNow = { src, gain };
+    src.onended = () => { if (no === clipNo) setTimeout(() => { if (no === clipNo) playClip(f); }, 900); };
+  }, () => {});
+}
+
 export const sounds: Sounds = {
+  clip: playClip,
+  fetch: (list) => { for (const m of list) if (m.kind === 'z') void clipData(m.src).catch(() => {}); else { const i = new Image(); i.src = mediaUrl(m.src); } },
   play: (n) => { if (CROWD.includes(n)) playCrowd(n); else PLAY[n]?.(); },
   buzz: playBuzz,
   tick: (heat) => tone(900 + heat * 700, 0, 0.05, { wave: 'square', vol: 0.12 + heat * 0.12 }),

@@ -1,7 +1,7 @@
 // Soukromé statistiky: hra je posílá po každém kole, číst je jde jen s heslem správce.
 import { DurableObject } from 'cloudflare:workers';
 import { hash } from '../src/game/hash.ts';
-import { fileType, IDEA_FILE_MAX, IDEA_FOR, isMail, isPhone } from '../src/game/idea.ts';
+import { fileType, IDEA_FILE_MAX, IDEA_FOR, isMail } from '../src/game/idea.ts';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { PAGES, SOURCES } from '../src/game/visits.ts';
 import type { Env } from './index.ts';
@@ -9,7 +9,7 @@ import type { Env } from './index.ts';
 const DAY = 86400_000;
 /** Po devadesáti dnech se u hráčů smažou přezdívky, výsledky zůstanou. */
 const KEEP_NAMES = 90 * DAY;
-const KINDS = new Set(['fast', 'truth', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', 'steal', 'order', 'race', 'pie', 'boil', 'dare', 'snap', 'slow']);
+const KINDS = new Set(['fast', 'truth', 'buzzer', 'bomb', 'bet', 'guess', 'sabotage', 'steal', 'order', 'race', 'pie', 'boil', 'dare', 'snap', 'slow', 'look']);
 
 const num = (v: unknown, max: number, min = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : 0);
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -82,7 +82,7 @@ export class Stats extends DurableObject<Env> {
     const sql = this.ctx.storage.sql, now = Date.now(), t = (k: string, max: number) => str(b[k], max).replace(/[\p{C}\s]+/gu, ' ').trim();
     const q = t('q', 200), ans = t('ans', 80), contact = t('contact', 100), wrong = ['w1', 'w2', 'w3'].map((k) => t(k, 80)).filter(Boolean);
     if (q.length < 8 || !ans) return { error: 'Vyplň otázku a správnou odpověď.' };
-    if (contact && !isMail(contact) && !isPhone(contact)) return { error: 'Kontakt nevypadá jako e-mail ani telefon.' };
+    if (!isMail(contact)) return { error: 'Vyplň platný e-mail, ať ti můžeme odpovědět.' };
     const type = file ? fileType(new Uint8Array(file, 0, Math.min(16, file.byteLength)), claimed) : '';
     if (file && (!type || file.byteLength > IDEA_FILE_MAX)) return { error: type ? 'Soubor je moc velký.' : 'Tenhle druh souboru neumíme otevřít. Zkus JPG, MP3 nebo MP4.' };
     const who = await digest(`napad|${ip}`), mine = (this.senders.get(who) ?? []).filter((x) => now - x < 3600_000);

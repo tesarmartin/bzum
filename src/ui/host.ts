@@ -13,12 +13,15 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
   const crew = new BotCrew(outside), link = crew.host;
   // Hráčům na dálku se posílá i zvuk studia.
   let music: Extract<Cue, { music: unknown }> = { music: null };
+  let clip: string | null = null;
   const far = () => game.online().filter((p) => (p.remote || game.noTv) && p.pid !== LOCAL && !p.pid.startsWith('#')).map((p) => p.pid).concat([...game.watchers]);
   const cue = (c: Cue) => { for (const pid of far()) link.send(pid, { t: 'cue', c }); };
   const game: Game = new Game(link, voice, {
     play: (n) => { sounds.play(n); cue({ play: n }); },
     buzz: (k) => { sounds.buzz(k); cue({ buzz: k }); },
     tick: (h) => { sounds.tick(h); cue({ tick: h }); },
+    clip: (f) => { sounds.clip!(f); if (f || clip) cue({ clip: f }); clip = f; },
+    fetch: (list) => sounds.fetch!(list),
     music: (m) => { sounds.music(m); if (m !== music.music) { music = { music: m }; cue(music); } },
   }, { ...opt, onStat: opt.onStat && ((g) => opt.onStat!({ ...g, voices: voice.takeHeard() })) });
   voice.onSay = (say, v) => cue({ say, voice: v });

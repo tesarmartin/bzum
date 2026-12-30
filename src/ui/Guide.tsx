@@ -22,6 +22,7 @@ const RULES: Record<RoundId, Rule> = {
   dare: { short: 'Jeden hráč vybírá, kdo na otázku odpoví.', how: ['Vybírající slyší otázku a ukáže na toho, kdo podle něj neví. Může si ji nechat i pro sebe.', 'Vybraný hráč má 11 vteřin na odpověď. Ve výběru se střídáte.'], points: [['Vybraný odpoví správně', '300 bodů pro něj'], ['Vybraný se splete', 'minus 150 bodů a 200 pro toho, kdo ho vybral']], tip: 'Když odpověď znáš, nech si otázku a vezmi si 300 bodů.' },
   snap: { short: 'Možnosti naskakují po jedné a ty lovíš správnou.', how: ['Po otázce se na chvilku ukáže vždy jedna možnost. Všechny proběhnou dvakrát.', 'Bzuč přesně ve chvíli, kdy svítí ta správná. První bere body.', 'Kdo zabzučí na špatnou, je pro tuhle otázku ze hry.'], points: [['Správná chvíle', '300 bodů'], ['Ukvapený bzuk', 'minus 150 bodů']], tip: 'Nejdřív si odpověď řekni v duchu, pak teprve hlídej displej.' },
   slow: { short: 'Odpovědi se odkrývají po písmenkách.', how: ['Čtyři odpovědi začínají zakryté a postupně se doplňují.', 'Jakmile poznáš správnou, klepni na ni. Vyhrává první správné klepnutí.'], points: [['První správná', '500 až 200 bodů, čím dřív, tím víc'], ['Špatně', 'minus 150 bodů a pro tuhle otázku konec']], tip: 'Často stačí délka slova a první písmeno.' },
+  look: { short: 'Otázky s obrázkem nebo zvukem.', how: ['Na obrazovce je vlajka, mapa, stín, nebo hraje ukázka.', 'Vyber jednu ze čtyř odpovědí. Máš na to 16 vteřin.'], points: [['Správně', '250 až 500 bodů, čím dřív, tím víc'], ['Špatně nebo pozdě', '0 bodů']], tip: 'Ukázka hraje dokola, dokud všichni neodpoví.' },
   race: { short: 'Závod na 250 metrů, který rozhodne o vítězi.', how: ['Body z celé hry se promění v náskok: kdo vede, startuje na 100. metru, ostatní úměrně za ním.', 'Odpovídají všichni najednou, na otázku je 11 vteřin.', 'Vyhrává, kdo první proběhne cílem. Počet otázek není omezený, po 15. otázce se ale za chybu už necouvá.'], points: [['Správně', '25 až 40 metrů vpřed'], ['Špatně', '10 metrů zpátky']], tip: 'Vedení po hře není výhra. Ve sprintu se dá otočit skoro cokoli.' },
 };
 
@@ -70,14 +71,14 @@ export function Guide() {
           <div><dt>Není slyšet zvuk</dt><dd>Zkontroluj hlasitost a tichý režim, pak klepni kamkoli do stránky. Na mobilu ještě ikonu reproduktoru nahoře.</dd></div>
           <div><dt>Hra se na televizi trhá</dt><dd>Spusť ji na notebooku a připoj ho k televizi přes HDMI. Pomůže i vypnout v nabídce <b>Zvuk a hlas</b> pohyb světel.</dd></div>
           <div><dt>Hra se na mobilu trhá</dt><dd>V lobby vypni <b>Studio v mobilu</b>. Kdo hru vede, najde ho pod <b>Zvuk a obraz</b>.</dd></div>
-          <div><dt>Vypadl mi internet</dt><dd>Otevři stejnou stránku znovu. Místo i body ti zůstanou.</dd></div>
+          <div><dt>Vypadl jsem ze hry</dt><dd>Na hlavní stránce zadej číslo místnosti. Je celou hru vidět nahoře na televizi i na mobilech ostatních. Na stejném mobilu ti místo i body zůstanou.</dd></div>
           <div><dt>Zavřela se televize</dt><dd>Otevři na ní znovu hlavní stránku a dej <b>Pokračovat ve hře</b>. Funguje to dvě hodiny.</dd></div>
           <div><dt>Otázka má chybu</dt><dd>Po vyhodnocení klepni na praporek nahoře a vyber, co je špatně.</dd></div>
         </dl>
       </Part>
 
       <Part id="zdroje" title="Zdroje a licence">
-        <p className="credits">Hudba: HoliznaCC0 (CC0). Smích publika: upraveno z nahrávek autora <a href="https://freesound.org/people/Corsica_S/">Corsica_S</a> z Freesound.org (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>). Data o městech: <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Data o státech: <a href="https://github.com/mledoze/countries">world-countries</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>), názvy Unicode CLDR.</p>
+        <p className="credits">Vlajky: flag-icons (MIT). Obrysy států: Natural Earth. Kreslené obrázky: Microsoft Fluent Emoji (MIT). Nástroje: VSCO 2 CE (CC0). Hudba: HoliznaCC0 (CC0). Smích publika: upraveno z nahrávek autora <a href="https://freesound.org/people/Corsica_S/">Corsica_S</a> z Freesound.org (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>). Data o městech: <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Data o státech: <a href="https://github.com/mledoze/countries">world-countries</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>), názvy Unicode CLDR.</p>
       </Part>
       <a className="btn gold" href="/">Jdu hrát</a>
     </div></div>

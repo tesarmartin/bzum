@@ -1,5 +1,5 @@
 // Pořadí a délka kol. Výchozí počty změníš tady, pro konkrétní večer i přímo ve hře (Nastavit kola).
-export type RoundId = 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | 'sabotage' | 'steal' | 'order' | 'race' | 'pie' | 'boil' | 'dare' | 'snap' | 'slow';
+export type RoundId = 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | 'sabotage' | 'steal' | 'order' | 'race' | 'pie' | 'boil' | 'dare' | 'snap' | 'slow' | 'look';
 /** Počty otázek v kolech a `total` = kolik kol má jedna hra. */
 export type Counts = Record<RoundId | 'total', number> & { /** Pro koho se hraje. */ age: Age };
 
@@ -36,6 +36,7 @@ export const ROUNDS: Round[] = [
   { id: 'dare', name: 'Hoď to na druhého', unit: 'nejnižší počet otázek', count: 6, max: 12, vote: false, each: 24, fixed: 30 },
   { id: 'snap', name: 'Postřeh', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 21, fixed: 30 },
   { id: 'slow', name: 'Odkrývačka', unit: 'počet otázek', count: 4, max: 10, vote: false, each: 25, fixed: 30 },
+  { id: 'look', name: 'Poznáš to?', unit: 'počet obrázků a ukázek', count: 5, max: 12, vote: false, each: 23, fixed: 30 },
   { id: 'race', name: 'Finálový sprint', unit: 'hraje se, dokud někdo není v cíli', count: 1, max: 1, endless: true, vote: false, each: 150, fixed: 70 },
 ];
 

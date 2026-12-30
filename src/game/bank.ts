@@ -3,9 +3,12 @@ import { hash } from './hash.ts';
 import hand from '../data/questions.json' with { type: 'json' };
 import handGuesses from '../data/guesses.json' with { type: 'json' };
 import handClaims from '../data/claims.json' with { type: 'json' };
-import type { Category } from './types.ts';
+import type { Category, Media } from './types.ts';
 
-export interface Question { key: string; cat: string; q: string; opts: string[]; correct: number; level?: Level }
+/** Otázka s obrázkem nebo zvukem z ukazky.json. */
+export interface Look { q: string; a: string; w: string[]; f: string; k: 'o' | 'z'; fx?: 'stin'; cat: string; lv: Level; ages: number[] }
+
+export interface Question { media?: Media; key: string; cat: string; q: string; opts: string[]; correct: number; level?: Level }
 /** Tvrzení do kola Pravda, nebo lež. `fix` je věta, jak je to doopravdy. */
 export interface Claim { key: string; cat: string; text: string; yes: boolean; fix: string }
 export interface OrderTask { key: string; q: string; items: [string, string][] }
@@ -27,6 +30,7 @@ export interface BankData {
   /** Otázky pro dětskou hru podle věku. */
   /** V dětské bance mají možnosti pořád stejné pořadí, ať se dají přečíst nahrávkou. */
   kid?: boolean;
+  looks?: Look[];
   kids?: Partial<Record<number, BankData>>;
 }
 
@@ -64,7 +68,7 @@ let loaded: Promise<BankData> | null = null;
 export function loadBank(): Promise<BankData> {
   const get = <T,>(file: string) => fetch(`${import.meta.env.BASE_URL}${file}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))) as Promise<T>);
   // Když se dětské otázky nestáhnou, hra jen nenabídne dětskou verzi.
-  loaded ??= Promise.all([get<BankData>('otazky.json'), get<BankData['kids']>('deti.json').catch(() => undefined)]).then(([data, kids]) => ({ ...data, kids }))
+  loaded ??= Promise.all([get<BankData>('otazky.json'), get<BankData['kids']>('deti.json').catch(() => undefined), get<Look[]>('ukazky.json').catch(() => undefined)]).then(([data, kids, looks]) => ({ ...data, kids, looks }))
     .catch(() => { loaded = null; return SMALL; });
   return loaded;
 }
@@ -213,6 +217,23 @@ export class Bank {
       const from = this.atLevel(first.length ? first : best.length ? best : this.oldest(fresh.length ? fresh : pool, (c) => hash(c[3])), (c) => this.fact(c[1])), c = from[rnd(from.length)]!, key = hash(c[3]);
       this.mark(key, c[1]); this.paid(this.fact(c[1]));
       return { key, cat: typeof c[0] === 'string' ? c[0] : this.data.topics[c[0]]!.name, text: c[3], yes: c[2] === 1, fix: c[4] };
+    });
+  }
+
+  /** Obrázky a ukázky: střídají se druhy, zvuk je zhruba každá třetí. */
+  takeLooks(n: number, all: Look[]): Question[] {
+    const by = new Map<string, Look[]>(), key = (x: Look) => hash(x.f + x.a);
+    for (const x of all) by.set(x.cat, [...(by.get(x.cat) ?? []), x]);
+    const kinds = (k: 'o' | 'z') => shuffle([...by.values()].filter((l) => l[0]!.k === k)), piles = { o: kinds('o'), z: kinds('z') }, start = rnd(3), taken = new Set<string>();
+    return Array.from({ length: n }, (_, i) => {
+      const k = (i + start) % 3 === 2 ? 'z' : 'o', side = piles[k].length ? k : k === 'o' ? 'z' : 'o', list = piles[side].shift()!;
+      piles[side].push(list);
+      const free = list.filter((x) => !taken.has(x.f)), fresh = free.filter((x) => !this.used.has(key(x)));
+      this.due(1);
+      const from = this.atLevel(fresh.length ? fresh : this.oldest(free.length ? free : list, key), (x) => x.lv), x = from[rnd(from.length)]!;
+      taken.add(x.f); this.mark(key(x)); this.paid(x.lv);
+      const opts = shuffle([x.a, ...x.w]);
+      return { key: key(x), cat: x.cat, q: x.q, opts, correct: opts.indexOf(x.a), level: x.lv, media: { kind: x.k, src: x.f, ...(x.fx ? { fx: x.fx } : {}) } };
     });
   }
 

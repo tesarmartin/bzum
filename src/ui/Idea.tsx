@@ -1,7 +1,7 @@
 // Tlačítko a formulář „Mám nápad na otázku“. Nápady čte jen provozovatel ve statistikách.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { IDEA_FILE_MAX, IDEA_FOR, isMail, isPhone } from '../game/idea.ts';
+import { IDEA_FILE_MAX, IDEA_FOR, isMail } from '../game/idea.ts';
 
 const EMPTY = { q: '', ans: '', w1: '', w2: '', w3: '', note: '', contact: '', web: '' };
 /** Fotku zmenší a uloží znovu. Tím z ní zmizí i místo pořízení. */
@@ -25,7 +25,7 @@ export function Idea() {
   const send = async (e: FormEvent) => {
     e.preventDefault();
     const c = v.contact.trim();
-    if (c && !isMail(c) && !isPhone(c)) return setErr('Kontakt nevypadá jako e-mail ani telefon. Oprav ho, nebo ho nech prázdný.');
+    if (!isMail(c)) return setErr('Tohle nevypadá jako e-mail. Oprav ho, ať ti můžeme odpovědět.');
     if (file && !/^(image|audio|video)\//.test(file.type)) return setErr('Přiložit jde jen fotka, zvuk nebo video.');
     if (file && !file.type.startsWith('image/') && file.size > IDEA_FILE_MAX) return setErr(`Soubor je moc velký, vejde se nejvýš ${IDEA_FILE_MAX / 1048576} MB. Zkus kratší ukázku.`);
     setErr(''); setState('busy');
@@ -42,7 +42,7 @@ export function Idea() {
   return <>
     <button className="btn idea" onClick={show}>Mám nápad na otázku</button>
     {open && createPortal(<div className="paybox"><div role="dialog" aria-modal="true" aria-label="Mám nápad na otázku">
-      {state === 'done' ? <><h2>Díky za nápad!</h2><p>{v.contact ? 'Nápad je odeslaný. Až ho projdeme, dáme ti vědět, jestli jsme otázku přidali.' : 'Nápad je odeslaný. Projdeme ho, a když se hodí, objeví se ve hře.'}</p><button className="btn gold" onClick={() => setOpen(false)}>Zavřít</button></> : (
+      {state === 'done' ? <><h2>Díky za nápad!</h2><p>Nápad je odeslaný. Až ho projdeme, napíšeme ti na {v.contact}, jestli jsme otázku přidali.</p><button className="btn gold" onClick={() => setOpen(false)}>Zavřít</button></> : (
       <form className="ideaform" onSubmit={(e) => void send(e)}>
         <h2>Mám nápad na otázku</h2>
         <label>Otázka<textarea ref={first} rows={3} required minLength={8} {...field('q', 200)} /></label>
@@ -55,12 +55,12 @@ export function Idea() {
           {file && <label className="tick"><input type="checkbox" required checked={mine} onChange={(e) => setMine(e.target.checked)} /><span>Soubor je můj, nebo ho smím dát do hry. Lidé na něm s tím souhlasí.</span></label>}
         </div>
         <label>Poznámka nebo zdroj <small>nepovinné</small><input {...field('note', 300)} /></label>
-        <label>E-mail nebo telefon <small>nepovinné, ať ti dáme vědět, jestli jsme ji přidali</small><input autoComplete="email" {...field('contact', 100)} /></label>
+        <label>E-mail <small>dáme ti vědět, jestli jsme otázku přidali</small><input required autoComplete="email" inputMode="email" autoCapitalize="off" {...field('contact', 100)} /></label>
         <label className="trap" aria-hidden="true">Web<input tabIndex={-1} autoComplete="off" {...field('web', 100)} /></label>
         {err && <p className="err" role="alert">{err}</p>}
         <button className="btn gold" disabled={state === 'busy'}>{state === 'busy' ? 'Odesílám…' : 'Odeslat nápad'}</button>
         <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Zavřít</button>
-        <p className="fine">Nápad uvidí jen provozovatel hry. Kontakt použije jen k odpovědi a smaže ho hned po vyřízení, nejpozději za 90 dní. Odesláním souhlasíš, že otázka i soubor můžou být ve hře. Je ti míň než 15? Dej sem kontakt na rodiče.</p>
+        <p className="fine">Nápad uvidí jen provozovatel hry. E-mail použije jen k odpovědi a smaže ho hned po vyřízení, nejpozději za 90 dní. Odesláním souhlasíš, že otázka i soubor můžou být ve hře. Je ti míň než 15? Dej sem e-mail rodičů.</p>
       </form>)}
     </div></div>, document.body)}
   </>;

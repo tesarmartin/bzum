@@ -1,5 +1,6 @@
 // Dění ve studiu na mobilu: pro hráče, který hraje na dálku a na televizi nevidí.
-import type { Stage as View } from '../game/types.ts';
+import type { Stage as View, Tried } from '../game/types.ts';
+import { Media } from './Media.tsx';
 import { plural } from '../game/lines.ts';
 import { Masked } from './Masked.tsx';
 import { Avatar } from './Avatar.tsx';
@@ -22,23 +23,21 @@ export function Stage({ v, me, full, studio }: { /** Nahoře běží studio: tad
   );
 }
 
-function Opts({ opts, correct, picked, picks, bad = [], marks }: { bad?: number[]; marks?: boolean; opts: string[]; correct: number | null; picked?: number | null; picks?: { name: string; i: number | null }[] }) {
-  return <ul className={`sopts ${marks ? 'marks' : ''}`}>{opts.map((o, i) => {
-    const who = picks?.filter((p) => p.i === i).map((p) => p.name).join(', ');
-    return <li key={i} className={`c${i} ${bad.includes(i) ? 'bad' : correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}><b>{marks ? (correct === i || bad.includes(i)) && <Verdict ok={correct === i} /> : LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}{who && <small>{who}</small>}</span></li>;
+type Said = { name: string; i: number | null; me?: boolean };
+/** Zelená je správně, červená je vybraná špatná odpověď. U každé stojí, kdo ji dal. */
+function Opts({ opts, correct, picks = [], bad = [], short }: { bad?: number[]; opts: string[]; correct: number | null; picks?: Said[]; /** Vedle studia stačí správná odpověď a ty, které někdo dal. */ short?: boolean }) {
+  return <ul className="sopts judge">{opts.map((o, i) => {
+    const mine = picks.filter((p) => p.i === i), win = correct === i, miss = !win && (bad.includes(i) || mine.length > 0);
+    if (short && !win && !miss) return null;
+    return <li key={i} className={`c${i} ${win ? 'win' : miss ? 'bad' : correct !== null ? 'lose' : ''}`}><b>{win || miss ? <Verdict ok={win} /> : LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}{mine.length > 0 && <small>{mine.map((p) => (p.me ? 'ty' : p.name)).join(', ')}</small>}</span></li>;
   })}</ul>;
-}
-
-/** Vedle studia se ukazuje jen správná odpověď a případně ta moje špatná. */
-function Short({ opts, correct, mine }: { opts: string[]; correct: number | null; mine: number | null }) {
-  const rows = [correct, mine !== correct ? mine : null].filter((i): i is number => i !== null);
-  return <ul className="sopts">{rows.map((i) => <li key={i} className={`c${i} ${i === correct ? 'win' : 'bad'}`}><b>{LETTERS[i]}</b><span>{opts[i]!.includes('_') ? <Masked q={opts[i]!} /> : opts[i]}{i !== correct && <small>tvoje odpověď</small>}</span></li>)}</ul>;
 }
 function Now({ v: all, brief }: { v: View; /** Místo hráče, který kouká na studio. */ brief?: number }) {
   const v = all, sc = v.scene;
+  const said = (tried: Tried[], seat: number | null, i: number | null): Said[] => [...tried.filter((t) => t.seat !== seat || i === null), ...(seat !== null && i !== null ? [{ seat, i }] : [])].map((t) => ({ name: v.players.find((p) => p.seat === t.seat)?.name ?? '', i: t.i, me: t.seat === brief }));
   if (brief !== undefined && (sc.k === 'bomb' || sc.k === 'buzzer' || sc.k === 'dare' || (sc.k === 'hunt' && sc.opts.length > 0))) {
-    const over = sc.correct !== null, wrong = sc.k !== 'bomb' && sc.phase === 'wrong' ? sc.picked : null;
-    return sc.k === 'bomb' && (sc.phase === 'boom' || sc.phase === 'ready') ? null : <><h3>{sc.q}</h3>{over && <Short opts={sc.opts} correct={sc.correct} mine={null} />}{!over && wrong !== null && <ul className="sopts"><li className="bad"><b>{LETTERS[wrong]}</b><span>{sc.opts[wrong]}</span></li></ul>}</>;
+    const who = sc.k === 'dare' ? sc.target : sc.holder, wrong = sc.k !== 'bomb' && sc.phase === 'wrong' && sc.k !== 'dare';
+    return sc.k === 'bomb' && (sc.phase === 'boom' || sc.phase === 'ready') ? null : <><h3>{sc.q}</h3><Opts short opts={sc.opts} bad={'bad' in sc ? sc.bad : []} correct={wrong ? null : sc.correct} picks={said('tried' in sc ? sc.tried : [], who, sc.picked)} /></>;
   }
   if (brief !== undefined && sc.k === 'order' && !sc.reveal) return <h3>{sc.q}</h3>;
   const s = v.scene;
@@ -48,19 +47,19 @@ function Now({ v: all, brief }: { v: View; /** Místo hráče, který kouká na 
     case 'vote': return <><small className="scat">Další kolo: {s.round}</small><ul className="stext">{s.cats.map((c, i) => <li key={c.id} className={s.win === i ? 'win' : ''}><b>{c.name}</b> {v.players.filter((p) => s.votes[p.seat] === i).map((p) => p.name).join(', ')}</li>)}</ul></>;
     case 'question': {
       const r = s.reveal;
-      if (brief !== undefined) return <><h3>{s.note ? <><s>{s.q}</s> {s.note}</> : s.q}</h3>{r && s.opts.length > 0 && <Short opts={s.opts} correct={r.correct ?? null} mine={r.out[brief]?.i ?? null} />}</>;
-      return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.note ? <><s>{s.q}</s> {s.note}</> : s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={r?.correct ?? null} picks={r ? v.players.map((p) => ({ name: p.name, i: r.out[p.seat]?.i ?? null })) : []} />}</>;
+      if (brief !== undefined) return <><h3>{s.note ? <><s>{s.q}</s> {s.note}</> : s.q}</h3>{s.media && <Media m={s.media} shown={!!r} on={s.open} />}{r && s.opts.length > 0 && <Opts short opts={s.opts} correct={r.correct ?? null} picks={v.players.map((p) => ({ name: p.name, i: r.out[p.seat]?.i ?? null, me: p.seat === brief }))} />}</>;
+      return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.note ? <><s>{s.q}</s> {s.note}</> : s.q}</h3>{s.media && <Media m={s.media} shown={!!r} on={s.open} />}{s.opts.length > 0 && <Opts opts={s.opts} correct={r?.correct ?? null} picks={r ? v.players.map((p) => ({ name: p.name, i: r.out[p.seat]?.i ?? null })) : []} />}</>;
     }
-    case 'bomb': return <><small className="scat">{s.no}. bomba</small>{s.q && s.phase !== 'boom' && s.phase !== 'ready' && <><h3>{s.q}</h3><Opts opts={s.opts} correct={s.correct} picked={s.picked} /></>}</>;
-    case 'buzzer': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts bad={s.bad} opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} />}</>;
+    case 'bomb': return <><small className="scat">{s.no}. bomba</small>{s.q && s.phase !== 'boom' && s.phase !== 'ready' && <><h3>{s.q}</h3><Opts opts={s.opts} correct={s.correct} picks={said([], s.holder, s.picked)} /></>}</>;
+    case 'buzzer': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts bad={s.bad} opts={s.opts} correct={s.phase === 'wrong' ? null : s.correct} picks={said(s.tried, s.holder, s.picked)} />}</>;
     case 'pie': return s.victim === null ? <Running s={s} v={v} /> : null;
-    case 'dare': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={s.correct} picked={s.picked} />}</>;
-    case 'hunt': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 ? <Opts opts={s.opts} bad={s.bad} marks={s.mode === 'snap'} correct={s.phase === 'wrong' ? null : s.correct} picked={s.picked} /> : s.show && <p className={`sshow ${s.phase === 'wrong' ? 'miss' : ''}`}>{s.phase === 'wrong' && <Verdict ok={false} />}{s.show}</p>}</>;
+    case 'dare': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 && <Opts opts={s.opts} correct={s.correct} picks={said([], s.target, s.picked)} />}</>;
+    case 'hunt': return <><small className="scat">{s.cat}, {s.no}. otázka</small><h3>{s.q}</h3>{s.opts.length > 0 ? <Opts opts={s.opts} bad={s.bad} correct={s.phase === 'wrong' ? null : s.correct} picks={said(s.tried, s.holder, s.picked)} /> : s.show && <p className={`sshow ${s.phase === 'wrong' ? 'miss' : ''}`}>{s.phase === 'wrong' && <Verdict ok={false} />}{s.show}</p>}</>;
     case 'guess': {
       const r = s.reveal, show = (n: number) => `${s.unit ? num(n) : n} ${s.unit}`;
       return <><h3>{s.q}</h3>{r && <><p className="sexact">{show(r.value)}</p><ol className="stext">{v.players.flatMap((p) => { const o = r.out[p.seat]; return o && o.value !== null ? [{ p, o, value: o.value }] : []; }).sort((a, b) => a.o.place - b.o.place).filter((x, i) => brief === undefined || i < 3 || x.p.seat === brief).map(({ p, o, value }) => <li key={p.seat} className={o.place === 1 ? 'win' : ''}><b>{o.place}. {p.name}</b> {show(value)}</li>)}</ol></>}</>;
     }
-    case 'order': return <><h3>{s.q}</h3><ol className="stext">{s.reveal ? s.reveal.items.map(([t, note], i) => <li key={t}><b>{i + 1}. {t}</b> {note}</li>) : s.items.map((t) => <li key={t}>{t}</li>)}</ol></>;
+    case 'order': return <><h3>{s.q}</h3><ol className="stext">{s.reveal ? s.reveal.items.map(([t, note], i) => <li key={t}><b>{i + 1}. {t}</b> {note}</li>) : s.items.map((t) => <li key={t}>{t}</li>)}</ol>{s.reveal && <ul className="stext">{v.players.filter((p) => s.reveal!.out[p.seat]).map((p) => <li key={p.seat}><b>{p.seat === brief ? 'Ty' : p.name}</b> {s.reveal!.out[p.seat]!.hits} ze 4 správně</li>)}</ul>}</>;
     case 'sabotage': return s.list && s.list.length > 0 ? <ul className="stext">{s.list.map((a, i) => <li key={i} className="sfx"><b>{name(a.from)}</b><FxIcon fx={a.fx} size={30} /><b>{name(a.to)}</b></li>)}</ul> : null;
     case 'podium': {
       const all = Math.min(3, s.order.length);

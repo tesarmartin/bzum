@@ -6,6 +6,7 @@ import { points } from '../game/lines.ts';
 import { playBuzz, SAMPLES, sounds } from '../audio/sounds.ts';
 import { unlockAudio } from '../audio/ctx.ts';
 import { audioStuck, setLoud as setPageLoud } from '../audio/ctx.ts';
+import { Media } from './Media.tsx';
 import { AgePick, Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { type HostVoice, browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
 import { FarSound } from '../audio/far.ts';
@@ -87,13 +88,14 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
   // Studio s kamerou: velké, když se jen kouká, a úzký pruh, když se odpovídá. V lobby a při pauze není.
   const waiting = s.k === 'answer' && s.picked !== null && view.stage?.scene.k === 'question';
   const cam = studio && artReady && view.stage && me && view.running && !view.paused && !joining && !(rating && s.k === 'end') ? view.stage : null, big = passive || waiting;
+  const shot = view.stage?.scene.k === 'question' ? view.stage.scene : null, room = solo?.code ?? who?.code;
   const asked = cam && 'q' in cam.scene ? cam.scene.q : '', line = cam && cam.say && !(asked && cam.say.startsWith(asked)) ? cam.say : '';
   return (
     <div className={`phone ${cam ? `withcam ${big ? 'bigcam' : ''}` : ''} k-${s.k} ${view.stage ? `far ${passive ? 'watching' : ''}` : ''} ${'ok' in s ? (s.ok ? 'good' : 'bad') : ''}`}>
       <div key={shake} className={`phone-in ${shake ? 'shake' : ''}`}>
         {me && !joining && (
           <header>
-            <Avatar kind={me.avatar} size={38} /><b>{me.name}</b>
+            <Avatar kind={me.avatar} size={38} /><b>{me.name}{view.running && room && <small>místnost {room}</small>}</b>
             <span>{cam ? me.score.toLocaleString('cs-CZ') : points(me.score)}</span>
             {passive && !view.paused && view.running && view.flag && <Flag key={view.flag.id} f={view.flag} onSend={(id, why) => link.send({ t: 'flag', id, why })} />}
             {remote && !demo && <button className="loudbtn" aria-pressed={loud} aria-label="Zvuk v mobilu" onClick={() => { store.set('loud', !loud); setLoud(!loud); }}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />{loud ? <path d="M16 8.5q3 3.5 0 7M18.500 5.500q6 6.500 0 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M16 9.500l5 5m0-5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}</svg></button>}
@@ -125,8 +127,8 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
         ) : rounds && view.counts ? (
           <div className="roundsheet"><h2>Počty otázek</h2><RoundSettings counts={view.counts} onChange={(counts) => link.send({ t: 'counts', counts })} /><button className="btn red" onClick={() => setRounds(false)}>Hotovo</button></div>
         ) : cam && waiting && s.k === 'answer' ? (
-          <div className="pads sent"><h2 className="q">{s.q}</h2><div className={`pad c${s.picked} picked`}><b>{LETTERS[s.picked!]}</b><span>{s.opts[s.picked!]}</span></div>{cam.scene.k === 'question' && <p>Odpověděli {cam.scene.answered.length} z {cam.players.filter((p) => p.connected && !(cam.scene.k === 'question' && cam.scene.bench?.includes(p.seat))).length}</p>}</div>
-        ) : <Screen studio={studio} onStudio={setStudio} key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} remote={remote} solo={solo} onVoices={() => setVoices(true)} onRemote={far} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} onBots={() => setBots(true)} onCrew={() => setCrew(true)} demo={demo} />}
+          <div className="pads sent"><h2 className="q">{s.q}</h2>{shot?.media && <Media m={shot.media} shown={false} on={shot.open} />}<div className={`pad c${s.picked} picked`}><b>{LETTERS[s.picked!]}</b><span>{s.opts[s.picked!]}</span></div>{cam.scene.k === 'question' && <p>Odpověděli {cam.scene.answered.length} z {cam.players.filter((p) => p.connected && !(cam.scene.k === 'question' && cam.scene.bench?.includes(p.seat))).length}</p>}</div>
+        ) : <>{s.k === 'answer' && shot?.media && <Media m={shot.media} shown={false} on={shot.open} />}<Screen studio={studio} onStudio={setStudio} key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} remote={remote} solo={solo} onVoices={() => setVoices(true)} onRemote={far} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} onBots={() => setBots(true)} onCrew={() => setCrew(true)} demo={demo} /></>}
         {me && !view.paused && !joining && !rating && (s.k === 'end' || (s.k === 'lobby' && !rounds && !bots && !voices && !crew)) && (view.rate && view.rate.id !== rated
           ? <div className="ratebox"><p>{s.k === 'end' ? 'Jak se ti hra líbila?' : 'Jak se ti líbila poslední hra?'}</p><Stars value={draft.stars} onPick={(stars) => { setDraft({ ...draft, stars }); setRating(true); }} /></div>
           : rated && s.k === 'end' ? <p className="ratebox thanks">Díky za zpětnou vazbu!</p> : null)}

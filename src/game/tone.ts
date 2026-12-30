@@ -3,7 +3,7 @@ import { STATIC } from './lines.ts';
 
 export type Tone = 'vitani' | 'radost' | 'uvod' | 'napeti' | 'otazka' | 'smich' | 'soucit' | 'klid';
 const BY_KEY: Record<keyof typeof STATIC, Tone> = {
-  welcome: 'vitani', start: 'vitani', vote: 'uvod', fast: 'uvod', truth: 'uvod', truthYes: 'radost', truthNo: 'smich', buzzer: 'uvod', nobody: 'soucit', bet: 'uvod', betGo: 'napeti', guess: 'uvod', steal: 'uvod', bomb: 'uvod', sabotage: 'uvod', order: 'uvod', race: 'vitani', pie: 'uvod', pieEnd: 'smich', noBack: 'radost', dareFail: 'smich', boil: 'uvod', dare: 'uvod', snap: 'uvod', slow: 'uvod',
+  welcome: 'vitani', start: 'vitani', vote: 'uvod', fast: 'uvod', truth: 'uvod', truthYes: 'radost', truthNo: 'smich', buzzer: 'uvod', nobody: 'soucit', bet: 'uvod', betGo: 'napeti', guess: 'uvod', steal: 'uvod', bomb: 'uvod', sabotage: 'uvod', order: 'uvod', look: 'uvod', race: 'vitani', pie: 'uvod', pieEnd: 'smich', noBack: 'radost', dareFail: 'smich', boil: 'uvod', dare: 'uvod', snap: 'uvod', slow: 'uvod',
   allRight: 'radost', noneRight: 'soucit', someRight: 'radost', oneRight: 'radost', sabotagePick: 'smich', noSabotage: 'smich', orderGo: 'klid', quip: 'smich', podium: 'napeti', awards: 'uvod', bye: 'vitani',
 };
 let map: Map<string, Tone> | null = null;

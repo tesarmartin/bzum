@@ -29,15 +29,20 @@ export interface Player {
 
 export interface Category { id: string; name: string }
 export interface Pick { i: number; ms: number }
-export type Mode = 'pie' | 'boil' | 'fast' | 'truth' | 'bet' | 'steal' | 'sabotage' | 'race';
+export type Mode = 'pie' | 'boil' | 'fast' | 'truth' | 'bet' | 'steal' | 'sabotage' | 'race' | 'look';
 export interface Outcome { i: number | null; ok: boolean; delta: number; ms: number | null }
+
+/** Obrázek nebo zvuk k otázce. `stin` ukáže obrázek jako černý stín a odhalí ho až s odpovědí. */
+export interface Media { kind: 'o' | 'z'; src: string; fx?: 'stin' }
+/** Kdo na co odpověděl. */
+export interface Tried { seat: number; i: number }
 
 export type Scene =
   | { k: 'lobby' }
   | { k: 'intro'; title: string; rules: string[] }
   | { k: 'vote'; /** Kolo, pro které se vybírá téma. */ round: string; cats: Category[]; votes: Record<number, number>; joker: number | null; win: number | null }
   | {
-      k: 'question'; /** Kdo v tomhle kole už neodpovídá. */ bench?: number[]; mode: Mode; id: number; no: number; of: number; cat: string;
+      k: 'question'; media?: Media; /** Kdo v tomhle kole už neodpovídá. */ bench?: number[]; mode: Mode; id: number; no: number; of: number; cat: string;
       q: string; /** Správné znění, které se ukáže po odhalení lži. */ note: string | null; opts: string[]; open: boolean; answered: number[]; fx: Record<number, Fx[]>;
       reveal: { correct: number; out: Record<number, Outcome> } | null;
     }
@@ -46,7 +51,7 @@ export type Scene =
       phase: 'ready' | 'answer' | 'right' | 'wrong' | 'boom'; heat: number; picked: number | null; correct: number | null;
     }
   | {
-      k: 'buzzer'; /** Možnosti už jsou vidět, i když se ještě nikdo nepřihlásil. */ open: boolean; worth: number; id: number; no: number; of: number; cat: string; q: string; opts: string[];
+      k: 'buzzer'; tried: Tried[]; /** Možnosti už jsou vidět, i když se ještě nikdo nepřihlásil. */ open: boolean; worth: number; id: number; no: number; of: number; cat: string; q: string; opts: string[];
       phase: 'listen' | 'answer' | 'right' | 'wrong' | 'nobody'; holder: number | null; out: number[]; /** Už vyvrácené možnosti. */ bad: number[]; picked: number | null; correct: number | null;
     }
   | { k: 'bet'; no: number; of: number; cat: string; ready: number[] }
@@ -69,7 +74,7 @@ export type Scene =
     }
   | {
       /** Postřeh (snap): možnosti naskakují po jedné v `show`. Odkrývačka (slow): v `opts` jsou ještě skrytá písmena jako _. */
-      k: 'hunt'; mode: 'snap' | 'slow'; id: number; no: number; of: number; cat: string; q: string; show: string | null; opts: string[]; worth: number;
+      k: 'hunt'; /** U odkrývačky až po konci, ať se neradí ostatním. */ tried: Tried[]; mode: 'snap' | 'slow'; id: number; no: number; of: number; cat: string; q: string; show: string | null; opts: string[]; worth: number;
       phase: 'ready' | 'listen' | 'answer' | 'right' | 'wrong' | 'nobody'; holder: number | null; out: number[]; picked: number | null; correct: number | null; /** Možnosti, na které v postřehu někdo zabzučel špatně. */ bad?: number[];
     }
   | { k: 'scores'; title: string; rows: { seat: number; score: number; delta: number; move: number }[] }
@@ -147,7 +152,7 @@ export interface PhoneView {
 }
 
 /** Zvuk ze studia pro hráče na dálku. `voice` je hlas nahrávky na serveru, null = přečte to prohlížeč mobilu. */
-export type Cue = { play: string } | { buzz: number } | { tick: number } | { music: 'lobby' | 'think' | 'race' | null } | { say: string; voice: string | null } | { hush: true };
+export type Cue = { /** Ukázka k otázce, `null` ji zastaví. */ clip: string | null } | { play: string } | { buzz: number } | { tick: number } | { music: 'lobby' | 'think' | 'race' | null } | { say: string; voice: string | null } | { hush: true };
 
 /** TV → mobil */
 export type ToPhone =

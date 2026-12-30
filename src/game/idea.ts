@@ -3,7 +3,6 @@ export const IDEA_FILE_MAX = 10 * 1024 * 1024;
 export const IDEA_FOR = ['pro všechny', 'děti 10–13 let', 'děti 6–9 let'] as const;
 export interface IdeaRow { id: string; at: number; q: string; ans: string; wrong: string; who: string; note: string; contact: string; type: string; size: number }
 export const isMail = (s: string) => /^[^\s@<>"',;:?&]+@[^\s@<>"',;:?&]+\.[a-z]{2,}$/i.test(s);
-export const isPhone = (s: string) => /^\+?[\d ]{9,17}$/.test(s) && s.replace(/\D/g, '').length >= 9;
 /** Typ souboru podle prvních bajtů, ne podle přípony. Co tu není, se nepřijme. */
 export function fileType(b: Uint8Array, claimed: string): string {
   const at = (i: number, s: string) => [...s].every((c, k) => b[i + k] === c.charCodeAt(0)), sound = claimed.startsWith('audio/');

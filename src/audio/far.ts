@@ -26,7 +26,7 @@ export class FarSound {
   /** Se zhasnutým displejem nemá mobil co hrát. */
   private look = () => {
     if (!this.on) return;
-    if (document.visibilityState === 'hidden') { this.quiet(); sounds.music(null); void audio().ctx.suspend(); }
+    if (document.visibilityState === 'hidden') { this.quiet(); sounds.music(null); sounds.clip!(null); void audio().ctx.suspend(); }
     else { unlockAudio(); sounds.music(this.music); }
   };
   set(on: boolean) {
@@ -34,7 +34,7 @@ export class FarSound {
     if (on) { warmCrowd(); this.touch(); sounds.music(this.music); } else this.stop();
   }
   /** Spojení spadlo nebo hráč zvuk vypnul. */
-  stop() { this.quiet(); sounds.music(null); }
+  stop() { this.quiet(); sounds.music(null); sounds.clip!(null); }
   close() {
     this.on = false; this.stop();
     for (const e of ['pointerup', 'touchend', 'click']) document.removeEventListener(e, this.touch, true);
@@ -44,6 +44,7 @@ export class FarSound {
     if ('music' in c) this.music = c.music;
     if (!this.on || document.visibilityState === 'hidden') return;
     if ('music' in c) return sounds.music(c.music);
+    if ('clip' in c) return sounds.clip!(c.clip);
     if ('hush' in c) return this.quiet();
     if ('say' in c) return void this.speak(c.say, c.voice);
     if (!this.ready) return; // jinak by se zvuky nahromadily a spustily všechny najednou

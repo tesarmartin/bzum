@@ -7,8 +7,8 @@ import { LocalHub } from '../src/net/link.ts';
 import { TRACK, type PhoneView, type ToPhone } from '../src/game/types.ts';
 
 /** Pro kontrolu pravidel se hrají všechna kola najednou. */
-const DEFAULT_COUNTS: Counts = { ...NORMAL, total: 15 };
-const data = { ...JSON.parse(readFileSync('public/otazky.json', 'utf8')), kids: JSON.parse(readFileSync('public/deti.json', 'utf8')) } as BankData;
+const DEFAULT_COUNTS: Counts = { ...NORMAL, total: 16 };
+const data = { ...JSON.parse(readFileSync('public/otazky.json', 'utf8')), kids: JSON.parse(readFileSync('public/deti.json', 'utf8')), looks: JSON.parse(readFileSync('public/ukazky.json', 'utf8')) } as BankData;
 const silent = { play() {}, buzz() {}, tick() {}, music() {} };
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise<void>((r) => setImmediate(r)); };
 const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
@@ -82,7 +82,7 @@ const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
     const c = { ...NORMAL, total: 1 + (i % 10) }, players = 2 + (i % 3), r = plan(c, [], false, players).filter((x) => x !== 'vote' && x !== 'podium');
     if ((r.includes('steal') || r.includes('pie') || r.includes('sabotage')) && players < 3) fail('zlodějna, dorty nebo sabotáže ve dvou');
     if (r.includes('bet') && r.indexOf('bet') < 4) fail(`sázky už v ${r.indexOf('bet') + 1}. kole`);
-    if (r[0] !== 'fast' || r.at(-1) !== 'race' || new Set(r).size !== r.length || r.length !== Math.max(2, Math.min(c.total, players < 3 ? 12 : 15))) fail(`špatný program: ${r}`);
+    if (r[0] !== 'fast' || r.at(-1) !== 'race' || new Set(r).size !== r.length || r.length !== Math.max(2, Math.min(c.total, players < 3 ? 13 : 16))) fail(`špatný program: ${r}`);
   }
   if (seen.size !== ROUNDS.length) fail('některé kolo se nikdy nevylosuje');
   if (plan({ ...NORMAL, total: 1 }).filter((x) => x !== 'vote' && x !== 'podium').join() !== 'fast,race') fail('nejkratší hra');
@@ -120,7 +120,7 @@ async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, 
   // Lidé mají nejvýš deset kol, zkouška projede všechna.
   if (counts === DEFAULT_COUNTS) { await flush(); game.show = plan(NORMAL, [], true, n); }
   if (counts.age) { await flush(); game.show = plan(counts, [], true, n); for (const x of ['bet', 'order', ...(counts.age === 9 ? ['steal', 'sabotage', 'snap', 'slow'] : [])]) if (game.show.includes(x as never)) fail(`${x} v dětské hře`); }
-  const kid = counts.age ? data.kids![counts.age]! : null, kidq = kid && new Set([...kid.q.map((x) => x[2]), ...kid.claims.map((x) => x[3]), ...kid.guesses.map((x) => x[1])]), was = new Map<number, number>();
+  const kid = counts.age ? data.kids![counts.age]! : null, kidq = kid && new Set([...kid.q.map((x) => x[2]), ...kid.claims.map((x) => x[3]), ...kid.guesses.map((x) => x[1]), ...data.looks!.filter((x) => x.ages.includes(counts.age)).map((x) => x.q)]), was = new Map<number, number>();
   const acted = new Map<string, string>();
   let bomb = 0, passes = 0, steps = 0, off = -1;
   while (game.step < game.show.length) {
@@ -172,7 +172,7 @@ let sample: string[] = [];
 for (const n of [2, 3, 4, 8, 12]) sample = await play(n, false);
 for (let i = 0; i < 6; i++) await play(4, true);
 await play(3, false, { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.id === 'truth' || r.id === 'order' ? 1 : 0])), total: 10 } as Counts);
-await play(4, false, { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.max])), total: 15 } as Counts);
+await play(4, false, { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.max])), total: 16 } as Counts);
 await play(4, false, DEFAULT_COUNTS, false);
 for (const age of [13, 9] as const) if (data.kids![age]) for (const n of [2, 5]) {
   const c = { ...DEFAULT_COUNTS, age }, said = await play(n, false, c);

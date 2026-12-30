@@ -138,13 +138,17 @@ Tlačítko **Podpoř tento projekt** s QR platbou se na úvodní stránce ukáž
 
 Tlačítko **Mám nápad na otázku** na úvodní stránce posílá formulář na `/api/napad`. Nápady i přílohy (fotka, zvuk, video do 10 MB) jsou jen v Durable Objectu `Stats` a čte je provozovatel ve statistikách v části Ohlasy. Kontakt se smaže s nápadem, nejpozději po 90 dnech. Když je nastavená `UPOZORNENI_URL`, přijde na ni zpráva s `typ: "napad"` bez kontaktu.
 
+## Obrázky a zvuky
+
+Kolo **Poznáš to?** bere otázky z `public/ukazky.json`, soubory jsou v `public/ukazky`. Skládá je `python3 scripts/ukazky/sloz.py`; vlastní otázky se píší do `scripts/ukazky/vlastni.json` (popis je v hlavičce skriptu). Vlajky: flag-icons (MIT), obrysy států: Natural Earth (volné dílo), kreslená zvířata a věci: Microsoft Fluent Emoji (MIT), nástroje a melodie: vlastní nahrávky ze vzorků VSCO-2-CE (CC0).
+
 ## Dětská hra
 
 V lobby je přepínač **Všichni / Děti**. Dětská hra má vlastní banku `public/deti.json`, delší časy (`SLOWER`), bez trestných bodů, s jinými hláškami (`KIDS` v `src/game/lines.ts`) a nejde zveřejnit. Vynechaná kola jsou v `SKIP` v `src/game/rounds.ts`. Otázky se píší do `scripts/deti/<věk>.txt` (řádek `otázka|správně|špatně|špatně|špatně`) a banku složí `python3 scripts/deti.py`.
 
 ## Kola a počty otázek
 
-Hra má normálně 10 kol a víc jich nastavit nejde. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých třinácti. Co minule nevyšlo, má v další hře přednost. Zlodějna, Dortová bitva a Sabotáže se hrají až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.
+Hra má normálně 10 kol a víc jich nastavit nejde. **Rychlé prsty jsou vždy první a Finálový sprint vždy poslední**, mezi nimi se losuje ze zbylých čtrnácti. Co minule nevyšlo, má v další hře přednost. Zlodějna, Dortová bitva a Sabotáže se hrají až od tří hráčů (počítají se i soupeři od počítače) a Vsaď si přijde nejdřív jako páté kolo.
 
 | Kolo | Výchozí počet | O co jde |
 |---|---|---|

@@ -1,10 +1,12 @@
 // Televizní obrazovka 1920 × 1080. Jen kreslí stav hry, žádná pravidla tu nejsou.
+import type { Tried } from '../game/types.ts';
 import { useEffect, useSyncExternalStore, useState, type ReactNode } from 'react';
 import type { Host } from './host.ts';
 import { FX, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
 import { Avatar } from './Avatar.tsx';
 import { Masked } from './Masked.tsx';
 import { CrosshairArt, Marks, useAim } from './Marks.tsx';
+import { Media } from './Media.tsx';
 import { AgePick, Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
@@ -36,7 +38,7 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
       <div className={`studio d3 ${onStage(scene) ? 'q3' : ''} ${calm || demo === 'one' ? 'calm' : ''} lt-${lightFor(scene)} sc-${scene.k} ${scene.k === 'bomb' && scene.phase === 'boom' ? 'quake' : ''}`}>
         <Studio view={onStage(scene) ? 'quiz' : 'panel'} light={lightFor(scene)} beams={!calm} />
         {ready && <Show s={s} level={levelOf(host)} her={host.voice.her} />}
-        <Bug host={host} scene={scene} />
+        <Bug host={host} scene={scene} code={code} />
         {bubble && <div className={`bubble ${say.talking ? '' : 'quiet'} ${say.text.length > 75 ? 'long' : ''}`}>{say.text}</div>}
         {scene.k === 'intro' && <div className="stinger" key={`st${scene.title}`}><i /><i /><i /></div>}
         <main className="main" key={scene.k === 'question' ? `q${scene.id}` : scene.k}>
@@ -84,13 +86,13 @@ const levels = new WeakMap<Host, () => number>();
 const levelOf = (h: Host) => { let f = levels.get(h); if (!f) levels.set(h, (f = () => h.voice.level())); return f; };
 
 /** Logo pořadu a ukazatel, kolikáté kolo běží. */
-function Bug({ host, scene }: { host: Host; scene: Scene }) {
+function Bug({ host, scene, code }: { host: Host; scene: Scene; code?: string }) {
   const { show, step } = host.game;
   const rounds = show.filter((x) => x !== 'vote' && x !== 'podium');
   const at = show.slice(0, step + 1).filter((x) => x !== 'vote' && x !== 'podium').length + (show[step] === 'vote' ? 1 : 0);
   if (scene.k === 'lobby') return null;
   return (
-    <div className="bug"><b>Bzum!</b>{scene.k === 'podium' ? <span>Vyhlášení</span> : step >= 0 && <><span>{at}. kolo z {rounds.length}</span><i>{rounds.map((r, i) => <u key={r} className={i + 1 < at ? 'past' : i + 1 === at ? 'now' : ''} />)}</i></>}</div>
+    <div className="bug"><b>Bzum!</b>{scene.k === 'podium' ? <span>Vyhlášení</span> : step >= 0 && <><span>{at}. kolo z {rounds.length}</span><i>{rounds.map((r, i) => <u key={r} className={i + 1 < at ? 'past' : i + 1 === at ? 'now' : ''} />)}</i></>}{code && <em>Vrátit se do hry: {location.host}, místnost <strong>{code}</strong></em>}</div>
   );
 }
 
@@ -176,28 +178,41 @@ function Question({ s, q }: { s: GameState; q: S<'question'> }) {
       {q.mode === 'race' && <Track s={s} q={q} />}
       <Bar title={`${q.cat}, otázka ${q.no}${q.mode === 'race' || q.mode === 'boil' ? '' : ` z ${q.of}`}`} s={s} />
       <h2 className={size(q.note ? q.q + q.note : q.q)}>{q.note ? <><s>{q.q}</s><strong className="claim">{q.note}</strong></> : q.q}</h2>
+      {q.media && <Media m={q.media} shown={!!r} on={q.open} />}
       {secret ? (
         <div className="victims">
           {Object.entries(q.fx).map(([seat, list]) => <div key={seat}><Avatar kind={who(s, +seat).avatar} face="smutek" /><span>{who(s, +seat).name}</span>{list.map((f) => <FxIcon key={f} fx={f} size={64} />)}</div>)}
           <p>Možnosti vidíte jen na mobilu</p>
         </div>
       ) : (
-        <Options opts={q.opts} visible={visible} correct={r?.correct ?? null} picks={r ? s.players.map((p) => ({ p, i: r.out[p.seat]?.i ?? null })) : []} />
+        <Options opts={q.opts} visible={visible} correct={r?.correct ?? null} picks={r ? s.players.map((p) => ({ p, i: r.out[p.seat]?.i ?? null })) : []} mute={r ? s.players.filter((p) => p.connected && r.out[p.seat]?.i === null) : []} />
       )}
     </div>
   );
 }
-function Options({ bad = [], marks, opts, visible, correct, picks, picked }: { bad?: number[]; /** Místo písmen fajfka a křížek. */ marks?: boolean; opts: string[]; visible: boolean; correct: number | null; picks: { p: Player; i: number | null }[]; picked?: number | null }) {
+interface Said { p: Player; i: number | null }
+/** Hráči z pokusů a z právě vyhodnocené odpovědi, každý jednou. */
+const said = (s: GameState, tried: Tried[], seat: number | null, i: number | null): Said[] => [...tried.filter((t) => t.seat !== seat || i === null).map((t) => ({ p: who(s, t.seat), i: t.i as number | null })), ...(seat !== null && i !== null ? [{ p: who(s, seat), i }] : [])];
+/** Po vyhodnocení je správná odpověď zelená s fajfkou, vybraná špatná červená s křížkem a u každé stojí, kdo ji dal. */
+function Options({ bad = [], opts, visible, correct, picks, mute = [] }: { bad?: number[]; opts: string[]; visible: boolean; correct: number | null; picks: Said[]; /** Kdo nestihl odpovědět. */ mute?: Player[] }) {
   return (
-    <div className={`opts ${visible ? 'on' : ''} ${opts.some((o) => o.length > 42) ? 'tiny' : opts.some((o) => o.length > 21) ? 'small' : ''}`}>
-      {opts.map((o, i) => (
-        <div key={i} className={`opt c${i} ${bad.includes(i) ? 'bad' : correct === null ? '' : correct === i ? 'win' : 'lose'} ${picked === i ? 'picked' : ''}`}>
-          <b>{marks ? (correct === i || bad.includes(i)) && <Verdict ok={correct === i} /> : LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}</span>
-          <div className="faces">{picks.filter((x) => x.i === i).map(({ p }) => <Avatar key={p.seat} kind={p.avatar} face={correct === i ? 'radost' : 'smutek'} />)}</div>
-        </div>
-      ))}
+    <div className={`opts ${visible ? 'on' : ''} ${correct !== null ? 'judged' : ''} ${opts.some((o) => o.length > 42) ? 'tiny' : opts.some((o) => o.length > 21) ? 'small' : ''}`}>
+      {opts.map((o, i) => {
+        const mine = picks.filter((x) => x.i === i), win = correct === i, miss = !win && (bad.includes(i) || mine.length > 0) && (correct !== null || bad.includes(i) || picks.length > 0);
+        return (
+          <div key={i} className={`opt c${i} ${win ? 'win' : miss ? 'miss' : correct !== null ? 'lose' : ''} ${mine.length ? 'has' : ''}`}>
+            <b>{win || miss ? <Verdict ok={win} /> : LETTERS[i]}</b>
+            <span>{o.includes('_') ? <Masked q={o} /> : o}{mine.length > 0 && <Names list={mine.map((x) => x.p)} ok={win} />}</span>
+          </div>
+        );
+      })}
+      {mute.length > 0 && <p className="mute">Bez odpovědi: {mute.map((p) => p.name).join(', ')}</p>}
     </div>
   );
+}
+function Names({ list, ok }: { list: Player[]; ok: boolean }) {
+  if (list.length > 3) return <small className="said crowded">{list.map((p) => p.name).join(', ')}</small>;
+  return <small className="said">{list.map((p) => <em key={p.seat}><Avatar kind={p.avatar} face={ok ? 'radost' : 'smutek'} />{p.name}</em>)}</small>;
 }
 
 function Track({ s, q }: { s: GameState; q: S<'question'> }) {
@@ -248,7 +263,7 @@ function Bomb({ s, b }: { s: GameState; b: S<'bomb'> }) {
         {b.phase === 'ready' || boom ? <h2 className="ask">{boom ? `${h.name} přichází až o 400 bodů` : 'Doutnák hoří…'}</h2>
           : <h2 className={size(b.q, 44)}>{b.q}</h2>}
       </div>
-      {b.opts.length > 0 && !boom && <Options opts={b.opts} visible correct={b.correct} picks={[]} picked={b.picked} />}
+      {b.opts.length > 0 && !boom && <Options opts={b.opts} visible correct={b.correct} picks={said(s, [], b.holder, b.picked)} />}
     </div>
   );
 }
@@ -262,7 +277,7 @@ function Buzzer({ s, b }: { s: GameState; b: S<'buzzer'> }) {
       <Bar title={title} s={s} right={<small>{b.cat}, otázka {b.no} z {b.of}</small>} />
       <h2 className={size(b.q)}>{b.q}</h2>
       {b.phase === 'listen' && !b.open ? <div className="stagebuzz"><i className="domebig" /></div> : (
-        <div className="duel">{h && <Avatar kind={h.avatar} face={b.phase === 'wrong' ? 'smutek' : b.phase === 'right' ? 'radost' : 'ok'} />}<Options opts={b.opts} bad={b.bad} visible correct={b.phase === 'wrong' ? null : b.correct} picks={[]} picked={b.picked} /></div>
+        <div className="duel">{h && <Avatar kind={h.avatar} face={b.phase === 'wrong' ? 'smutek' : b.phase === 'right' ? 'radost' : 'ok'} />}<Options opts={b.opts} bad={b.bad} visible correct={b.phase === 'wrong' ? null : b.correct} picks={said(s, b.tried, b.holder, b.picked)} /></div>
       )}
     </div>
   );
@@ -293,7 +308,7 @@ function Dare({ s, d }: { s: GameState; d: S<'dare'> }) {
       <h2 className={size(d.q)}>{d.q}</h2>
       {!t ? (
         <div className="handover"><div><Avatar kind={a.avatar} face="radost" /><b>{a.name}</b></div><svg viewBox="0 0 220 80" aria-hidden="true"><path d="M8 40h176M150 10l40 30-40 30" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /></svg><div className="crowdpick">{s.players.filter((p) => p.connected && p.seat !== a.seat).map((p) => <Avatar key={p.seat} kind={p.avatar} />)}</div></div>
-      ) : <div className="duel"><Avatar kind={t.avatar} face={d.phase === 'right' ? 'radost' : done ? 'smutek' : 'ok'} /><Options opts={d.opts} visible correct={d.correct} picks={[]} picked={d.picked} /></div>}
+      ) : <div className="duel"><Avatar kind={t.avatar} face={d.phase === 'right' ? 'radost' : done ? 'smutek' : 'ok'} /><Options opts={d.opts} visible correct={d.correct} picks={said(s, [], d.target, d.picked)} mute={done && d.picked === null ? [t] : []} /></div>}
     </div>
   );
 }
@@ -305,8 +320,8 @@ function Hunt({ s, h }: { s: GameState; h: S<'hunt'> }) {
     <div className={`question hunt ${h.mode}`}>
       <Bar title={title} s={s} right={<small>{h.cat}, otázka {h.no} z {h.of}</small>} />
       <h2 className={size(h.q)}>{h.q}</h2>
-      {h.opts.length > 0 ? <div className={p ? 'duel' : ''}>{face}<Options opts={h.opts} bad={h.bad} marks={snap} visible correct={h.phase === 'wrong' ? null : h.correct} picks={[]} picked={h.picked} /></div>
-        : snap && h.show ? <div className={`flashcard ${h.phase === 'wrong' ? 'miss' : ''}`} key={h.show}>{h.phase === 'wrong' && <Verdict ok={false} />}<b>{h.show}</b></div> : null}
+      {h.opts.length > 0 ? <div className={p ? 'duel' : ''}>{face}<Options opts={h.opts} bad={h.bad} visible correct={h.phase === 'wrong' ? null : h.correct} picks={said(s, h.tried, h.holder, h.picked)} /></div>
+        : snap && h.show ? <div className={`flashcard ${h.phase === 'wrong' ? 'miss' : ''}`} key={h.show}>{h.phase === 'wrong' && <Verdict ok={false} />}<b>{h.show}</b>{h.phase === 'wrong' && p && <Names list={[p]} ok={false} />}</div> : null}
     </div>
   );
 }
@@ -372,6 +387,7 @@ function Order({ s, o }: { s: GameState; o: S<'order'> }) {
       <ol className={o.reveal ? 'done' : ''}>
         {(o.reveal ? o.reveal.items : o.items.map((x) => [x, ''] as [string, string])).map(([t, note], i) => <li key={t} style={{ animationDelay: `${i * 0.35}s` }}>{o.reveal && <b>{i + 1}</b>}<span>{t}</span>{note && <small>{note}</small>}</li>)}
       </ol>
+      {o.reveal && <ul className="hits">{s.players.filter((p) => o.reveal!.out[p.seat]).sort((a, b) => o.reveal!.out[b.seat]!.hits - o.reveal!.out[a.seat]!.hits).map((p) => { const n = o.reveal!.out[p.seat]!.hits; return <li key={p.seat} className={n === 4 ? 'all' : n ? '' : 'none'}><Avatar kind={p.avatar} face={n === 4 ? 'radost' : n ? 'ok' : 'smutek'} />{p.name}<b>{n} ze 4</b></li>; })}</ul>}
     </div>
   );
 }

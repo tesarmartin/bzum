@@ -4,11 +4,11 @@ import type { Scene } from '../game/types.ts';
 
 export type Light = 'main' | 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | 'sabotage' | 'steal' | 'order' | 'race' | 'gold' | 'pie' | 'boil' | 'dare' | 'snap' | 'slow';
 export type View = 'quiz' | 'panel';
-const BY_TITLE: Record<string, Light> = { 'Rychlé prsty': 'fast', 'Pravda, nebo lež': 'truth', 'Souboj bzučáků': 'buzzer', 'Horká brambora': 'bomb', 'Vsaď si': 'bet', 'Tipni číslo': 'guess', Sabotáže: 'sabotage', Zlodějna: 'steal', 'Seřaď to': 'order', 'Finálový sprint': 'race', 'Dortová bitva': 'pie', 'Bod varu': 'boil', 'Hoď to na druhého': 'dare', Postřeh: 'snap', Odkrývačka: 'slow' };
+const BY_TITLE: Record<string, Light> = { 'Rychlé prsty': 'fast', 'Pravda, nebo lež': 'truth', 'Souboj bzučáků': 'buzzer', 'Horká brambora': 'bomb', 'Vsaď si': 'bet', 'Tipni číslo': 'guess', Sabotáže: 'sabotage', Zlodějna: 'steal', 'Seřaď to': 'order', 'Finálový sprint': 'race', 'Dortová bitva': 'pie', 'Bod varu': 'boil', 'Hoď to na druhého': 'dare', Postřeh: 'snap', Odkrývačka: 'slow', 'Poznáš to?': 'guess' };
 
 export function lightFor(s: Scene): Light {
   if (s.k === 'intro') return BY_TITLE[s.title] ?? 'main';
-  if (s.k === 'question' || s.k === 'hunt') return s.mode;
+  if (s.k === 'question' || s.k === 'hunt') return s.mode === 'look' ? 'guess' : s.mode;
   if (s.k === 'podium' || s.k === 'scores') return 'gold';
   if (s.k === 'lobby' || s.k === 'vote') return 'main';
   return s.k;
