@@ -286,7 +286,7 @@ function Buzzer({ s, b }: { s: GameState; b: S<'buzzer'> }) {
 // ---------- dorty, předávání, postřeh a odkrývačka ----------
 function Pie({ s, x }: { s: GameState; x: S<'pie'> }) {
   const a = who(s, x.thrower), v = x.victim !== null ? who(s, x.victim) : null, lit = useAim(x.order, x.stop);
-  const title = !v ? (x.stop === null ? `${a.name} zastavuje terč` : 'Letí!') : !x.landed ? 'Letí!' : x.out ? `${v.name} končí v bitvě` : 'Zásah!';
+  const title = !v ? (x.stop === null ? `${a.name} zastavuje terč` : 'Letí!') : !x.landed ? 'Letí!' : x.out ? `${v.name} končí v bitvě` : v.seat === a.seat ? 'Vlastní gól!' : 'Zásah!';
   return (
     <div className="pie">
       <Bar title={title} s={s} />

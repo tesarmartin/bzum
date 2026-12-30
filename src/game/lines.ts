@@ -136,6 +136,7 @@ export const L = {
   },
   pieThrow: (n: string) => pick([`${n} drží dort a terč už běží!`, `Dort má ${n}! Všichni k zemi!`]),
   pieHit: (a: string, b: string) => { const d = dative(b); return d ? pick([`${a} posílá ${d} dort přímo do obličeje!`, `Šlehačka letí! ${a} trefuje cíl!`]) : pick([`${a} hází a ${b} má dort v obličeji!`, `Šlehačka letí! ${b} to schytává!`]); },
+  pieSelf: (n: string) => pick([`Vlastní gól! ${n} má dort v obličeji!`, `Ajaj! ${n} si servíruje dort přímo do nosu!`, `Pozor na bumerang! ${n} to schytává od vlastní ruky!`]),
   pieOut: (n: string) => pick([`${n} už přes šlehačku nevidí. Konec bitvy!`, `Plný zásah! ${n} končí v bitvě!`]),
   pieWin: (n: string) => `Poslední na nohou zůstává ${n}! Dortová prémie je doma!`,
   boilWin: (n: string) => pick([`Bublá to! Do varu se dostává ${n}!`, `${n} se vaří! Prémie je doma!`]),

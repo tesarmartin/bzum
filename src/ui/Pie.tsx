@@ -72,7 +72,7 @@ export function PieFly({ from, to, size, beat }: { from: Spot; to: Spot; size: S
     const u = Math.min(1, Math.max(0, (now - t0.current) / (FLY - 40)));
     // Ruka se nejdřív napřáhne, pak dort vyletí obloukem.
     const q = u < 0.16 ? -0.05 * Math.sin((u / 0.16) * Math.PI) : (u - 0.16) / 0.84, s = from.s + (to.s - from.s) * q, side = Math.sign(to.x - from.x) || 1;
-    const x = from.x + side * 0.3 * from.s * (1 - q) + (to.x - from.x) * q, y0 = face(from) - 0.1 * from.s, y = y0 + (face(to) - y0) * q - Math.sin(Math.max(0, q) * Math.PI) * Math.min(0.75 * s, 60 + Math.abs(to.x - from.x) * 0.22);
+    const x = from.x + side * 0.3 * from.s * (1 - q) + (to.x - from.x) * q, y0 = face(from) - 0.1 * from.s, y = y0 + (face(to) - y0) * q - Math.sin(Math.max(0, q) * Math.PI) * (from.x === to.x && from.y === to.y ? 1.15 * s : Math.min(0.75 * s, 60 + Math.abs(to.x - from.x) * 0.22));
     const grow = 1 + 0.35 * Math.sin(Math.max(0, q) * Math.PI);
     if (box.current) box.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(side * 360 * q).toFixed(1)}deg) scale(${(s * grow / 100).toFixed(4)})`;
     if (img.current) img.current.style.transform = cell(Math.min(8, Math.max(0, Math.round((q - 0.35) * 13))), 3);

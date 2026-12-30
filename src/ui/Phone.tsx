@@ -42,7 +42,8 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
   const [loud, setLoud] = useState(() => store.get<boolean>('loud') ?? true);
   const [draft, setDraft] = useState(emptyDraft);
   const [rating, setRating] = useState(false);
-  const [rated, setRated] = useState('');
+  // Hodnotí se jen jednou pro každé zařízení, ne po každé hře.
+  const [rated, setRated] = useState(false), [judged, setJudged] = useState(() => !demo && !!store.get<boolean>('hodnoceno'));
   const [studio, setStudio] = useStudio();
   const artReady = useStudioArt(studio && !!view?.stage, !!view?.stage?.her);
   const [stuck, setStuck] = useState(false);
@@ -118,7 +119,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
             setEdit(false);
           }} />
         ) : rating && view.rate && (s.k === 'end' || s.k === 'lobby') ? (
-          <Feedback rounds={view.rate.rounds} d={draft} onChange={setDraft} onClose={() => setRating(false)} onSend={() => { link.send({ t: 'rate', id: view.rate!.id, ...draft }); setRated(view.rate!.id); setDraft(emptyDraft); setRating(false); }} />
+          <Feedback rounds={view.rate.rounds} d={draft} onChange={setDraft} onClose={() => setRating(false)} onSend={() => { link.send({ t: 'rate', id: view.rate!.id, ...draft }); setRated(true); setJudged(true); if (!demo) store.set('hodnoceno', true); setDraft(emptyDraft); setRating(false); }} />
         ) : voices && solo && s.k === 'lobby' ? (
           <VoicePick studio={studio} onStudio={setStudio} voice={solo.voice} onDone={() => setVoices(false)} />
         ) : crew && view.crew && s.k === 'lobby' ? (
@@ -130,7 +131,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
         ) : cam && waiting && s.k === 'answer' ? (
           <div className="pads sent"><h2 className="q">{s.q}</h2>{shot?.media && <Media m={shot.media} shown={false} on={shot.open} />}<div className={`pad c${s.picked} picked`}><b>{LETTERS[s.picked!]}</b><span>{s.opts[s.picked!]}</span></div>{cam.scene.k === 'question' && <p>Odpověděli {cam.scene.answered.length} z {cam.players.filter((p) => p.connected && !(cam.scene.k === 'question' && cam.scene.bench?.includes(p.seat))).length}</p>}</div>
         ) : <>{s.k === 'answer' && shot?.media && <Media m={shot.media} shown={false} on={shot.open} />}<Screen studio={studio} onStudio={setStudio} key={'id' in s ? `${s.k}${s.id}` : s.k} s={s} link={link} view={view} remote={remote} solo={solo} onVoices={() => setVoices(true)} onRemote={far} onEdit={() => setEdit(true)} onRounds={() => setRounds(true)} onBots={() => setBots(true)} onCrew={() => setCrew(true)} demo={demo} /></>}
-        {me && !view.paused && !joining && !rating && (s.k === 'end' || (s.k === 'lobby' && !rounds && !bots && !voices && !crew)) && (view.rate && view.rate.id !== rated
+        {me && !view.paused && !joining && !rating && (s.k === 'end' || (s.k === 'lobby' && !rounds && !bots && !voices && !crew)) && (view.rate && !judged
           ? <div className="ratebox"><p>{s.k === 'end' ? 'Jak se ti hra líbila?' : 'Jak se ti líbila poslední hra?'}</p><Stars value={draft.stars} onPick={(stars) => { setDraft({ ...draft, stars }); setRating(true); }} /></div>
           : rated && s.k === 'end' ? <p className="ratebox thanks">Díky za zpětnou vazbu!</p> : null)}
         {view.stage && me && !view.paused && !joining && !(rating && view.rate && s.k === 'end') && !(s.k === 'lobby' && (rounds || bots || voices || crew)) && !(cam && !passive) && <Stage v={view.stage} me={me.seat} full={passive} studio={!!cam} />}
@@ -240,13 +241,13 @@ function Invite({ code }: { code: string }) {
 }
 
 /** Dortová bitva: terč běhá po soupeřích, hráč ho zastaví. */
-function Aim({ s, link }: { s: P<'aim'>; link: PlayerLink }) {
+function Aim({ s, link, me }: { me?: number; s: P<'aim'>; link: PlayerLink }) {
   const [stop, setStop] = useState<number | null>(null), lit = useAim(s.targets.map((t) => t.seat), stop);
   const go = () => { if (stop !== null) return; setStop(lit); link.send({ t: 'target', seat: lit }); };
   return (
     <div className="aim">
       <h2>Zastav terč!</h2>
-      <ul className={s.targets.length > 4 ? 'many' : ''}>{s.targets.map((t) => <li key={t.seat} className={lit === t.seat ? 'lit' : ''}><Avatar kind={t.avatar} />{lit === t.seat && <CrosshairArt />}<b>{t.name}</b></li>)}</ul>
+      <ul className={s.targets.length > 4 ? 'many' : ''}>{s.targets.map((t) => <li key={t.seat} className={lit === t.seat ? 'lit' : ''}><Avatar kind={t.avatar} />{lit === t.seat && <CrosshairArt />}<b>{t.seat === me ? 'Ty!' : t.name}</b></li>)}</ul>
       <Dome label="Hodit dort" onPress={go} />
     </div>
   );
@@ -283,7 +284,7 @@ function Screen({ s, link, view, remote, solo, onVoices, onRemote, onEdit, onRou
     case 'vote': return <Vote s={s} link={link} />;
     case 'answer': return <Answer s={s} link={link} />;
     case 'target': return <div className="targets"><h2>{s.title}</h2><Targets list={s.targets} onPick={(seat) => link.send({ t: 'target', seat })} /></div>;
-    case 'aim': return <Aim s={s} link={link} />;
+    case 'aim': return <Aim s={s} link={link} me={view.me?.seat} />;
     case 'buzzer': return <Buzz s={s} link={link} />;
     case 'bet': return <Bet s={s} link={link} />;
     case 'guess': return <Guess s={s} link={link} />;

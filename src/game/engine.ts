@@ -1050,16 +1050,15 @@ export class Game {
     const before = this.scores(), hits: Record<number, number> = {};
     const alive = () => this.online().filter((p) => (hits[p.seat] ?? 0) < lives);
     this.state.marks = { kind: 'pie', max: lives, n: {} };
-    await this.intro('Dortová bitva', ['Správně: 100 bodů', 'Nejrychlejší zastaví běžící terč a hodí dort', `Po ${lives === 2 ? 'dvou' : 'třech'} zásazích už neodpovídáš`, 'Kdo vydrží, bere prémii 300 bodů'], pick(this.S.pie));
+    await this.intro('Dortová bitva', ['Správně: 100 bodů', 'Nejrychlejší zastaví běžící terč a hodí dort', 'Terč běhá i přes toho, kdo hází', `Po ${lives === 2 ? 'dvou' : 'třech'} zásazích už neodpovídáš`, 'Kdo vydrží, bere prémii 300 bodů'], pick(this.S.pie));
     for (const [i, q] of qs.entries()) {
       const { right, out } = await this.ask(q, 'pie', i + 1, n, this.T.pie, {}, (p, ok) => (ok ? this.add(p, 100) : 0), this.state.players.filter((p) => (hits[p.seat] ?? 0) >= lives).map((p) => p.seat));
       const thrower = right.filter((p) => alive().some((a) => a.seat === p.seat)).sort((a, b) => out[a.seat]!.ms! - out[b.seat]!.ms!)[0];
       const prey = alive().filter((p) => p.seat !== thrower?.seat);
       if (!thrower || !prey.length) { await this.react(right, out); if (alive().length < 2) break; continue; }
       await this.clock.sleep(1500);
-      // Na jediného soupeře není co zastavovat, dort letí rovnou.
-      const solo = prey.length === 1, seat = solo ? prey[0]!.seat : await this.aim(thrower, prey);
-      if (solo) this.set({ k: 'pie', thrower: thrower.seat, order: [seat], stop: seat, victim: null, landed: false, out: false });
+      // Terč běhá i přes házejícího: kdo klepne ve špatnou chvíli, má dort sám.
+      const seat = await this.aim(thrower, [...prey, thrower]), own = seat === thrower.seat;
       this.sfx.play('reveal');
       this.patch({ stop: seat });
       await this.clock.sleep(600);
@@ -1073,7 +1072,7 @@ export class Game {
       this.vibe(v.seat, [300]);
       this.state.marks = { kind: 'pie', max: lives, n: { ...hits } };
       this.patch({ landed: true });
-      await this.say(gone ? L.pieOut(v.name) : L.pieHit(thrower.name, v.name), 'sok');
+      await this.say(own ? L.pieSelf(v.name) : gone ? L.pieOut(v.name) : L.pieHit(thrower.name, v.name), 'sok');
       await this.clock.sleep(900);
       if (alive().length < 2) break;
     }
@@ -1084,7 +1083,7 @@ export class Game {
     this.state.marks = null;
     await this.showScores('Po dortové bitvě', before);
   }
-  /** Terč běhá po soupeřích, dokud ho hráč nezastaví. Platí místo, které svítilo u něj na displeji. */
+  /** Terč běhá po hráčích, dokud ho hráč nezastaví. Platí místo, které svítilo u něj na displeji. */
   private async aim(who: Player, prey: Player[]): Promise<number> {
     // Pořadí jako u pultíků, jen pokaždé začíná jinde.
     const seats = prey.map((p) => p.seat).sort((a, b) => a - b), from = Math.floor(Math.random() * seats.length);

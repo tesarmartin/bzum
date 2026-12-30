@@ -44,7 +44,7 @@ export class Bot {
     if (s.k === 'buzzer' && !s.locked && Math.random() < this.brave) { const t = (1500 + Math.random() * 7000) * this.delay; this.timer = setTimeout(() => this.link.send({ t: 'press', id: s.id, ms: t }), t); }
     if (s.k === 'bet') later(1500, 5000, () => ({ t: 'bet', amount: s.amounts[rnd(s.amounts.length)]! }));
     if (s.k === 'guess' && !s.done) later(4000, 12000, () => ({ t: 'guess', id: s.id, value: Math.round(this.peek() + (Math.random() - 0.5) * (s.max - s.min) * 0.6 * (1.2 - this.skill)) }));
-    if (s.k === 'aim') { const ms = 900 + Math.random() * 3600; this.timer = setTimeout(() => this.link.send({ t: 'target', seat: aimed(s.targets.map((t) => t.seat), ms) }), ms); }
+    if (s.k === 'aim') { const at = () => 900 + Math.random() * 3600; let ms = at(); /* Do vlastního obličeje se počítač trefí jen občas. */ if (aimed(s.targets.map((t) => t.seat), ms) === v.me?.seat && Math.random() < 0.7) ms = at(); this.timer = setTimeout(() => this.link.send({ t: 'target', seat: aimed(s.targets.map((t) => t.seat), ms) }), ms); }
     if (s.k === 'target') later(900, 2500, () => ({ t: 'target', seat: s.targets[rnd(s.targets.length)]!.seat }));
     if (s.k === 'sabotage') later(1500, 6000, () => (s.fx.length && s.targets.length ? { t: 'sabotage', fx: s.fx[rnd(s.fx.length)]!, seat: s.targets[rnd(s.targets.length)]!.seat } : { t: 'sabotage', fx: null, seat: 0 }));
     if (s.k === 'order' && !s.done) later(7000, 16000, () => ({ t: 'order', id: s.id, order: this.sorted() }));

@@ -61,6 +61,8 @@ export class Stats extends DurableObject<Env> {
     const who = await digest(`bzum|${str(r.pid, 60)}`), sql = this.ctx.storage.sql;
     if ((sql.exec<{ n: number }>('SELECT count(*) AS n FROM ratings').toArray()[0]?.n ?? 0) >= 20000) return false;
     const list = (v: unknown) => JSON.stringify(arr(v, 20).filter((x) => Number.isInteger(x) && x >= 0 && x < 50)), round = (v: unknown) => (KINDS.has(String(v)) ? String(v) : '');
+    // Každý hodnotí jen jednou, další hodnocení ze stejného zařízení se nepočítá.
+    if (sql.exec('SELECT 1 FROM ratings WHERE who = ? AND game != ? LIMIT 1', who, id).toArray().length) return true;
     sql.exec('INSERT OR REPLACE INTO ratings VALUES (?,?,?,?,?,?,?,?,?,?,?)', id, who, Date.now(), stars, list(r.good), list(r.bad), round(r.best), round(r.worst), str(r.note, 500).trim(), r.noTv ? 1 : 0, num(r.people, 12));
     return true;
   }
