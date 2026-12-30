@@ -1,5 +1,5 @@
 """Plynulé pohyby: python3 pohyb.py <složka> <co> [první] [krok]
-co = hlava | telo | ruka-<klip> | radost-<postava> | oslava-<postava>-<styl>. Moderátorka: KDO=hostka. Moderátor je rozložený na nehybné tělo, hlavu a ruce, které hra skládá na sebe."""
+co = hlava | telo | ruka-<klip> | radost-<postava> | oslava-<postava>-<styl> | bum-<postava>. Moderátorka: KDO=hostka. Moderátor je rozložený na nehybné tělo, hlavu a ruce, které hra skládá na sebe."""
 import sys, os, math, time, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, bpy, foto, figury, hlina, pozy
@@ -51,6 +51,53 @@ if what.startswith('oslava-'):
         f = f'{out}/{what}-{i:02d}.png'
         if os.path.exists(f): continue
         t = time.time(); uklid(keep, heads); figury.build(k, oslava(styl, i, N), heads); foto.render(f); print('OSLAVA', k, styl, i, round(time.time() - t, 1), flush=True)
+    sys.exit()
+# Co komu výbuch sundá z hlavy a komu se naježí vlasy.
+KLOBOUK = {1: 'koruna obruc cepice kameny kulicky', 4: 'klobouk stuha', 5: 'klobouk stuha spona', 7: 'satek lem uzel', 8: 'prilba pasek stit hvezda reminek', 9: 'cepice', 11: 'klobouk pasek hvezda', 12: 'korunka kameny', 13: 'prilba obruc nyty rohy objimky', 15: 'klobouk stuha kytka stred', 19: 'cepice pasek ksilt odznak hvezda'}
+JEZEK = ('vlasy', 'ofina', 'kudrny')
+_saze = {}
+def saze(o, sila):
+    """Začerní materiál od kouře. Místy prosvítá původní barva."""
+    if o.get('saze') or not o.data.materials: return
+    m0 = o.data.materials[0]; key = (m0.name, sila)
+    if key not in _saze:
+        m = m0.copy(); n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; inp = b.inputs['Base Color']; t = n.new('ShaderNodeTexCoord'); x = n.new('ShaderNodeTexNoise'); x.inputs['Scale'].default_value = 4.6; x.inputs['Detail'].default_value = 7; x.inputs['Roughness'].default_value = .62; l.new(t.outputs['Object'], x.inputs['Vector'])
+        r = n.new('ShaderNodeValToRGB'); l.new(x.outputs[0], r.inputs[0]); e = r.color_ramp.elements; e[0].position, e[1].position = .505, .6; e[0].color = (0, 0, 0, 1); e[1].color = (sila,) * 3 + (1,)   # jen šmouhy, mezi nimi zůstává původní barva
+        mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; l.new(r.outputs[0], mx.inputs[0]); src = inp.links[0].from_socket if inp.links else None
+        if src: l.new(src, mx.inputs[6])
+        else: mx.inputs[6].default_value = inp.default_value
+        mx.inputs[7].default_value = (.02, .02, .022, 1); l.new(mx.outputs[2], inp); b.inputs['Metallic'].default_value *= .3; b.inputs['Roughness'].default_value = max(.6, b.inputs['Roughness'].default_value); _saze[key] = m
+    o.data.materials[0] = _saze[key]; o['saze'] = 1
+def vybuch(i):
+    """Snímky 0 až 3: leknutí. Snímky 4 až 13: omámené pohupování, které se opakuje."""
+    if i < 4:
+        u = (1, .92, .7, .4)[i]; h = lambda sd: R((sd * (.3 + .14 * u), -.16, .12 + .62 * u), (sd * .5, -.25, 1.4 * u - .5), (0, -1, .1), 'open', (sd, .2, -.5))
+        return dict(R=h(-1), L=h(1), head=(-.14 * u, 0, 0), lean=(-.1 * u, 0), spread=.05, squat=.02, face='sok')
+    a = 2 * math.pi * (i - 4) / 10; s, c = math.sin(a), math.cos(a); h = lambda sd: R((sd * .3, -.15 - .02 * c, .06), (sd * .12, -.3, -1), (-sd, 0, 0), 'rest')
+    return dict(R=h(-1), L=h(1), head=(.06 + .03 * c, .12 * s, .15 * s), lean=(.05, .07 * s), spread=.05, squat=.03 + .015 * c, face='mrk' if i in (8, 9) else 'sok' if i < 8 else 'smutek')
+if what.startswith('bum-'):
+    k = int(what[4:]); q = int(os.environ.get('NAHLED', 0)); s = foto.scene(*((224, 352, 5) if q else (448, 704, 10))); foto.lights(1.2); foto.camera((0, 1.235), 2.62); keep = set(bpy.data.objects); heads = {}; N = 14; pryc = KLOBOUK.get(k, '').split(); jm = lambda o: o.name.split('.')[0]
+    f = f'{out}/klobouk-{k}.png'
+    if pryc and not os.path.exists(f):  # samotný klobouk v klidové póze, ve hře odletí zvlášť
+        figury.build(k, dict(R=pozy.rest(-1), L=pozy.rest(1), face='sok'), heads)
+        for o in bpy.data.objects:
+            if o.type == 'MESH': o.hide_render = not (jm(o) in pryc and any(o in l for l in heads.values()))
+        foto.render(f)
+        for o in bpy.data.objects:
+            if o.type == 'MESH': o.hide_render = False
+    for i in range(first, N, step):
+        f = f'{out}/{what}-{i:02d}.png'
+        if os.path.exists(f): continue
+        t = time.time(); uklid(keep, heads); figury.build(k, vybuch(i), heads); hl = [o for l in heads.values() for o in l]
+        for o in [o for o in bpy.data.objects if o.type == 'MESH' and o not in keep]:
+            j = jm(o)
+            if o in hl:
+                if j in pryc: o.hide_render = True; continue
+                if j in JEZEK and k in (3, 10, 12, 15) and not o.get('jezek'): o['jezek'] = 1; o.scale = (1.13, 1.1, 1.16); o.location.z = -.045
+                if j == 'Sphere' or j in ('zub', 'zuby', 'pusa', 'jazyk') or o.data.materials[0].name.startswith(('sviti', 'zar')): continue
+                saze(o, .9)
+            else: saze(o, .85 if j == 'ruka' else .7)
+        foto.render(f); print('BUM', k, i, round(time.time() - t, 1), flush=True)
     sys.exit()
 if what.startswith('radost-'):
     k = int(what[7:]); s = foto.scene(448, 704, 22); foto.lights(1.2); foto.camera((0, 1.235), 2.62); keep = set(bpy.data.objects); heads = {}; N = 14

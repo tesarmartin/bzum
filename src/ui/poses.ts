@@ -1,7 +1,7 @@
 // Co který soutěžící zrovna dělá. Společné pro kreslené i 3D studio.
 import type { GameState, Scene } from '../game/types.ts';
 /** klid | přemýšlí | mačká bzučák | jásá | klopí hlavu | děsí se bomby | škodolibě se usmívá */
-export type Pose = 'idle' | 'think' | 'press' | 'win' | 'lose' | 'shake' | 'sly';
+export type Pose = 'idle' | 'think' | 'press' | 'win' | 'lose' | 'shake' | 'sly' | 'boom';
 
 const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('cs-CZ');
 

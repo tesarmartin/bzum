@@ -30,6 +30,7 @@ export function Support() {
       <Qr text={payload(data, amount)} label="QR kód pro platbu" />
       <p>Naskenuj kód v aplikaci své banky{amount ? '' : ' a částku zadej sám'}. Když čteš tohle na mobilu, zkopíruj číslo účtu:</p>
       <div className="acct"><b>{account}</b><button onClick={() => { void navigator.clipboard?.writeText(account).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); }).catch(() => {}); }}>{copied ? 'Zkopírováno' : 'Kopírovat'}</button></div>
+      {!data.ico && <p>Zpráva pro příjemce: <b>Dar na podporu Bzum</b><br />V QR kódu už je vyplněná.</p>}
       <p className="fine">Příjemce: {data.name}{data.ico ? `, IČO ${data.ico}, sídlo ${data.seat}` : ''}. Je to {data.ico ? 'dobrovolný příspěvek na provoz hry' : 'dobrovolný dar'}, ne platba za službu. Nic tím neodemkneš a hra zůstává pro všechny stejná. Nejde o veřejnou sbírku. {data.ico ? 'Jméno a číslo účtu odesílatele uvidím ve výpisu z banky a použiju je jen pro účetnictví.' : 'Jméno a číslo účtu dárce uvidím ve výpisu z banky a použiju je jen pro evidenci darů.'}</p>
       <button ref={close} className="btn" onClick={() => setOpen(false)}>Zavřít</button>
     </div></div>, document.body)}

@@ -21,4 +21,4 @@ export function toIban(raw: string): string | null {
 }
 export const toCzech = (iban: string) => { const pre = iban.slice(8, 14).replace(/^0+/, ''), no = iban.slice(14).replace(/^0+/, ''); return `${pre ? `${pre}-` : ''}${no}/${iban.slice(4, 8)}`; };
 /** Formát QR Platba (Short Payment Descriptor), který čtou české bankovní aplikace. */
-export const payload = (s: Support, amount: number | null) => ['SPD*1.0', `ACC:${s.iban}`, ...(amount ? [`AM:${amount.toFixed(2)}`] : []), 'CC:CZK', s.ico ? 'MSG:PRISPEVEK BZUM' : 'MSG:DAR BZUM', ''].join('*').slice(0, -1);
+export const payload = (s: Support, amount: number | null) => ['SPD*1.0', `ACC:${s.iban}`, ...(amount ? [`AM:${amount.toFixed(2)}`] : []), 'CC:CZK', s.ico ? 'MSG:PRISPEVEK BZUM' : 'MSG:DAR NA PODPORU BZUM', ''].join('*').slice(0, -1);

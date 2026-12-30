@@ -36,6 +36,10 @@ for k in range(20):
     for n in (1, 2):  # každá postava má dvě vlastní oslavy, sousedé se liší
         styl = STYLY[(k + (n - 1) * 2) % 5]; fs = [f'{po}/oslava-{k}-{styl}-{i:02d}.png' for i in range(14)]
         if all(map(os.path.exists, fs)): sheet(fs, 4, 4, 448, 704, f'{out}/postavy/{k}-oslava{n}', (('l', 1), ('m', .75), ('s', .5)), 82)
+for k in range(20):  # výbuch bomby: očouzená postava a klobouk, který odletí zvlášť
+    fs = [f'{po}/bum-{k}-{i:02d}.png' for i in range(14)]
+    if all(map(os.path.exists, fs)): sheet(fs, 4, 4, 448, 704, f'{out}/postavy/{k}-bum', (('l', 1), ('m', .75), ('s', .5)), 82)
+    if os.path.exists(f'{po}/klobouk-{k}.png'): load(f'{po}/klobouk-{k}.png').resize((336, 528), Image.LANCZOS).save(f'{out}/postavy/{k}-klobouk.webp', quality=86, method=6)
 WHO = os.environ.get('KDO', 'host')  # KDO=hostka: moderátorka z vlastní složky
 if os.path.exists(po + '/telo.png'):  # moderátor po vrstvách
     telo = load(po + '/telo.png'); T = np.array(telo).astype(np.float32); hole = T.copy()
