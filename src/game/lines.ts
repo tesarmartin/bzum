@@ -92,7 +92,7 @@ export const KIDS: Record<keyof typeof STATIC, string[]> = {
   boil: ['Bod varu! Správná odpověď zvedne teplotu, nejrychlejšímu rovnou o dva stupně. Kdo první zavře, vyhrává!', 'Bod varu! Komu to začne bublat jako prvnímu?'],
   dare: ['Hoď to na druhého! Uslyšíš otázku a vybereš, kdo na ni odpoví.', 'Hoď to na druhého! Vyber kamaráda, nebo odpověz za sebe.'],
   snap: ['Postřeh! Odpovědi budou naskakovat po jedné. Bzuč, až uvidíš tu správnou!', 'Postřeh! Oči na obrazovku a prst na bzučák!'],
-  slow: ['Odkrývačka! Odpovědi se skládají po písmenkách. Kdo je pozná první?', 'Odkrývačka! Hádej, co se skrývá za čárkami!'],
+  slow: ['Odkrývačka! Odpovědi se skládají po písmenkách. Kdo je pozná první?', 'Odkrývačka! Písmenka přibývají. Kdo to uhodne první?'],
   look: ['Poznáš to? Koukej na obrázek, nebo dobře poslouchej!', 'Poznáš to? Oči otevřít a uši nastražit!'],
   allRight: ['Všichni správně! Paráda!', 'Všichni bez chyby! Velký potlesk!', 'Páni, vy jste ale chytří!', 'Sto procent! Jen tak dál!'],
   noneRight: ['Tahle byla těžká. Nevadí!', 'Nikdo? Nic se neděje, aspoň jsme se něco naučili!', 'Páni, to byl chyták!', 'Nevadí, další bude lehčí!'],

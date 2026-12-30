@@ -1285,19 +1285,26 @@ export class Game {
   // ---------- Odkrývačka: otázka je celá, odpovědi se objevují po písmenkách ----------
   async slow() {
     const n = this.counts.slow, steps = 26;
-    // Jednoslabičné odpovědi by se odkryly naráz, přednost mají delší.
-    const long = (q: Question) => Math.min(...q.opts.map((o) => o.length));
+    // Jednoslabičné odpovědi by se odkryly naráz a z čísel by zbyla jiná čísla, přednost mají delší slova.
+    const long = (q: Question) => Math.min(...q.opts.map((o) => o.replace(/[^\p{L}]/gu, '').length));
     const more = this.bank.take(n * 3, null, true).sort((a, b) => +(long(a) < 5) - +(long(b) < 5)), qs = more.slice(0, n);
     this.bank.release(more.slice(n));
     this.speaker.prefetch([...this.texts(qs), ...this.S.nobody]);
     const before = this.scores();
-    await this.intro('Odkrývačka', ['Odpovědi se odkrývají po písmenkách', 'Klepni na správnou, jakmile ji poznáš', 'První správná: 500 až 200 bodů, čím dřív, tím víc', this.rule('Špatně: minus 150 a konec pokusů', 'Každý má jen jeden pokus')], pick(this.S.slow));
+    await this.intro('Odkrývačka', ['Odpovědi se odkrývají po písmenkách', 'Písmena jsou ve správném pořadí, jen některá chybí', 'Klepni na správnou, jakmile ji poznáš', 'První správná: 500 až 200 bodů, čím dřív, tím víc', this.rule('Špatně: minus 150 a konec pokusů', 'Každý má jen jeden pokus')], pick(this.S.slow));
     for (const [i, q] of qs.entries()) {
       const id = ++this.qid, out: number[] = [], tried: Tried[] = [], right = q.opts[q.correct]!;
       const letters = q.opts.map((o) => { const c = [...o]; return shuffle(c.map((_, k) => k).filter((k) => /[\p{L}\p{N}]/u.test(c[k]!))); });
       let step = 0;
-      // Všechny odpovědi se odkrývají stejným tempem, ať délka nic neprozradí.
-      const text = () => q.opts.map((o, x) => { const hide = new Set(letters[x]!.slice(Math.floor((letters[x]!.length * step) / steps))); return [...o].map((c, k) => (hide.has(k) ? '_' : c)).join(''); });
+      // Mezery ani chybějící písmena nejsou vidět, jinak by odpověď prozradil počet slov a písmen. Všechny ukazují stejně
+      // písmen; kratší se kousek před koncem zastaví, ať není hotová moc brzy. Neúplná odpověď končí třemi tečkami.
+      const longest = Math.max(...letters.map((l) => l.length));
+      const text = () => q.opts.map((o, x) => {
+        const all = letters[x]!, part = step / steps, n = Math.max(Math.floor(all.length * part), Math.min(Math.floor(longest * part), Math.ceil(all.length * 0.6)));
+        if (n >= all.length) return o;
+        const show = new Set(all.slice(0, n));
+        return [...o].filter((_, k) => show.has(k)).join('').toLocaleUpperCase('cs') + '…';
+      });
       const worth = () => 500 - Math.round((30 * step) / steps) * 10;
       this.correct = q.correct;
       this.picks.clear();

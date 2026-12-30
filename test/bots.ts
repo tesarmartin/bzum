@@ -49,7 +49,7 @@ function check(v: PhoneView) {
   }
   if ((s.k === 'buzzer' || s.k === 'bomb') && ['listen', 'answer'].includes(s.phase) && s.correct !== null) fail('řešení předem');
   if (s.k === 'hunt' && ['ready', 'listen'].includes(s.phase) && ((s.opts.length && s.mode === 'snap') || s.correct !== null)) fail('postřeh prozradil možnosti');
-  if (s.k === 'hunt' && s.mode === 'slow' && s.phase === 'listen' && s.worth > 260 && s.opts.every((o) => !o.includes('_'))) fail('odkrývačka ukázala odpovědi celé');
+  if (s.k === 'hunt' && s.mode === 'slow' && s.phase === 'listen' && s.worth > 260 && s.opts.every((o) => !o.endsWith('…'))) fail('odkrývačka ukázala odpovědi celé');
   if (s.k === 'dare' && s.phase === 'pick' && s.opts.length) fail('možnosti před výběrem');
   if ((s.k === 'dare' || s.k === 'hunt') && s.phase === 'answer' && s.correct !== null) fail('řešení předem');
   if (s.k === 'podium' && s.shown === 0 && s.order.slice(0, 3).some((x) => x)) fail('vítěz předem');
