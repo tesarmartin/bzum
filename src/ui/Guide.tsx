@@ -48,6 +48,7 @@ export function Guide() {
           <div><dt>Výběr tématu</dt><dd>Před některými koly hlasujete o tématu. Vždycky vidíte, jaké kolo přijde. Při shodě rozhodne los.</dd></div>
           <div><dt>Zlatý žolík</dt><dd>Každý má jeden na celou hru. Když ho při hlasování použije, téma určí sám.</dd></div>
           <div><dt>Body</dt><dd>Pod nulu nikdo neklesne.</dd></div>
+          <div><dt>Chat a reakce</dt><dd>Klepni na bublinu nahoře na mobilu. Reakci zahraje tvoje postava a zprávu uvidí všichni na televizi. Během otázky se psát nedá, ať se nenapovídá. V dětské a veřejné hře jsou jen reakce.</dd></div>
           <div><dt>Hra pro děti</dt><dd>V lobby přepni na <b>Děti 6–9 let</b> nebo <b>10–13 let</b>. Otázky jsou podle věku, na odpověď je víc času a za chybu se nic nestrhává. Nejmenším moderátor čte i odpovědi. Hra nejde zveřejnit a některá kola se nehrají.</dd></div>
           <div><dt>Nastavení kol</dt><dd>Kdo hru řídí, může v lobby změnit počet kol i otázek a některá kola vypnout.</dd></div>
           <div><dt>Pozdní příchod</dt><dd>Přidat se dá i do rozehrané hry. Začneš se stejně body jako poslední hráč.</dd></div>

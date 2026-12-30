@@ -11,6 +11,7 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
   const timed = ['vote', 'answer', 'target', 'aim', 'sabotage', 'order', 'buzzer', 'bet', 'guess'].includes(screen.k);
   return {
     screen,
+    chat: { off: g.chatOff(), log: p && !g.chatOff() ? g.chatLog : [] },
     noTv: g.noTv,
     rate: p ? g.rateable(p) : null,
     flag: p && g.running ? g.flaggable() : null,
@@ -31,8 +32,8 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
   };
 }
 
-/** Pohled diváka: to samé, co vidí hráč na dálku, bez ovládání. */
-export const watchView = (g: Game): PhoneView => ({ ...phoneView(g, null), screen: { k: 'watch' }, stage: stageFor(g), timer: g.state.timer });
+/** Pohled diváka: to samé, co vidí hráč na dálku, bez ovládání a bez soukromých zpráv. */
+export const watchView = (g: Game): PhoneView => ({ ...phoneView(g, null), screen: { k: 'watch' }, stage: { ...stageFor(g), talk: g.state.talk.filter((t) => t.text === undefined) }, timer: g.state.timer });
 
 /** Televize má v datech i to, co teprve ukáže. Na mobil to smí až ve stejnou chvíli. */
 function stageFor(g: Game): Stage {
@@ -44,7 +45,7 @@ function stageFor(g: Game): Stage {
     const all = Math.min(3, s.order.length);
     scene = { ...s, order: s.shown < all ? s.order.map((seat, i) => (i < all && all - 1 - i < s.shown ? seat : 0)) : s.order, awards: s.awards.slice(0, s.awardsShown) };
   }
-  return { marks: g.state.marks, scene, say: say.text, mood: say.mood, talking: say.talking, her: g.her(), players: players.map(({ pid, seat, name, avatar, score, pos, connected }) => ({ bot: !!botLevel(pid), seat, name, avatar, score, pos, connected })) };
+  return { talk: g.state.talk, marks: g.state.marks, scene, say: say.text, mood: say.mood, talking: say.talking, her: g.her(), players: players.map(({ pid, seat, name, avatar, score, pos, connected }) => ({ bot: !!botLevel(pid), seat, name, avatar, score, pos, connected })) };
 }
 
 /** I hráč bez bodů smí vsadit málo, víc než má ale nikdo. */

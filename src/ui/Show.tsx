@@ -2,6 +2,8 @@
 // Každá postava je jeden velký obrázek se všemi pózami, který se jen posouvá. To zvládne i slabá televize.
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameState, Mood } from '../game/types.ts';
+import { REACTIONS } from '../game/types.ts';
+import { Bubble, TalkBar } from './Talk.tsx';
 import { gainOf, litSeats, poseOf, type Pose } from './poses.ts';
 import { asset, preload } from './Studio.tsx';
 import { onStage, shotFor, type Spot } from './shots.ts';
@@ -198,13 +200,16 @@ export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil.
       {!hide && s.players.map((p, i) => {
         const at = shot.spots[i];
         if (!at) return null;
-        const pose: Pose = !p.connected ? 'idle' : race ? (c.reveal ? ((c.reveal.out[p.seat]?.delta ?? 0) > 0 ? 'win' : 'lose') : c.answered.includes(p.seat) ? 'press' : 'think') : poseOf(c, p.seat);
+        const talk = s.talk.find((t) => t.seat === p.seat), base: Pose = !p.connected ? 'idle' : race ? (c.reveal ? ((c.reveal.out[p.seat]?.delta ?? 0) > 0 ? 'win' : 'lose') : c.answered.includes(p.seat) ? 'press' : 'think') : poseOf(c, p.seat);
+        // Reakci zahraje postava, jen když zrovna nedělá nic důležitějšího.
+        const pose: Pose = talk?.r !== undefined && ['idle', 'think', 'press'].includes(base) ? REACTIONS[talk.r]!.pose : base;
         const gain = gainOf(c, p.seat), on = lit.has(p.seat), k = at.s / 158;
         return (
           <div key={p.seat} className={`place ${p.connected ? '' : 'off'}`}>
             {at.y < 900 && shot.view === 'quiz' && n > 6 && <i className="riser" style={{ left: at.x - at.s * 0.5, top: at.y - 4, width: at.s, zIndex: at.z - 1 }} />}
             <Actor kind={p.avatar} pose={pose} spot={at} seed={p.seat} size={size} creamed={s.marks?.kind === 'pie' ? s.marks.n[p.seat] ?? 0 : 0} fresh={c.k === 'pie' && c.landed && c.victim === p.seat} />
             <Desk at={shot.desks[i]!} name={p.name} bot={!!botLevel(p.pid)} value={!p.connected ? 'odpojen' : race ? `${p.pos} m` : num(p.score)} on={on} />
+            {talk && !talk.text && <Bubble key={talk.id} t={talk} at={at} />}
             {(gain || s.marks) && <div className="tag3" style={{ zIndex: 300, transform: `translate(${at.x}px, ${at.y - at.s * 2.05}px) scale(${Math.min(1.25, Math.max(0.72, k))})` }}>{s.marks && <Marks m={s.marks} seat={p.seat} />}{gain && <em key={gain} className={gain.startsWith('+') ? 'up' : 'down'}>{gain}</em>}</div>}
           </div>
         );
@@ -214,6 +219,7 @@ export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil.
         <div style={{ animationDuration: `${0.9 - c.heat * 0.7}s` }}><img src={asset('rekvizity/bomba.webp')} alt="" /><img src={asset('rekvizity/bomba-zhava.webp')} alt="" style={{ opacity: c.heat }} /><u /></div>
       </div>}
       {c.k === 'bomb' && holder && c.phase === 'boom' && <div className="bang" style={{ left: holder.x, top: holder.y - holder.s, zIndex: 290 }}><i /><i /><i /></div>}
+      {!small && <TalkBar talk={s.talk} players={s.players} all={hide && c.k !== 'lobby'} />}
       {c.k === 'podium' && <Winners s={s} order={c.order} shown={c.shown} spots={shot.spots} size={SMALL_GPU || small ? 'm' : 'l'} />}
     </div>
   );

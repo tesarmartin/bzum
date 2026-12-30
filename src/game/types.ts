@@ -89,7 +89,19 @@ export interface GameState {
   paused: boolean;
   /** Dort na obličeji nebo stupně varu u každého hráče. */
   marks: Marks | null;
+  /** Reakce a zprávy, které zrovna visí nad postavami. */
+  talk: Talk[];
 }
+/** Co zrovna hráč říká: reakce (pořadí v REACTIONS), nebo krátká zpráva. */
+export interface Talk { id: number; seat: number; r?: number; text?: string }
+/** Zpráva v chatu na mobilu. Nikam se neukládá. */
+export interface ChatLine { id: number; seat: number; name: string; text: string }
+/** `pose` je pohyb, kterým postava reakci zahraje. Pořadí neměnit, posílá se číslo. */
+export const REACTIONS = [
+  { e: '👏', name: 'Potlesk', pose: 'win' }, { e: '😂', name: 'Smích', pose: 'win' }, { e: '😱', name: 'Leknutí', pose: 'shake' },
+  { e: '😭', name: 'Smutek', pose: 'lose' }, { e: '😈', name: 'Škodolibost', pose: 'sly' }, { e: '❤️', name: 'Srdíčko', pose: 'win' },
+] as const;
+export const CHAT_MAX = 80;
 export interface Marks { kind: 'pie' | 'heat'; max: number; n: Record<number, number> }
 
 /** Co dostane konkrétní mobil. Nikdy neobsahuje správnou odpověď před odhalením. */
@@ -117,9 +129,11 @@ export type PhoneScreen =
 export interface Target { seat: number; name: string; avatar: number; /** Při krádeži: kolik má bodů. */ score?: number }
 
 /** Dění ve studiu pro hráče na dálku. Nic, co by na televizi ještě nebylo vidět. */
-export interface Stage { marks: Marks | null; scene: Scene; say: string; mood: Mood; talking: boolean; /** Moderuje žena. */ her: boolean; players: { bot: boolean; seat: number; name: string; avatar: number; score: number; pos: number; connected: boolean }[] }
+export interface Stage { talk: Talk[]; marks: Marks | null; scene: Scene; say: string; mood: Mood; talking: boolean; /** Moderuje žena. */ her: boolean; players: { bot: boolean; seat: number; name: string; avatar: number; score: number; pos: number; connected: boolean }[] }
 
 export interface PhoneView {
+  /** Chat. `off` říká, proč se zrovna psát nedá: dětská hra, veřejná hra, nebo se odpovídá na otázku. */
+  chat: { off: 'deti' | 'verejna' | 'otazka' | null; log: ChatLine[] };
 
   /** Hra běží bez televize: vede ji mobil nebo počítač jednoho z hráčů a všichni vidí dění u sebe. */
   noTv: boolean;
@@ -166,6 +180,8 @@ export type ToPhone =
 export type FromPhone =
   | { t: 'hello'; name?: string; avatar?: number; buzz?: number; canSpeak?: boolean; remote?: boolean }
   | { t: 'buzz' }
+  | { t: 'react'; r: number }
+  | { t: 'chat'; text: string }
   | { t: 'vote'; cat: number }
   | { t: 'joker'; cat: number }
   | { t: 'answer'; id: number; i: number; ms: number }

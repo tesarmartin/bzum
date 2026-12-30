@@ -2,7 +2,7 @@
 import type { Tried } from '../game/types.ts';
 import { useEffect, useSyncExternalStore, useState, type ReactNode } from 'react';
 import type { Host } from './host.ts';
-import { FX, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
+import { FX, REACTIONS, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
 import { Avatar } from './Avatar.tsx';
 import { Masked } from './Masked.tsx';
 import { CrosshairArt, Marks, useAim } from './Marks.tsx';
@@ -129,7 +129,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
       <div className={`crowd ${s.players.length > 6 ? 'many' : ''}`}>
         {s.players.map((p) => (
           <button key={p.seat} className={`guest ${p.connected ? '' : 'off'}`} title={`Odebrat hráče ${p.name}`} onClick={() => host.game.kick(p.seat)}>
-            <Avatar kind={p.avatar} face="radost" /><span>{p.name}</span>{botLevel(p.pid) && <small>{botLevel(p.pid)!.name}</small>}
+            {s.talk.filter((t) => t.seat === p.seat && !t.text).map((t) => <i key={t.id} className="say4">{REACTIONS[t.r!]?.e}</i>)}<Avatar kind={p.avatar} face="radost" /><span>{p.name}</span>{botLevel(p.pid) && <small>{botLevel(p.pid)!.name}</small>}
           </button>
         ))}
         {Array.from({ length: Math.max(0, Math.min(4, host.game.limit) - s.players.length) }, (_, i) => <div key={`e${i}`} className="guest empty"><i /><span>volno</span></div>)}

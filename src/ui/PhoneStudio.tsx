@@ -78,7 +78,7 @@ export function PhoneStudio({ v, me, strip, line, level }: { v: Stage; me: numbe
   const c = v.scene, n = v.players.length, race = c.k === 'question' && c.mode === 'race', aim = NAKED.includes(c.k) && c.k !== 'podium' ? { host: true as const } : strip ? { all: true as const } : aimAt(c, me, v.talking), roam = 'all' in aim && !strip;
   useEffect(() => { if (!roam) return; const t = setInterval(() => setTurn((x) => x + 1), 1900); return () => clearInterval(t); }, [roam]);
   const shot = useMemo(() => shotFor(c, n), [onStage(c), race, c.k === 'podium', c.k === 'podium' && c.awardsShown > 0, n]);
-  const s = useMemo(() => ({ scene: c, players: v.players.map((p) => ({ ...p, pid: p.bot ? `#genius-${p.seat}` : `p${p.seat}` })), say: { text: v.say, mood: v.mood, talking: v.talking }, marks: v.marks, timer: null, paused: false }) as unknown as GameState, [v]);
+  const s = useMemo(() => ({ scene: c, players: v.players.map((p) => ({ ...p, pid: p.bot ? `#genius-${p.seat}` : `p${p.seat}` })), say: { text: v.say, mood: v.mood, talking: v.talking }, marks: v.marks, talk: v.talk ?? [], timer: null, paused: false }) as unknown as GameState, [v]);
   const cam = box.w ? look(shot, v.players.map((p) => p.seat), aim, turn, strip, box.w, box.h, [50, line && !strip ? 'host' in aim ? 34 : box.h < 300 ? 44 : 66 : 0]) : null;
   return (
     <div className={`camslot ${strip ? 'strip3' : ''}`} ref={slot} aria-hidden="true">

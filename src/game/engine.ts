@@ -9,8 +9,8 @@ import { Bank, compares, shuffle, type BankData, type Question } from './bank.ts
 import { BOIL, RACE_BACK, buzzWorth, AGES, SLOWER, type Age, cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
 import { KIDS, L, STATIC, pick, points } from './lines.ts';
 import { betAmounts, phoneView, watchView } from './views.ts';
-import { AVATARS, BUZZERS, FX, HEAD_START, FLAGS, MAX_PLAYERS, TRACK } from './types.ts';
-import type { Media, Tried, FromPhone, Fx, GameState, Mode, Mood, Outcome, Pick, Player, Scene, ToPhone } from './types.ts';
+import { AVATARS, BUZZERS, CHAT_MAX, FX, HEAD_START, FLAGS, MAX_PLAYERS, REACTIONS, TRACK } from './types.ts';
+import type { ChatLine, Media, Tried, FromPhone, Fx, GameState, Mode, Mood, Outcome, Pick, Player, Scene, ToPhone } from './types.ts';
 
 export interface HostLink {
   onMsg: (pid: string, msg: FromPhone) => void;
@@ -58,7 +58,7 @@ export class Game {
   private first: Bank;
   /** Má hra dětské otázky? Bez nich se dětská volba nenabízí. */
   ages = () => AGES.filter((a) => !a.id || this.opt.data?.kids?.[a.id]);
-  state: GameState = { scene: { k: 'lobby' }, players: [], say: { text: '', mood: 'ok', talking: false }, timer: null, paused: false, marks: null };
+  state: GameState = { scene: { k: 'lobby' }, players: [], say: { text: '', mood: 'ok', talking: false }, timer: null, paused: false, marks: null, talk: [] };
   bank: Bank;
   /** Počty otázek v jednotlivých kolech a z nich sestavený program večera. */
   counts: Counts;
@@ -256,6 +256,28 @@ export class Game {
     p.avatar = a;
   }
 
+  // ---------- reakce a chat ----------
+  chatLog: ChatLine[] = [];
+  private talked = new Map<string, number>();
+  private talkId = 0;
+  /** Proč se zrovna nedá psát. Reakce fungují vždycky. Dětem a mezi cizími lidmi chat není a během otázky by se napovídalo. */
+  chatOff(): 'deti' | 'verejna' | 'otazka' | null {
+    const s = this.state.scene;
+    if (this.age) return 'deti';
+    if (this.open || this.state.players.some((p) => p.guest)) return 'verejna';
+    return ((s.k === 'question' || s.k === 'guess' || s.k === 'order') && !s.reveal) || (s.k === 'bomb' && s.phase !== 'boom') || s.k === 'buzzer' || s.k === 'hunt' || s.k === 'dare' ? 'otazka' : null;
+  }
+  private talk(p: Player, m: { r?: unknown; text?: unknown }) {
+    const now = Date.now(), text = typeof m.text === 'string' ? m.text.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, CHAT_MAX) : '';
+    if (now - (this.talked.get(p.pid) ?? 0) < (text ? 1500 : 1000) || (text ? !!this.chatOff() : !isInt(m.r, REACTIONS.length))) return;
+    this.talked.set(p.pid, now);
+    const id = ++this.talkId;
+    if (text) this.chatLog = [...this.chatLog, { id, seat: p.seat, name: p.name, text }].slice(-12);
+    this.state.talk = [...this.state.talk.filter((x) => x.seat !== p.seat), { id, seat: p.seat, ...(text ? { text } : { r: m.r as number }) }];
+    this.emit();
+    setTimeout(() => { if (this.state.talk.some((x) => x.id === id)) { this.state.talk = this.state.talk.filter((x) => x.id !== id); this.emit(); } }, text ? 6500 : 3200);
+  }
+
   // ---------- zprávy z mobilů ----------
   private receive(pid: string, m: FromPhone) {
     if (!m || typeof m !== 'object' || pid.startsWith('~')) return;
@@ -272,6 +294,7 @@ export class Game {
       if (m.cmd === 'again' && this.state.scene.k === 'podium') this.toLobby();
       return;
     }
+    if (m.t === 'react' || m.t === 'chat') return this.talk(p, m);
     if (m.t === 'rate') return this.rate(p, m);
     if (m.t === 'flag') return this.flag(p, m.id, m.why);
     if (m.t === 'bot') {

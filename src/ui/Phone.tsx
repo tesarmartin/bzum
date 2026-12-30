@@ -15,6 +15,7 @@ import { CrosshairArt, useAim } from './Marks.tsx';
 import { Masked } from './Masked.tsx';
 import { Stage } from './Stage.tsx';
 import { PhoneStudio, useStudio, useStudioArt } from './PhoneStudio.tsx';
+import { TalkBar, TalkButton } from './Talk.tsx';
 import { emptyDraft, Feedback, Stars } from './Feedback.tsx';
 import { Bots } from './Bots.tsx';
 import { Avatar } from './Avatar.tsx';
@@ -99,12 +100,14 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
           <header>
             <Avatar kind={me.avatar} size={38} /><b>{me.name}{view.running && room && <small>místnost {room}</small>}</b>
             <span>{view.running ? me.score.toLocaleString('cs-CZ') : points(me.score)}</span>
+            {view.chat && !view.paused && <TalkButton view={view} link={link} closed={view.running && !passive && !waiting ? `${s.k}${'id' in s ? s.id : ''}` : ''} />}
             {passive && !view.paused && view.running && view.flag && <Flag key={view.flag.id} f={view.flag} onSend={(id, why) => link.send({ t: 'flag', id, why })} />}
             {remote && !demo && <button className="loudbtn" aria-pressed={loud} aria-label="Zvuk v mobilu" onClick={() => { store.set('loud', !loud); setLoud(!loud); }}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />{loud ? <path d="M16 8.5q3 3.5 0 7M18.500 5.500q6 6.500 0 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M16 9.500l5 5m0-5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}</svg></button>}
-            {view.running && !view.noTv && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez televize' : 'S televizí'}</button>}
+            {view.running && !view.noTv && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez TV' : 'S TV'}</button>}
           </header>
         )}
         {cam && <PhoneStudio v={cam} me={me!.seat} strip={!big} line={line} level={() => (solo ? solo.voice.level() : 0.35 + 0.35 * Math.sin(performance.now() / 70) * Math.sin(performance.now() / 190))} />}
+        {view.stage?.talk && me && !joining && <TalkBar talk={view.stage.talk} players={view.stage.players} all={!cam || ['lobby', 'scores', 'podium', 'intro'].includes(view.stage.scene.k)} />}
         {stuck && remote && loud && <button className="wakeup" onClick={() => unlockAudio()}>Telefon zastavil zvuk. Klepni a pustí se znovu.</button>}
         {status !== 'online' && <p className="lost">{status === 'nohost' ? view.noTv ? 'Čekám na hráče, který hru vede…' : 'Televize se připojuje…' : 'Obnovuji spojení…'}</p>}
         {left && !view.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}
