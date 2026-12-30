@@ -63,7 +63,7 @@ export type Scene =
   | { k: 'sabotage'; ready: number[]; list: { from: number; to: number; fx: Fx }[] | null }
   | {
       k: 'order'; id: number; no: number; of: number; q: string; items: string[]; open: boolean; done: number[];
-      reveal: { items: [string, string][]; out: Record<number, { hits: number; delta: number }> } | null;
+      reveal: { items: [string, string][]; out: Record<number, { hits: number; delta: number; /** Pořadí, jak ho hráč odeslal. */ order: string[] | null }> } | null;
     }
   /** `order` = kudy běhá terč, `stop` = kde ho hráč zastavil. */
   | { k: 'pie'; thrower: number; order: number[]; stop: number | null; victim: number | null; /** Dort už přistál. */ landed: boolean; out: boolean }
@@ -111,7 +111,7 @@ export type PhoneScreen =
   | { k: 'guess'; id: number; q: string; unit: string; min: number; max: number; step: number; done: boolean }
   | { k: 'sabotage'; fx: Fx[]; targets: Target[] }
   | { k: 'order'; id: number; q: string; items: string[]; done: boolean }
-  | { k: 'result'; ok: boolean; title: string; text: string }
+  | { k: 'result'; ok: boolean; title: string; text: string; /** Seřaď to: moje a správné pořadí. */ sorted?: { mine: string[] | null; right: [string, string][] } }
   | { k: 'end'; place: number; awards: string[] };
 
 export interface Target { seat: number; name: string; avatar: number }

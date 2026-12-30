@@ -192,7 +192,7 @@ function Question({ s, q }: { s: GameState; q: S<'question'> }) {
 }
 interface Said { p: Player; i: number | null }
 /** Hráči z pokusů a z právě vyhodnocené odpovědi, každý jednou. */
-const said = (s: GameState, tried: Tried[], seat: number | null, i: number | null): Said[] => [...tried.filter((t) => t.seat !== seat || i === null).map((t) => ({ p: who(s, t.seat), i: t.i as number | null })), ...(seat !== null && i !== null ? [{ p: who(s, seat), i }] : [])];
+const said = (s: GameState, tried: Tried[] = [], seat: number | null, i: number | null): Said[] => [...tried.filter((t) => t.seat !== seat || i === null).map((t) => ({ p: who(s, t.seat), i: t.i as number | null })), ...(seat !== null && i !== null ? [{ p: who(s, seat), i }] : [])];
 /** Po vyhodnocení je správná odpověď zelená s fajfkou, vybraná špatná červená s křížkem a u každé stojí, kdo ji dal. */
 function Options({ bad = [], opts, visible, correct, picks, mute = [] }: { bad?: number[]; opts: string[]; visible: boolean; correct: number | null; picks: Said[]; /** Kdo nestihl odpovědět. */ mute?: Player[] }) {
   return (

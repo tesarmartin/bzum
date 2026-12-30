@@ -140,7 +140,7 @@ function screenFor(g: Game, p: Player): PhoneScreen {
     case 'order': {
       if (s.reveal) {
         const o = s.reveal.out[p.seat];
-        return o ? { k: 'result', ok: o.hits === 4, title: `${o.hits} ze 4 sedí`, text: `+${points(o.delta)}` } : wait('Hned jdeš na řadu');
+        return o ? { k: 'result', ok: o.hits === 4, title: o.order ? `${o.hits} ze 4 sedí` : 'Nestihl se čas', text: o.delta ? `+${points(o.delta)}` : 'Bez bodů', sorted: { mine: o.order, right: s.reveal.items } } : wait('Hned jdeš na řadu');
       }
       if (!s.open) return wait('Poslouchej zadání', s.q);
       return { k: 'order', id: s.id, q: s.q, items: s.items, done: s.done.includes(p.seat) };

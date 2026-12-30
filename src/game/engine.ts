@@ -1022,12 +1022,12 @@ export class Game {
       this.patch({ open: true });
       await this.clock.until(() => this.everyone((s) => got.has(s)), this.T.order);
       this.handlers = {}; this.setTimer(null); this.sfx.music(null);
-      const out: Record<number, { hits: number; delta: number }> = {};
+      const out: Record<number, { hits: number; delta: number; order: string[] | null }> = {};
       for (const p of this.state.players) {
         const g = got.get(p.seat);
         const hits = g ? g.order.filter((x, k) => items[x] === right[k]).length : 0;
         const bonus = hits === 4 ? 200 + Math.round((20 * (this.T.order - g!.ms)) / this.T.order) * 10 : 0;
-        out[p.seat] = { hits, delta: this.add(p, hits * 100 + bonus) };
+        out[p.seat] = { hits, delta: this.add(p, hits * 100 + bonus), order: g ? g.order.map((x) => items[x]!) : null };
       }
       this.log('order', '', t.q, right.join(', '), this.state.players.filter((p) => p.connected || got.has(p.seat)).map((p) => ({ p, part: out[p.seat]!.hits / 4, ms: got.get(p.seat)?.ms ?? null, pick: got.has(p.seat) ? '' : null })));
       await this.clock.sleep(500);
@@ -1037,7 +1037,7 @@ export class Game {
       const perfect = this.online().filter((p) => out[p.seat]!.hits === 4);
       this.crowd(perfect.length);
       await this.say(perfect.length ? (perfect.length === this.online().length ? pick(this.S.allRight) : L.fastest([...perfect].sort((a, b) => got.get(a.seat)!.ms - got.get(b.seat)!.ms)[0]!.name)) : pick(this.S.noneRight), perfect.length ? 'radost' : 'sok');
-      await this.clock.sleep(2500);
+      await this.clock.sleep(5500); // čas projít si na mobilu, co kam patřilo
     }
     await this.showScores('Po řazení', before);
   }

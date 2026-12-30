@@ -17,7 +17,7 @@ export function Stage({ v, me, full, studio }: { /** Nahoře běží studio: tad
   return (
     <section className={`stage ${full ? '' : 'slim'}`} aria-label="Dění ve studiu">
       {full && line && !studio && <p className="saying">{line}</p>}
-      {full && <Now v={v} brief={studio ? me : undefined} />}
+      {full && <Now v={v} me={me} brief={studio ? me : undefined} />}
       {(!studio || ['scores', 'lobby'].includes(s.k) || ('reveal' in s && !!s.reveal && (s.k !== 'order' && s.k !== 'guess'))) && <Strip v={v} me={me} few={studio && s.k !== 'lobby'} />}
     </section>
   );
@@ -32,9 +32,9 @@ function Opts({ opts, correct, picks = [], bad = [], short }: { bad?: number[]; 
     return <li key={i} className={`c${i} ${win ? 'win' : miss ? 'bad' : correct !== null ? 'lose' : ''}`}><b>{win || miss ? <Verdict ok={win} /> : LETTERS[i]}</b><span>{o.includes('_') ? <Masked q={o} /> : o}{mine.length > 0 && <small>{mine.map((p) => (p.me ? 'ty' : p.name)).join(', ')}</small>}</span></li>;
   })}</ul>;
 }
-function Now({ v: all, brief }: { v: View; /** Místo hráče, který kouká na studio. */ brief?: number }) {
+function Now({ v: all, brief, me }: { me: number; v: View; /** Místo hráče, který kouká na studio. */ brief?: number }) {
   const v = all, sc = v.scene;
-  const said = (tried: Tried[], seat: number | null, i: number | null): Said[] => [...tried.filter((t) => t.seat !== seat || i === null), ...(seat !== null && i !== null ? [{ seat, i }] : [])].map((t) => ({ name: v.players.find((p) => p.seat === t.seat)?.name ?? '', i: t.i, me: t.seat === brief }));
+  const said = (tried: Tried[] = [], seat: number | null, i: number | null): Said[] => [...tried.filter((t) => t.seat !== seat || i === null), ...(seat !== null && i !== null ? [{ seat, i }] : [])].map((t) => ({ name: v.players.find((p) => p.seat === t.seat)?.name ?? '', i: t.i, me: t.seat === brief }));
   if (brief !== undefined && (sc.k === 'bomb' || sc.k === 'buzzer' || sc.k === 'dare' || (sc.k === 'hunt' && sc.opts.length > 0))) {
     const who = sc.k === 'dare' ? sc.target : sc.holder, wrong = sc.k !== 'bomb' && sc.phase === 'wrong' && sc.k !== 'dare';
     return sc.k === 'bomb' && (sc.phase === 'boom' || sc.phase === 'ready') ? null : <><h3>{sc.q}</h3><Opts short opts={sc.opts} bad={'bad' in sc ? sc.bad : []} correct={wrong ? null : sc.correct} picks={said('tried' in sc ? sc.tried : [], who, sc.picked)} /></>;
@@ -59,7 +59,7 @@ function Now({ v: all, brief }: { v: View; /** Místo hráče, který kouká na 
       const r = s.reveal, show = (n: number) => `${s.unit ? num(n) : n} ${s.unit}`;
       return <><h3>{s.q}</h3>{r && <><p className="sexact">{show(r.value)}</p><ol className="stext">{v.players.flatMap((p) => { const o = r.out[p.seat]; return o && o.value !== null ? [{ p, o, value: o.value }] : []; }).sort((a, b) => a.o.place - b.o.place).filter((x, i) => brief === undefined || i < 3 || x.p.seat === brief).map(({ p, o, value }) => <li key={p.seat} className={o.place === 1 ? 'win' : ''}><b>{o.place}. {p.name}</b> {show(value)}</li>)}</ol></>}</>;
     }
-    case 'order': return <><h3>{s.q}</h3><ol className="stext">{s.reveal ? s.reveal.items.map(([t, note], i) => <li key={t}><b>{i + 1}. {t}</b> {note}</li>) : s.items.map((t) => <li key={t}>{t}</li>)}</ol>{s.reveal && <ul className="stext">{v.players.filter((p) => s.reveal!.out[p.seat]).map((p) => <li key={p.seat}><b>{p.seat === brief ? 'Ty' : p.name}</b> {s.reveal!.out[p.seat]!.hits} ze 4 správně</li>)}</ul>}</>;
+    case 'order': return <><h3>{s.q}</h3>{!(s.reveal && s.reveal.out[me]) && <ol className="stext">{s.reveal ? s.reveal.items.map(([t, note], i) => <li key={t}><b>{i + 1}. {t}</b> {note}</li>) : s.items.map((t) => <li key={t}>{t}</li>)}</ol>}{s.reveal && <ul className="stext">{v.players.filter((p) => p.seat !== me && s.reveal!.out[p.seat]).map((p) => <li key={p.seat}><b>{p.name}</b> {s.reveal!.out[p.seat]!.hits} ze 4 správně</li>)}</ul>}</>;
     case 'sabotage': return s.list && s.list.length > 0 ? <ul className="stext">{s.list.map((a, i) => <li key={i} className="sfx"><b>{name(a.from)}</b><FxIcon fx={a.fx} size={30} /><b>{name(a.to)}</b></li>)}</ul> : null;
     case 'podium': {
       const all = Math.min(3, s.order.length);

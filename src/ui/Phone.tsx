@@ -7,6 +7,7 @@ import { playBuzz, SAMPLES, sounds } from '../audio/sounds.ts';
 import { unlockAudio } from '../audio/ctx.ts';
 import { audioStuck, setLoud as setPageLoud } from '../audio/ctx.ts';
 import { Media } from './Media.tsx';
+import { Sorted } from './Sorted.tsx';
 import { AgePick, Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { type HostVoice, browserHush, browserSpeak, czechVoice, unlockSpeech } from '../audio/speaker.ts';
 import { FarSound } from '../audio/far.ts';
@@ -96,7 +97,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
         {me && !joining && (
           <header>
             <Avatar kind={me.avatar} size={38} /><b>{me.name}{view.running && room && <small>místnost {room}</small>}</b>
-            <span>{cam ? me.score.toLocaleString('cs-CZ') : points(me.score)}</span>
+            <span>{view.running ? me.score.toLocaleString('cs-CZ') : points(me.score)}</span>
             {passive && !view.paused && view.running && view.flag && <Flag key={view.flag.id} f={view.flag} onSend={(id, why) => link.send({ t: 'flag', id, why })} />}
             {remote && !demo && <button className="loudbtn" aria-pressed={loud} aria-label="Zvuk v mobilu" onClick={() => { store.set('loud', !loud); setLoud(!loud); }}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />{loud ? <path d="M16 8.5q3 3.5 0 7M18.500 5.500q6 6.500 0 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M16 9.500l5 5m0-5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}</svg></button>}
             {view.running && !view.noTv && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez televize' : 'S televizí'}</button>}
@@ -288,7 +289,7 @@ function Screen({ s, link, view, remote, solo, onVoices, onRemote, onEdit, onRou
     case 'guess': return <Guess s={s} link={link} />;
     case 'sabotage': return <SabotagePick s={s} link={link} />;
     case 'order': return <OrderPick s={s} link={link} />;
-    case 'result': return <div className="result"><h2>{s.title}</h2><p>{s.text}</p></div>;
+    case 'result': return s.sorted ? <div className="result withsort"><h2>{s.title}</h2><p>{s.text}</p><Sorted {...s.sorted} /></div> : <div className="result"><h2>{s.title}</h2><p>{s.text}</p></div>;
     case 'end': return (
       <div className="result end">
         {view.me && <Avatar kind={view.me.avatar} face={s.place <= 3 ? 'radost' : 'ok'} />}

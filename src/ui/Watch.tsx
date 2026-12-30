@@ -8,6 +8,7 @@ import type { PhoneView } from '../game/types.ts';
 import { remotePhone, type LinkStatus } from '../net/link.ts';
 import { store, useLeft } from './common.tsx';
 import { PhoneStudio, useStudioArt } from './PhoneStudio.tsx';
+import { Safe } from './Safe.tsx';
 import { Stage } from './Stage.tsx';
 
 type Ask = <T>(body: object) => Promise<T>;
@@ -69,8 +70,8 @@ function Watch({ code, pid, onClose }: { code: string; pid: string; onClose: () 
     <div className="watch" role="dialog" aria-label={`Sleduješ hru ${code}`}>
       <header><b>Sleduješ hru {code}</b><button aria-pressed={loud} onClick={() => { store.set('loud', !loud); setLoud(!loud); }}>{loud ? 'Vypnout zvuk' : 'Zapnout zvuk'}</button><button ref={first} onClick={onClose}>Zavřít</button></header>
       {note && <p className="wnote">{note}</p>}
-      {v && <div className="wbody"><div className="wcam">{art && <PhoneStudio v={v} me={-1} strip={false} line={line} level={() => 0.35 + 0.35 * Math.sin(performance.now() / 70) * Math.sin(performance.now() / 190)} />}</div>
-        <div className="winfo phone-in">{left && !view!.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}<Stage v={v} me={-1} full /></div></div>}
+      {v && <Safe retry={v} fallback={<p className="wnote">Tuhle chvíli ukázat neumíme, hned to naskočí.</p>}><div className="wbody"><div className="wcam">{art && <PhoneStudio v={v} me={-1} strip={false} line={line} level={() => 0.35 + 0.35 * Math.sin(performance.now() / 70) * Math.sin(performance.now() / 190)} />}</div>
+        <div className="winfo phone-in">{left && !view!.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}<Stage v={v} me={-1} full /></div></div></Safe>}
     </div>
   );
 }

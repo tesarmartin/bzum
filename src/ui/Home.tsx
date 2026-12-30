@@ -12,6 +12,7 @@ import { createRoom } from '../net/link.ts';
 import { usePresence } from '../net/visit.ts';
 import { useLive, type GameCard } from '../net/board.ts';
 import { plural } from '../game/lines.ts';
+import { useFresh } from './Safe.tsx';
 import { store } from './common.tsx';
 import { Studio } from './Studio.tsx';
 import { Idea } from './Idea.tsx';
@@ -26,7 +27,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
   const [busy, setBusy] = useState<Kind | null>(null);
   const [onPhone, setOnPhone] = useState(false);
   const live = useLive();
-  usePresence();
+  usePresence(); useFresh();
   const input = useRef<HTMLInputElement>(null);
   const old = useMemo(() => { const s = store.get<Saved>('tv'); return s && Date.now() - s.at < 2 * 3600_000 ? s : null; }, []);
   const open = async (kind: Kind) => {
