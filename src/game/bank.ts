@@ -6,7 +6,7 @@ import handClaims from '../data/claims.json' with { type: 'json' };
 import type { Category, Media } from './types.ts';
 
 /** Otázka s obrázkem nebo zvukem z ukazky.json. */
-export interface Look { q: string; a: string; w: string[]; f: string; k: 'o' | 'z'; fx?: 'stin'; cat: string; lv: Level; ages: number[] }
+export interface Look { q: string; a: string; w: string[]; f: string; k: 'o' | 'z'; fx?: 'stin'; cat: string; lv: Level; /** Obtížnost pro děti; `lv` platí pro dospělé. */ lvs?: Record<string, Level>; ages: number[] }
 
 export interface Question { media?: Media; key: string; cat: string; q: string; opts: string[]; correct: number; level?: Level }
 /** Tvrzení do kola Pravda, nebo lež. `fix` je věta, jak je to doopravdy. */
@@ -221,7 +221,8 @@ export class Bank {
   }
 
   /** Obrázky a ukázky: střídají se druhy, zvuk je zhruba každá třetí. */
-  takeLooks(n: number, all: Look[]): Question[] {
+  takeLooks(n: number, all: Look[], age = 0): Question[] {
+    const lv = (x: Look): Level => x.lvs?.[age] ?? x.lv;
     const by = new Map<string, Look[]>(), key = (x: Look) => hash(x.f + x.a);
     for (const x of all) by.set(x.cat, [...(by.get(x.cat) ?? []), x]);
     const kinds = (k: 'o' | 'z') => shuffle([...by.values()].filter((l) => l[0]!.k === k)), piles = { o: kinds('o'), z: kinds('z') }, start = rnd(3), taken = new Set<string>();
@@ -230,10 +231,10 @@ export class Bank {
       piles[side].push(list);
       const free = list.filter((x) => !taken.has(x.f)), fresh = free.filter((x) => !this.used.has(key(x)));
       this.due(1);
-      const from = this.atLevel(fresh.length ? fresh : this.oldest(free.length ? free : list, key), (x) => x.lv), x = from[rnd(from.length)]!;
-      taken.add(x.f); this.mark(key(x)); this.paid(x.lv);
+      const from = this.atLevel(fresh.length ? fresh : this.oldest(free.length ? free : list, key), lv), x = from[rnd(from.length)]!;
+      taken.add(x.f); this.mark(key(x)); this.paid(lv(x));
       const opts = shuffle([x.a, ...x.w]);
-      return { key: key(x), cat: x.cat, q: x.q, opts, correct: opts.indexOf(x.a), level: x.lv, media: { kind: x.k, src: x.f, ...(x.fx ? { fx: x.fx } : {}) } };
+      return { key: key(x), cat: x.cat, q: x.q, opts, correct: opts.indexOf(x.a), level: lv(x), media: { kind: x.k, src: x.f, ...(x.fx ? { fx: x.fx } : {}) } };
     });
   }
 

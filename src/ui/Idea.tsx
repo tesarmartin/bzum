@@ -17,22 +17,23 @@ async function shrink(f: File): Promise<Blob> {
 }
 
 export function Idea() {
-  const [open, setOpen] = useState(false), [v, setV] = useState(EMPTY), [who, setWho] = useState(0), [file, setFile] = useState<File | null>(null), [mine, setMine] = useState(false);
+  const [open, setOpen] = useState(false), [v, setV] = useState(EMPTY), [who, setWho] = useState([0]), [file, setFile] = useState<File | null>(null), [mine, setMine] = useState(false);
   const [state, setState] = useState<'form' | 'busy' | 'done'>('form'), [err, setErr] = useState(''), first = useRef<HTMLTextAreaElement>(null), pick = useRef<HTMLInputElement>(null);
   useEffect(() => { if (!open) return; first.current?.focus({ preventScroll: true }); const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc); }, [open]);
   const field = (k: keyof typeof EMPTY, max: number) => ({ value: v[k], maxLength: max, onChange: (e: { target: { value: string } }) => { setErr(''); setV({ ...v, [k]: e.target.value }); } });
-  const show = () => { if (state === 'done') { setState('form'); setV({ ...EMPTY, contact: v.contact }); setFile(null); setMine(false); } setErr(''); setOpen(true); };
+  const show = () => { if (state === 'done') { setState('form'); setV({ ...EMPTY, contact: v.contact }); setWho([0]); setFile(null); setMine(false); } setErr(''); setOpen(true); };
   const send = async (e: FormEvent) => {
     e.preventDefault();
     const c = v.contact.trim();
     if (!isMail(c)) return setErr('Tohle nevypadá jako e-mail. Oprav ho, ať ti můžeme odpovědět.');
+    if (!who.length) return setErr('Vyber aspoň jednu skupinu, pro kterou otázka je.');
     if (file && !/^(image|audio|video)\//.test(file.type)) return setErr('Přiložit jde jen fotka, zvuk nebo video.');
     if (file && !file.type.startsWith('image/') && file.size > IDEA_FILE_MAX) return setErr(`Soubor je moc velký, vejde se nejvýš ${IDEA_FILE_MAX / 1048576} MB. Zkus kratší ukázku.`);
     setErr(''); setState('busy');
     try {
       const d = new FormData();
       for (const [k, x] of Object.entries(v)) d.append(k, x.trim());
-      d.append('who', String(who));
+      d.append('who', who.join(','));
       if (file) d.append('file', file.type.startsWith('image/') ? await shrink(file) : file, 'soubor');
       const r = await fetch('/api/napad', { method: 'POST', body: d }).catch(() => null), out = (await r?.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
       if (!r?.ok || !out?.ok) throw new Error(out?.error ?? 'Nepovedlo se odeslat. Zkontroluj připojení a zkus to znovu.');
@@ -48,7 +49,7 @@ export function Idea() {
         <label>Otázka<textarea ref={first} rows={3} required minLength={8} {...field('q', 200)} /></label>
         <label>Správná odpověď<input required {...field('ans', 80)} /></label>
         <fieldset><legend>Špatné odpovědi <small>nepovinné</small></legend>{(['w1', 'w2', 'w3'] as const).map((k, i) => <input key={k} aria-label={`${i + 1}. špatná odpověď`} {...field(k, 80)} />)}</fieldset>
-        <fieldset><legend>Pro koho je</legend><div className="seg">{IDEA_FOR.map((t, i) => <button type="button" key={t} aria-pressed={who === i} onClick={() => setWho(i)}>{t[0]!.toUpperCase() + t.slice(1)}</button>)}</div></fieldset>
+        <fieldset><legend>Pro koho je <small>můžeš vybrat víc možností</small></legend><div className="seg many">{IDEA_FOR.map((t, i) => <button type="button" key={t} aria-pressed={who.includes(i)} onClick={() => { setErr(''); setWho(who.includes(i) ? who.filter((x) => x !== i) : [...who, i].sort()); }}><span>{t[0]!.toUpperCase() + t.slice(1).replace(/ .*/, '')}</span>{t.includes(' ') && <span>{t.slice(t.indexOf(' ') + 1)}</span>}</button>)}</div></fieldset>
         <div className="attach"><span>Fotka nebo ukázka <small>nepovinné, zvuk a video do {IDEA_FILE_MAX / 1048576} MB</small></span>
           <input ref={pick} type="file" accept="image/*,audio/*,video/mp4,video/quicktime,video/webm" hidden onChange={(e) => { setErr(''); setFile(e.target.files?.[0] ?? null); setMine(false); e.target.value = ''; }} />
           {file ? <div className="picked"><b>{file.name}</b><button type="button" onClick={() => setFile(null)}>Odebrat</button></div> : <button type="button" className="btn ghost" onClick={() => pick.current?.click()}>Vybrat soubor</button>}

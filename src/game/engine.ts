@@ -1330,7 +1330,7 @@ export class Game {
   async look() {
     const n = this.counts.look, all = (this.opt.data?.looks ?? []).filter((x) => x.ages.includes(this.age));
     if (!all.length) return;
-    const qs = this.bank.takeLooks(n, all);
+    const qs = this.bank.takeLooks(n, all, this.age);
     this.sfx.fetch?.(qs.map((q) => q.media!));
     this.speaker.prefetch(this.texts(qs));
     const before = this.scores();

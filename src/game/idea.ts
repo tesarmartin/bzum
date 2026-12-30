@@ -1,6 +1,9 @@
 // Nápady na otázky od hráčů. Limity a kontrola souborů, stejné pro web i server.
 export const IDEA_FILE_MAX = 10 * 1024 * 1024;
-export const IDEA_FOR = ['pro všechny', 'děti 10–13 let', 'děti 6–9 let'] as const;
+/** Pro které hry se otázka hodí. Vybrat jde víc možností najednou. */
+export const IDEA_FOR = ['dospělí', 'děti 10–13 let', 'děti 6–9 let'] as const;
+/** Z „0,2“ udělá „dospělí, děti 6–9 let“. */
+export const ideaFor = (s: string) => IDEA_FOR.filter((_, i) => s.split(',').includes(String(i))).join(', ') || IDEA_FOR[0];
 export interface IdeaRow { id: string; at: number; q: string; ans: string; wrong: string; who: string; note: string; contact: string; type: string; size: number }
 export const isMail = (s: string) => /^[^\s@<>"',;:?&]+@[^\s@<>"',;:?&]+\.[a-z]{2,}$/i.test(s);
 /** Typ souboru podle prvních bajtů, ne podle přípony. Co tu není, se nepřijme. */

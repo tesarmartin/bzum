@@ -1,6 +1,8 @@
 """Složí public/ukazky.json z obrazky.json, zvuky.json a vlastni.json. python3 scripts/ukazky/sloz.py
-vlastni.json: [{"q": otázka, "a": správně, "w": [tři špatně], "f": soubor v public/ukazky, "k": "o" obrázek nebo "z" zvuk, "cat": téma, "lv": 1–3, "ages": [0, 13, 9]}]"""
-import json, os, random
+vlastni.json: [{"q": otázka, "a": správně, "w": [tři špatně], "f": soubor v public/ukazky, "k": "o" obrázek nebo "z" zvuk, "cat": téma, "lv": 1–3 pro dospělé, "lvs": {"13": 1–3, "9": 1–3}, "ages": [0, 13, 9]}]"""
+import json, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from obtiznost import ages as levels
 H = os.path.dirname(os.path.abspath(__file__)); P = H + '/../../public/'; R = random.Random(7)
 load = lambda n: json.load(open(f'{H}/{n}')) if os.path.exists(f'{H}/{n}') else []
 pics, snds, out = load('obrazky.json'), load('zvuky.json'), load('vlastni.json')
@@ -29,6 +31,8 @@ for x in snds:
         out.append({'q': 'Kterou písničku slyšíš?' if kid else 'Kterou slavnou skladbu slyšíš?', 'a': x['a'], 'w': wrong(x, pool), 'f': x['f'], 'k': 'z', 'cat': 'Melodie', 'lv': x['lv'], 'ages': [0] + ([13] if x['age'] >= 9 else []) + ([9] if kid else [])})
 for x in out:
     assert len({x['a'], *x['w']}) == 4, x; assert os.path.exists(P + 'ukazky/' + x['f']), x
+for x in out:
+    if 'lvs' not in x: x['lvs'] = {k: v for k, v in levels(x).items() if int(k) in x['ages']}
 used = {x['f'] for x in out}
 for f in os.listdir(P + 'ukazky'):
     if f not in used: print('nepoužité', f); os.remove(P + 'ukazky/' + f)

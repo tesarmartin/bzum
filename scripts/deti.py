@@ -1,6 +1,7 @@
 """Dětské banky: python3 scripts/deti.py → public/deti.json
 Vlastní otázky jsou v scripts/deti/<věk>.txt, tvrzení a čísla vedle. Pro 10–13 let se přibírá, co z velké banky děti znají."""
 import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/deti'); from obtiznost import level
 H = os.path.dirname(os.path.abspath(__file__)); P = H + '/../public/'
 big = json.load(open(P + 'otazky.json')); names = [t['name'] for t in big['topics']]
 EU = 'Česko|Slovensko|Polsko|Německo|Rakousko|Maďarsko|Itálie|Francie|Španělsko|Portugalsko|Řecko|Chorvatsko|Slovinsko|Velká Británie|Irsko|Norsko|Švédsko|Finsko|Dánsko|Island|Belgie|Nizozemsko|Švýcarsko|Rusko|Ukrajina|Turecko|Egypt|Čína|Japonsko|Indie|Spojené státy|Kanada|Mexiko|Brazílie|Argentina|Austrálie|Nový Zéland|Keňa|Maroko|Bulharsko|Rumunsko|Srbsko|Litva|Lotyšsko|Estonsko|Kuba|Peru|Thajsko|Vietnam|Izrael'
@@ -30,7 +31,7 @@ def build(age, borrow):
         if row[0] + row[1] in seen: return
         seen.add(row[0] + row[1])
         if len(set(map(str.lower, row[1:]))) != 4 or not row[0].endswith('?'): sys.exit(f'chyba: {row}')
-        q.append([t, g, *row, lv])
+        q.append([t, g, *row, max(lv, level(age, topics[t], row[0], row[1]))])
     t, g = None, age * 100000
     for line in open(f'{H}/deti/{age}.txt'):
         line = line.strip()

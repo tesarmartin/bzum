@@ -1,7 +1,7 @@
 // Soukromé statistiky: hra je posílá po každém kole, číst je jde jen s heslem správce.
 import { DurableObject } from 'cloudflare:workers';
 import { hash } from '../src/game/hash.ts';
-import { fileType, IDEA_FILE_MAX, IDEA_FOR, isMail } from '../src/game/idea.ts';
+import { fileType, IDEA_FILE_MAX, ideaFor, isMail } from '../src/game/idea.ts';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { PAGES, SOURCES } from '../src/game/visits.ts';
 import type { Env } from './index.ts';
@@ -94,7 +94,7 @@ export class Stats extends DurableObject<Env> {
     this.senders.set(who, [...mine, now]);
     const id = crypto.randomUUID();
     this.ctx.storage.transactionSync(() => {
-      sql.exec('INSERT INTO ideas VALUES (?,?,?,?,?,?,?,?,?,?)', id, now, q, ans, JSON.stringify(wrong), IDEA_FOR[Number(b.who)] ?? IDEA_FOR[0], t('note', 300), contact, type, file?.byteLength ?? 0);
+      sql.exec('INSERT INTO ideas VALUES (?,?,?,?,?,?,?,?,?,?)', id, now, q, ans, JSON.stringify(wrong), ideaFor(String(b.who ?? '').slice(0, 9)), t('note', 300), contact, type, file?.byteLength ?? 0);
       // Jeden řádek databáze unese nejvýš 2 MB.
       if (file) for (let i = 0; i * 1048576 < file.byteLength; i++) sql.exec('INSERT INTO idea_files VALUES (?,?,?)', id, i, file.slice(i * 1048576, (i + 1) * 1048576));
     });
