@@ -140,7 +140,7 @@ Hra má normálně 10 kol a víc jich nastavit nejde. **Rychlé prsty jsou vždy
 
 | Kolo | Výchozí počet | O co jde |
 |---|---|---|
-| Rychlé prsty (první) | 5 otázek | rychlejší správná odpověď = víc bodů |
+| Rychlé prsty (první) | 5 otázek, každá z jiného tématu, bez hlasování | rychlejší správná odpověď = víc bodů |
 | Pravda, nebo lež | 6 otázek | je tvrzení pravdivé? |
 | Souboj bzučáků | 5 otázek | kdo zabzučí první, odpovídá; možnosti se ukážou až 3 vteřiny po dočtení otázky |
 | Horká brambora | 2 bomby | jde po řadě: správná odpověď ji předá dalšímu, špatná ji nechá v ruce |

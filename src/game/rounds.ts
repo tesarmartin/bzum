@@ -22,7 +22,7 @@ export const BOIL = 8;
 export const RACE_BACK = 15;
 
 export const ROUNDS: Round[] = [
-  { id: 'fast', name: 'Rychlé prsty', unit: 'počet otázek', count: 5, max: 15, vote: true, each: 19, fixed: 45 },
+  { id: 'fast', name: 'Rychlé prsty', unit: 'počet otázek', count: 5, max: 15, vote: false, each: 19, fixed: 30 },
   { id: 'truth', name: 'Pravda, nebo lež', unit: 'počet otázek', count: 6, max: 15, vote: false, each: 16, fixed: 30 },
   { id: 'buzzer', name: 'Souboj bzučáků', unit: 'počet otázek', count: 5, max: 15, vote: true, each: 17, fixed: 45 },
   { id: 'bomb', name: 'Horká brambora', unit: 'počet bomb', count: 2, max: 6, vote: true, each: 45, fixed: 50 },

@@ -592,10 +592,11 @@ export class Game {
   // ---------- 1. kolo: Rychlé prsty ----------
   async fast() {
     const n = this.counts.fast;
-    const qs = this.bank.take(n, this.cat);
+    // Průřez tématy bez hlasování: každá otázka je odjinud.
+    const qs = this.bank.take(n, null);
     this.speaker.prefetch(qs.map((q) => q.q));
     const before = this.scores();
-    await this.intro('Rychlé prsty', ['Odpovídají všichni najednou', 'Správně: 250 až 500 bodů podle rychlosti'], pick(STATIC.fast));
+    await this.intro('Rychlé prsty', ['Každá otázka je z jiného tématu', 'Odpovídají všichni najednou', 'Správně: 250 až 500 bodů podle rychlosti'], pick(STATIC.fast));
     for (const [i, q] of qs.entries()) {
       const { right, out } = await this.ask(q, 'fast', i + 1, n, T.fast, {}, (p, ok, _a, ms) => (ok ? this.add(p, 250 + Math.round((25 * (T.fast - ms)) / T.fast) * 10) : 0));
       await this.react(right, out);
