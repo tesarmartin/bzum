@@ -14,6 +14,7 @@ import { useLive, type GameCard } from '../net/board.ts';
 import { plural } from '../game/lines.ts';
 import { store } from './common.tsx';
 import { Studio } from './Studio.tsx';
+import { Idea } from './Idea.tsx';
 import { Operator, Support } from './Support.tsx';
 import type { Saved } from './App.tsx';
 
@@ -42,7 +43,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
       <p className="devnote"><b>Hra je ve vývoji a může obsahovat chyby.</b> Špatnou otázku můžeš nahlásit přímo při hře.</p>
       <header className="lt-main"><Studio />
         <div className="home-top">
-          <div><p className="logo">Bzum!</p><h1>Kvízová show do obýváku, na chatu i na dálku</h1>{live && <p className={`live ${live.running ? 'on' : ''}`}><i />{live.running ? `Právě běží ${plural(live.running, 'hra', 'hry', 'her')}` : 'Teď zrovna žádná hra neběží'}</p>}<Support /></div>
+          <div><p className="logo">Bzum!</p><h1>Kvízová show do obýváku, na chatu i na dálku</h1>{live && <p className={`live ${live.running ? 'on' : ''}`}><i />{live.running ? `Právě běží ${plural(live.running, 'hra', 'hry', 'her')}` : 'Teď zrovna žádná hra neběží'}</p>}<div className="topbtns"><Support /><Idea /></div></div>
           <form onSubmit={(e) => { e.preventDefault(); if (/^\d{4}$/.test(code)) { unlockAudio(); location.href = `/${code}`; } else { setErr('Číslo místnosti má čtyři číslice.'); input.current?.focus(); } }}>
             <label htmlFor="kod">Máš číslo místnosti? Připoj se</label>
             <div><input id="kod" ref={input} value={code} inputMode="numeric" maxLength={4} placeholder="1234" autoComplete="off" onChange={(e) => { setErr(''); setCode(e.target.value.replace(/\D/g, '')); }} /><button>Připojit</button></div>
@@ -80,7 +81,7 @@ export function Home({ onTv, onDemo }: { onTv: (s: Saved) => void; onDemo: () =>
           </ol>
           <div className="homebtns"><a className="btn" href="/navod">Podrobný návod</a><Support /></div>
         </section>
-        <footer><button onClick={onDemo}>Podívat se na ukázku hry</button><Operator /><p>Bez instalace a registrace. Přezdívky, body a odpovědi se ukládají do soukromých statistik provozovatele, přezdívky se po 90 dnech mažou. Návštěvy webu se jen sčítají, bez cookies. Když hru zveřejníš, uvidí každý na téhle stránce tvou přezdívku a počet hráčů. Provozovatel se může na hru podívat jako divák.</p></footer>
+        <footer><button onClick={onDemo}>Podívat se na ukázku hry</button><Operator /><p>Bez instalace a registrace. Přezdívky, body a odpovědi se ukládají do soukromých statistik provozovatele, přezdívky se po 90 dnech mažou. Kontakt z formuláře na nápady slouží jen k odpovědi. Návštěvy webu se jen sčítají, bez cookies. Když hru zveřejníš, uvidí každý na téhle stránce tvou přezdívku a počet hráčů. Provozovatel se může na hru podívat jako divák.</p></footer>
       </main>
     </div>
   );

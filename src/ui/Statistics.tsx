@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { DEFAULT_COUNTS, ROUNDS, type Counts } from '../game/rounds.ts';
 import { ASPECTS } from '../game/stats.ts';
 import { LEVELS } from '../game/bots.ts';
+import { isMail, type IdeaRow } from '../game/idea.ts';
 import { loadBank, type Level } from '../game/bank.ts';
 import { plural } from '../game/lines.ts';
 import { LiveGames, Online } from './Watch.tsx';
@@ -19,7 +20,7 @@ interface Visit { day: string; page: string; src: string; phone: number; n: numb
 interface Data {
   total: { games: number; finished: number; seats: number; notv: number; skips: number; ms: number; vsbots: number; botwins: number };
   people: { people: number; back: number }; scores: { avg: number; max: number };
-  visits?: Visit[]; ratings: Ratings; flags: FRow[]; starts: number[]; left: { step: string; n: number }[]; settings: { counts: string; n: number }[];
+  visits?: Visit[]; ratings: Ratings; flags: FRow[]; ideas?: IdeaRow[]; starts: number[]; left: { step: string; n: number }[]; settings: { counts: string; n: number }[];
   rounds: (Sum & { kind: string; shown: number })[]; topics: (Sum & { cat: string; qs: number })[]; votes: { cat: string; offered: number; won: number }[]; games: GRow[];
 }
 
@@ -65,20 +66,22 @@ type Tab = (typeof TABS)[number][0];
 function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy: boolean; reload: () => void; leave: () => void }) {
   const [tab, setTab] = useState<Tab>(() => TABS.find(([k]) => `#${k}` === location.hash)?.[0] ?? 'prehled');
   const [flags, setFlags] = useState(d.flags);
-  useEffect(() => setFlags(d.flags), [d]);
+  const [ideas, setIdeas] = useState(d.ideas ?? []);
+  useEffect(() => { setFlags(d.flags); setIdeas(d.ideas ?? []); }, [d]);
+  const waits = flags.length + ideas.length;
   const go = (t: Tab) => { setTab(t); history.replaceState(null, '', `#${t}`); document.querySelector('.st')?.parentElement?.scrollTo(0, 0); window.scrollTo(0, 0); };
   const none = !d.total.games && tab !== 'hry' && tab !== 'ohlasy' && tab !== 'hlas';
   return (
     <div className="st"><div className="st-in">
       <header><h1>Statistiky</h1><button onClick={() => location.assign('/')}>Hlavní stránka</button><button onClick={reload} disabled={busy}>{busy ? 'Načítám…' : 'Obnovit'}</button><button onClick={leave}>Odhlásit</button></header>
-      <nav className="tabs" aria-label="Části statistik">{TABS.map(([k, t]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{t}{k === 'ohlasy' && flags.length > 0 && <b aria-label={plural(flags.length, 'nahlášená chyba', 'nahlášené chyby', 'nahlášených chyb')}>{flags.length}</b>}</button>)}</nav>
+      <nav className="tabs" aria-label="Části statistik">{TABS.map(([k, t]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{t}{k === 'ohlasy' && waits > 0 && <b aria-label={`${waits} čeká na vyřízení`}>{waits}</b>}</button>)}</nav>
       {tab === 'prehled' && <Online ask={(body) => ask(pass, body)} />}
       {none ? <>{tab === 'prehled' && <Visits list={d.visits ?? []} starts={d.starts} />}<p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p></>
-        : tab === 'prehled' ? <Overview d={d} flags={flags.length} go={go} pass={pass} reload={reload} />
+        : tab === 'prehled' ? <Overview d={d} ideas={ideas.length} flags={flags.length} go={go} pass={pass} reload={reload} />
         : tab === 'hry' ? <><LiveGames ask={(body) => ask(pass, body)} /><section><h2>Odehrané hry</h2>{d.games.length ? <Games games={d.games} total={d.total.games} /> : <p>Zatím žádné.</p>}</section></>
         : tab === 'kola' ? <Rounds d={d} />
         : tab === 'otazky' ? <Questions pass={pass} cats={d.topics.map((x) => x.cat)} />
-        : tab === 'ohlasy' ? <><Flags list={flags} pass={pass} onSolved={(id) => setFlags((f) => f.filter((x) => x.id !== id))} /><Voices r={d.ratings} /></>
+        : tab === 'ohlasy' ? <><Ideas list={ideas} pass={pass} onDone={(id) => setIdeas((l) => l.filter((x) => x.id !== id))} /><Flags list={flags} pass={pass} onSolved={(id) => setFlags((f) => f.filter((x) => x.id !== id))} /><Voices r={d.ratings} /></>
         : <><VoiceUse pass={pass} /><VoiceTest pass={pass} /><Prerecord pass={pass} /></>}
     </div></div>
   );
@@ -102,15 +105,16 @@ function useMore(total: number, step: number) {
 }
 
 // ---------- přehled ----------
-function Overview({ d, flags, go, pass, reload }: { d: Data; flags: number; go: (t: Tab) => void; pass: string; reload: () => void }) {
+function Overview({ d, ideas, flags, go, pass, reload }: { d: Data; ideas: number; flags: number; go: (t: Tab) => void; pass: string; reload: () => void }) {
   const t = d.total;
-  const reset = async () => { if (confirm('Opravdu smazat všechny statistiky? Nejde to vrátit.')) { await ask(pass, { action: 'reset' }).catch((e: Error) => alert(e.message)); reload(); } };
+  const reset = async () => { if (confirm('Opravdu smazat všechny statistiky? Nápady na otázky zůstanou, ostatní nejde vrátit.')) { await ask(pass, { action: 'reset' }).catch((e: Error) => alert(e.message)); reload(); } };
   const plain = d.rounds.filter((r) => r.kind !== 'guess' && r.kind !== 'order');
   const all = plain.reduce((s, r) => ({ seen: s.seen + r.seen, answered: s.answered + r.answered, points: s.points + r.points, ms: s.ms + r.ms }), { seen: 0, answered: 0, points: 0, ms: 0 });
   const sorted = plain.filter((r) => r.answered >= 10).sort((a, b) => a.points / a.answered - b.points / b.answered), hard = sorted[0], easy = sorted.at(-1);
   const loved = d.votes.filter((v) => v.offered >= 3).sort((a, b) => b.won / b.offered - a.won / a.offered)[0];
   const stars = d.ratings.stars.reduce((s, x) => s + x.n, 0), avg = stars ? d.ratings.stars.reduce((s, x) => s + x.n * x.stars, 0) / stars : 0;
   const news: [Tab, string, string][] = [];
+  if (ideas) news.push(['ohlasy', 'Nápady na otázky', plural(ideas, 'nápad', 'nápady', 'nápadů')]);
   if (flags) news.push(['ohlasy', 'Nahlášené chyby', plural(flags, 'otázka', 'otázky', 'otázek')]);
   if (stars) news.push(['ohlasy', 'Hodnocení od hráčů', `${n(avg, 1)} z 5`]);
   if (hard && easy && hard !== easy) news.push(['kola', 'Nejtěžší kolo', `${roundName(hard.kind)}, ${pct(hard.points, hard.answered)}`], ['kola', 'Nejlehčí kolo', `${roundName(easy.kind)}, ${pct(easy.points, easy.answered)}`]);
@@ -312,6 +316,32 @@ function Games({ games, total }: { games: GRow[]; total: number }) {
 }
 
 // ---------- ohlasy ----------
+/** Nápady na otázky z hlavní stránky. Odpověď se píše z vlastního e-mailu nebo telefonu, text je předepsaný. */
+function Ideas({ list, pass, onDone }: { list: IdeaRow[]; pass: string; onDone: (id: string) => void }) {
+  const m = useMore(list.length, 8), [copied, setCopied] = useState('');
+  const done = async (x: IdeaRow) => { if (!confirm('Smazat nápad i s přílohou a kontaktem? Nejde to vrátit.')) return; try { await ask(pass, { action: 'ideadone', text: x.id }); onDone(x.id); } catch (e) { alert((e as Error).message); } };
+  const reply = (x: IdeaRow, yes: boolean) => {
+    const text = `Ahoj, díky za nápad na otázku do hry Bzum! „${x.q}“ ${yes ? 'Otázku jsme přidali do hry, můžeš na ni narazit na hrajbzum.cz.' : 'Tentokrát jsme ji do hry nepřidali, ale budeme rádi za další nápady.'}`;
+    return isMail(x.contact) ? `mailto:${x.contact}?subject=${encodeURIComponent('Tvůj nápad do hry Bzum!')}&body=${encodeURIComponent(text)}` : `sms:${x.contact.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(text)}`;
+  };
+  const copy = (x: IdeaRow) => void navigator.clipboard?.writeText([x.q, `Správně: ${x.ans}`, `Špatně: ${(JSON.parse(x.wrong) as string[]).join(', ') || 'neuvedeno'}`, `Pro koho: ${x.who}`, ...(x.note ? [`Poznámka: ${x.note}`] : []), ...(x.type ? ['Má přílohu.'] : [])].join('\n')).then(() => { setCopied(x.id); setTimeout(() => setCopied(''), 2000); });
+  return <section className="ideas"><h2>Nápady na otázky</h2>{!list.length && <p>Zatím žádné. Posílají se tlačítkem na hlavní stránce.</p>}<ul>{list.slice(0, m.n).map((x) => { const wrong = JSON.parse(x.wrong) as string[]; return (
+    <li key={x.id}><b>{x.q}</b><p>Správně: {x.ans}.{wrong.length ? ` Špatně: ${wrong.join(', ')}.` : ''}</p><p className="fine">{new Date(x.at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}, {x.who}{x.note ? `. ${x.note}` : ''}</p>
+      {x.type && <Attachment x={x} pass={pass} />}
+      <p>{x.contact ? <>Kontakt: {x.contact}</> : 'Bez kontaktu.'}</p>
+      <div className="acts">{x.contact && <><a href={reply(x, true)}>Napsat, že je přidaná</a><a href={reply(x, false)}>Napsat, že ne</a></>}<button onClick={() => copy(x)}>{copied === x.id ? 'Zkopírováno' : 'Kopírovat'}</button><button onClick={() => void done(x)}>Smazat</button></div></li>); })}</ul>{m.more}</section>;
+}
+function Attachment({ x, pass }: { x: IdeaRow; pass: string }) {
+  const [src, setSrc] = useState(''), [err, setErr] = useState(''), kind = x.type.split('/')[0]!, name = { image: 'fotku', audio: 'zvuk', video: 'video' }[kind] ?? 'přílohu';
+  useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
+  const load = async () => {
+    const r = await fetch('/api/statistiky', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: pass, action: 'ideafile', text: x.id }) }).catch(() => null);
+    if (!r?.ok) return setErr('Přílohu se nepodařilo načíst.');
+    setSrc(URL.createObjectURL(await r.blob()));
+  };
+  if (!src) return <p><button className="morebtn" onClick={() => void load()}>Zobrazit {name} ({n(Math.max(0.1, x.size / 1048576), 1)} MB)</button>{err && ` ${err}`}</p>;
+  return <div className="att">{kind === 'image' ? <img src={src} alt="Příloha k nápadu" /> : kind === 'audio' ? <audio src={src} controls /> : <video src={src} controls playsInline />}<a href={src} download={`napad-${x.id.slice(0, 6)}.${{ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/webm': 'webm', 'video/mp4': 'mp4', 'video/webm': 'webm' }[x.type] ?? 'bin'}`}>Stáhnout</a></div>;
+}
 function Flags({ list, pass, onSolved }: { list: FRow[]; pass: string; onSolved: (id: string) => void }) {
   const m = useMore(list.length, 8);
   const solve = async (id: string) => { try { await ask(pass, { action: 'solved', text: id }); onSolved(id); } catch (e) { alert((e as Error).message); } };

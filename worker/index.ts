@@ -1,4 +1,5 @@
 // Server: statické soubory + místnosti (Durable Object) + hlas moderátora s mezipamětí.
+import { IDEA_FILE_MAX } from '../src/game/idea.ts';
 import { perform, ACTING, HOST_STYLE, toneOf } from '../src/game/tone.ts';
 import { DurableObject } from 'cloudflare:workers';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
@@ -159,6 +160,23 @@ export default {
       if (b.flag) return json({ ok: await env.STATS.getByName('all').flag(b.flag as FlagStat) });
       return json({ ok: await env.STATS.getByName('all').add(b.game as GameStat) });
     }
+    // Nápad na otázku z hlavní stránky, může mít přílohu.
+    if (url.pathname === '/api/napad' && req.method === 'POST') {
+      const from = req.headers.get('origin');
+      if (from && from !== url.origin) return json({ error: 'Odešli to prosím z hlavní stránky.' }, 403);
+      if (!(Number(req.headers.get('content-length')) <= IDEA_FILE_MAX + 20_000)) return json({ error: 'Soubor je moc velký.' }, 413);
+      const d = await req.formData().catch(() => null);
+      if (!d) return json({ error: 'Nepovedlo se to přečíst. Zkus to znovu.' }, 400);
+      if (d.get('web')) return json({ ok: true }); // políčko, které vidí jen roboti
+      const f = d.get('file') as unknown, file = f && typeof f === 'object' ? (f as File) : null, b: Record<string, string> = {};
+      for (const k of ['q', 'ans', 'w1', 'w2', 'w3', 'who', 'note', 'contact']) b[k] = String(d.get(k) ?? '');
+      const out = await env.STATS.getByName('all').idea(b, file?.size ? await file.arrayBuffer() : null, file?.type ?? '', req.headers.get('cf-connecting-ip') ?? '');
+      if ('error' in out) return json(out, 400);
+      const to = env.UPOZORNENI_URL?.trim();
+      // Kontakt se do upozornění neposílá.
+      if (to) ctx.waitUntil(fetch(to, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ typ: 'napad', title: 'Bzum! Nový nápad na otázku', message: `${out.q.slice(0, 150)}${file?.size ? ' (s přílohou)' : ''}` }), signal: AbortSignal.timeout(8000) }).then(() => {}, () => console.warn('Upozornění neprošlo')));
+      return json({ ok: true });
+    }
     if (url.pathname === '/api/navsteva' && req.method === 'POST') {
       // Roboti a cizí weby se nepočítají.
       const from = req.headers.get('origin'), robot = /bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(req.headers.get('user-agent') ?? '');
@@ -183,6 +201,10 @@ export default {
       const out = await env.STATS.getByName('all').read(await same(String(b?.password ?? ''), env.ADMIN_PASSWORD), b ?? {});
       if (!('error' in out) && b?.action === 'live') { const board = env.BOARD.getByName('all'), [rows, web] = await Promise.all([board.all(), board.online()]); return json({ rows, web }); }
       if (!('error' in out) && b?.action === 'voice') return json(await env.VOICE.getByName('cs').usage());
+      if (!('error' in out) && b?.action === 'ideafile') {
+        const f = await env.STATS.getByName('all').ideaFile(String(b.text ?? '').slice(0, 40));
+        return f ? new Response(f.data, { headers: { 'content-type': f.type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } }) : json({ error: 'Příloha už tu není.' }, 404);
+      }
       if (!('error' in out) && b?.action === 'eleven') return json(await elevenVoices(env));
       if (!('error' in out) && b?.action === 'sample') {
         const line = LINES[Number(b.text)], voice = String(b.kind ?? ''), main = `az:${env.AZURE_VOICE}`;

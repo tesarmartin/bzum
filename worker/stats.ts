@@ -1,6 +1,7 @@
 // Soukromé statistiky: hra je posílá po každém kole, číst je jde jen s heslem správce.
 import { DurableObject } from 'cloudflare:workers';
 import { hash } from '../src/game/hash.ts';
+import { fileType, IDEA_FILE_MAX, IDEA_FOR, isMail, isPhone } from '../src/game/idea.ts';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { PAGES, SOURCES } from '../src/game/visits.ts';
 import type { Env } from './index.ts';
@@ -33,6 +34,8 @@ export class Stats extends DurableObject<Env> {
     sql.exec(`CREATE TABLE IF NOT EXISTS ratings (game TEXT, who TEXT, at INTEGER, stars INTEGER, good TEXT, bad TEXT, best TEXT, worst TEXT, note TEXT, notv INTEGER, people INTEGER, PRIMARY KEY (game, who)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS voices (game TEXT, voice TEXT, n INTEGER, say TEXT, PRIMARY KEY (game, voice)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS visits (day TEXT, page TEXT, src TEXT, phone INTEGER, n INTEGER, at INTEGER, PRIMARY KEY (day, page, src, phone)) WITHOUT ROWID`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS ideas (id TEXT PRIMARY KEY, at INTEGER, q TEXT, ans TEXT, wrong TEXT, who TEXT, note TEXT, contact TEXT, type TEXT, size INTEGER) WITHOUT ROWID`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS idea_files (id TEXT, part INTEGER, data BLOB, PRIMARY KEY (id, part))`);
     sql.exec(`CREATE TABLE IF NOT EXISTS votes (cat TEXT PRIMARY KEY, offered INTEGER, won INTEGER) WITHOUT ROWID`);
   }
 
@@ -70,6 +73,41 @@ export class Stats extends DurableObject<Env> {
     if (why in all || Object.keys(all).length < 10) all[why] = (all[why] ?? 0) + 1;
     sql.exec('INSERT INTO flags VALUES (?,?,?,?,?,?,1,?) ON CONFLICT(id) DO UPDATE SET why = excluded.why, n = n + 1, at = excluded.at', id, str(f.cat, 60), q, str(f.right, 300), JSON.stringify(arr(f.opts, 4).map((o) => str(o, 120))), JSON.stringify(all), Date.now());
     return true;
+  }
+
+  /** Kdo kolik nápadů poslal za poslední hodinu. Jen v paměti a jen otisk adresy. */
+  private senders = new Map<string, number[]>();
+  /** Nápad na otázku z hlavní stránky, případně s fotkou nebo ukázkou. */
+  async idea(b: Record<string, string>, file: ArrayBuffer | null, claimed: string, ip: string): Promise<{ ok: true; q: string } | { error: string }> {
+    const sql = this.ctx.storage.sql, now = Date.now(), t = (k: string, max: number) => str(b[k], max).replace(/[\p{C}\s]+/gu, ' ').trim();
+    const q = t('q', 200), ans = t('ans', 80), contact = t('contact', 100), wrong = ['w1', 'w2', 'w3'].map((k) => t(k, 80)).filter(Boolean);
+    if (q.length < 8 || !ans) return { error: 'Vyplň otázku a správnou odpověď.' };
+    if (contact && !isMail(contact) && !isPhone(contact)) return { error: 'Kontakt nevypadá jako e-mail ani telefon.' };
+    const type = file ? fileType(new Uint8Array(file, 0, Math.min(16, file.byteLength)), claimed) : '';
+    if (file && (!type || file.byteLength > IDEA_FILE_MAX)) return { error: type ? 'Soubor je moc velký.' : 'Tenhle druh souboru neumíme otevřít. Zkus JPG, MP3 nebo MP4.' };
+    const who = await digest(`napad|${ip}`), mine = (this.senders.get(who) ?? []).filter((x) => now - x < 3600_000);
+    if (mine.length >= 8) return { error: 'To je hodně nápadů najednou, díky! Další pošli prosím za hodinu.' };
+    this.tidy();
+    const sum = sql.exec<{ n: number; size: number }>('SELECT count(*) AS n, coalesce(sum(size), 0) AS size FROM ideas').toArray()[0]!;
+    if (sum.n >= 1000 || sum.size + (file?.byteLength ?? 0) > 400 * 1024 * 1024) return { error: 'Schránka na nápady je teď plná. Zkus to prosím za pár dní.' };
+    if (this.senders.size > 5000) this.senders.clear();
+    this.senders.set(who, [...mine, now]);
+    const id = crypto.randomUUID();
+    this.ctx.storage.transactionSync(() => {
+      sql.exec('INSERT INTO ideas VALUES (?,?,?,?,?,?,?,?,?,?)', id, now, q, ans, JSON.stringify(wrong), IDEA_FOR[Number(b.who)] ?? IDEA_FOR[0], t('note', 300), contact, type, file?.byteLength ?? 0);
+      // Jeden řádek databáze unese nejvýš 2 MB.
+      if (file) for (let i = 0; i * 1048576 < file.byteLength; i++) sql.exec('INSERT INTO idea_files VALUES (?,?,?)', id, i, file.slice(i * 1048576, (i + 1) * 1048576));
+    });
+    return { ok: true, q };
+  }
+  /** Po devadesáti dnech zmizí kontakt, i kdyby na nápad nikdo neodpověděl. */
+  private tidy() { this.ctx.storage.sql.exec("UPDATE ideas SET contact = '' WHERE contact != '' AND at < ?", Date.now() - KEEP_NAMES); }
+  ideaFile(id: string): { type: string; data: ArrayBuffer } | null {
+    const sql = this.ctx.storage.sql, row = sql.exec<{ type: string; size: number }>("SELECT type, size FROM ideas WHERE id = ? AND type != ''", id).toArray()[0];
+    if (!row) return null;
+    const out = new Uint8Array(row.size); let at = 0;
+    for (const p of sql.exec<{ data: ArrayBuffer }>('SELECT data FROM idea_files WHERE id = ? ORDER BY part', id)) { out.set(new Uint8Array(p.data), at); at += p.data.byteLength; }
+    return { type: row.type, data: out.buffer };
   }
 
   async add(g: GameStat): Promise<boolean> {
@@ -125,7 +163,8 @@ export class Stats extends DurableObject<Env> {
     if (!ok) { this.misses.push(Date.now()); return { error: 'Heslo nesedí.' }; }
     const sql = this.ctx.storage.sql, all = (q: string, ...v: (string | number)[]) => sql.exec(q, ...v).toArray();
     if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings', 'voices', 'visits']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
-    if (['live', 'watch', 'voice', 'eleven', 'sample'].includes(String(b.action))) return { ok: true }; // vyřídí to vývěska a místnost, tady se jen ověřilo heslo
+    if (['live', 'watch', 'voice', 'eleven', 'sample', 'ideafile'].includes(String(b.action))) return { ok: true }; // vyřídí to vývěska a místnost, tady se jen ověřilo heslo
+    if (b.action === 'ideadone') { const id = str(b.text, 40); sql.exec('DELETE FROM ideas WHERE id = ?', id); sql.exec('DELETE FROM idea_files WHERE id = ?', id); return { ok: true }; }
     if (b.action === 'solved') { sql.exec('DELETE FROM flags WHERE id = ?', str(b.text, 40)); return { ok: true }; }
     if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions ORDER BY cat, q') };
     if (b.action === 'questions') {
@@ -137,6 +176,7 @@ export class Stats extends DurableObject<Env> {
       const w = where.join(' AND ');
       return { total: all(`SELECT count(*) AS n FROM questions WHERE ${w}`, ...args)[0]!.n, rows: all(`SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks FROM questions WHERE ${w} ORDER BY ${order}, id LIMIT 20 OFFSET ?`, ...args, num(b.offset, 1e6)) };
     }
+    this.tidy();
     const games = all('SELECT * FROM games ORDER BY at DESC LIMIT 60') as any[];
     return {
       total: all('SELECT count(*) AS games, coalesce(sum(finished), 0) AS finished, coalesce(sum(people), 0) AS seats, coalesce(sum(notv), 0) AS notv, coalesce(sum(skips), 0) AS skips, coalesce(avg(CASE WHEN finished THEN ms END), 0) AS ms, coalesce(sum(CASE WHEN finished AND bots != \'[]\' THEN 1 END), 0) AS vsbots, coalesce(sum(CASE WHEN finished THEN botwin END), 0) AS botwins FROM games')[0],
@@ -149,6 +189,7 @@ export class Stats extends DurableObject<Env> {
         notes: all("SELECT at, stars, note, notv, people FROM ratings WHERE note != '' ORDER BY at DESC LIMIT 200"),
       },
       flags: all('SELECT f.*, q.answered, q.points FROM flags f LEFT JOIN questions q ON q.id = f.id ORDER BY f.n DESC, f.at DESC LIMIT 200'),
+      ideas: all('SELECT * FROM ideas ORDER BY at DESC LIMIT 300'),
       visits: all('SELECT day, page, src, phone, n, at FROM visits ORDER BY day DESC LIMIT 5000'),
       starts: all('SELECT at FROM games ORDER BY at DESC LIMIT 5000').map((r) => r.at),
       left: all('SELECT step, count(*) AS n FROM games WHERE finished = 0 GROUP BY step'),
