@@ -408,7 +408,7 @@ export class Game {
 
   // ---------- nahlášení chybné otázky ----------
   private seenNo = Math.floor(Math.random() * 1e6);
-  private seen: (Omit<FlagStat, 'why'> & { id: number; by: Set<number> })[] = [];
+  private seen: (Omit<FlagStat, 'why' | 'name'> & { id: number; by: Set<number> })[] = [];
   /** Volá se až ve chvíli, kdy se správná odpověď ukazuje všem. */
   private shown(kind: AskKind, cat: string, q: string, right: string, opts: string[]) { this.seen = [{ id: ++this.seenNo, kind, cat, q, right, opts, by: new Set<number>() }, ...this.seen].slice(0, 12); }
   flaggable() { const s = this.seen[0]; return this.opt.onFlag && s ? { id: s.id, q: s.q, right: s.right } : null; }
@@ -416,7 +416,7 @@ export class Game {
     const s = this.seen.find((x) => x.id === id);
     if (!s || s.by.has(p.seat) || !isInt(why, FLAGS.length)) return;
     s.by.add(p.seat);
-    this.opt.onFlag?.({ kind: s.kind, cat: s.cat, q: s.q, right: s.right, opts: s.opts, why: FLAGS[why]! });
+    this.opt.onFlag?.({ kind: s.kind, cat: s.cat, q: s.q, right: s.right, opts: s.opts, why: FLAGS[why]!, name: p.name });
   }
 
   private report(finished: boolean) {

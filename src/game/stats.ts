@@ -5,7 +5,7 @@ export type AskKind = 'fast' | 'truth' | 'buzzer' | 'bomb' | 'bet' | 'guess' | '
 /** `part` je úspěch 0–1: u běžné otázky 0 nebo 1, u Tipni číslo blízkost tipu, u Seřaď to podíl položek na místě. */
 export interface AnswerStat { part: number; ms: number | null; /** Co hráč zvolil; null = nestihl. */ pick: string | null }
 export interface QuestionStat { kind: AskKind; cat: string; q: string; right: string; answers: AnswerStat[] }
-export interface FlagStat { kind: AskKind; cat: string; q: string; right: string; opts: string[]; why: string }
+export interface FlagStat { kind: AskKind; cat: string; q: string; right: string; opts: string[]; why: string; /** Přezdívka toho, kdo chybu nahlásil. */ name: string }
 /** Na co se ptáme ve zpětné vazbě. Pořadí neměnit, ukládá se číslo; nové jen na konec. */
 export const ASPECTS = ['Otázky', 'Kola', 'Moderátor', 'Zvuky a hudba', 'Vzhled', 'Ovládání', 'Délka hry'];
 export interface Rating { /** Hra, které se hodnocení týká. */ id: string; stars: number; good: number[]; bad: number[]; best?: RoundId; worst?: RoundId; note: string }

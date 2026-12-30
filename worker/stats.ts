@@ -19,6 +19,7 @@ async function digest(text: string) {
   return Array.from(h.slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+interface Who { name: string; why: string; at: number }
 export interface Ask { action?: unknown; sort?: unknown; kind?: unknown; age?: unknown; cat?: unknown; text?: unknown; min?: unknown; offset?: unknown }
 
 export class Stats extends DurableObject<Env> {
@@ -33,6 +34,8 @@ export class Stats extends DurableObject<Env> {
     if (!sql.exec<{ name: string }>('PRAGMA table_info(questions)').toArray().some((c) => c.name === 'age')) sql.exec('ALTER TABLE questions ADD COLUMN age INTEGER NOT NULL DEFAULT 0');
     sql.exec(`CREATE TABLE IF NOT EXISTS rounds (kind TEXT PRIMARY KEY, shown INTEGER, seen INTEGER, answered INTEGER, points REAL, ms INTEGER) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS flags (id TEXT PRIMARY KEY, cat TEXT, q TEXT, ans TEXT, opts TEXT, why TEXT, n INTEGER, at INTEGER) WITHOUT ROWID`);
+    // Kdo chybu nahlásil: posledních deset hlášení, přezdívky mizí po stejné době jako u her.
+    if (!sql.exec<{ name: string }>('PRAGMA table_info(flags)').toArray().some((c) => c.name === 'who')) sql.exec("ALTER TABLE flags ADD COLUMN who TEXT NOT NULL DEFAULT '[]'");
     sql.exec(`CREATE TABLE IF NOT EXISTS ratings (game TEXT, who TEXT, at INTEGER, stars INTEGER, good TEXT, bad TEXT, best TEXT, worst TEXT, note TEXT, notv INTEGER, people INTEGER, PRIMARY KEY (game, who)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS voices (game TEXT, voice TEXT, n INTEGER, say TEXT, PRIMARY KEY (game, voice)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS visits (day TEXT, page TEXT, src TEXT, phone INTEGER, n INTEGER, at INTEGER, PRIMARY KEY (day, page, src, phone)) WITHOUT ROWID`);
@@ -71,11 +74,12 @@ export class Stats extends DurableObject<Env> {
     const q = str(f?.q, 300), why = str(f?.why, 60);
     if (!q || !why || !KINDS.has(f.kind)) return false;
     const id = await digest(`${q}|${f.kind === 'order' ? '' : str(f.right, 200)}`), sql = this.ctx.storage.sql;
-    const old = sql.exec<{ why: string }>('SELECT why FROM flags WHERE id = ?', id).toArray()[0];
+    const old = sql.exec<{ why: string; who: string }>('SELECT why, who FROM flags WHERE id = ?', id).toArray()[0];
     if (!old && (sql.exec<{ n: number }>('SELECT count(*) AS n FROM flags').toArray()[0]?.n ?? 0) >= 2000) return false;
     const all: Record<string, number> = old ? JSON.parse(old.why) : {};
     if (why in all || Object.keys(all).length < 10) all[why] = (all[why] ?? 0) + 1;
-    sql.exec('INSERT INTO flags VALUES (?,?,?,?,?,?,1,?) ON CONFLICT(id) DO UPDATE SET why = excluded.why, n = n + 1, at = excluded.at', id, str(f.cat, 60), q, str(f.right, 300), JSON.stringify(arr(f.opts, 4).map((o) => str(o, 120))), JSON.stringify(all), Date.now());
+    const name = str(f.name, 20).trim(), who = [...(old ? JSON.parse(old.who) as Who[] : []), ...(name ? [{ name, why, at: Date.now() }] : [])].slice(-10);
+    sql.exec('INSERT INTO flags (id, cat, q, ans, opts, why, n, at, who) VALUES (?,?,?,?,?,?,1,?,?) ON CONFLICT(id) DO UPDATE SET why = excluded.why, who = excluded.who, n = n + 1, at = excluded.at', id, str(f.cat, 60), q, str(f.right, 300), JSON.stringify(arr(f.opts, 4).map((o) => str(o, 120))), JSON.stringify(all), Date.now(), JSON.stringify(who));
     return true;
   }
 
@@ -151,6 +155,10 @@ export class Stats extends DurableObject<Env> {
       // Ve větách bývají přezdívky, proto mizí spolu s nimi.
       if (!last) sql.exec("UPDATE voices SET say = '[]' WHERE say != '[]' AND game IN (SELECT id FROM games WHERE at < ?)", Date.now() - KEEP_NAMES);
       if (!last) sql.exec("UPDATE players SET name = '' WHERE name != '' AND game IN (SELECT id FROM games WHERE at < ?)", Date.now() - KEEP_NAMES);
+      if (!last) for (const f of sql.exec<{ id: string; who: string }>("SELECT id, who FROM flags WHERE who != '[]'").toArray()) {
+        const all = JSON.parse(f.who) as Who[], keep = all.filter((w) => w.at > Date.now() - KEEP_NAMES);
+        if (keep.length < all.length) sql.exec('UPDATE flags SET who = ? WHERE id = ?', JSON.stringify(keep), f.id);
+      }
       return true;
     });
   }

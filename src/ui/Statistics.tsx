@@ -15,7 +15,7 @@ interface PRow { name: string; score: number; place: number; answered: number; c
 interface GRow { voices?: { voice: string; n: number; say: string[] }[]; id: string; at: number; ms: number; notv: number; counts: Counts; step: string; finished: number; skips: number; bots: string[]; people: number; players: PRow[] }
 interface Tally { n: number }
 interface Ratings { stars: (Tally & { stars: number })[]; good: (Tally & { i: number })[]; bad: (Tally & { i: number })[]; best: (Tally & { id: string })[]; worst: (Tally & { id: string })[]; notes: { at: number; stars: number; note: string; notv: number; people: number }[] }
-interface FRow { id: string; cat: string; q: string; ans: string; opts: string; why: string; n: number; at: number; answered: number | null; points: number | null }
+interface FRow { id: string; cat: string; q: string; ans: string; opts: string; why: string; who?: string; n: number; at: number; answered: number | null; points: number | null }
 interface Visit { day: string; page: string; src: string; phone: number; n: number; at: number }
 interface Data {
   total: { games: number; finished: number; seats: number; notv: number; skips: number; ms: number; vsbots: number; botwins: number };
@@ -349,12 +349,19 @@ function Attachment({ x, pass }: { x: IdeaRow; pass: string }) {
   if (!src) return <p><button className="morebtn" onClick={() => void load()}>Zobrazit {name} ({n(Math.max(0.1, x.size / 1048576), 1)} MB)</button>{err && ` ${err}`}</p>;
   return <div className="att">{kind === 'image' ? <img src={src} alt="Příloha k nápadu" /> : kind === 'audio' ? <audio src={src} controls /> : <video src={src} controls playsInline />}<a href={src} download={`napad-${x.id.slice(0, 6)}.${{ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/webm': 'webm', 'video/mp4': 'mp4', 'video/webm': 'webm' }[x.type] ?? 'bin'}`}>Stáhnout</a></div>;
 }
+/** Kdo chybu nahlásil. U hlášení z doby, kdy se jméno neukládalo, zůstává jen datum. */
+function senders(f: FRow) {
+  const when = (at: number) => new Date(at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }), who = JSON.parse(f.who ?? '[]') as { name: string; why: string; at: number }[];
+  if (!who.length) return `Hráč neznámý, ${when(f.at)}`;
+  return <>Nahlásil: {[...who].reverse().map((w, i) => <span key={i}>{i > 0 && ', '}<b>{w.name}</b> ({f.n > 1 ? `${w.why}, ` : ''}{when(w.at)})</span>)}{f.n > who.length && ` a ${f.n - who.length}× dřív neznámý hráč`}</>;
+}
 function Flags({ list, pass, onSolved }: { list: FRow[]; pass: string; onSolved: (id: string) => void }) {
   const m = useMore(list.length, 8);
   const solve = async (id: string) => { try { await ask(pass, { action: 'solved', text: id }); onSolved(id); } catch (e) { alert((e as Error).message); } };
   return <section className="flags"><h2>Nahlášené chyby v otázkách</h2>{!list.length && <p>Nic nečeká na vyřízení.</p>}<ul>{list.slice(0, m.n).map((f) => (
     <li key={f.id}><div><b>{f.q}</b><p>Správně: {f.ans}{f.cat ? `. Téma: ${f.cat}` : ''}. {(JSON.parse(f.opts) as string[]).length > 2 ? `Možnosti: ${(JSON.parse(f.opts) as string[]).join(', ')}.` : ''}</p>
-      <p><strong>{Object.entries(JSON.parse(f.why) as Record<string, number>).map(([k, v]) => `${k} ${v}×`).join(', ')}</strong>{f.answered ? `. Úspěšnost ${pct(f.points ?? 0, f.answered)} z ${plural(f.answered, 'odpovědi', 'odpovědí', 'odpovědí')}.` : ''}</p></div>
+      <p><strong>{Object.entries(JSON.parse(f.why) as Record<string, number>).map(([k, v]) => `${k} ${v}×`).join(', ')}</strong>{f.answered ? `. Úspěšnost ${pct(f.points ?? 0, f.answered)} z ${plural(f.answered, 'odpovědi', 'odpovědí', 'odpovědí')}.` : ''}</p>
+      <p>{senders(f)}</p></div>
       <button onClick={() => void solve(f.id)}>Vyřízeno</button></li>))}</ul>{m.more}</section>;
 }
 /** Zpětná vazba od hráčů. */
