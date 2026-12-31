@@ -121,7 +121,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
           <Qr text={url} />
           <div>
             <p>Naskenuj kód mobilem, nebo otevři</p>
-            <p className="site">{location.host}</p>
+            <p className="site" style={location.host.length > 20 ? { fontSize: 25 } : undefined}>{location.host}</p>
             <p>a zadej číslo místnosti</p>
             <p className="code">{code}</p>
           </div>
