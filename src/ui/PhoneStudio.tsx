@@ -48,6 +48,8 @@ const NAKED = ['lobby', 'scores', 'podium', 'intro'];
 
 /** Kolik bodů nahoře zakrývá hlavička a dole bublina. */
 type Edge = [top: number, low: number];
+/** Scéna se na mobilu kreslí v poloviční velikosti a kamera ji o to víc přiblíží. Obrázky jsou i tak stejně ostré, ale telefon na ni potřebuje čtvrtinu paměti. V plné velikosti iPhone stránku při delší hře zavřel. */
+const FINE = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('zoom', '0.5') ? 0.5 : 1;
 interface Cam { k: number; x: number; y: number }
 /** Posune a zvětší scénu tak, aby byl daný výřez světa vidět pod hlavičkou a kulisy vždy zakryly celé okno. */
 function frame(W: number, H: number, [top, low]: Edge, cx: number, cy: number, w: number, h: number): Cam {
@@ -85,9 +87,9 @@ export function PhoneStudio({ v, me, strip, line, level }: { v: Stage; me: numbe
   return (
     <div className={`camslot ${strip ? 'strip3' : ''}`} ref={slot} aria-hidden="true">
       <div className="cam3" style={{ height: box.h || '100%' }}>
-        {cam && <div className={`world studio d3 lt-${lightFor(c)} ${roam ? 'roam' : ''}`} style={{ transform: `translate3d(${cam.x.toFixed(1)}px, ${cam.y.toFixed(1)}px, 0) scale(${cam.k.toFixed(4)})` }}>
+        {cam && <div className={`camfly ${roam ? 'roam' : ''}`} style={{ transform: `translate3d(${cam.x.toFixed(1)}px, ${cam.y.toFixed(1)}px, 0) scale(${(cam.k / FINE).toFixed(4)})` }}><div className={`world studio d3 lt-${lightFor(c)}`} style={FINE < 1 ? { zoom: FINE } : undefined}>
           <Studio view={onStage(c) ? 'quiz' : 'panel'} light={lightFor(c)} /><Show s={s} level={level} her={v.her} small />
-        </div>}
+        </div></div>}
         {line && !strip && <p key={line} className={`bub3 ${line.length > 90 ? 'long' : ''} ${box.h < 300 ? 'tiny' : ''}`}>{line}</p>}
       </div>
     </div>
