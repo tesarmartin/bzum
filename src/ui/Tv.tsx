@@ -13,6 +13,7 @@ import { botLevel } from '../game/bots.ts';
 import { Show, usePropsReady } from './Show.tsx';
 import { onStage } from './shots.ts';
 import { asset, lightFor, Studio } from './Studio.tsx';
+import { Roll } from './Sparkle.tsx';
 import { Verdict, Fit, FxIcon, LETTERS, store, useLeft } from './common.tsx';
 import { RoundSettings } from './RoundSettings.tsx';
 import { minutes, roundsIn } from '../game/rounds.ts';
@@ -60,10 +61,17 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
           {scene.k === 'podium' && <Podium ask={!demo} s={s} p={scene} />}
         </main>
         <Controls host={host} s={s} onLeave={onLeave} demo={demo} calm={calm} setCalm={setCalm} />
+        <Hurry s={s} />
+        {scene.k === 'bomb' && scene.phase === 'boom' && <div className="whiteout" key={`w${scene.id}`} />}
         {s.paused && <div className="paused"><h1>Pauza</h1><p>Pokračovat můžete tlačítkem nahoře nebo z mobilu prvního hráče.</p></div>}
       </div>
     </Fit>
   );
+}
+/** Posledních pět vteřin okraje obrazu červeně tepou. */
+function Hurry({ s }: { s: GameState }) {
+  const left = useLeft(s.timer, s.paused);
+  return left && left.sec <= 5 && left.sec > 0 && !s.paused ? <div className="hurry" aria-hidden="true" /> : null;
 }
 /** Na slabší televizi se pohyb světel sám vypne, aby hra běžela plynule. Volba se dá kdykoli změnit. */
 function useCalm(): [boolean, (v: boolean) => void] {
@@ -293,7 +301,7 @@ function Pie({ s, x }: { s: GameState; x: S<'pie'> }) {
       {!v && (
         <div className="gallery">
           <div className="hand"><Avatar kind={a.avatar} face="radost" /><img className="cake" src={asset('rekvizity/dort.webp')} alt="" /></div>
-          <ul className={x.order.length > 5 ? 'many' : ''}>{x.order.map((seat) => { const p = who(s, seat); return <li key={seat} className={lit === seat ? (x.stop !== null ? 'lit locked' : 'lit') : ''}><Avatar kind={p.avatar} face={lit === seat ? 'smutek' : 'ok'} />{lit === seat && <CrosshairArt />}<b>{p.name}</b><small>{num(p.score)}</small></li>; })}</ul>
+          <ul className={x.order.length > 4 ? 'many' : ''}>{x.order.map((seat) => { const p = who(s, seat); return <li key={seat} className={lit === seat ? (x.stop !== null ? 'lit locked' : 'lit') : ''}><Avatar kind={p.avatar} face={lit === seat ? 'smutek' : 'ok'} />{lit === seat && <CrosshairArt />}<b>{p.name}</b><small>{num(p.score)}</small></li>; })}</ul>
         </div>
       )}
     </div>
@@ -404,8 +412,8 @@ function Scores({ s, x }: { s: GameState; x: S<'scores'> }) {
           return (
             <li key={r.seat} style={{ animationDelay: `${(x.rows.length - i) * 0.09}s` }}>
               <b>{i + 1}</b><Avatar kind={p.avatar} face={i === 0 ? 'radost' : 'ok'} />
-              <div className="bar-fill"><i style={{ width: `${(r.score / top) * 100}%` }} /><span>{p.name}</span></div>
-              <strong>{num(r.score)}</strong><small className={r.delta < 0 ? 'down' : 'up'}>{r.delta ? signed(r.delta) : ''}</small>
+              <div className="bar-fill"><i style={{ width: `${(r.score / top) * 100}%`, ['--was' as string]: r.score ? Math.max(0, Math.min(1, (r.score - r.delta) / r.score)) : 1, animationDelay: `${(x.rows.length - i) * 0.09 + 0.25}s` }} /><span>{p.name}</span></div>
+              <strong><Roll n={r.score} from={r.score - r.delta} wait={(x.rows.length - i) * 90 + 250} /></strong><small className={r.delta < 0 ? 'down' : 'up'}>{r.delta ? signed(r.delta) : ''}</small>
               <small className={r.move < 0 ? 'down' : 'up'}>{r.move ? `${r.move > 0 ? '▲' : '▼'} ${Math.abs(r.move)}` : ''}</small>
             </li>
           );

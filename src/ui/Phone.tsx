@@ -18,6 +18,7 @@ import { PhoneStudio, useStudio, useStudioArt } from './PhoneStudio.tsx';
 import { TalkBar, TalkButton } from './Talk.tsx';
 import { emptyDraft, Feedback, Stars } from './Feedback.tsx';
 import { Bots } from './Bots.tsx';
+import { Roll } from './Sparkle.tsx';
 import { rude } from '../game/rude.ts';
 import { Avatar } from './Avatar.tsx';
 import { Effects } from './effects.tsx';
@@ -83,7 +84,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
   useEffect(() => { if (status === 'online' && view?.me && !demo) link.send({ t: 'hello', canSpeak: !!czechVoice(), remote: wants }); }, [status, !!view?.me]);
 
   const left = useLeft(view?.timer ?? null, view?.paused, offset);
-  if (view?.screen.k === 'over') return <div className="phone"><Note title="Hra skončila" text="Pořadatel hru ukončil. Díky, že jste hráli!" /><a className="btn red" href="/">Zpět na hlavní stránku</a></div>;
+  if (view?.screen.k === 'over') return <div className="phone over"><p className="logo">Bzum!</p><Avatar kind={first.current.avatar} face="radost" size={150} /><Note title="Hra skončila" text="Pořadatel hru ukončil. Díky, že jste hráli!" /><a className="btn red" href="/">Zpět na hlavní stránku</a></div>;
   if (status === 'noroom') return <div className="phone"><Note title="Místnost neexistuje" text="Zkontroluj číslo, nebo si řekni o nové." /><a className="btn" href="/">Zadat jiné číslo</a></div>;
   if (status === 'replaced') return <div className="phone"><Note title="Hraješ v jiném okně" text="Ovladač je otevřený na druhé záložce." /><button className="btn" onClick={() => location.reload()}>Hrát tady</button></div>;
   if (!view) return <div className="phone"><Note title={status === 'nohost' ? 'Hra je odpojená' : 'Připojuji…'} text={status === 'nohost' ? 'Čekám, až se vrátí.' : ''} />{away && <a className="btn ghost" href="/">Zpět na hlavní stránku</a>}</div>;
@@ -104,7 +105,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
         {me && !joining && (
           <header>
             <Avatar kind={me.avatar} size={38} /><b>{me.name}{view.running && room && <small>místnost {room}</small>}</b>
-            <span>{view.running ? me.score.toLocaleString('cs-CZ') : points(me.score)}</span>
+            <span>{view.running ? <Roll n={me.score} /> : points(me.score)}</span>
             {view.chat && !view.paused && <TalkButton view={view} link={link} closed={view.running && !passive && !waiting ? `${s.k}${'id' in s ? s.id : ''}` : ''} />}
             {passive && !view.paused && view.running && view.flag && <Flag key={view.flag.id} f={view.flag} onSend={(id, why) => link.send({ t: 'flag', id, why })} />}
             {remote && !demo && <button className="loudbtn" aria-pressed={loud} aria-label="Zvuk v mobilu" onClick={() => { store.set('loud', !loud); setLoud(!loud); }}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />{loud ? <path d="M16 8.5q3 3.5 0 7M18.500 5.500q6 6.500 0 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M16 9.500l5 5m0-5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}</svg></button>}

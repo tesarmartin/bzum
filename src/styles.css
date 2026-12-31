@@ -505,3 +505,27 @@ fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-column
 .sopts.think { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 6px; width: 100%; margin: 6px 0 0; } .sopts.think li { margin: 0; padding: 7px 10px; font-size: 15px; text-align: left; } .sopts.think li > b { width: 20px; } .sopts.think li > span { min-width: 0; overflow-wrap: anywhere; }
 .home .open .mid { margin-top: 2px; font-size: 15px; opacity: .8; } .phone .away { flex: none; margin: 0 0 8px; }
 @media (max-height: 600px) { .withcam.k-aim .strip3 { display: none; } } .phone header .talkbtn svg { margin: 0; }
+
+/* ================= EFEKTY VE STUDIU ================= */
+.burst3 { position: absolute; width: 0; height: 0; } .burst3 i { position: absolute; left: 0; top: 0; opacity: 0; animation: burst3 1.25s cubic-bezier(.15, .7, .4, 1) both; } @keyframes burst3 { 0% { transform: translate(0, 0) scale(.3); opacity: 1; } 45% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 100% { transform: translate(var(--x), 150px) rotate(calc(var(--r) * 2)); opacity: 0; } }
+.beam3 { position: absolute; top: 0; left: 0; opacity: 0; transition: transform .5s cubic-bezier(.3, .8, .25, 1), opacity .35s; will-change: transform; } .beam3.on { opacity: 1; } .beam3 i { position: absolute; top: 0; right: 0; bottom: 3%; left: 0; background: linear-gradient(rgba(255, 255, 255, .02), rgba(255, 250, 230, .3)); -webkit-clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); } .beam3 u { position: absolute; left: -4%; right: -4%; bottom: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 250, 230, .55), rgba(255, 250, 230, .16) 70%, transparent); }
+.flashes3 { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; } .flashes3 i { position: absolute; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, .5) 24%, transparent); opacity: 0; animation: flash3 2.3s linear infinite; } @keyframes flash3 { 0%, 5%, 100% { opacity: 0; transform: scale(.4); } 2% { opacity: 1; transform: scale(1.25); } }
+.crown3 { position: absolute; left: 3%; top: 1%; width: 25%; transform: rotate(-16deg); animation: crown3 .5s cubic-bezier(.3, 1.6, .5, 1); } @keyframes crown3 { from { transform: translateY(-120%) rotate(30deg); opacity: 0; } }
+.scores .bar-fill i { transform-origin: 0 50%; animation: grow3 .9s cubic-bezier(.2, .8, .3, 1) both; } @keyframes grow3 { from { transform: scaleX(var(--was, 1)); } }
+.hurry { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 3; pointer-events: none; box-shadow: inset 0 0 130px 26px rgba(229, 20, 45, .85); animation: hurry .5s ease-in-out infinite alternate; } @keyframes hurry { from { opacity: .12; } to { opacity: .8; } }
+.whiteout { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 4; pointer-events: none; background: #fff; opacity: 0; animation: whiteout .55s ease-out; } @keyframes whiteout { from { opacity: .85; } to { opacity: 0; } }
+.opts.judged .opt.win::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 100%; border-radius: 10px; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .55) 50%, transparent 62%); -webkit-clip-path: inset(0 round 10px); clip-path: inset(0 round 10px); background-size: 260% 100%; background-position: 130% 0; animation: sheen3 .9s .15s ease-out; pointer-events: none; } @keyframes sheen3 { from { background-position: 130% 0; } to { background-position: -60% 0; } }
+.opts.judged .opt.miss { animation: nope3 .4s ease-in-out; } @keyframes nope3 { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+.studio.calm .burst3, .studio.calm .flashes3, .studio.calm .hurry { display: none; } .strip3 .flashes3, .strip3 .crown3 { display: none; }
+@media (prefers-reduced-motion: reduce) { .burst3, .flashes3, .hurry, .whiteout { display: none; } .crown3, .scores .bar-fill i, .opts.judged .opt.win::after, .opts.judged .opt.miss { animation: none; } .beam3 { transition: none; } }
+
+.name3 .roll, .phone header .roll { display: inline; margin: 0; padding: 0; font: inherit; font-size: 1em; font-weight: inherit; line-height: inherit; color: inherit; } .strip3 .burst3 { display: none; }
+.tag3 em { font-size: 47px; letter-spacing: -.02em; }
+.phone.k-result .result h2 { animation: stamp3 .38s cubic-bezier(.2, 1.5, .4, 1); } @keyframes stamp3 { from { transform: scale(1.9); opacity: 0; } }
+.phone.over { justify-content: center; align-items: center; text-align: center; } .phone.over .logo { font-size: 54px; } .phone.over > .note { flex: none; margin: 14px 0 22px; } .phone.over > .btn { flex: none; width: 100%; }
+@media (prefers-reduced-motion: reduce) { .phone.k-result .result h2 { animation: none; } }
+
+.burst3.again i { animation: fire3 3.2s cubic-bezier(.1, .7, .3, 1) infinite backwards; } @keyframes fire3 { 0% { transform: translate(0, 0) scale(.2); opacity: 1; } 28% { transform: translate(var(--x), var(--y)) scale(1.5); opacity: 1; } 48%, 100% { transform: translate(var(--x), calc(var(--y) + 60px)) scale(.4); opacity: 0; } }
+.gallery li { opacity: .82; }
+.phone.over { display: flex; flex-direction: column; padding: 20px 16px; } .phone.over .logo::after { margin-left: auto; margin-right: auto; }
+.gallery li small { padding: 1px 0 3px; border-radius: 4px; background: rgba(3, 13, 19, .88); }

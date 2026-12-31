@@ -10,8 +10,8 @@ import { onStage, shotFor, type Spot } from './shots.ts';
 import { Marks } from './Marks.tsx';
 import { Cream, facePose, pieArt, PieFly, Tin } from './Pie.tsx';
 import { botLevel } from '../game/bots.ts';
+import { Beam, Burst, Crown, Flashes, Roll, starOf } from './Sparkle.tsx';
 
-const num = (n: number) => n.toLocaleString('cs-CZ');
 
 // ---------- společné tikání: jeden časovač pro všechny postavy ----------
 const beat = new Set<(t: number) => void>();
@@ -193,9 +193,14 @@ export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil.
   useEffect(() => { if (ticking) for (const k of new Set(kinds.split(',').filter(Boolean))) { void preload(burnt(+k, size)).catch(() => {}); if (HATS.includes(+k)) void preload(hat(+k)).catch(() => {}); } }, [ticking, kinds, size]);
   const pie = s.marks?.kind === 'pie'; useEffect(() => { if (pie) pieArt(size === 'l' ? 'l' : 'm'); }, [pie, size]);
   const at = (seat: number) => shot.spots[s.players.findIndex((p) => p.seat === seat)], from = c.k === 'pie' && c.victim !== null && !c.landed ? at(c.thrower) : undefined, to = c.k === 'pie' && c.victim !== null ? at(c.victim) : undefined;
+  // Korunku má jediný vedoucí; při shodě nikdo. V závodě rozhodují metry, tam by mátla.
+  const top = Math.max(0, ...s.players.map((p) => p.score)), first = s.players.filter((p) => p.score === top), king = top > 0 && !race && first.length === 1 ? first[0]!.seat : 0;
+  const star = hide ? null : starOf(c), party = c.k === 'podium' ? c.shown > 0 : !hide && s.players.some((p) => p.connected && poseOf(c, p.seat) === 'win');
   const holder = c.k === 'bomb' ? shot.spots[s.players.findIndex((p) => p.seat === c.holder)] : undefined;
   return (
     <div className="show">
+      {party && <Flashes />}
+      {!hide && <Beam at={star ? at(star) : undefined} />}
       <Presenter her={her} small={small} spot={shot.host} mood={s.say.mood} talking={s.say.talking} level={level} />
       {!hide && s.players.map((p, i) => {
         const at = shot.spots[i];
@@ -208,7 +213,8 @@ export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil.
           <div key={p.seat} className={`place ${p.connected ? '' : 'off'}`}>
             {at.y < 900 && shot.view === 'quiz' && n > 6 && <i className="riser" style={{ left: at.x - at.s * 0.5, top: at.y - 4, width: at.s, zIndex: at.z - 1 }} />}
             <Actor kind={p.avatar} pose={pose} spot={at} seed={p.seat} size={size} creamed={s.marks?.kind === 'pie' ? s.marks.n[p.seat] ?? 0 : 0} fresh={c.k === 'pie' && c.landed && c.victim === p.seat} />
-            <Desk at={shot.desks[i]!} name={p.name} bot={!!botLevel(p.pid)} value={!p.connected ? 'odpojen' : race ? `${p.pos} m` : num(p.score)} on={on} />
+            <Desk at={shot.desks[i]!} name={p.name} bot={!!botLevel(p.pid)} value={!p.connected ? null : race ? p.pos : p.score} unit={race ? ' m' : ''} king={king === p.seat} on={on} />
+            {pose === 'win' && base === 'win' && <Burst key={'id' in c ? c.id : c.k} at={at} many={n <= 6 && !small} />}
             {talk && !talk.text && <Bubble key={talk.id} t={talk} at={at} />}
             {(gain || s.marks) && <div className="tag3" style={{ zIndex: 300, transform: `translate(${at.x}px, ${at.y - at.s * 2.05}px) scale(${Math.min(1.25, Math.max(0.72, k))})` }}>{s.marks && <Marks m={s.marks} seat={p.seat} />}{gain && <em key={gain} className={gain.startsWith('+') ? 'up' : 'down'}>{gain}</em>}</div>}
           </div>
@@ -225,12 +231,12 @@ export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil.
   );
 }
 
-function Desk({ at, name, value, on, bot }: { at: Spot; name: string; value: string; on: boolean; bot: boolean }) {
+function Desk({ at, name, value, unit, king, on, bot }: { at: Spot; name: string; value: number | null; unit: string; king: boolean; on: boolean; bot: boolean }) {
   const w = at.s * 1.06, style: CSSProperties = { left: at.x - w / 2, top: at.y - w * 0.943, width: w, height: w, zIndex: at.z + 5, fontSize: at.s * 0.2 };
   return (
     <div className={`desk3 ${on ? 'on' : ''}`} style={style}>
       <img src={asset('rekvizity/pult.webp')} alt="" /><img className="glow" src={asset('rekvizity/pult-sviti.webp')} alt="" />
-      <div className="name3"><span className={bot ? 'isbot' : ''} style={name.length > 8 ? { fontSize: `${Math.max(0.56, 7.6 / name.length)}em` } : undefined}>{name}</span><b>{value}</b></div>
+      <div className="name3"><span className={bot ? 'isbot' : ''} style={name.length > 8 ? { fontSize: `${Math.max(0.56, 7.6 / name.length)}em` } : undefined}>{name}</span><b>{value === null ? 'odpojen' : <Roll key={unit} n={value} unit={unit} />}</b></div>{king && <Crown />}
     </div>
   );
 }
@@ -238,13 +244,16 @@ function Desk({ at, name, value, on, bot }: { at: Spot; name: string; value: str
 export const HEIGHT = [1.5, 1.02, 0.7];
 /** Raduje se jen ten, koho moderátor zrovna vyhlásil; dřív vyhlášení už klidně stojí. */
 function Winners({ s, order, shown, spots, size }: { s: GameState; order: number[]; shown: number; spots: Spot[]; size: 'm' | 'l' }) {
-  const all = Math.min(3, order.length);
+  const all = Math.min(3, order.length), i = all - shown, called = shown > 0 && i >= 0 ? spots[i] : undefined, won = shown >= all, top = spots[0]!;
   return (
-    <>{order.slice(0, all).map((seat, i) => {
+    <><Beam at={called && { ...called, y: called.y - called.s * HEIGHT[i]! }} />
+    {won && [[-1.9, 2.9, 0.6], [1.75, 3.25, 1.4], [-0.75, 3.6, 2.1], [2.5, 2.5, 2.7]].map(([x, y, d]) => <Burst key={d} at={{ x: top.x + x! * top.s, y: top.y - y! * top.s + 1.75 * top.s, s: top.s * 0.9, z: 2 }} many again={d!} />)}
+    {order.slice(0, all).map((seat, i) => {
       const p = s.players.find((x) => x.seat === seat), at = spots[i]!, on = all - 1 - i < shown, w = at.s * 1.74 * (420 / 480), h = at.s * 1.74;
       return p && (
         <div key={i}>
           <div className="block3" style={{ left: at.x - w / 2, top: at.y - h * 0.935, width: w, height: h, zIndex: at.z + 2, fontSize: at.s * 0.2 }}><img src={asset(`rekvizity/stupen-${i + 1}.webp`)} alt="" /><div style={{ top: `${(1 - (0.095 + HEIGHT[i]! / 1.74)) * 100 + 9}%` }}>{on && <span>{p.name}</span>}<b>{i + 1}</b></div></div>
+          {on && all - i === shown && <Burst at={{ ...at, y: at.y - at.s * HEIGHT[i]! }} many />}
           {on && <Actor kind={p.avatar} pose={all - i === shown ? 'win' : 'idle'} spot={{ ...at, y: at.y - at.s * HEIGHT[i]!, z: at.z + 4 }} seed={i} size={size} />}
         </div>
       );

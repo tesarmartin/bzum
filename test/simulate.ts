@@ -89,11 +89,20 @@ const fail = (m: string) => { console.error('CHYBA:', m); process.exit(1); };
 }
 
 let benched = 0;
+/** Kolikrát v Postřehu padly všechny tři špatné možnosti a rovnou se ukázala správná. */
+let three = 0;
 async function play(n: number, chaos: boolean, counts: Counts = DEFAULT_COUNTS, big = true) {
   let talk = 0;
   const hub = new LocalHub();
   const seen = new Set<string>(), said: string[] = [];
   const game = new Game(hub, { speak: async (t) => { said.push(t); talk += 700 + t.length * 65; }, cancel() {}, prefetch() {} }, silent, { data: big ? data : undefined, counts });
+  let sure = 0;
+  game.subscribe(() => {
+    const c = game.getState().scene;
+    if (c.k !== 'hunt' || c.mode !== 'snap' || new Set(c.tried.map((t) => t.i)).size < 3) return;
+    if (c.phase === 'listen') fail('po třech špatných se pořád hádá');
+    if (c.phase === 'nobody' && sure !== c.id) { sure = c.id; three++; }
+  });
   const shown = new Set<string>();
   const views = new Map<string, PhoneView>();
   const links = Array.from({ length: n }, (_, i) => {
@@ -181,5 +190,7 @@ for (const age of [13, 9] as const) if (data.kids![age]) for (const n of [2, 5])
   if (process.argv.includes(`--deti${age}`)) console.log(said.join('\n'));
 }
 if (process.argv.includes('--say')) console.log(sample.join('\n'));
+for (let i = 0; i < 6; i++) await play(6, false, { ...Object.fromEntries(ROUNDS.map((r) => [r.id, r.id === 'snap' ? r.max : 0])), total: 3 } as Counts);
+console.log(`Postřeh po třech chybách rovnou ukázal správnou: ${three}×`);
 if (!benched) fail('dortová bitva nikoho nevyřadila');
 console.log('Vše v pořádku.');
