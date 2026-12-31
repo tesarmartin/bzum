@@ -207,6 +207,8 @@ export class Stats extends DurableObject<Env> {
       visits: all('SELECT day, page, src, phone, n, at FROM visits ORDER BY day DESC LIMIT 5000'),
       starts: all('SELECT at FROM games ORDER BY at DESC LIMIT 5000').map((r) => r.at),
       left: all('SELECT step, count(*) AS n FROM games WHERE finished = 0 GROUP BY step'),
+      // Dávka se posílá na začátku každého kola, její číslo je tedy pořadí kola.
+      leftAt: all('SELECT step, no, counts, count(*) AS n FROM games WHERE finished = 0 GROUP BY step, no, counts').map((r) => ({ ...r, counts: JSON.parse(r.counts as string) })),
       settings: all('SELECT counts, count(*) AS n FROM games GROUP BY counts ORDER BY n DESC LIMIT 400'),
       rounds: all('SELECT * FROM rounds'),
       topics: all('SELECT cat, count(*) AS qs, sum(seen) AS seen, sum(answered) AS answered, sum(points) AS points, sum(ms) AS ms FROM questions WHERE cat != \'\' GROUP BY cat ORDER BY seen DESC'),
