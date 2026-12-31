@@ -471,7 +471,7 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
       {game.running && !demo && <button aria-expanded={crew} onClick={() => { setCrew(!crew); setOpen(false); }}>Hráči</button>}
       <button aria-expanded={open} onClick={() => { setOpen(!open); setRounds(false); setCrew(false); }}>Zvuk a hlas</button>
       {!demo && <button onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>Celá obrazovka</button>}
-      {onLeave && <button onClick={onLeave}>Ukončit</button>}
+      {onLeave && <button onClick={onLeave}>{s.scene.k === 'podium' ? 'Zpět na hlavní stránku' : 'Ukončit'}</button>}
       {rounds && !game.running && <div className="sheet"><h3>Počty otázek v kolech</h3><RoundSettings counts={game.counts} onChange={(c) => game.setCounts(c)} /></div>}
       {crew && game.running && <div className="sheet"><h3>Hráči ve hře</h3><Crew list={game.people()} onKick={(x) => game.kick(x)} />{!game.age && <OpenSwitch on={game.open} ready={!!game.chief()} stay={game.stay} running onChange={(on, stay) => game.setOpen(on, stay)} />}</div>}
       {open && (

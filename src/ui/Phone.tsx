@@ -147,7 +147,8 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
           : rated && s.k === 'end' ? <p className="ratebox thanks">Díky za zpětnou vazbu!</p> : null)}
         {view.stage && me && !view.paused && !joining && !(rating && view.rate && s.k === 'end') && !(s.k === 'lobby' && (rounds || bots || voices || crew)) && !(cam && !passive) && <Stage v={view.stage} me={me.seat} full={passive} studio={!!cam} />}
         {view.chief && me && !joining && !((rounds || bots || voices || crew) && view.counts) && <Chief view={view} link={link} />}
-        {solo && (view.paused || s.k === 'end') && <button className="btn ghost quit" onClick={solo.onLeave}>Ukončit hru</button>}
+        {solo && (view.paused || s.k === 'end') && <button className="btn ghost quit" onClick={solo.onLeave}>{s.k === 'end' ? 'Zpět na hlavní stránku' : 'Ukončit hru'}</button>}
+        {!solo && !demo && me && s.k === 'end' && !(rating && view.rate) && <a className="btn ghost quit" href="/">Zpět na hlavní stránku</a>}
       </div>
     </div>
   );
