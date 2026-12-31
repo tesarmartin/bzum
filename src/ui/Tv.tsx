@@ -1,6 +1,6 @@
 // Televizní obrazovka 1920 × 1080. Jen kreslí stav hry, žádná pravidla tu nejsou.
 import type { Tried } from '../game/types.ts';
-import { useEffect, useSyncExternalStore, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useSyncExternalStore, useState, type ReactNode } from 'react';
 import type { Host } from './host.ts';
 import { FX, REACTIONS, TRACK, type GameState, type Player, type Scene } from '../game/types.ts';
 import { Avatar } from './Avatar.tsx';
@@ -11,9 +11,10 @@ import { AgePick, Crew, LimitPick, OpenSwitch } from './Public.tsx';
 import { Bots } from './Bots.tsx';
 import { botLevel } from '../game/bots.ts';
 import { Show, usePropsReady } from './Show.tsx';
-import { onStage } from './shots.ts';
+import { onStage, shotFor } from './shots.ts';
 import { asset, lightFor, Studio } from './Studio.tsx';
 import { Roll } from './Sparkle.tsx';
+import { cheers } from './poses.ts';
 import { Verdict, Fit, FxIcon, LETTERS, store, useLeft } from './common.tsx';
 import { RoundSettings } from './RoundSettings.tsx';
 import { minutes, roundsIn } from '../game/rounds.ts';
@@ -21,7 +22,7 @@ import { plural } from '../game/lines.ts';
 import { Qr } from './Qr.tsx';
 import { czechVoice, type VoiceMode } from '../audio/speaker.ts';
 import { nextTrack, SAMPLES, sounds } from '../audio/sounds.ts';
-import { setMusicVolume, setSfxVolume } from '../audio/ctx.ts';
+import { setFxVolume, setMusicVolume, setSfxVolume, setVoiceVolume } from '../audio/ctx.ts';
 
 type S<K extends Scene['k']> = Extract<Scene, { k: K }>;
 const num = (n: number) => n.toLocaleString('cs-CZ');
@@ -37,7 +38,7 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
   return (
     <Fit w={1920} h={1080} className="tv">
       <div className={`studio d3 ${onStage(scene) ? 'q3' : ''} ${calm || demo === 'one' ? 'calm' : ''} lt-${lightFor(scene)} sc-${scene.k} ${scene.k === 'bomb' && scene.phase === 'boom' ? 'quake' : ''}`}>
-        <Studio view={onStage(scene) ? 'quiz' : 'panel'} light={lightFor(scene)} beams={!calm} />
+        <Studio view={onStage(scene) ? 'quiz' : 'panel'} light={lightFor(scene)} beams={!calm} party={!calm && cheers(s)} />
         {ready && <Show s={s} level={levelOf(host)} her={host.voice.her} />}
         <Bug host={host} scene={scene} code={code} />
         {bubble && <div className={`bubble ${say.talking ? '' : 'quiet'} ${say.text.length > 75 ? 'long' : ''}`}>{say.text}</div>}
@@ -60,6 +61,7 @@ export function Tv({ host, code, onLeave, demo }: { host: Host; code?: string; o
           {scene.k === 'scores' && <Scores s={s} x={scene} />}
           {scene.k === 'podium' && <Podium ask={!demo} s={s} p={scene} />}
         </main>
+        {scene.k === 'lobby' && <LobbyTags s={s} host={host} />}
         <Controls host={host} s={s} onLeave={onLeave} demo={demo} calm={calm} setCalm={setCalm} />
         <Hurry s={s} />
         {scene.k === 'bomb' && scene.phase === 'boom' && <div className="whiteout" key={`w${scene.id}`} />}
@@ -134,16 +136,15 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
       <p className="length">{plural(roundsIn(host.game.counts), 'kolo', 'kola', 'kol')}, asi {plural(minutes(host.game.counts), 'minuta', 'minuty', 'minut')}</p>
       </div>
       </div>
-      <div className={`crowd ${s.players.length > 6 ? 'many' : ''}`}>
-        {s.players.map((p) => (
-          <button key={p.seat} className={`guest ${p.connected ? '' : 'off'}`} title={`Odebrat hráče ${p.name}`} onClick={() => host.game.kick(p.seat)}>
-            {s.talk.filter((t) => t.seat === p.seat && !t.text).map((t) => <i key={t.id} className="say4">{REACTIONS[t.r!]?.e}</i>)}<Avatar kind={p.avatar} face="radost" /><span>{p.name}</span>{botLevel(p.pid) && <small>{botLevel(p.pid)!.name}</small>}
-          </button>
-        ))}
-        {Array.from({ length: Math.max(0, Math.min(4, host.game.limit) - s.players.length) }, (_, i) => <div key={`e${i}`} className="guest empty"><i /><span>volno</span></div>)}
-      </div>
     </div>
   );
+}
+
+/** Jmenovky pod hráči na pódiu. Klepnutím se hráč odebere. */
+function LobbyTags({ s, host }: { s: GameState; host: Host }) {
+  const spots = shotFor(s.scene, s.players.length).spots;
+  return <div className="tags3">{s.players.map((p, i) => { const at = spots[i]!, l = botLevel(p.pid); return (
+    <button key={p.seat} className={p.connected ? '' : 'off'} title={`Odebrat hráče ${p.name}`} style={{ left: at.x, width: at.s * 0.98, fontSize: Math.min(26, at.s * 0.17, (at.s * 1.5) / Math.max(p.name.length, 4)) }} onClick={() => host.game.kick(p.seat)}><span>{p.name}</span>{l && <small>{l.name}</small>}</button>); })}</div>;
 }
 
 // ---------- hlasování ----------
@@ -454,6 +455,9 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
   const [sfx, setSfx] = useState(true);
   const [tune, setTune] = useState(() => store.get<number>('hudba') ?? 1);
   useEffect(() => setMusicVolume(tune), [tune]);
+  const [fxv, setFxv] = useState(() => store.get<number>('efekty') ?? 1), [talkv, setTalkv] = useState(() => store.get<number>('moderator') ?? 1);
+  useEffect(() => setFxVolume(fxv), [fxv]);
+  useEffect(() => setVoiceVolume(talkv), [talkv]);
   const [, redraw] = useState(0);
   const { voice, game } = host;
   const src = voice.source();
@@ -476,8 +480,7 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
           {MODES.map(([m, label]) => <button key={m} aria-pressed={voice.mode === m} disabled={(m === 'cloud' && !voice.hasCloud) || (m === 'phone' && !voice.hasPhone())} onClick={() => { voice.mode = m; voice.cancel(); game.emit(); void voice.speak('Zkouška mikrofonu. Raz, dva, tři.'); redraw((x) => x + 1); }}>{label}</button>)}
           {voice.voices.length > 1 && src === 'cloud' && <><h3>Kdo moderuje</h3><div className="voices">{voice.voices.map((v) => <button key={v.id} aria-pressed={voice.voice === v.id} onClick={() => { voice.setVoice(v.id); store.set('voice', v.id); game.emit(); void voice.speak('Dobrý večer, dámy a pánové! Vítejte u kvízu. Kdo má dneska rychlejší prsty než ostatní?'); redraw((x) => x + 1); }}>{v.name}</button>)}</div></>}
           {!game.running && <><h3>Vyzkoušet publikum a efekty</h3>{SAMPLES.map(([k, t]) => <button key={k} onClick={() => sounds.play(k)}>{t}</button>)}</>}
-          <h3>Hudba</h3>
-          {([[0, 'vypnutá'], [0.5, 'potichu'], [1, 'normálně'], [1.5, 'nahlas']] as const).map(([v, t]) => <button key={v} aria-pressed={tune === v} onClick={() => { setTune(v); store.set('hudba', v); }}>{t}</button>)}
+          {([['Hlasitost moderátora', talkv, setTalkv, 'moderator', [0.6, 1, 1.4]], ['Hlasitost hudby', tune, setTune, 'hudba', [0, 0.5, 1, 1.5]], ['Hlasitost efektů a publika', fxv, setFxv, 'efekty', [0, 0.5, 1, 1.4]]] as const).map(([label, now, set, key, steps]) => <Fragment key={key}><h3>{label}</h3>{steps.map((v) => <button key={v} aria-pressed={now === v} onClick={() => { set(v); store.set(key, v); }}>{v === 0 ? 'vypnout' : v < 1 ? 'potichu' : v === 1 ? 'normálně' : 'nahlas'}</button>)}</Fragment>)}
           <button onClick={nextTrack}>Další skladba</button>
           <h3>Všechny zvuky</h3>
           <button aria-pressed={sfx} onClick={() => { setSfxVolume(!sfx); setSfx(!sfx); }}>{sfx ? 'zapnuté' : 'vypnuté'}</button>

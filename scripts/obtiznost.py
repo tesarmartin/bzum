@@ -69,7 +69,8 @@ for t,ix in by.items():
     order=sorted(ix,key=lambda i:score[i]); n=len(order)
     for k,i in enumerate(order): d['q'][i]=d['q'][i][:7]+[1 if k<n*.4 else 2 if k<n*.8 else 3]
 for i,r in enumerate(d['q']):
-    if r[2] in hand: d['q'][i]=r[:7]+[hand[r[2]]]
+    k=f'{r[2]}|{r[3]}'   # u opakovaných zadání rozhoduje i správná odpověď
+    if k in hand or r[2] in hand: d['q'][i]=r[:7]+[hand.get(k,hand.get(r[2]))]
 D=lambda x: json.dumps(x,ensure_ascii=False,separators=(',',':'))
 open(P,'w').write('{"topics":'+D(d['topics'])+',\n'+',\n'.join('"%s":[\n%s\n]'%(q,',\n'.join(D(r) for r in d[q])) for q in ('q','guesses','claims','orders','series'))+'}\n')
 print(Counter(r[7] for r in d['q']))

@@ -172,7 +172,7 @@ export interface PhoneView {
 }
 
 /** Zvuk ze studia pro hráče na dálku. `voice` je hlas nahrávky na serveru, null = přečte to prohlížeč mobilu. */
-export type Cue = { /** Ukázka k otázce, `null` ji zastaví. */ clip: string | null } | { play: string } | { buzz: number } | { tick: number } | { music: 'lobby' | 'think' | 'race' | null } | { say: string; voice: string | null } | { hush: true };
+export type Cue = { /** Ukázka k otázce, `null` ji zastaví. */ clip: string | null } | { play: string } | { buzz: number } | { tick: number } | { music: 'lobby' | 'think' | 'race' | 'napeti' | 'legrace' | 'kasino' | null } | { say: string; voice: string | null } | { hush: true };
 
 /** TV → mobil */
 export type ToPhone =

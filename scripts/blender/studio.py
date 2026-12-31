@@ -76,14 +76,24 @@ for i, x in enumerate((-8.4, -5.6, -2.8, 0, 2.8, 5.6, 8.4)):
 import hlina; G = hlina.Grid((-.3, -.22, 0), (.3, .22, .95), .018); body = hlina.smin(G.ell((0, .02, .18), (.21, .14, .3)), G.ell((0, 0, .4), (.18, .11, .1)), .08); body = hlina.smin(body, G.ell((0, -.01, .66), (.115, .125, .145)), .03); hair = np.maximum(G.ell((0, .012, .685), (.13, .14, .145)), -(G.z - .66 - .5 * np.maximum(-G.y, 0) + .35 * np.maximum(G.y, 0)))
 tone = [(.05, .09, .16), (.13, .05, .08), (.05, .12, .11), (.12, .1, .05), (.09, .06, .14), (.16, .16, .18)]; skin = [(.42, .24, .16), (.5, .3, .2), (.3, .16, .1)]; hc = [(.03, .02, .012), (.09, .05, .02), (.16, .1, .04), (.02, .02, .025), (.2, .2, .2)]
 bm = [mt('b', c, .8) for c in tone]; hm = [mt('h', c, .7) for c in hc]; b0 = G.mesh(body, 'telo', bm[0], 2); h0 = G.mesh(hair, 'vlasy', hm[0], 1); meb, meh = b0.data, h0.data; bpy.data.objects.remove(b0); bpy.data.objects.remove(h0)
-B = [meb.copy() for _ in bm]; [x.materials.clear() or x.materials.append(m) for x, m in zip(B, bm)]; H = [meh.copy() for _ in hm]; [x.materials.clear() or x.materials.append(m) for x, m in zip(H, hm)]
+B = [meb.copy() for _ in bm]; [x.materials.clear() or x.materials.append(m) for x, m in zip(B, bm)]
+JASOT = bool(os.environ.get('JASOT')); los = random.Random(9); ruce = []      # JASOT=1: totéž hlediště, jen většina lidí skáče a má ruce nahoře
+if JASOT:
+    for a, b in ((.16, .2), (.09, .26), (.22, .12), (-1, .24)):               # oboje ruce, výš, do stran, jen jedna
+        d = G.far()
+        for sd in (1, -1):
+            if a < 0 and sd < 0: continue
+            x = abs(a); d = np.minimum(d, G.cap((sd * .15, 0, .42), (sd * (x + .06), -.05, .62), .052, .045)); d = np.minimum(d, G.cap((sd * (x + .06), -.05, .62), (sd * x, -.05, .68 + b * .95), .042, .05))
+        for m in bm: o = G.mesh(d, 'ruce', m, 1); ruce.append(o.data); bpy.data.objects.remove(o)
+H = [meh.copy() for _ in hm]; [x.materials.clear() or x.materials.append(m) for x, m in zip(H, hm)]
 for row in range(6):
     r = 6.9 + row * .92; z = -.25 + row * .4; ob(grid(lambda u, v: ((r - .45) * math.sin((u - .5) * 3.3), (r - .45) * math.cos((u - .5) * 3.3) + .2, z - .5 + .5 * v), 60, 1), black); n = int(3.1 * r / .56)
     for i in range(n):
         a = (i + .5 * (row % 2) + random.uniform(-.12, .12)) / n * 3.1 - 1.55
         if random.random() < .04: continue
         p = (r * math.sin(a), r * math.cos(a) + .2, z - random.uniform(0, .07)); k = random.uniform(.92, 1.1)
-        for me in (random.choice(B), random.choice(H)):
+        up = JASOT and los.random() < .8; p = (p[0], p[1], p[2] + los.uniform(.03, .17)) if up else p
+        for me in (random.choice(B), random.choice(H), *([los.choice(ruce)] if up else [])):
             o = bpy.data.objects.new('p', me); C.objects.link(o); o.location = p; o.scale = (k,) * 3; o.rotation_euler = (0, 0, -a + random.uniform(-.2, .2)); m = o.modifiers.new('s', 'SMOOTH'); m.iterations = 2
 # ---------- světla scény ----------
 def area(k, loc, at, size, power):
@@ -98,4 +108,5 @@ for k in LAYER:
         for t, p in l:
             if hasattr(t, 'energy'): t.energy = p if kk == k else 0
             else: t.default_value = p if kk == k else 0
+    if os.path.exists(f'{out}/{view}-{k}.exr'): continue
     foto.render(f'{out}/{view}-{k}.exr'); print('VRSTVA', view, k, flush=True)

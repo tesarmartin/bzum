@@ -23,7 +23,7 @@ export function preload(url: string): Promise<void> {
   return (i.decode ? i.decode() : new Promise<void>((ok, no) => { i.onload = () => ok(); i.onerror = no; })).then(() => { ready.add(url); });
 }
 
-export const Studio = memo(function Studio({ view = 'panel', light = 'main', beams = false }: { view?: View; light?: Light; beams?: boolean }) {
+export const Studio = memo(function Studio({ view = 'panel', light = 'main', beams = false, party = false }: { view?: View; light?: Light; beams?: boolean; /** Hlediště jásá. */ party?: boolean }) {
   const want = back(view, light);
   const [shown, setShown] = useState<string[]>([want]);
   const last = useRef(want);
@@ -34,9 +34,13 @@ export const Studio = memo(function Studio({ view = 'panel', light = 'main', bea
     preload(want).then(go, go);
     return () => clearTimeout(off);
   }, [want]);
+  // Jásající hlediště je druhý obrázek, který se přes klidné jen prolíná. Stáhne se, až když je potřeba.
+  const cheer = asset(`studio/${view}-${light}-jasot.webp`), [crowd, setCrowd] = useState('');
+  useEffect(() => { if (!party) return; let on = true; preload(cheer).then(() => { if (on) setCrowd(cheer); }, () => {}); return () => { on = false; }; }, [party, cheer]);
   return (
     <div className="studio-bg">
       {shown.map((u) => <img key={u} src={u} alt="" width={1920} height={1080} decoding="async" />)}
+      {crowd === cheer && shown[shown.length - 1] === want && <div className={`crowd3 ${party ? 'on' : ''}`}><img src={crowd} alt="" width={1920} height={1080} /></div>}
       {beams && <><i className="ray r0" /><i className="ray r1" /><i className="ray r2" /></>}
     </div>
   );

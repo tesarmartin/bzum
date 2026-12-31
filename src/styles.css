@@ -107,7 +107,7 @@ button, input { font: inherit; color: inherit; } button { cursor: pointer; borde
 .strip .sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 
 /* lobby */
-.lobby { display: grid; grid-template-rows: auto auto 1fr; grid-gap: 26px; height: 100%; justify-items: start; } .lobby .logo { font-size: 150px; } .front { display: flex; align-items: stretch; } .launch { width: 400px; margin-left: 34px; display: grid; align-content: center; justify-items: stretch; grid-gap: 18px; text-align: center; }
+.lobby { display: grid; grid-template-rows: auto auto 1fr; grid-gap: 16px; height: 100%; justify-items: start; } .lobby .logo { font-size: 150px; } .front { display: flex; align-items: stretch; } .launch { width: 400px; margin-left: 34px; display: grid; align-content: center; justify-items: stretch; grid-gap: 10px; text-align: center; }
 .join { display: grid; grid-template-columns: 290px auto; grid-gap: 44px; align-items: center; padding: 24px 56px 24px 24px; border-radius: 14px; border-top: 5px solid var(--k1); font-size: 31px; } .join.plain { grid-template-columns: 800px; grid-gap: 8px; padding: 32px 44px; }
 .qr { width: 290px; display: block; border-radius: 6px; } .site { font-size: 40px; font-weight: 800; color: var(--k1); } .code { font-size: 138px; font-weight: 900; font-stretch: 118%; line-height: 1; letter-spacing: .04em; }
 .crowd { display: grid; grid-template-columns: repeat(6, 196px); grid-gap: 10px 22px; align-content: start; }
@@ -529,3 +529,27 @@ fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-column
 .gallery li { opacity: .82; }
 .phone.over { display: flex; flex-direction: column; padding: 20px 16px; } .phone.over .logo::after { margin-left: auto; margin-right: auto; }
 .gallery li small { padding: 1px 0 3px; border-radius: 4px; background: rgba(3, 13, 19, .88); }
+
+/* ================= LOUTKY ================= */
+.pup3, .pup3 > div { position: absolute; top: 0; left: 0; width: 100%; height: 100%; } .pup3 > div { transform-origin: 50% 97%; will-change: transform; } .piece3 { position: absolute; overflow: hidden; will-change: transform; } .piece3 > img { position: absolute; top: 0; left: 0; max-width: none; will-change: transform; }
+
+/* ================= EFEKTY KOL ================= */
+.loot3 { position: absolute; z-index: 292; width: 0; height: 0; } .loot3 i { position: absolute; border-radius: 50%; margin: -12px; background: radial-gradient(circle at 36% 30%, #fff3b8 0 12%, #ffcf3a 38%, #d98a08 78%); box-shadow: inset 0 0 0 3px rgba(150, 90, 0, .55); opacity: 0; animation: loot3 .95s cubic-bezier(.45, 0, .55, 1) both; } @keyframes loot3 { 0% { transform: translate(0, 0) scale(.3); opacity: 0; } 12% { opacity: 1; } 50% { transform: translate(var(--mx), var(--my)) scale(1.15) rotate(180deg); opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(.5) rotate(360deg); opacity: 0; } }
+.steam3 { position: absolute; width: 0; height: 0; } .steam3 i { position: absolute; bottom: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .8), rgba(255, 255, 255, .25) 55%, transparent); opacity: 0; animation: steam3 2.1s ease-out infinite; } @keyframes steam3 { 0% { transform: translateY(20%) scale(.35); opacity: 0; } 25% { opacity: .85; } 100% { transform: translate(18%, -190%) scale(1.5); opacity: 0; } }
+.ring3 { position: absolute; margin: 0; border: 5px solid #fff; border-radius: 50%; transform: translate(-50%, -50%) scale(.2); opacity: 0; animation: ring3 .6s .1s ease-out; } @keyframes ring3 { 0% { transform: translate(-50%, -50%) scale(.25); opacity: .95; } 100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; } }
+.shower3 { position: absolute; z-index: 30; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; } .shower3 i { position: absolute; top: -24px; border-radius: 2px; animation: shower3 1.7s cubic-bezier(.3, .2, .7, 1) both; } @keyframes shower3 { 0% { transform: translate(0, 0); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(var(--d), 720px) rotate(var(--r)); opacity: 0; } }
+.phone .pad { position: relative; transition: transform .09s; } .phone .pad:not(.picked)::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; background: #fff; opacity: 0; transition: opacity .35s; pointer-events: none; } .phone .pad:not(.picked):active::after { opacity: .35; transition: none; } .phone .pad:active { transform: scale(.965); }
+.sent .pad.picked { animation: sent3 .42s cubic-bezier(.3, 1.6, .5, 1); } @keyframes sent3 { 0% { transform: scale(.93); } 60% { transform: scale(1.025); } 100% { transform: none; } }
+.ptimer.hot { animation: hot3 .5s ease-in-out infinite alternate; } @keyframes hot3 { to { transform: scaleY(1.6); } } .phone .bigdome i { transition: transform .06s; } .phone .bigdome:active i { transform: translateY(9px) scaleY(.93); }
+.studio.calm .loot3, .studio.calm .steam3 i { animation-duration: .95s; } .studio.calm .steam3, .strip3 .steam3 { display: none; }
+@media (prefers-reduced-motion: reduce) { .loot3, .steam3, .ring3, .shower3 { display: none; } .sent .pad.picked, .ptimer.hot { animation: none; } }
+
+/* Jásající hlediště: druhý obrázek naskakuje a mizí v rytmu, jako když lidi vyskakují. */
+.crowd3 { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; opacity: 0; transition: opacity .5s; } .crowd3.on { opacity: 1; transition-duration: .2s; } .crowd3 img { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; will-change: opacity, transform; } .crowd3.on img { animation: crowd3 .5s ease-in-out infinite; } @keyframes crowd3 { 0%, 100% { opacity: .1; transform: translateY(6px); } 45%, 60% { opacity: 1; transform: translateY(-5px); } }
+.studio.calm .crowd3.on img { animation: none; }
+@media (prefers-reduced-motion: reduce) { .crowd3.on img { animation: none; } }
+
+/* ================= LOBBY S HRÁČI NA PÓDIU ================= */
+.enter3 { animation: enter3 .8s cubic-bezier(.4, 0, .7, 1) both; } .enter3 .actor { transition: left .45s cubic-bezier(.3, .8, .3, 1); } .enter3.off { opacity: .4; } @keyframes enter3 { 0% { transform: translateY(-720px); } 55% { transform: translateY(0); animation-timing-function: ease-out; } 72% { transform: translateY(-46px); animation-timing-function: ease-in; } 88% { transform: translateY(0); } 94% { transform: translateY(-9px); } 100% { transform: none; } }
+.tags3 { position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; } .tags3 button { position: absolute; top: 1010px; transform: translateX(-50%); padding: 0; background: none; color: var(--ink); text-align: center; transition: left .45s cubic-bezier(.3, .8, .3, 1); animation: fadein .4s .6s both; } .tags3 span { display: block; padding: .16em .2em .2em; border-radius: 5px; background: #fff; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tags3 small { display: block; margin-top: 1px; font-size: .74em; font-weight: 700; color: #fff; text-shadow: 0 1px 4px #000, 0 0 8px #000; } .tags3 .off { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .enter3 { animation: none; } }

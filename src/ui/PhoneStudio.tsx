@@ -5,6 +5,7 @@ import { asset, lightFor, preload, Studio } from './Studio.tsx';
 import { HEIGHT, hostArt, Show } from './Show.tsx';
 import { onStage, shotFor, type Shot } from './shots.ts';
 import { store } from './common.tsx';
+import { cheers } from './poses.ts';
 
 /** Slabší telefon a šetření dat začínají bez studia. Hráč si ho může zapnout. */
 const weak = () => { const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }; return !!n.connection?.saveData || (n.deviceMemory ?? 8) <= 2; };
@@ -86,7 +87,7 @@ export function PhoneStudio({ v, me, strip, line, level }: { v: Stage; me: numbe
     <div className={`camslot ${strip ? 'strip3' : ''}`} ref={slot} aria-hidden="true">
       <div className="cam3" style={{ height: box.h || '100%' }}>
         {cam && <div className={`world studio d3 lt-${lightFor(c)} ${roam ? 'roam' : ''}`} style={{ transform: `translate3d(${cam.x.toFixed(1)}px, ${cam.y.toFixed(1)}px, 0) scale(${cam.k.toFixed(4)})` }}>
-          <Studio view={onStage(c) ? 'quiz' : 'panel'} light={lightFor(c)} /><Show s={s} level={level} her={v.her} small />
+          <Studio view={onStage(c) ? 'quiz' : 'panel'} light={lightFor(c)} party={!strip && cheers(s)} /><Show s={s} level={level} her={v.her} small />
         </div>}
         {line && !strip && <p key={line} className={`bub3 ${line.length > 90 ? 'long' : ''} ${box.h < 300 ? 'tiny' : ''}`}>{line}</p>}
       </div>

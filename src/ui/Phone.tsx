@@ -18,7 +18,7 @@ import { PhoneStudio, useStudio, useStudioArt } from './PhoneStudio.tsx';
 import { TalkBar, TalkButton } from './Talk.tsx';
 import { emptyDraft, Feedback, Stars } from './Feedback.tsx';
 import { Bots } from './Bots.tsx';
-import { Roll } from './Sparkle.tsx';
+import { Roll, Shower } from './Sparkle.tsx';
 import { rude } from '../game/rude.ts';
 import { Avatar } from './Avatar.tsx';
 import { Effects } from './effects.tsx';
@@ -117,6 +117,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
         {stuck && remote && loud && <button className="wakeup" onClick={() => unlockAudio()}>Telefon zastavil zvuk. Klepni a pustí se znovu.</button>}
         {status !== 'online' && <p className="lost">{status === 'nohost' ? view.noTv ? 'Čekám na hráče, který hru vede…' : 'Televize se připojuje…' : 'Obnovuji spojení…'}</p>}
         {away && <a className="btn ghost away" href="/">Nečekat a jít na hlavní stránku</a>}
+        {view.screen.k === 'result' && view.screen.ok && <Shower key={view.screen.title + view.screen.text} />}
         {left && !view.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}
         {view.paused ? <div className="pausebox"><Note title="Pauza" text="Hra za chvíli pokračuje." />{view.crew && view.crew.length > 0 && <Crew list={view.crew} onKick={(seat) => link.send({ t: 'kick', seat })} />}{view.open !== null && !demo && <OpenSwitch on={view.open} stay={!!view.stay} running onChange={(on, stay) => link.send({ t: 'open', on, stay })} />}</div> : joining ? (
           <Join me={me ?? first.current} taken={view.taken} full={s.k === 'join' && s.full} max={s.k === 'join' ? s.max : MAX_PLAYERS} known={!!me} demo={demo} onJoin={(m) => {

@@ -22,7 +22,7 @@ export interface HostLink {
 export interface Speaker { speak(text: string): Promise<void>; cancel(): void; prefetch(texts: string[]): void }
 export interface Sounds {
   play(name: string): void; buzz(kind: number): void; tick(heat: number): void;
-  music(kind: 'lobby' | 'think' | 'race' | null): void;
+  music(kind: 'lobby' | 'think' | 'race' | 'napeti' | 'legrace' | 'kasino' | null): void;
   /** Pustí ukázku k otázce, `null` ji zastaví. */
   clip?(src: string | null): void;
   /** Stáhne obrázky a ukázky dopředu. */
@@ -279,12 +279,8 @@ export class Game {
   chatLog: ChatLine[] = [];
   private talked = new Map<string, number>();
   private talkId = 0;
-  /** Proč se zrovna nedá psát. Reakce fungují vždycky. V dětské hře chat není a během otázky by se napovídalo. */
-  chatOff(): 'deti' | 'otazka' | null {
-    const s = this.state.scene;
-    if (this.age) return 'deti';
-    return ((s.k === 'question' || s.k === 'guess' || s.k === 'order') && !s.reveal) || (s.k === 'bomb' && s.phase !== 'boom') || s.k === 'buzzer' || s.k === 'hunt' || s.k === 'dare' ? 'otazka' : null;
-  }
+  /** Proč se zrovna nedá psát. Reakce fungují vždycky, v dětské hře chat není. */
+  chatOff(): 'deti' | null { return this.age ? 'deti' : null; }
   private talk(p: Player, m: { r?: unknown; text?: unknown }) {
     const now = Date.now(), raw = typeof m.text === 'string' ? m.text.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, CHAT_MAX) : '';
     // Mezi cizími lidmi se sprostá slova a odkazy zakryjí.
@@ -517,8 +513,16 @@ export class Game {
   private setTimer(ms: number | null) { this.state.timer = ms === null ? null : { end: Date.now() + ms, dur: ms }; }
   private everyone = (has: (seat: number) => boolean) => this.online().length > 0 && this.online().every((p) => has(p.seat));
 
+  /** Každý druh kola má hudbu ve své náladě. */
+  private get tune(): Parameters<Sounds['music']>[0] {
+    const k = this.show[this.step];
+    if (k === 'race') return 'race';
+    if (k === 'bomb' || k === 'boil' || k === 'snap' || k === 'buzzer') return 'napeti';
+    if (k === 'pie' || k === 'sabotage' || k === 'dare') return 'legrace';
+    return k === 'bet' || k === 'steal' || k === 'guess' ? 'kasino' : 'think';
+  }
   private async intro(title: string, rules: string[], line: string) {
-    this.sfx.play('fanfare');
+    this.sfx.play('kolo');
     this.sfx.play('clap');
     this.vibe(null, [60]);
     this.set({ k: 'intro', title, rules });
@@ -568,7 +572,7 @@ export class Game {
     const cats = this.bank.categories(this.catsUsed, this.show[this.step + 1] === 'buzzer' ? this.bank.blind : undefined);
     const votes: Record<number, number> = {};
     this.set({ k: 'vote', round: ROUNDS.find((r) => r.id === this.show[this.step + 1])?.name ?? '', cats, votes, joker: null, win: null });
-    this.sfx.music('think');
+    this.sfx.music(this.tune);
     let joker: { seat: number; cat: number } | null = null;
     this.handlers = {
       // O tématu rozhodují lidé, hlasy soupeřů se nepočítají.
@@ -613,7 +617,7 @@ export class Game {
     const answered: number[] = [];
     this.collect(id, q.opts.length, (seat) => !bench.includes(seat), (p) => { answered.push(p.seat); this.sfx.buzz(p.buzz); this.patch({ answered: [...answered] }); });
     this.setTimer(limit);
-    if (q.media?.kind === 'z') this.sfx.clip?.(q.media.src); else this.sfx.music(mode === 'race' ? 'race' : 'think');
+    if (q.media?.kind === 'z') this.sfx.clip?.(q.media.src); else this.sfx.music(this.tune);
     this.vibe(null, [40]);
     this.patch({ open: true });
     if (mode !== 'truth' && q.media?.kind !== 'z') this.readOpts(q);
@@ -802,7 +806,7 @@ export class Game {
         },
       };
       this.setTimer(this.T.bet);
-      this.sfx.music('think');
+      this.sfx.music(this.tune);
       this.set({ k: 'bet', no: i + 1, of: n, cat: q.cat, ready: [] });
       // Dvě věty zvlášť: „Téma zní“ je nahrané předem a dá se použít znovu.
       const no = this.qid + i, ask = () => this.state.scene.k === 'bet' && this.qid + i === no;
@@ -840,7 +844,7 @@ export class Game {
       };
       t0 = this.clock.now;
       this.setTimer(this.T.guess);
-      this.sfx.music('think');
+      this.sfx.music(this.tune);
       this.patch({ open: true });
       await this.clock.until(() => this.everyone((x) => got.has(x)), this.T.guess);
       this.handlers = {}; this.setTimer(null); this.sfx.music(null);
@@ -1004,7 +1008,7 @@ export class Game {
         },
       };
       this.setTimer(this.T.sabotagePick);
-      this.sfx.music('think');
+      this.sfx.music(this.tune);
       this.set({ k: 'sabotage', ready: [], list: null });
       this.saySoon(pick(this.S.sabotagePick));
       await this.clock.until(() => this.everyone((s) => chosen.has(s)), this.T.sabotagePick);
@@ -1063,7 +1067,7 @@ export class Game {
         },
       };
       this.setTimer(this.T.order);
-      this.sfx.music('think');
+      this.sfx.music(this.tune);
       this.patch({ open: true });
       await this.clock.until(() => this.everyone((s) => got.has(s)), this.T.order);
       this.handlers = {}; this.setTimer(null); this.sfx.music(null);
@@ -1331,7 +1335,7 @@ export class Game {
       const done = new Set<number>(), free = () => this.online().some((p) => !this.picks.has(p.seat));
       const fresh = () => [...this.picks.keys()].filter((s) => !done.has(s));
       this.collect(id, 4, () => true, (p) => this.sfx.buzz(p.buzz));
-      this.sfx.music('think');
+      this.sfx.music(this.tune);
       this.vibe(null, [40]);
       this.patch({ phase: 'listen', opts: text() });
       let winner: Player | null = null, value = 0;
@@ -1395,7 +1399,7 @@ export class Game {
     more(); more();
     const top = Math.max(1, ...this.state.players.map((p) => p.score));
     for (const p of this.state.players) p.pos = Math.round((p.score / top) * HEAD_START);
-    await this.intro('Finálový sprint', [`Náskok podle bodů: 0 až ${HEAD_START} metrů`, 'Správně: až 40 metrů vpřed', this.rule(`Špatně: 10 metrů zpátky, po ${RACE_BACK}. otázce už ne`, 'Nikdy se necouvá'), `Cíl je na ${TRACK}. metru`], pick(this.S.race));
+    await this.intro('Finálový sprint', [`Náskok podle bodů: 0 až ${HEAD_START} metrů`, 'Správně: 20 až 30 metrů vpřed', this.rule(`Špatně: 10 metrů zpátky, po ${RACE_BACK}. otázce už ne`, 'Nikdy se necouvá'), `Cíl je na ${TRACK}. metru`], pick(this.S.race));
     let lead = -1, i = 0;
     // Když pětkrát po sobě nikdo ani neodpoví, nikdo už nehraje a závod skončí sám.
     for (let quiet = 0; quiet < 5; i++) {
@@ -1404,7 +1408,7 @@ export class Game {
       if (i === RACE_BACK && !this.age) { this.sfx.play('reveal'); await this.say(pick(this.S.noBack), 'radost'); }
       const { right, out } = await this.ask(qs[i]!, 'race', i + 1, 0, this.T.race, {}, (p, ok, answered, ms) => {
         const from = p.pos;
-        p.pos = ok ? from + 25 + Math.round((15 * (this.T.race - ms)) / this.T.race) : answered && i < RACE_BACK && !this.age ? Math.max(0, from - 10) : from;
+        p.pos = ok ? from + 20 + Math.round((10 * (this.T.race - ms)) / this.T.race) : answered && i < RACE_BACK && !this.age ? Math.max(0, from - 10) : from;
         return p.pos - from;
       });
       quiet = Object.values(out).some((o) => o.i !== null) ? 0 : quiet + 1;

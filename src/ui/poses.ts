@@ -1,7 +1,7 @@
 // Co který soutěžící zrovna dělá. Společné pro kreslené i 3D studio.
 import type { GameState, Scene } from '../game/types.ts';
 /** klid | přemýšlí | mačká bzučák | jásá | klopí hlavu | děsí se bomby | škodolibě se usmívá */
-export type Pose = 'idle' | 'think' | 'press' | 'win' | 'lose' | 'shake' | 'sly' | 'boom';
+export type Pose = 'idle' | 'think' | 'press' | 'win' | 'lose' | 'shake' | 'sly' | 'boom' | 'wave';
 
 const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('cs-CZ');
 
@@ -26,7 +26,10 @@ export function poseOf(c: Scene, seat: number): Pose {
     case 'sabotage': return c.list ? (c.list.some((x) => x.to === seat) ? 'lose' : c.list.some((x) => x.from === seat) ? 'sly' : 'idle') : c.ready.includes(seat) ? 'press' : 'think';
     case 'bet': return c.ready.includes(seat) ? 'press' : 'think';
     case 'vote': return c.joker === seat ? 'win' : seat in c.votes ? 'press' : 'idle';
+    case 'intro': return 'wave';
     default: return 'idle';
   }
 }
+/** Je důvod k jásotu: někdo boduje, nebo se vyhlašuje. */
+export const cheers = (s: GameState): boolean => (s.scene.k === 'podium' ? s.scene.shown > 0 : !['lobby', 'scores', 'intro'].includes(s.scene.k) && s.players.some((p) => p.connected && poseOf(s.scene, p.seat) === 'win'));
 export type { GameState };

@@ -1,8 +1,12 @@
 // Jediný AudioContext pro celou stránku. Prohlížeč ho pustí až po prvním kliknutí.
 /** Hlasitost podkresu, když nikdo nemluví. */
 let MUSIC = 0.42;
+/** Publikum je nahrané mnohem hlasitěji než hudba, proto takhle nízko. */
+const CROWD = 0.36;
+/** Co si nastavil ten, kdo hru vede: 0 vypnuto, 1 normálně. */
+let FX = 1, VOICE = 1;
 let ctx: AudioContext | null = null;
-let master: GainNode, music: GainNode, voice: GainNode, crowd: GainNode, analyser: AnalyserNode;
+let master: GainNode, music: GainNode, voice: GainNode, crowd: GainNode, fx: GainNode, analyser: AnalyserNode;
 
 export function audio() {
   if (!ctx) {
@@ -12,13 +16,14 @@ export function audio() {
     limiter.connect(ctx.destination);
     master = ctx.createGain(); master.gain.value = 0.8; master.connect(limiter);
     music = ctx.createGain(); music.gain.value = MUSIC; music.connect(master);
-    crowd = ctx.createGain(); crowd.gain.value = 0.6; crowd.connect(master);
-    voice = ctx.createGain(); voice.gain.value = 1.3;
+    crowd = ctx.createGain(); crowd.gain.value = CROWD * FX; crowd.connect(master);
+    fx = ctx.createGain(); fx.gain.value = 0.75 * FX; fx.connect(master);
+    voice = ctx.createGain(); voice.gain.value = 1.3 * VOICE;
     analyser = ctx.createAnalyser(); analyser.fftSize = 512;
     voice.connect(analyser); studio(ctx, analyser, limiter);
     guard(ctx);
   }
-  return { ctx, master, music, voice, crowd, analyser };
+  return { ctx, master, music, voice, crowd, fx, analyser };
 }
 /** Hlas projde stejnou úpravou jako v televizi: bez dunění, s jasnějšími souhláskami, vyrovnaný a s kapkou ozvěny studia. */
 function studio(c: AudioContext, from: AudioNode, to: AudioNode) {
@@ -59,10 +64,14 @@ export function unlockAudio() {
   if (a.ctx.state !== 'running') void a.ctx.resume();
 }
 /** Ztlumí celou stránku včetně moderátora. */
-export function setLoud(on: boolean) { const a = audio(); a.master.gain.value = on ? 0.8 : 0; a.voice.gain.value = on ? 1.3 : 0; }
+export function setLoud(on: boolean) { const a = audio(); a.master.gain.value = on ? 0.8 : 0; a.voice.gain.value = on ? 1.3 * VOICE : 0; }
 /** Ztlumí hudbu a publikum, když moderátor mluví. */
-export function duck(on: boolean) { const a = audio(); a.music.gain.setTargetAtTime(on ? MUSIC * 0.38 : MUSIC, a.ctx.currentTime, 0.12); a.crowd.gain.setTargetAtTime(on ? 0.3 : 0.6, a.ctx.currentTime, 0.2); }
+export function duck(on: boolean) { const a = audio(); a.music.gain.setTargetAtTime(on ? MUSIC * 0.38 : MUSIC, a.ctx.currentTime, 0.12); a.crowd.gain.setTargetAtTime((on ? CROWD * 0.45 : CROWD) * FX, a.ctx.currentTime, 0.2); }
 export function setSfxVolume(on: boolean) { audio().master.gain.value = on ? 0.8 : 0; }
 
 /** Hlasitost hudby: 0 vypnutá, 1 normální. */
 export function setMusicVolume(v: number) { MUSIC = 0.42 * v; audio().music.gain.setTargetAtTime(MUSIC, audio().ctx.currentTime, 0.1); }
+/** Hlasitost efektů a publika. */
+export function setFxVolume(v: number) { FX = v; const a = audio(); a.fx.gain.setTargetAtTime(0.75 * v, a.ctx.currentTime, 0.1); a.crowd.gain.setTargetAtTime(CROWD * v, a.ctx.currentTime, 0.1); }
+/** Hlasitost moderátora. */
+export function setVoiceVolume(v: number) { VOICE = v; const a = audio(); a.voice.gain.setTargetAtTime(1.3 * v, a.ctx.currentTime, 0.1); }

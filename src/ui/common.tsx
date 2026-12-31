@@ -55,6 +55,7 @@ export const store = {
   set(key: string, v: unknown) { try { v === null ? localStorage.removeItem(`bzum-${key}`) : localStorage.setItem(`bzum-${key}`, JSON.stringify(v)); } catch { /* soukromé okno */ } },
 };
 
+const TELLY = /SMART-?TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|Android TV|GoogleTV|Google TV|CrKey|AFT[A-Z]|HbbTV|VIDAA|Hisense|Viera|Philips/i;
 /** Nenechá displej během hry zhasnout. */
 export function useAwake() {
   useEffect(() => {
@@ -62,7 +63,19 @@ export function useAwake() {
     const get = () => { if (document.visibilityState === 'visible') (navigator as any).wakeLock?.request('screen').then((l: typeof lock) => { lock = l; }).catch(() => {}); };
     get();
     document.addEventListener('visibilitychange', get);
-    return () => { document.removeEventListener('visibilitychange', get); void lock?.release().catch(() => {}); };
+    // Televize tuhle žádost většinou neznají. Spořič u nich zdrží přehrávané video, proto v rohu běží nenápadná smyčka bez zvuku.
+    let film: HTMLVideoElement | null = null;
+    const play = () => { if (film?.paused && document.visibilityState === 'visible') void film.play()?.catch(() => {}); };
+    if (TELLY.test(navigator.userAgent)) {
+      film = document.createElement('video');
+      film.muted = film.loop = film.playsInline = true;
+      film.setAttribute('aria-hidden', 'true'); film.tabIndex = -1;
+      film.style.cssText = 'position:fixed;left:0;bottom:0;width:8px;height:8px;opacity:.05;pointer-events:none;z-index:1';
+      film.src = `${import.meta.env.BASE_URL}zvuky/bdi.mp4`;
+      document.body.appendChild(film); play();
+    }
+    const again = film ? setInterval(play, 20_000) : undefined;
+    return () => { document.removeEventListener('visibilitychange', get); void lock?.release().catch(() => {}); clearInterval(again); film?.pause(); film?.remove(); };
   }, []);
 }
 

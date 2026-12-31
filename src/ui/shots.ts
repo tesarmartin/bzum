@@ -25,6 +25,10 @@ export function shotFor(c: Scene, n: number): Shot {
     const late = c.awardsShown > 0, cam = { x: late ? 800 : 1130, y: 985, s: late ? 168 : 235, high: 2.4 };
     return { view: 'panel', host: { x: 246, y: 1062, s: 352, z: 140 }, spots: [place(cam, 0, 0, 0), place(cam, -1.36, 0, -0.1), place(cam, 1.36, 0, -0.1)], desks: [] };
   }
+  if (c.k === 'lobby') { // hráči stojí na pódiu pod kódem místnosti
+    const s = Math.min(134, 1290 / Math.max(n, 1)), cam = { x: 1143, y: 1004, s, high: 2.9 };
+    return { view: 'panel', host: { x: 246, y: 1062, s: 352, z: 140 }, spots: line(cam, [[n, n, 0, 0]], 0), desks: [] };
+  }
   const race = c.k === 'question';
   const cam = { x: 1184, y: race ? 1038 : 1026, s: Math.min(race ? 128 : 158, 1392 / Math.max(n, 1)), high: 2.9 };
   return { view: 'panel', host: { x: 246, y: 1062, s: 352, z: 140 }, ...both(cam, [[n, n, 0, 0]]) };

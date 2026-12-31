@@ -57,3 +57,15 @@ export const Flashes = () => <div className="flashes3" aria-hidden="true">{SPOTS
 
 /** Korunka u jména toho, kdo zrovna vede. */
 export const Crown = () => <svg className="crown3" viewBox="0 0 48 36" aria-hidden="true"><path d="M4 32L1 8l12 9L24 1l11 16 12-9-3 24z" fill="#ffc93c" stroke="#7a4b00" strokeWidth="2" strokeLinejoin="round" /><circle cx="24" cy="22" r="4" fill="#e5263a" /><circle cx="12" cy="24" r="2.500" fill="#3fc7ff" /><circle cx="36" cy="24" r="2.500" fill="#3fc7ff" /></svg>;
+
+/** Ukradené body letí obloukem od okradeného ke zloději. */
+export function Loot({ from, to }: { from: Spot; to: Spot }) {
+  const x0 = from.x, y0 = from.y - from.s * 0.95, dx = to.x - x0, dy = to.y - to.s * 0.95 - y0, up = Math.min(260, 90 + Math.abs(dx) * 0.3);
+  return <div className="loot3" aria-hidden="true" style={{ left: x0, top: y0 }}>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ width: from.s * 0.17, height: from.s * 0.17, animationDelay: `${i * 0.07}s`, ['--x' as string]: `${dx.toFixed(0)}px`, ['--y' as string]: `${dy.toFixed(0)}px`, ['--mx' as string]: `${(dx / 2 + ((i * 41) % 60) - 30).toFixed(0)}px`, ['--my' as string]: `${(dy / 2 - up - ((i * 23) % 50)).toFixed(0)}px` } as CSSProperties} />)}</div>;
+}
+/** Pára nad hlavou v Bodu varu. Čím blíž varu, tím hustší. */
+export const Steam = ({ at, heat }: { at: Spot; heat: number }) => <div className="steam3" aria-hidden="true" style={{ left: at.x, top: at.y - at.s * 1.55, zIndex: at.z + 7, opacity: 0.35 + heat * 0.65 }}>{Array.from({ length: heat > 0.7 ? 5 : 3 }, (_, i) => <i key={i} style={{ width: at.s * 0.42, height: at.s * 0.42, marginLeft: at.s * (((i * 0.37) % 0.8) - 0.6), animationDelay: `${i * 0.43}s` }} />)}</div>;
+/** Vlna kolem tlačítka, když ho soutěžící zmáčkne. */
+export const Ring = ({ at }: { at: Spot }) => <i className="ring3" aria-hidden="true" style={{ left: at.x, top: at.y - at.s * 1.0, width: at.s * 0.9, height: at.s * 0.34, zIndex: at.z + 6 }} />;
+/** Konfety přes celý displej mobilu po správné odpovědi. */
+export const Shower = () => <div className="shower3" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ left: `${(i * 47 + 5) % 100}%`, background: COLORS[i % COLORS.length], width: 7 + (i % 3) * 3, height: 10 + (i % 4) * 3, animationDelay: `${((i * 0.13) % 0.7).toFixed(2)}s`, ['--r' as string]: `${(i * 71) % 720}deg`, ['--d' as string]: `${((i * 29) % 90) - 45}px` } as CSSProperties} />)}</div>;

@@ -23,7 +23,7 @@ export function TalkButton({ view, link, closed }: { view: PhoneView; link: Play
   const mine = view.me?.seat, fresh = !open && view.chat.log.filter((x) => x.id > seen && x.seat !== mine).length;
   useEffect(() => { if (closed) setOpen(false); }, [closed]);
   useEffect(() => { if (open && last) setSeen(last.id); if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [open, last?.id]);
-  const send = (e: FormEvent) => { e.preventDefault(); if (!text.trim() || view.chat.off) return; link.send({ t: 'chat', text: text.trim() }); setText(''); };
+  const send = (e: FormEvent) => { e.preventDefault(); if (!text.trim() || view.chat.off) return; link.send({ t: 'chat', text: text.trim() }); setText(''); if (closed) setOpen(false); /* ať jde hned odpovědět */ };
   return <>
     <button type="button" className="talkbtn" aria-expanded={open} aria-label={fresh ? `Reakce a chat, nové zprávy: ${fresh}` : 'Reakce a chat'} onClick={() => setOpen(!open)}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 4.500h16v11.500H11l-5 4v-4H4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M8.500 10h.01M12 10h.01M15.500 10h.01" stroke="currentColor" strokeWidth="2.600" strokeLinecap="round" /></svg>{!!fresh && <i>{fresh}</i>}</button>
     {open && <div className="talkbox" role="dialog" aria-label="Reakce a chat">
