@@ -156,6 +156,8 @@ export interface PhoneView {
   open: boolean | null;
   /** Veřejná hra zůstane na hlavní stránce i po zahájení. */
   stay?: boolean;
+  /** Kolikáté kolo se hraje a kolik jich je. Starší hostitel ho neposílá. */
+  round?: [now: number, all: number] | null;
   crew: { seat: number; name: string; avatar: number }[] | null;
   /** Nejvíc hráčů, které hra pustí dovnitř, a nejméně, na kolik to teď jde stáhnout; jen pro řídícího hráče v lobby. */
   /** Pro koho se dá hrát. */

@@ -117,6 +117,8 @@ export const playBuzz = (i: number) => (BUZZ[i] ?? BUZZ[0]!)();
 
 // ---------- hudba: skutečné nahrávky, HoliznaCC0 (licence CC0), viz public/hudba/LICENCE.md ----------
 /** Délka smyčky v sekundách. Soubor má na obou koncích 0,2 s přesah, takže smyčka navazuje i s kodérovou mezerou. */
+/** Reproduktor telefonu hluboké tóny nezahraje, proto tam hudba hraje o dvě oktávy výš a melodie hlasitěji. */
+const small = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
 const TRACKS: Record<'lobby' | 'think' | 'race', [file: string, loop: number][]> = {
   lobby: [['lobby-2', 59.38143], ['lobby-1', 56.0]],
   think: [['think-1', 56.0], ['think-2', 77.57576]],
@@ -131,7 +133,7 @@ function track(file: string) {
   let b = loaded.get(file);
   if (!b) {
     // Rozbalená skladba zabírá desítky megabajtů, proto se drží jen poslední dvě.
-    while (loaded.size > 1) loaded.delete(loaded.keys().next().value!);
+    while (loaded.size > (small ? 0 : 1)) loaded.delete(loaded.keys().next().value!);
     b = fetch(`${import.meta.env.BASE_URL}hudba/${file}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((d) => new Promise<AudioBuffer | null>((ok) => { void audio().ctx.decodeAudioData(d, ok, () => ok(null)); })).catch(() => { loaded.delete(file); return null; });
     loaded.set(file, b);
   }
@@ -175,8 +177,6 @@ async function start(kind: Kind) {
 /** Přepne na další skladbu ve stejné náladě. */
 export function nextTrack() { if (!current) return; const k = current; turn[k]++; fadeOut(0.4); setTimeout(() => { if (current === k && !playing) void start(k); }, 60); }
 
-/** Reproduktor telefonu hluboké tóny nezahraje, proto tam hudba hraje o dvě oktávy výš a melodie hlasitěji. */
-const small = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
 // ---------- publikum ----------
 const CROWD = ['applause', 'aww', 'cheer', 'clap', 'gasp', 'laugh', 'ooh'];
 const crowds = new Map<string, AudioBuffer[]>();
@@ -212,7 +212,7 @@ let clipNow: { src: AudioBufferSourceNode; gain: GainNode } | null = null, clipN
 export const mediaUrl = (f: string) => `${import.meta.env.BASE_URL}ukazky/${f}`;
 function clipData(f: string) {
   let c = clips.get(f);
-  if (!c) { c = fetch(mediaUrl(f)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(f)))).then((d) => new Promise<AudioBuffer>((ok, no) => void audio().ctx.decodeAudioData(d, ok, no))); clips.set(f, c); c.catch(() => clips.delete(f)); if (clips.size > 24) clips.delete(clips.keys().next().value!); }
+  if (!c) { c = fetch(mediaUrl(f)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(f)))).then((d) => new Promise<AudioBuffer>((ok, no) => void audio().ctx.decodeAudioData(d, ok, no))); clips.set(f, c); c.catch(() => clips.delete(f)); if (clips.size > (small ? 4 : 24)) clips.delete(clips.keys().next().value!); }
   return c;
 }
 /** Hraje dokola s malou pauzou, dokud se neodpoví. */

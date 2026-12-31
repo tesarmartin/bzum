@@ -5,6 +5,13 @@ import { points } from './lines.ts';
 import { botLevel } from './bots.ts';
 import type { PhoneScreen, PhoneView, Player, Scene, Stage, Target } from './types.ts';
 
+/** Hlasování se počítá ke kolu za ním, stejně jako na televizi. */
+function roundOf(g: Game): PhoneView['round'] {
+  if (!g.running || g.state.scene.k === 'podium') return null;
+  const real = (x: string) => x !== 'vote' && x !== 'podium', all = g.show.filter(real).length, on = g.show[g.step];
+  if (!on || on === 'podium' || !all) return null;
+  return [g.show.slice(0, g.step + 1).filter(real).length + (on === 'vote' ? 1 : 0), all];
+}
 export function phoneView(g: Game, p: Player | null): PhoneView {
   const s = g.state;
   const screen = p ? screenFor(g, p) : ({ k: 'join', full: s.players.length >= g.limit, max: g.limit } as const);
@@ -20,6 +27,7 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
     taken: s.players.filter((x) => x !== p && x.pid !== p?.pid).map((x) => x.avatar),
     open: !!p && !g.age && g.chief()?.seat === p.seat ? g.open : null,
     stay: g.stay,
+    round: roundOf(g),
     crew: !!p && g.chief()?.seat === p.seat && (s.paused || !g.running) ? g.people().filter((x) => x.seat !== p.seat).map(({ seat, name, avatar }) => ({ seat, name, avatar })) : null,
     ages: g.ages().map((a) => a.id),
     limit: !!p && !g.running && g.chief()?.seat === p.seat ? { max: g.limit, min: g.leastSeats() } : null,

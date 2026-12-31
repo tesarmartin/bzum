@@ -107,8 +107,19 @@ export class Game {
   subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
   getState = () => this.state;
 
+  /** Vše, co je potřeba k návratu do hry po novém načtení stránky. V lobby je krok -1. */
+  private photo(): Snapshot { return { show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, limit: this.limit, open: this.open, stay: this.stay, banned: [...this.banned], counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() }; }
+  private shot = '';
+  /** I v lobby se pamatuje, kdo už je přihlášený. */
+  private keepLobby() {
+    if (this.running || this.state.scene.k !== 'lobby' || !this.state.players.length) return;
+    const now = JSON.stringify([this.counts, this.limit, this.open, this.stay, [...this.banned], this.state.players.map((p) => [p.pid, p.seat, p.name, p.avatar, p.buzz, p.remote])]);
+    if (now === this.shot) return;
+    this.shot = now; this.opt.onSnapshot?.(this.photo());
+  }
   emit() {
     this.state = { ...this.state, players: this.state.players.map((p) => ({ ...p })) };
+    this.keepLobby();
     this.listeners.forEach((f) => f());
     if (!this.dirty) { this.dirty = true; queueMicrotask(() => { this.dirty = false; this.syncPhones(); }); }
   }
@@ -349,6 +360,7 @@ export class Game {
     if (!s) return;
     this.cat = s.cat; this.catsUsed = s.catsUsed;
     this.gid = s.gid ?? ''; this.started = s.started ?? 0; this.batch = s.sent ?? 0; this.skips = s.skips ?? 0;
+    if (s.step < 0) return this.toLobby();
     void this.run(s.step);
   }
   /** Skok na libovolnou část (demo a zkoušení). */
@@ -373,7 +385,7 @@ export class Game {
     this.state.players = this.state.players.filter((p) => p.connected);
     for (const p of this.state.players) Object.assign(p, { score: 0, pos: 0, joker: true, fxLeft: ['led', 'barva', 'zrcadlo', 'tma'], stats: { answered: 0, correct: 0, ms: 0, hasty: 0, hit: 0, sent: 0, booms: 0 } });
     this.catsUsed = []; this.cat = null; this.leader = null;
-    this.opt.onSnapshot?.(null);
+    this.shot = '';
     this.sfx.music('lobby');
     this.set({ k: 'lobby' });
   }
@@ -468,13 +480,14 @@ export class Game {
         if (crowd && this.step !== from && this.online().length < CROWD_FROM) continue;
         if (this.show[this.step] === 'podium') this.report(true);
         else if (this.show[this.step - 1] !== 'vote') this.report(false);
-        this.opt.onSnapshot?.({ show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, limit: this.limit, open: this.open, stay: this.stay, banned: [...this.banned], counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
+        this.opt.onSnapshot?.(this.photo());
         this.warm();
         this.bank.progress = this.show.length > 1 ? this.step / (this.show.length - 1) : 0.5;
         await this[this.show[this.step]!]();
         this.opt.onHistory?.(this.bank.history());
       }
-      this.opt.onSnapshot?.(null);
+      // Po závěru se dá pokračovat jen další hrou se stejnými hráči.
+      this.opt.onSnapshot?.({ ...this.photo(), step: -1 });
     } catch (e) { if (!(e instanceof Cancelled)) throw e; }
   }
 

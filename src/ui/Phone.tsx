@@ -104,7 +104,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
       <div key={shake} className={`phone-in ${shake ? 'shake' : ''}`}>
         {me && !joining && (
           <header>
-            <Avatar kind={me.avatar} size={38} /><b>{me.name}{view.running && room && <small>místnost {room}</small>}</b>
+            <Avatar kind={me.avatar} size={38} /><b>{me.name}{view.running && room && <small>místnost {room}{view.round && <><br />{view.round[0]}. kolo z {view.round[1]}</>}</small>}</b>
             <span>{view.running ? <Roll n={me.score} /> : points(me.score)}</span>
             {view.chat && !view.paused && <TalkButton view={view} link={link} closed={view.running && !passive && !waiting ? `${s.k}${'id' in s ? s.id : ''}` : ''} />}
             {passive && !view.paused && view.running && view.flag && <Flag key={view.flag.id} f={view.flag} onSend={(id, why) => link.send({ t: 'flag', id, why })} />}

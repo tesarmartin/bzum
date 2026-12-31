@@ -19,18 +19,35 @@ import type { Counts } from '../game/rounds.ts';
 
 export interface Saved { /** Hra bez televize. */ solo?: boolean; /** Po výběru kostýmu rovnou nabídnout soupeře od počítače. */ bots?: boolean; room: Room; snap: Snapshot | null; at: number }
 
+/** Telefon stránku někdy sám zavře a načte znovu (málo paměti, delší chvíle na pozadí). Kdo hru vede, se do ní vrátí rovnou, ne na úvod. */
+function comeBack(): Saved | null {
+  try {
+    const code = sessionStorage.getItem('bzum:hraje'), s = store.get<Saved>('tv');
+    if (!code || location.pathname !== '/' || s?.room.code !== code || Date.now() - s.at > 2 * 3600_000) return null;
+    const falls = [...(JSON.parse(sessionStorage.getItem('bzum:pady') ?? '[]') as number[]).filter((t) => Date.now() - t < 5 * 60_000), Date.now()];
+    sessionStorage.setItem('bzum:pady', JSON.stringify(falls));
+    // Když padá pořád dokola, ať se dá aspoň dostat na úvod. Podruhé už se hraje bez studia, které zabírá nejvíc paměti.
+    if (falls.length > 3) { sessionStorage.removeItem('bzum:hraje'); return null; }
+    if (falls.length > 1 && s.solo) sessionStorage.setItem('bzum:lehce', '1');
+    unlockAudio();
+    return { ...s, bots: false };
+  } catch { return null; }
+}
+const playing = (code: string | null) => { try { if (code) sessionStorage.setItem('bzum:hraje', code); else sessionStorage.removeItem('bzum:hraje'); } catch { /* bez úložiště zůstane tlačítko na úvodu */ } };
+
 export function App() {
   const code = location.pathname.match(/^\/(\d{4})\/?$/)?.[1];
-  const [mode, setMode] = useState<'home' | 'demo' | 'tv'>(location.pathname === '/demo' ? 'demo' : 'home');
+  const [back] = useState(comeBack);
+  const [mode, setMode] = useState<'home' | 'demo' | 'tv'>(back ? 'tv' : location.pathname === '/demo' ? 'demo' : 'home');
   // Ukázka má vlastní adresu, takže ji neztratí ani nové načtení stránky a tlačítko Zpět vede na úvod.
   useEffect(() => { const back = () => setMode(location.pathname === '/demo' ? 'demo' : 'home'); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
-  const [saved, setSaved] = useState<Saved | null>(null);
+  const [saved, setSaved] = useState<Saved | null>(back);
   if (import.meta.env.VITE_DEMO_ONLY) return <Demo />;
   if (/^\/statistiky\/?$/.test(location.pathname)) return <Statistics />;
   if (/^\/navod\/?$/.test(location.pathname)) return <Guide />;
   if (code) return <RemotePhone code={code} />;
   if (mode === 'demo') return <Demo onLeave={() => { history.replaceState(null, '', '/'); setMode('home'); }} />;
-  if (mode === 'tv' && saved) return <TvHost saved={saved} onLeave={() => { store.set('tv', null); setMode('home'); }} />;
+  if (mode === 'tv' && saved) return <TvHost saved={saved} onLeave={() => { store.set('tv', null); playing(null); setMode('home'); }} />;
   return <Home onDemo={() => { history.pushState(null, '', '/demo'); setMode('demo'); }} onTv={(s) => { setSaved(s); setMode('tv'); }} />;
 }
 
@@ -42,6 +59,7 @@ function TvHost({ saved, onLeave: home }: { saved: Saved; onLeave: () => void })
   const [state, setState] = useState<'ok' | 'lost' | 'gone'>('ok');
   useEffect(() => {
     const { room, snap, solo } = saved;
+    playing(room.code);
     const net = new RemoteHost(room, (up, c) => setState(up ? 'ok' : c === 4001 || c === 4003 || c === 4004 ? 'gone' : 'lost'));
     const link = solo ? new WithLocal(net) : net;
     let h: Host | null = null, gone = false, quiet = () => {};

@@ -8,9 +8,11 @@ import { store } from './common.tsx';
 
 /** Slabší telefon a šetření dat začínají bez studia. Hráč si ho může zapnout. */
 const weak = () => { const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }; return !!n.connection?.saveData || (n.deviceMemory ?? 8) <= 2; };
+/** Hra na tomhle mobilu před chvílí spadla, tak raději bez studia. */
+const light = () => { try { return sessionStorage.getItem('bzum:lehce') === '1'; } catch { return false; } };
 export function useStudio(): [boolean, (on: boolean) => void] {
-  const [on, set] = useState(() => store.get<boolean>('studio') ?? !weak());
-  return [on, (v) => { store.set('studio', v); set(v); }];
+  const [on, set] = useState(() => !light() && (store.get<boolean>('studio') ?? !weak()));
+  return [on, (v) => { try { sessionStorage.removeItem('bzum:lehce'); } catch { /* nic */ } store.set('studio', v); set(v); }];
 }
 /** Obrázky se stáhnou už v lobby, ať první kolo nezačíná prázdným pódiem. */
 export function useStudioArt(want: boolean, her: boolean) {

@@ -52,10 +52,10 @@ const burnt = (kind: number, size: string) => asset(`postavy/${kind}-bum-${size}
 /** Nejdřív leknutí (4 snímky), pak dokola omámené pohupování. */
 const dazed = (t: number) => (t < 360 ? Math.floor(t / 90) : 4 + (Math.floor((t - 360) / 125) % 10));
 const HIDDEN: CSSProperties = { visibility: 'hidden' };
-function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late = 0, near = true }: { /** Dort právě přistál, ať se zásah přehraje. */ fresh?: boolean; near?: boolean; kind: number; pose: Pose; spot: Spot; seed: number; size: 's' | 'm' | 'l'; creamed?: number; late?: number }) {
+function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late = 0, near = true, lean = false }: { /** Mobil šetří paměť: jedna oslava a její obrázek jen po dobu jásotu. */ lean?: boolean; /** Dort právě přistál, ať se zásah přehraje. */ fresh?: boolean; near?: boolean; kind: number; pose: Pose; spot: Spot; seed: number; size: 's' | 'm' | 'l'; creamed?: number; late?: number }) {
   const img = useRef<HTMLImageElement>(null), joy = useRef<HTMLImageElement>(null), since = useRef(performance.now()), was = useRef(-1), prev = useRef(pose);
   // Po každé oslavě se připraví jiná, ať se příště neraduje stejně. Se šlehačkou na obličeji jen ta, ke které šlehačka sedí.
-  const [turn, setTurn] = useState(seed % CHEERS.length), nth = creamed > 0 ? 0 : turn;
+  const [turn, setTurn] = useState(seed % CHEERS.length), nth = creamed > 0 || lean ? 0 : turn;
   if (prev.current !== pose) { if (prev.current === 'win') setTurn(turn + 1); prev.current = pose; since.current = performance.now(); }
   const win = pose === 'win', boom = pose === 'boom', k = spot.s / CELL.m, w = CELL.w * k, h = CELL.h * k, mask = useRef<HTMLDivElement>(null);
   // Šlehačka drží na obličeji, i když postava hýbe hlavou.
@@ -69,7 +69,7 @@ function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late 
     if (j.decode) j.decode().then(ok, () => {}); else if (j.complete) ok(); else j.onload = ok;
     return () => { on = false; };
   }, [live, extra]);
-  useEffect(() => { if (win && near) void preload(cheer(kind, nth + 1, size)).catch(() => {}); }, [win, kind, nth, size, near]);
+  useEffect(() => { if (win && near && !lean) void preload(cheer(kind, nth + 1, size)).catch(() => {}); }, [win, kind, nth, size, near]);
   useBeat((t) => {
     const j = joy.current, ready = live && !!j && drawn.current === extra;
     if (j) j.style.visibility = ready ? 'visible' : 'hidden';
@@ -87,7 +87,7 @@ function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late 
   return (
     <div className={`actor a-${pose} ${win && nth % 3 === 2 ? 'hop' : ''} ${fresh ? 'hit3' : ''}`} style={{ left: spot.x - w / 2, top: spot.y - h + CELL.foot * k, width: w, height: h, zIndex: spot.z, ['--late' as string]: `${-((seed * 0.77) % 3.2)}s`, animationDelay: `${late}s` }}>
       <i className="shade" />
-      <div className="act3"><div className="cut"><img ref={img} src={asset(`postavy/${kind}-${size}.webp`)} alt="" decoding="async" />{near && <img ref={joy} src={extra} alt="" decoding="sync" style={HIDDEN} />}</div>
+      <div className="act3"><div className="cut"><img ref={img} src={asset(`postavy/${kind}-${size}.webp`)} alt="" decoding="async" />{near && (!lean || live) && <img ref={joy} src={extra} alt="" decoding="sync" style={HIDDEN} />}</div>
         {creamed > 0 && <div className="onface" ref={mask}>{Array.from({ length: Math.min(3, creamed) }, (_, i) => <Cream key={i} n={i} play={fresh && i === creamed - 1} size={size === 'l' ? 'l' : 'm'} />)}{fresh && <Tin size={size === 'l' ? 'l' : 'm'} />}</div>}</div>
       {boom && <div className="puffs3" aria-hidden="true"><i /><i /><i /><i /></div>}
       {boom && HATS.includes(kind) && <div className={`hat3 ${seed % 2 ? 'left' : ''}`} aria-hidden="true"><div><img src={hat(kind)} alt="" /></div></div>}
@@ -184,13 +184,13 @@ function Presenter({ spot, mood, talking, level, her, small }: { small?: boolean
 export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil. */ small?: boolean; s: GameState; level: () => number; /** Moderuje žena. */ her: boolean }) {
   const c = s.scene, n = s.players.length, race = c.k === 'question' && c.mode === 'race', hide = ['lobby', 'scores', 'podium'].includes(c.k);
   const shot = useMemo(() => shotFor(c, n), [onStage(c), race, c.k === 'podium', c.k === 'podium' && c.awardsShown > 0, n]);
-  const lit = litSeats(c), big = shot.spots[0]?.s ?? 150, size = SMALL_GPU || small ? (n > 6 ? 's' : 'm') : big > 205 ? 'l' : n > 8 ? 's' : 'm';
+  const lit = litSeats(c), big = shot.spots[0]?.s ?? 150, size = SMALL_GPU || small ? (n > (small ? 3 : 6) ? 's' : 'm') : big > 205 ? 'l' : n > 8 ? 's' : 'm';
   // Obrázky soutěžících se chystají už v lobby, první kolo pak začne bez čekání.
   const kinds = s.players.map((p) => p.avatar).join();
-  useEffect(() => { for (const k of new Set(kinds.split(',').filter(Boolean))) { void preload(asset(`postavy/${k}-${size}.webp`)).catch(() => {}); setTimeout(() => void preload(asset(`postavy/${k}-radost-${size}.webp`)).catch(() => {}), 1500); } }, [kinds, size]);
+  useEffect(() => { for (const k of new Set(kinds.split(',').filter(Boolean))) { void preload(asset(`postavy/${k}-${size}.webp`)).catch(() => {}); if (!small) setTimeout(() => void preload(asset(`postavy/${k}-radost-${size}.webp`)).catch(() => {}), 1500); else setTimeout(() => void fetch(asset(`postavy/${k}-radost-${size}.webp`)).catch(() => {}), 1500); } }, [kinds, size]);
   // Očouzené postavy a klobouky se stáhnou, jakmile bomba začne tikat.
   const ticking = c.k === 'bomb';
-  useEffect(() => { if (ticking) for (const k of new Set(kinds.split(',').filter(Boolean))) { void preload(burnt(+k, size)).catch(() => {}); if (HATS.includes(+k)) void preload(hat(+k)).catch(() => {}); } }, [ticking, kinds, size]);
+  useEffect(() => { if (ticking && !small) for (const k of new Set(kinds.split(',').filter(Boolean))) { void preload(burnt(+k, size)).catch(() => {}); if (HATS.includes(+k)) void preload(hat(+k)).catch(() => {}); } }, [ticking, kinds, size]);
   const pie = s.marks?.kind === 'pie'; useEffect(() => { if (pie) pieArt(size === 'l' ? 'l' : 'm'); }, [pie, size]);
   const at = (seat: number) => shot.spots[s.players.findIndex((p) => p.seat === seat)], from = c.k === 'pie' && c.victim !== null && !c.landed ? at(c.thrower) : undefined, to = c.k === 'pie' && c.victim !== null ? at(c.victim) : undefined;
   // Korunku má jediný vedoucí; při shodě nikdo. V závodě rozhodují metry, tam by mátla.
@@ -212,7 +212,7 @@ export function Show({ s, level, her, small }: { /** Menší obrázky pro mobil.
         return (
           <div key={p.seat} className={`place ${p.connected ? '' : 'off'}`}>
             {at.y < 900 && shot.view === 'quiz' && n > 6 && <i className="riser" style={{ left: at.x - at.s * 0.5, top: at.y - 4, width: at.s, zIndex: at.z - 1 }} />}
-            <Actor kind={p.avatar} pose={pose} spot={at} seed={p.seat} size={size} creamed={s.marks?.kind === 'pie' ? s.marks.n[p.seat] ?? 0 : 0} fresh={c.k === 'pie' && c.landed && c.victim === p.seat} />
+            <Actor kind={p.avatar} pose={pose} spot={at} seed={p.seat} size={size} lean={small} creamed={s.marks?.kind === 'pie' ? s.marks.n[p.seat] ?? 0 : 0} fresh={c.k === 'pie' && c.landed && c.victim === p.seat} />
             <Desk at={shot.desks[i]!} name={p.name} bot={!!botLevel(p.pid)} value={!p.connected ? null : race ? p.pos : p.score} unit={race ? ' m' : ''} king={king === p.seat} on={on} />
             {pose === 'win' && base === 'win' && <Burst key={'id' in c ? c.id : c.k} at={at} many={n <= 6 && !small} />}
             {talk && !talk.text && <Bubble key={talk.id} t={talk} at={at} />}
@@ -254,7 +254,7 @@ function Winners({ s, order, shown, spots, size }: { s: GameState; order: number
         <div key={i}>
           <div className="block3" style={{ left: at.x - w / 2, top: at.y - h * 0.935, width: w, height: h, zIndex: at.z + 2, fontSize: at.s * 0.2 }}><img src={asset(`rekvizity/stupen-${i + 1}.webp`)} alt="" /><div style={{ top: `${(1 - (0.095 + HEIGHT[i]! / 1.74)) * 100 + 9}%` }}>{on && <span>{p.name}</span>}<b>{i + 1}</b></div></div>
           {on && all - i === shown && <Burst at={{ ...at, y: at.y - at.s * HEIGHT[i]! }} many />}
-          {on && <Actor kind={p.avatar} pose={all - i === shown ? 'win' : 'idle'} spot={{ ...at, y: at.y - at.s * HEIGHT[i]!, z: at.z + 4 }} seed={i} size={size} />}
+          {on && <Actor kind={p.avatar} pose={all - i === shown ? 'win' : 'idle'} spot={{ ...at, y: at.y - at.s * HEIGHT[i]!, z: at.z + 4 }} seed={i} size={size} lean={size === 'm'} />}
         </div>
       );
     })}</>
