@@ -7,7 +7,7 @@ import { isMail, type IdeaRow } from '../game/idea.ts';
 import { loadBank, type Level } from '../game/bank.ts';
 import { plural } from '../game/lines.ts';
 import { LiveGames, Online } from './Watch.tsx';
-import { Prerecord, VoiceTest, VoiceUse } from './Prerecord.tsx';
+import { EmotionTest, Prerecord, VoiceTest, VoiceUse } from './Prerecord.tsx';
 
 interface Sum { seen: number; answered: number; points: number; ms: number }
 interface QRow extends Sum { kind: string; cat: string; q: string; ans: string; shown: number; picks: string; /** 0 dospělí, 13 nebo 9 dětská hra. */ age: number }
@@ -82,7 +82,7 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
         : tab === 'kola' ? <Rounds d={d} />
         : tab === 'otazky' ? <Questions pass={pass} cats={d.topics.map((x) => x.cat)} />
         : tab === 'ohlasy' ? <><Ideas list={ideas} pass={pass} onDone={(id) => setIdeas((l) => l.filter((x) => x.id !== id))} /><Flags list={flags} pass={pass} onSolved={(id) => setFlags((f) => f.filter((x) => x.id !== id))} /><Voices r={d.ratings} /></>
-        : <><VoiceUse pass={pass} /><VoiceTest pass={pass} /><Prerecord pass={pass} /></>}
+        : <><VoiceUse pass={pass} /><EmotionTest pass={pass} /><VoiceTest pass={pass} /><Prerecord pass={pass} /></>}
     </div></div>
   );
 }

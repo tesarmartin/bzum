@@ -31,6 +31,9 @@ export const ACTING: Record<Tone, string> = {
 };
 export const HOST_STYLE = 'Charismatic male host of a live prime-time TV game show, native Czech speaker with natural colloquial Czech intonation, quick-witted, warm and funny, talking to friends in a living room, never monotone, never like reading from paper';
 
+/** Emoce pro hlasy MAI od Azure (mstts:express-as). Český Grant je oficiálně neumí, zatím se jen zkouší ve statistikách. */
+export const AZURE_STYLE: Record<Tone, string> = { vitani: 'excited', radost: 'joyful', uvod: 'excited', napeti: 'whispering', otazka: 'curious', smich: 'happy', soucit: 'sad', klid: 'friendlycheerful' };
+
 /** Režijní pokyny pro ElevenLabs. Počítají se do placených znaků, takže u otázek, kterých je nejvíc, jsou co nejkratší. */
 const CUES: Record<Tone, [zive: string, naplno: string]> = {
   vitani: ['[excited] [loudly] ', '[shouting, thrilled game show host] '],

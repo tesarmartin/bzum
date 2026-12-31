@@ -1,7 +1,7 @@
 // Namluvit všechno dopředu: jednou se nahraje celá banka a další hry už skoro nic nestojí. Práce běží na serveru.
 import { useEffect, useRef, useState } from 'react';
 import { SAMPLE } from '../game/sample.ts';
-import { perform } from '../game/tone.ts';
+import { AZURE_STYLE, perform, toneOf } from '../game/tone.ts';
 
 interface Job { voice: string; on: boolean; total: number; chars: number; done: number; doneChars: number; bought: number; boughtChars: number; ms: number; note: string; price: number }
 const n = (x: number) => Math.round(x).toLocaleString('cs-CZ');
@@ -81,6 +81,34 @@ export function VoiceTest({ pass }: { pass: string }) {
         <div className="tests"><button onClick={() => void play(voice, 0, last)}>Přehrát ElevenLabs</button><button onClick={() => void play('azure', 0, last)}>Přehrát Granta</button><button onClick={stop} disabled={!at}>Zastavit</button></div>
         <ol>{SAMPLE.map((t, i) => <li key={t} className={at?.i === i ? 'on' : ''}><span>{t}</span><button aria-label={`ElevenLabs: ${t}`} aria-pressed={at?.i === i && at.who !== 'azure'} onClick={() => void play(voice, i, i)}>Nový</button><button aria-label={`Grant: ${t}`} aria-pressed={at?.i === i && at.who === 'azure'} onClick={() => void play('azure', i, i)}>Grant</button></li>)}</ol>
       </>}
+      {err && <p className="err" role="alert">{err}</p>}
+    </section>
+  );
+}
+
+const MOOD: Record<string, string> = { excited: 'nadšeně', joyful: 'radostně', whispering: 'šeptem', curious: 'zvědavě', happy: 'vesele', sad: 'smutně', friendlycheerful: 'přátelsky' };
+/** Zkouška, jestli jde emoce nařídit. Slyší ji jen správce, do hry nic nepouští. */
+export function EmotionTest({ pass }: { pass: string }) {
+  const [at, setAt] = useState<{ who: string; i: number } | null>(null), [err, setErr] = useState(''), run = useRef(0), sound = useRef<HTMLAudioElement | null>(null);
+  const stop = () => { run.current++; sound.current?.pause(); setAt(null); };
+  useEffect(() => () => { run.current++; sound.current?.pause(); }, []);
+  const play = async (who: string, i: number) => {
+    stop(); setErr(''); setAt({ who, i });
+    // iPhone pustí zvuk jen z klepnutí, proto se přehrávač rozběhne hned a nahrávka se doplní.
+    const me = run.current, a = (sound.current ??= new Audio());
+    a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; void a.play().catch(() => {});
+    try {
+      const r = await post({ password: pass, action: 'sample', kind: who, text: String(i) });
+      if (me !== run.current) return;
+      if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? 'Ukázku se nepodařilo načíst.');
+      a.onended = () => { if (me === run.current && a.ended) setAt(null); }; a.src = URL.createObjectURL(await r.blob()); await a.play();
+    } catch (e) { if (me === run.current) { setErr((e as Error).message); setAt(null); } }
+  };
+  const WHO = [['azure', 'Dnes'], ['emo-grant', 'S emocí'], ['emo-ethan', 'Ethan']] as const;
+  return (
+    <section className="voicetest emotest"><h2>Zkouška emocí</h2>
+      <p>Porovnej u každé věty Granta, jak mluví dnes, a Granta s nařízenou emocí. Ethan emoce umí určitě, ale česky mluví jako cizinec. Hráči z toho nic neslyší. Celá zkouška vyjde do dvou korun, a to jen poprvé.</p>
+      <ol>{SAMPLE.map((t, i) => <li key={t} className={at?.i === i ? 'on' : ''}><span>{t}<small>{MOOD[AZURE_STYLE[toneOf(t)]]}</small></span><div>{WHO.map(([k, name]) => <button key={k} aria-label={`${name}: ${t}`} aria-pressed={at?.i === i && at.who === k} onClick={() => void play(k, i)}>{name}</button>)}</div></li>)}</ol>
       {err && <p className="err" role="alert">{err}</p>}
     </section>
   );
