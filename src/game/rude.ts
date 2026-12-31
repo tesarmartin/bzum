@@ -6,6 +6,9 @@ const ROOTS = /^porno|kokot|curak|curaci?$|picus|picovin|(?<!s)mrd(?!i)|zmrd|kur
 const WORDS = new Set('pica pice pici pico picu kundo kundy kunde kundu sex porn porno porna anal anus cunt cock shit slut rape negr negri heil srac srat seru serte cecky cum fuk'.split(' '));
 const DIGITS: Record<string, string> = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i' };
 
+/** Zpráva do veřejného chatu: sprostá slova a odkazy se zakryjí. */
+export const polite = (text: string) => text.replace(/(https?:\/\/|www\.)\S+|\b[\w-]+\.(cz|com|net|eu|sk|org|ru|io|me|info|xyz|link)\b\S*/gi, '•••').split(' ').map((w) => (rude(w) ? '•••' : w)).join(' ');
+
 export function rude(name: string): boolean {
   const flat = name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   // Čísla na konci (Martin 88) se nečtou jako písmena, proto se zkouší jméno s nimi i bez nich.

@@ -18,7 +18,8 @@ export function phoneView(g: Game, p: Player | null): PhoneView {
     stage: p && (p.remote || g.noTv) ? stageFor(g) : null,
     me: p && { seat: p.seat, name: p.name, avatar: p.avatar, buzz: p.buzz, score: p.score, pos: p.pos, joker: p.joker },
     taken: s.players.filter((x) => x !== p && x.pid !== p?.pid).map((x) => x.avatar),
-    open: !!p && g.chief()?.seat === p.seat ? g.open : null,
+    open: !!p && !g.age && g.chief()?.seat === p.seat ? g.open : null,
+    stay: g.stay,
     crew: !!p && g.chief()?.seat === p.seat && (s.paused || !g.running) ? g.people().filter((x) => x.seat !== p.seat).map(({ seat, name, avatar }) => ({ seat, name, avatar })) : null,
     ages: g.ages().map((a) => a.id),
     limit: !!p && !g.running && g.chief()?.seat === p.seat ? { max: g.limit, min: g.leastSeats() } : null,
@@ -99,7 +100,7 @@ function screenFor(g: Game, p: Player): PhoneScreen {
       return p.seat === s.victim ? { k: 'result', ok: false, title: 'Zloději!', text: `−${points(s.amount)}` } : wait('Uf, tebe ne', `Obětí je ${g.name(s.victim)}.`);
     case 'pie':
       if (s.victim === null) {
-        const targets = s.order.map((seat) => { const { name, avatar } = g.state.players.find((x) => x.seat === seat)!; return { seat, name, avatar }; });
+        const targets = s.order.map((seat) => { const { name, avatar, score } = g.state.players.find((x) => x.seat === seat)!; return { seat, name, avatar, score }; });
         if (p.seat !== s.thrower) return wait('Pozor, dort!', s.stop === null ? `${g.name(s.thrower)} zastavuje terč.` : s.stop === p.seat ? 'Letí na tebe!' : 'Už letí!');
         return s.stop === null ? { k: 'aim', targets } : { k: 'result', ok: true, title: 'Letí!', text: '' };
       }
@@ -120,7 +121,7 @@ function screenFor(g: Game, p: Player): PhoneScreen {
       if (s.mode === 'slow' && s.phase === 'listen') return { k: 'answer', slow: true, id: s.id, q: s.q, opts: s.opts, picked: g.picks.get(p.seat)?.i ?? null, fx: [], bomb: false };
       if (s.phase === 'listen') return { k: 'buzzer', id: s.id, q: s.q, locked: s.out.includes(p.seat), ...(s.show ? { show: s.show } : {}) };
       if (s.phase === 'nobody') return s.mode === 'snap' && s.out.includes(p.seat) ? { k: 'result', ok: false, title: 'Špatně', text: `Správně bylo: ${s.show}` } : wait('Nikdo to nedal', s.mode === 'snap' ? `Správně bylo: ${s.show}` : 'Správná odpověď je na televizi.');
-      if (!mine) return wait(s.phase === 'answer' ? `Bzučí ${g.name(s.holder!)}` : s.phase === 'right' ? `${g.name(s.holder!)} bere body` : `${g.name(s.holder!)} se plete`, s.phase === 'wrong' && !s.out.includes(p.seat) ? 'Prst na bzučák, hraje se dál!' : 'Sleduj televizi.');
+      if (!mine) return wait(s.phase === 'answer' ? `Bzučí ${g.name(s.holder!)}` : s.phase === 'right' ? `${g.name(s.holder!)} bere body` : `${g.name(s.holder!)} se plete`, s.phase === 'wrong' && !s.out.includes(p.seat) && !(s.mode === 'snap' && (s.bad?.length ?? 0) >= 3) ? 'Prst na bzučák, hraje se dál!' : 'Sleduj televizi.');
       if (s.phase === 'answer') return { k: 'answer', id: s.id, q: s.q, opts: s.opts, picked: g.picks.get(p.seat)?.i ?? null, fx: [], bomb: false };
       return { k: 'result', ok: s.phase === 'right', title: s.phase === 'right' ? 'Správně!' : 'Špatně', text: s.phase === 'right' ? `+${s.worth} bodů` : 'Až −150 bodů' };
     }

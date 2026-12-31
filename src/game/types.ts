@@ -107,6 +107,8 @@ export interface Marks { kind: 'pie' | 'heat'; max: number; n: Record<number, nu
 /** Co dostane konkrétní mobil. Nikdy neobsahuje správnou odpověď před odhalením. */
 export type PhoneScreen =
   | { k: 'join'; full: boolean; max: number }
+  /** Pořadatel hru ukončil. */
+  | { k: 'over' }
   | { k: 'lobby'; count: number }
   /** Divák: všechno podstatné má ve `stage`. */
   | { k: 'watch' }
@@ -133,7 +135,7 @@ export interface Stage { talk: Talk[]; marks: Marks | null; scene: Scene; say: s
 
 export interface PhoneView {
   /** Chat. `off` říká, proč se zrovna psát nedá: dětská hra, veřejná hra, nebo se odpovídá na otázku. */
-  chat: { off: 'deti' | 'verejna' | 'otazka' | null; log: ChatLine[] };
+  chat: { off: 'deti' | 'otazka' | null; log: ChatLine[] };
 
   /** Hra běží bez televize: vede ji mobil nebo počítač jednoho z hráčů a všichni vidí dění u sebe. */
   noTv: boolean;
@@ -152,6 +154,8 @@ export interface PhoneView {
   bots: { seat: number; name: string; avatar: number; level: string }[] | null;
   /** Zveřejnění hry a ostatní hráči, které jde odebrat; jen pro hráče, který hru řídí. */
   open: boolean | null;
+  /** Veřejná hra zůstane na hlavní stránce i po zahájení. */
+  stay?: boolean;
   crew: { seat: number; name: string; avatar: number }[] | null;
   /** Nejvíc hráčů, které hra pustí dovnitř, a nejméně, na kolik to teď jde stáhnout; jen pro řídícího hráče v lobby. */
   /** Pro koho se dá hrát. */
@@ -194,7 +198,7 @@ export type FromPhone =
   | { t: 'counts'; counts: Counts }
   | { t: 'chief'; cmd: 'start' | 'skip' | 'pause' | 'again' }
   /** Řídící hráč hru zveřejní na úvodní stránce, nebo někoho odebere. */
-  | { t: 'open'; on: boolean }
+  | { t: 'open'; on: boolean; /** Nechat veřejnou i po zahájení. */ stay?: boolean }
   | { t: 'limit'; max: number }
   | { t: 'kick'; seat: number }
   | { t: 'said'; id: number }

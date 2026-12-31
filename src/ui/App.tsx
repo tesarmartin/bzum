@@ -34,9 +34,10 @@ export function App() {
   return <Home onDemo={() => { history.pushState(null, '', '/demo'); setMode('demo'); }} onTv={(s) => { setSaved(s); setMode('tv'); }} />;
 }
 
-function TvHost({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
+function TvHost({ saved, onLeave: home }: { saved: Saved; onLeave: () => void }) {
   useAwake();
   const [host, setHost] = useState<Host | null>(null);
+  const onLeave = () => { host?.game.finish(); home(); };
   const [seat, setSeat] = useState<WithLocal | null>(null);
   const [state, setState] = useState<'ok' | 'lost' | 'gone'>('ok');
   useEffect(() => {

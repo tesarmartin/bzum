@@ -17,7 +17,7 @@ export function announce(game: Game, room: Room): () => void {
     const rounds = game.show.filter((s) => s !== 'vote' && s !== 'podium'), done = game.show.slice(0, game.step + 1).filter((s) => s !== 'vote' && s !== 'podium').length;
     // Na vyhlášení vítězů už hra končí, přidávat se nemá smysl.
     const left = !!stopped && Date.now() - stopped > IDLE, ending = left || game.state.scene.k === 'podium', people = game.people().length;
-    return { running: game.running && !ending, open: game.open && !ending, name: game.open ? game.chief()?.name ?? '' : '', people, room: game.room(), noTv: game.noTv, round: Math.max(1, Math.min(rounds.length, done + (game.show[game.step] === 'vote' ? 1 : 0))), rounds: rounds.length };
+    return { running: game.running && !ending, open: game.open && !ending && (!game.running || game.stay), name: game.open ? game.chief()?.name ?? '' : '', people, room: game.room(), noTv: game.noTv, round: Math.max(1, Math.min(rounds.length, done + (game.show[game.step] === 'vote' ? 1 : 0))), rounds: rounds.length };
   };
   const send = (force: boolean) => {
     const c = card(), json = JSON.stringify(c), on = c.running || c.open;

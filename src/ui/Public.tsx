@@ -3,8 +3,14 @@ import { MAX_PLAYERS } from '../game/types.ts';
 import { AGES, type Age } from '../game/rounds.ts';
 import { Avatar } from './Avatar.tsx';
 
-export function OpenSwitch({ on, ready = true, onChange }: { on: boolean; ready?: boolean; onChange: (on: boolean) => void }) {
-  return <button className="switch" role="switch" aria-checked={on} disabled={!on && !ready} onClick={() => onChange(!on)}><span><b>Veřejná hra</b><small>{on ? 'Je na hlavní stránce a může se přidat kdokoli. Po spuštění z ní zmizí.' : ready ? 'Ukáže se na hlavní stránce s tvou přezdívkou a přidá se k ní kdokoli.' : 'Nejdřív se připoj mobilem.'}</small></span><i /></button>;
+/** V lobby dva přepínače: zveřejnit a nechat veřejnou i po zahájení. Při hře stačí jeden. */
+export function OpenSwitch({ on, stay, running, ready = true, onChange }: { on: boolean; stay: boolean; running: boolean; ready?: boolean; onChange: (on: boolean, stay: boolean) => void }) {
+  if (running) return <Switch title="Veřejná hra" text={on && stay ? 'Je na hlavní stránce a může se přidat kdokoli.' : 'Ukáže se na hlavní stránce a kdokoli se přidá do rozehrané hry.'} on={on && stay} ready={ready} onChange={(x) => onChange(x, x)} />;
+  return <><Switch title="Veřejná hra" text={on ? `Je na hlavní stránce a může se přidat kdokoli.${stay ? '' : ' Po zahájení z ní zmizí.'}` : ready ? 'Ukáže se na hlavní stránce s tvou přezdívkou a přidá se k ní kdokoli.' : 'Nejdřív se připoj mobilem.'} on={on} ready={ready} onChange={(x) => onChange(x, stay)} />
+    {on && <Switch title="Veřejná i po zahájení" text="Další hráči se můžou přidávat i během hry." on={stay} ready onChange={(x) => onChange(true, x)} />}</>;
+}
+function Switch({ title, text, on, ready, onChange }: { title: string; text: string; on: boolean; ready: boolean; onChange: (on: boolean) => void }) {
+  return <button className="switch" role="switch" aria-checked={on} disabled={!on && !ready} onClick={() => onChange(!on)}><span><b>{title}</b><small>{text}</small></span><i /></button>;
 }
 export function Crew({ list, onKick }: { list: { seat: number; name: string; avatar: number }[]; onKick: (seat: number) => void }) {
   if (!list.length) return <p>Zatím tu nikdo další není.</p>;

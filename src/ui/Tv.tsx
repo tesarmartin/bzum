@@ -122,7 +122,7 @@ function Lobby({ s, code, host }: { s: GameState; code?: string; host: Host }) {
       <button className="addbot" aria-expanded={bots} onClick={() => setBots(!bots)}>{crew.length ? `Počítačoví soupeři: ${crew.length}` : 'Přidat počítačového soupeře'}</button>
       {bots && <div className="sheet botsheet"><h3>Počítačoví soupeři</h3><Bots list={crew} full={s.players.length >= host.game.limit} onAdd={(l) => host.game.addBot(l)} onRemove={(x) => host.game.kick(x)} /><button aria-pressed onClick={() => setBots(false)}>Hotovo</button></div>}
       {code && <LimitPick max={host.game.limit} min={host.game.leastSeats()} onChange={(n) => host.game.setLimit(n)} />}
-      {code && !host.game.age && <OpenSwitch on={host.game.open} ready={!!host.game.chief()} onChange={(on) => host.game.setOpen(on)} />}
+      {code && !host.game.age && <OpenSwitch on={host.game.open} ready={!!host.game.chief()} stay={host.game.stay} running={false} onChange={(on, stay) => host.game.setOpen(on, stay)} />}
       <p className="length">{plural(roundsIn(host.game.counts), 'kolo', 'kola', 'kol')}, asi {plural(minutes(host.game.counts), 'minuta', 'minuty', 'minut')}</p>
       </div>
       </div>
@@ -293,7 +293,7 @@ function Pie({ s, x }: { s: GameState; x: S<'pie'> }) {
       {!v && (
         <div className="gallery">
           <div className="hand"><Avatar kind={a.avatar} face="radost" /><img className="cake" src={asset('rekvizity/dort.webp')} alt="" /></div>
-          <ul className={x.order.length > 5 ? 'many' : ''}>{x.order.map((seat) => { const p = who(s, seat); return <li key={seat} className={lit === seat ? (x.stop !== null ? 'lit locked' : 'lit') : ''}><Avatar kind={p.avatar} face={lit === seat ? 'smutek' : 'ok'} />{lit === seat && <CrosshairArt />}<b>{p.name}</b></li>; })}</ul>
+          <ul className={x.order.length > 5 ? 'many' : ''}>{x.order.map((seat) => { const p = who(s, seat); return <li key={seat} className={lit === seat ? (x.stop !== null ? 'lit locked' : 'lit') : ''}><Avatar kind={p.avatar} face={lit === seat ? 'smutek' : 'ok'} />{lit === seat && <CrosshairArt />}<b>{p.name}</b><small>{num(p.score)}</small></li>; })}</ul>
         </div>
       )}
     </div>
@@ -461,7 +461,7 @@ function Controls({ host, s, onLeave, demo, calm, setCalm }: { host: Host; s: Ga
       {!demo && <button onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>Celá obrazovka</button>}
       {onLeave && <button onClick={onLeave}>Ukončit</button>}
       {rounds && !game.running && <div className="sheet"><h3>Počty otázek v kolech</h3><RoundSettings counts={game.counts} onChange={(c) => game.setCounts(c)} /></div>}
-      {crew && game.running && <div className="sheet"><h3>Hráči ve hře</h3><Crew list={game.people()} onKick={(x) => game.kick(x)} />{!game.age && <OpenSwitch on={game.open} ready={!!game.chief()} onChange={(on) => game.setOpen(on)} />}</div>}
+      {crew && game.running && <div className="sheet"><h3>Hráči ve hře</h3><Crew list={game.people()} onKick={(x) => game.kick(x)} />{!game.age && <OpenSwitch on={game.open} ready={!!game.chief()} stay={game.stay} running onChange={(on, stay) => game.setOpen(on, stay)} />}</div>}
       {open && (
         <div className="sheet">
           <h3>Hlas moderátora</h3><p>{now}</p>{voice.trouble && <p className="trouble">{voice.trouble}</p>}

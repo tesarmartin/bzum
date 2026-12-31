@@ -9,7 +9,7 @@ import { Bank, compares, shuffle, type BankData, type Question } from './bank.ts
 import { BOIL, RACE_BACK, buzzWorth, AGES, SLOWER, type Age, cleanCounts, CROWD_FROM, needsCrowd, plan, type Counts, type Step, ROUNDS, type RoundId } from './rounds.ts';
 import { ahead, KIDS, L, STATIC, pick, points } from './lines.ts';
 import { betAmounts, phoneView, watchView } from './views.ts';
-import { rude } from './rude.ts';
+import { polite, rude } from './rude.ts';
 import { AVATARS, BUZZERS, CHAT_MAX, FX, HEAD_START, FLAGS, MAX_PLAYERS, REACTIONS, TRACK } from './types.ts';
 import type { ChatLine, Media, Tried, FromPhone, Fx, GameState, Mode, Mood, Outcome, Pick, Player, Scene, ToPhone } from './types.ts';
 
@@ -31,7 +31,7 @@ export interface Sounds {
 
 /** Označení hry. `crypto.randomUUID` chybí ve starších televizích i na stránce otevřené přes http://. */
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
-export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?: number; skips?: number; step: number; limit?: number; open?: boolean; banned?: string[]; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
+export interface Snapshot { show?: Step[]; gid?: string; started?: number; sent?: number; skips?: number; step: number; limit?: number; open?: boolean; stay?: boolean; banned?: string[]; counts?: Counts; cat: string | null; catsUsed: string[]; players: Player[]; used: string[]; at: number }
 export interface GameOptions { /** Zpětná vazba hráče po hře. */ onRate?: (r: RatingStat) => void; /** Hráč nahlásil chybu v otázce. */ onFlag?: (f: FlagStat) => void; /** Po každém kole dostane, co se odehrálo (soukromé statistiky). */ onStat?: (g: GameStat) => void; /** Nikdo nemá televizi, dění dostává každý hráč. */ noTv?: boolean; data?: BankData; counts?: Counts; onCounts?: (c: Counts) => void; /** Nejvíc hráčů ve hře. */ limit?: number; onLimit?: (n: number) => void; snapshot?: Snapshot | null; usedQuestions?: string[]; onSnapshot?: (s: Snapshot | null) => void; onHistory?: (keys: string[]) => void }
 export type { Step } from './rounds.ts';
 
@@ -99,7 +99,7 @@ export class Game {
     link.onMsg = (pid, m) => this.receive(pid, m);
     link.onPresence = (pid, on) => this.presence(pid, on);
     this.limit = cleanLimit(opt.snapshot?.limit ?? opt.limit);
-    this.open = !!opt.snapshot?.open; this.banned = new Set(opt.snapshot?.banned);
+    this.open = !!opt.snapshot?.open; this.stay = !!opt.snapshot?.stay; this.banned = new Set(opt.snapshot?.banned);
     if (opt.snapshot) this.state.players = opt.snapshot.players.map((p) => ({ ...p, connected: false }));
   }
 
@@ -161,8 +161,14 @@ export class Game {
   chief = () => this.people().find((p) => !p.guest) ?? null;
   /** Hra je vidět na úvodní stránce a může se přidat kdokoli. */
   open = false;
+  /** Zůstane tam i po zahájení a přidat se dá do rozehrané hry. */
+  stay = false;
   private banned = new Set<string>();
-  setOpen(on: boolean) { if (on && (!this.chief() || this.age)) return; this.open = on; this.emit(); }
+  setOpen(on: boolean, stay = false) { if (on && (!this.chief() || this.age)) return; this.open = on; this.stay = on && stay; this.emit(); }
+  /** Pořadatel končí: ostatní se to dozvědí hned a nečekají na návrat televize. */
+  finish() {
+    for (const p of this.people()) this.link.send(p.pid, { t: 'view', v: { ...phoneView(this, null), paused: false, stage: null, screen: { k: 'over' } }, now: Date.now() });
+  }
   /** Kolik hráčů se do hry nejvýš vejde, včetně soupeřů od počítače. */
   limit = MAX_PLAYERS;
   /** Níž to nejde, lidi už ve studiu se kvůli limitu nevyhazují. */
@@ -262,15 +268,16 @@ export class Game {
   chatLog: ChatLine[] = [];
   private talked = new Map<string, number>();
   private talkId = 0;
-  /** Proč se zrovna nedá psát. Reakce fungují vždycky. Dětem a mezi cizími lidmi chat není a během otázky by se napovídalo. */
-  chatOff(): 'deti' | 'verejna' | 'otazka' | null {
+  /** Proč se zrovna nedá psát. Reakce fungují vždycky. V dětské hře chat není a během otázky by se napovídalo. */
+  chatOff(): 'deti' | 'otazka' | null {
     const s = this.state.scene;
     if (this.age) return 'deti';
-    if (this.open || this.state.players.some((p) => p.guest)) return 'verejna';
     return ((s.k === 'question' || s.k === 'guess' || s.k === 'order') && !s.reveal) || (s.k === 'bomb' && s.phase !== 'boom') || s.k === 'buzzer' || s.k === 'hunt' || s.k === 'dare' ? 'otazka' : null;
   }
   private talk(p: Player, m: { r?: unknown; text?: unknown }) {
-    const now = Date.now(), text = typeof m.text === 'string' ? m.text.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, CHAT_MAX) : '';
+    const now = Date.now(), raw = typeof m.text === 'string' ? m.text.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, CHAT_MAX) : '';
+    // Mezi cizími lidmi se sprostá slova a odkazy zakryjí.
+    const text = raw && (this.open || this.state.players.some((x) => x.guest)) ? polite(raw) : raw;
     if (now - (this.talked.get(p.pid) ?? 0) < (text ? 1500 : 1000) || (text ? !!this.chatOff() : !isInt(m.r, REACTIONS.length))) return;
     this.talked.set(p.pid, now);
     const id = ++this.talkId;
@@ -305,7 +312,7 @@ export class Game {
       else if (this.state.players.some((x) => x.seat === m.remove && isBot(x.pid))) this.kick(m.remove!);
       return;
     }
-    if (m.t === 'open') { if (this.chief() === p) this.setOpen(m.on === true); return; }
+    if (m.t === 'open') { if (this.chief() === p) this.setOpen(m.on === true, m.stay === true); return; }
     if (m.t === 'limit') { if (this.chief() === p) this.setLimit(m.max); return; }
     if (m.t === 'kick') { if (this.chief() === p && m.seat !== p.seat && this.people().some((x) => x.seat === m.seat)) this.kick(m.seat); return; }
     if (m.t === 'counts') { if (this.chief() === p) this.setCounts(m.counts); return; }
@@ -323,7 +330,7 @@ export class Game {
     this.counts = cleanCounts(c);
     if (!this.ages().some((a) => a.id === this.age)) this.counts.age = 0;
     this.suit();
-    if (this.age) this.open = false; // dětskou hru cizí lidé nevidí
+    if (this.age) this.open = this.stay = false; // dětskou hru cizí lidé nevidí
     this.show = plan(this.counts);
     this.opt.onCounts?.(this.counts);
     this.emit();
@@ -461,7 +468,7 @@ export class Game {
         if (crowd && this.step !== from && this.online().length < CROWD_FROM) continue;
         if (this.show[this.step] === 'podium') this.report(true);
         else if (this.show[this.step - 1] !== 'vote') this.report(false);
-        this.opt.onSnapshot?.({ show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, limit: this.limit, open: this.open, banned: [...this.banned], counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
+        this.opt.onSnapshot?.({ show: this.show, gid: this.gid, started: this.started, sent: this.batch, skips: this.skips, step: this.step, limit: this.limit, open: this.open, stay: this.stay, banned: [...this.banned], counts: this.counts, cat: this.cat, catsUsed: this.catsUsed, players: this.state.players, used: [...this.bank.used], at: Date.now() });
         this.warm();
         this.bank.progress = this.show.length > 1 ? this.step / (this.show.length - 1) : 0.5;
         await this[this.show[this.step]!]();
@@ -1239,6 +1246,8 @@ export class Game {
       row.push(...again);
       let winner: Player | null = null, prev: string | null = null;
       for (let k = 0; k < row.length && free() && !winner; k++) {
+        // Po třech chybách zbývá jen ta správná, takže už není co hádat.
+        if (new Set(bad).size >= q.opts.length - 1) break;
         const now = row[k]!, t0 = this.clock.now;
         if (bad.includes(q.opts.indexOf(now))) continue; // na tuhle už někdo doplatil
         let hit: { p: Player; at: number } | null = null;
@@ -1278,7 +1287,7 @@ export class Game {
         prev = now;
       }
       if (winner) await this.say(L.fastest(winner.name), 'radost');
-      else { this.sfx.play('gong'); this.shown('snap', q.cat, q.q, right, q.opts); this.patch({ phase: 'nobody', holder: null, show: right, opts: q.opts, correct: q.correct }); await this.say(pick(this.S.nobody), 'sok'); }
+      else { this.sfx.play('gong'); this.shown('snap', q.cat, q.q, right, q.opts); this.patch({ phase: 'nobody', holder: null, show: right, opts: q.opts, correct: q.correct }); await this.say(pick(out.length ? this.S.noneRight : this.S.nobody), 'sok'); }
       await this.clock.sleep(1300);
     }
     await this.showScores('Po postřehu', before);

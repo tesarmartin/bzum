@@ -16,7 +16,7 @@ export function TalkBar({ talk: list, players, all }: { all: boolean; talk: Talk
   return <ul className="talkbar">{talk.slice(-3).map((t) => { const p = players.find((x) => x.seat === t.seat); return p && <li key={t.id}><Avatar kind={p.avatar} size={56} /><b>{p.name}</b><span className={t.text ? '' : 'big'}>{t.text ?? REACTIONS[t.r!]?.e}</span></li>; })}</ul>;
 }
 
-const WHY = { deti: 'V dětské hře se posílají jen reakce.', verejna: 'Ve veřejné hře se posílají jen reakce.', otazka: 'Psát jde až po otázce, ať se nenapovídá.' };
+const WHY = { deti: 'V dětské hře se posílají jen reakce.', otazka: 'Psát jde až po otázce, ať se nenapovídá.' };
 /** Tlačítko v hlavičce mobilu. `closed` zavře okénko, jakmile je potřeba odpovídat. */
 export function TalkButton({ view, link, closed }: { view: PhoneView; link: PlayerLink; closed: string }) {
   const [open, setOpen] = useState(false), [text, setText] = useState(''), last = view.chat.log.at(-1), [seen, setSeen] = useState(last?.id ?? 0), log = useRef<HTMLUListElement>(null);
@@ -28,7 +28,7 @@ export function TalkButton({ view, link, closed }: { view: PhoneView; link: Play
     <button type="button" className="talkbtn" aria-expanded={open} aria-label={fresh ? `Reakce a chat, nové zprávy: ${fresh}` : 'Reakce a chat'} onClick={() => setOpen(!open)}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 4.500h16v11.500H11l-5 4v-4H4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M8.500 10h.01M12 10h.01M15.500 10h.01" stroke="currentColor" strokeWidth="2.600" strokeLinecap="round" /></svg>{!!fresh && <i>{fresh}</i>}</button>
     {open && <div className="talkbox" role="dialog" aria-label="Reakce a chat">
       <div className="reacts">{REACTIONS.map((r, i) => <button type="button" key={r.name} aria-label={r.name} onClick={() => { navigator.vibrate?.(20); link.send({ t: 'react', r: i }); if (view.chat.off || view.running) setOpen(false); }}>{r.e}</button>)}</div>
-      {view.chat.off ? <p>{WHY[view.chat.off]}</p> : <>
+      {view.chat.off ? <p>{WHY[view.chat.off] ?? 'Psát teď nejde.'}</p> : <>
         {view.chat.log.length > 0 && <ul ref={log}>{view.chat.log.map((x) => <li key={x.id} className={x.seat === mine ? 'mine' : ''}><b>{x.seat === mine ? 'Ty' : x.name}</b> {x.text}</li>)}</ul>}
         <form onSubmit={send}><input value={text} maxLength={CHAT_MAX} placeholder="Napiš zprávu" aria-label="Zpráva" autoComplete="off" enterKeyHint="send" onChange={(e) => setText(e.target.value)} /><button disabled={!text.trim()}>Poslat</button></form>
       </>}

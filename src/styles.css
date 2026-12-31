@@ -387,7 +387,7 @@ fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-column
 .phone.bigcam .phone-in > :not(header):not(footer):not(.ptimer):not(.lost):not(.camslot) { flex: 0 0 auto; } .phone.bigcam .phone-in > .stage.stage { flex: 0 0 auto; margin-top: 4px; } .withcam .stage h3 { font-size: 18px; text-align: center; } .withcam .note, .withcam .result { text-align: center; } .withcam.watching .note h2 { font-size: 23px; } .withcam.watching.k-result .result { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; padding: 4px 0; } .withcam.watching.k-result .result p { margin: 0 0 0 12px; } .withcam .end > svg, .withcam .end > img, .withcam .end > .avatar { display: none; } .sopts li small { display: inline-block; margin-left: 8px; text-decoration: none; } .bub3.tiny { bottom: 8px; padding: 7px 12px; font-size: 14.5px; } .withcam.watching .result h2 { font-size: 27px; } .withcam.watching .result p { font-size: 19px; }
 .sent .pad { flex: none; min-height: 64px; } .sent p { margin: 4px 0 8px; text-align: center; color: var(--mist); font-size: 16px; } .strip3 .tag3 { display: none; } .phone.far.withcam header > span { visibility: visible; flex: none; margin-left: auto; font-weight: 800; color: var(--gold); } .phone.withcam header b { flex: 0 1 auto; } .withcam .farbtn { margin-left: 8px; padding: 0 9px; font-size: 12.5px; }
 .withcam .pads.answer h2.q { margin-top: 0; }
-@media (max-height: 700px) { .withcam.k-order .strip3, .withcam.k-guess .strip3, .withcam.k-aim .strip3, .withcam.k-sabotage .strip3 { display: none; } .phone-in > .camslot.strip3 { flex-basis: 21% !important; } }
+@media (max-height: 700px) { .withcam.k-order .strip3, .withcam.k-guess .strip3, .withcam.k-sabotage .strip3 { display: none; } .phone-in > .camslot.strip3 { flex-basis: 21% !important; } }
 @media (max-height: 560px) { .strip3 { display: none; } }
 @media (prefers-reduced-motion: reduce) { .cam3, .world.studio { transition: none; } }
 
@@ -500,3 +500,8 @@ fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-column
 @media (prefers-reduced-motion: reduce) { .say3 span, .talkbar li, .talkbox { animation: none; } }
 
 .joinform .badname { margin: -4px 0 12px; padding: 10px 12px; border-radius: 8px; background: #a5122a; color: #fff; font-weight: 700; }
+
+.gallery li small { display: block; margin-top: 4px; font-size: .92em; font-weight: 800; color: #ffc93c; } .aim li small { display: block; margin-top: 3px; font-size: 13px; font-weight: 800; color: #ffc93c; }
+.sopts.think { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 6px; width: 100%; margin: 6px 0 0; } .sopts.think li { margin: 0; padding: 7px 10px; font-size: 15px; text-align: left; } .sopts.think li > b { width: 20px; } .sopts.think li > span { min-width: 0; overflow-wrap: anywhere; }
+.home .open .mid { margin-top: 2px; font-size: 15px; opacity: .8; } .phone .away { flex: none; margin: 0 0 8px; }
+@media (max-height: 600px) { .withcam.k-aim .strip3 { display: none; } } .phone header .talkbtn svg { margin: 0; }
