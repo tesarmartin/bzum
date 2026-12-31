@@ -1,6 +1,6 @@
 // Server: statické soubory + místnosti (Durable Object) + hlas moderátora s mezipamětí.
 import { IDEA_FILE_MAX } from '../src/game/idea.ts';
-import { perform, ACTING, HOST_STYLE, toneOf } from '../src/game/tone.ts';
+import { perform, ACTING, AZURE_STYLE, HOST_STYLE, toneOf } from '../src/game/tone.ts';
 import { DurableObject } from 'cloudflare:workers';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
 import { Stats, type Ask } from './stats.ts';
@@ -208,8 +208,8 @@ export default {
       if (!('error' in out) && b?.action === 'eleven') return json(await elevenVoices(env));
       if (!('error' in out) && b?.action === 'sample') {
         const line = LINES[Number(b.text)], voice = String(b.kind ?? ''), main = `az:${env.AZURE_VOICE}`;
-        if (!line || !(voice === 'azure' || /^el:[A-Za-z0-9]{8,40}$/.test(voice))) return json({ error: 'Špatný požadavek.' }, 400);
-        const r = await env.VOICE.getByName('cs').sample(voice === 'azure' ? main : voice, line, b.sort === 'zive' ? 'zive' : 'naplno');
+        if (!line || !(voice === 'azure' || Object.keys(EMO).includes(voice) || /^el:[A-Za-z0-9]{8,40}$/.test(voice))) return json({ error: 'Špatný požadavek.' }, 400);
+        const r = voice.startsWith('emo-') ? await env.VOICE.getByName('cs').emotion(EMO[voice]!, line) : await env.VOICE.getByName('cs').sample(voice === 'azure' ? main : voice, line, b.sort === 'zive' ? 'zive' : 'naplno');
         return 'data' in r ? new Response(r.data, { headers: { 'content-type': new Uint8Array(r.data, 0, 1)[0] === 0x52 ? 'audio/wav' : 'audio/mpeg' } }) : json(r, 502);
       }
       if (!('error' in out) && b?.action === 'watch') {
@@ -356,6 +356,8 @@ export interface Job {
 const PER_ALARM = 40, SAMPLE = 100, CLIPS_PER_DAY = 25_000;
 
 /** Pod čím je věta uložená v databance i v mezipaměti. */
+/** Hlasy ke zkoušce emocí. Ethan a Olivia emoce umějí, česky ale mluví jako cizinci. */
+const EMO: Record<string, string> = { 'emo-grant': 'cs-CZ-Grant:MAI-Voice-2.1', 'emo-harper': 'cs-CZ-Harper:MAI-Voice-2.1', 'emo-ethan': 'en-US-Ethan:MAI-Voice-2.1', 'emo-olivia': 'en-US-Olivia:MAI-Voice-2.1' };
 /** Klíč nahrávky. Slovo „eleven_v3“ u ostatních hlasů je jen pozůstatek: kdyby zmizelo, musely by se všechny hotové nahrávky koupit znovu. */
 const clipId = (env: Env, voice: string, text: string) => (voice.startsWith('gm:') ? `g1|${voice}|${text}` : voice.startsWith('el:') ? `e1|${voice}|${env.ELEVENLABS_MODEL}|${env.ELEVENLABS_STYLE === 'zive' ? 'zive' : 'naplno'}|${text}` : `3|${voice}|eleven_v3|${text}`);
 const digest = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -379,6 +381,18 @@ export class Voice extends DurableObject<Env> {
   /** Den, kdy došel denní limit nových nahrávek. */
   limited() { return this.empty === new Date().toISOString().slice(0, 10); }
 
+  /** Zkouška pro správce: stejná věta s nařízenou emocí. Do hry se nepouští a má vlastní klíč, takže nic nepřepíše. */
+  async emotion(name: string, text: string): Promise<{ data: ArrayBuffer } | { error: string }> {
+    const style = AZURE_STYLE[toneOf(text)], id = `z1|${name}|${style}|${text}`, hit = this.ctx.storage.sql.exec<{ mp3: ArrayBuffer }>('SELECT mp3 FROM clips WHERE id = ?', id).toArray()[0];
+    if (hit) return { data: hit.mp3 };
+    const res = await this.azure(name, text, style).catch(() => null);
+    if (!res?.ok) return { error: `Azure emoci „${style}“ u tohoto hlasu odmítl (${res ? `${res.status} ${(await res.text()).slice(0, 160)}` : 'neodpovídá'}).` };
+    const data = await res.arrayBuffer();
+    if (data.byteLength < 1000) return { error: `Azure u emoce „${style}“ vrátil prázdnou nahrávku.` };
+    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO clips VALUES (?, ?)', id, data);
+    this.ctx.storage.sql.exec('INSERT INTO usage VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET chars = chars + excluded.chars', new Date().toISOString().slice(0, 10), text.length);
+    return { data };
+  }
   /** Jedna věta ukázky pro správce. Nahrává se stejně jako ve hře, takže když se hlas pustí do hry, je už hotová. */
   async sample(voice: string, text: string, style: 'zive' | 'naplno'): Promise<{ data: ArrayBuffer } | { error: string }> {
     const id = clipId({ ...this.env, ELEVENLABS_STYLE: style }, voice, text), hit = this.ctx.storage.sql.exec<{ mp3: ArrayBuffer }>('SELECT mp3 FROM clips WHERE id = ?', id).toArray()[0];
@@ -568,15 +582,15 @@ export class Voice extends DurableObject<Env> {
     const res = await ask(true);
     return res.status === 400 || res.status === 422 ? ask(false) : res;
   }
-  private azure(voice: string, text: string) {
+  private azure(voice: string, text: string, style = '') {
     const e = this.env;
     const esc = text.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
     // Nové hlasy MAI si tempo a důraz řídí samy, starším pomůže živější tempo.
-    const body = voice.includes('MAI-') ? esc : `<prosody rate="+7%" pitch="${text.endsWith('!') ? '+4%' : '+0%'}">${esc}</prosody>`;
+    const body = style ? `<mstts:express-as style="${style}">${esc}</mstts:express-as>` : voice.includes('MAI-') ? esc : `<prosody rate="+7%" pitch="${text.endsWith('!') ? '+4%' : '+0%'}">${esc}</prosody>`;
     return fetch(`${e.AZURE_TEST_URL ?? `https://${e.AZURE_SPEECH_REGION}.tts.speech.microsoft.com`}/cognitiveservices/v1`, {
       method: 'POST',
       headers: { 'Ocp-Apim-Subscription-Key': e.AZURE_SPEECH_KEY!, 'content-type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'user-agent': 'bzum' },
-      body: `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="cs-CZ"><voice name="${voice}">${body}</voice></speak>`,
+      body: `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis"${style ? ' xmlns:mstts="http://www.w3.org/2001/mstts"' : ''} xml:lang="cs-CZ"><voice name="${voice}">${body}</voice></speak>`,
     });
   }
 }
