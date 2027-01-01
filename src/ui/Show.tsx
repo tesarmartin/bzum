@@ -52,10 +52,10 @@ const burnt = (kind: number, size: string) => asset(`postavy/${kind}-bum-${size}
 /** Nejdřív leknutí (4 snímky), pak dokola omámené pohupování. */
 const dazed = (t: number) => (t < 360 ? Math.floor(t / 90) : 4 + (Math.floor((t - 360) / 125) % 10));
 const HIDDEN: CSSProperties = { visibility: 'hidden' };
-function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late = 0, near = true, lean = false }: { /** Mobil šetří paměť: jedna oslava a její obrázek jen po dobu jásotu. */ lean?: boolean; /** Dort právě přistál, ať se zásah přehraje. */ fresh?: boolean; near?: boolean; kind: number; pose: Pose; spot: Spot; seed: number; size: 's' | 'm' | 'l'; creamed?: number; late?: number }) {
+function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late = 0, near = true, lean = false }: { /** Mobil šetří paměť: obrázek oslavy drží jen po dobu jásotu a další si jen stáhne, ale nerozbaluje. */ lean?: boolean; /** Dort právě přistál, ať se zásah přehraje. */ fresh?: boolean; near?: boolean; kind: number; pose: Pose; spot: Spot; seed: number; size: 's' | 'm' | 'l'; creamed?: number; late?: number }) {
   const img = useRef<HTMLImageElement>(null), joy = useRef<HTMLImageElement>(null), since = useRef(performance.now()), was = useRef(-1), prev = useRef(pose);
   // Po každé oslavě se připraví jiná, ať se příště neraduje stejně. Se šlehačkou na obličeji jen ta, ke které šlehačka sedí.
-  const [turn, setTurn] = useState(seed % CHEERS.length), nth = creamed > 0 || lean ? 0 : turn;
+  const [turn, setTurn] = useState(seed % CHEERS.length), nth = creamed > 0 ? 0 : turn;
   if (prev.current !== pose) { if (prev.current === 'win') setTurn(turn + 1); prev.current = pose; since.current = performance.now(); }
   const win = pose === 'win', boom = pose === 'boom', k = spot.s / CELL.m, w = CELL.w * k, h = CELL.h * k, mask = useRef<HTMLDivElement>(null);
   // Šlehačka drží na obličeji, i když postava hýbe hlavou.
@@ -70,12 +70,13 @@ function Actor({ kind, pose, spot, seed, size, creamed = 0, fresh = false, late 
     return () => { on = false; };
   }, [live, extra]);
   useEffect(() => { if (win && near && !lean) void preload(cheer(kind, nth + 1, size)).catch(() => {}); }, [win, kind, nth, size, near]);
+  useEffect(() => { if (!lean || win) return; const t = setTimeout(() => void fetch(cheer(kind, turn, size)).catch(() => {}), 1500); return () => clearTimeout(t); }, [lean, win, kind, turn, size]);
   useBeat((t) => {
     const j = joy.current, ready = live && !!j && drawn.current === extra;
     if (j) j.style.visibility = ready ? 'visible' : 'hidden';
     if (img.current) img.current.style.visibility = ready ? 'hidden' : 'visible';
     // Kdo se raduje dlouho (vítěz na stupních), oslavu po chvíli vymění.
-    if (win && near && t - since.current > 5000) { since.current = t; setTurn((x) => x + 1); }
+    if (win && near && !lean && t - since.current > 5000) { since.current = t; setTurn((x) => x + 1); }
     if (ready && boom) { const f = dazed(t - since.current); j!.style.transform = `translate3d(${-(f % 4) * 25}%, ${-Math.floor(f / 4) * 25}%, 0)`; return; }
     if (ready) { const f = Math.floor((t + seed * 137) / JOY.ms) % JOY.n; stick(f); j!.style.transform = `translate3d(${-(f % 4) * 25}%, ${-Math.floor(f / 4) * (100 / JOY.rows)}%, 0)`; return; }
     // Než se obrázek oslavy stáhne, stačí klidnější jásot ze základních póz.
