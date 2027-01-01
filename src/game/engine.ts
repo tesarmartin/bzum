@@ -746,7 +746,7 @@ export class Game {
           await this.clock.until(() => pressed.size > 0 || !free(), this.T.buzz);
         }
         if (!pressed.size) { this.handlers = {}; this.setTimer(null); break; }
-        await this.clock.sleep(250); // dojdou i stisky z pomalejšího připojení
+        await this.clock.sleep(350); // dojdou i stisky z pomalejšího připojení
         this.handlers = {};
         const seat = [...pressed].sort((a, b) => a[1] - b[1])[0]![0], h = this.bySeat(seat), worth = buzzWorth(q.opts.length - bad.length);
         open = true;
@@ -797,7 +797,7 @@ export class Game {
         bet: (p, m) => {
           if (bets.has(p.seat) || !betAmounts(p.score).includes(m.amount)) return;
           bets.set(p.seat, m.amount);
-          this.sfx.play('cash');
+          this.sfx.play('sazka');
           this.patch({ ready: [...bets.keys()] });
         },
       };

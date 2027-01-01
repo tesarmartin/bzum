@@ -33,8 +33,8 @@ export class WithLocal implements HostLink {
   onMsg: HostLink['onMsg'] = () => {};
   onPresence: HostLink['onPresence'] = () => {};
   readonly me: PlayerLink;
-  private net: HostLink;
-  constructor(net: HostLink) {
+  private net: HostLink & { lag?: () => number };
+  constructor(net: HostLink & { lag?: () => number }) {
     this.net = net;
     net.onMsg = (pid, m) => this.onMsg(pid, m);
     net.onPresence = (pid, on) => this.onPresence(pid, on);
@@ -42,10 +42,16 @@ export class WithLocal implements HostLink {
   }
   send(pid: string, msg: ToPhone) {
     if (pid !== LOCAL) return this.net.send(pid, msg);
-    const json = JSON.stringify(msg);
-    queueMicrotask(() => this.me.onMsg(JSON.parse(json)));
+    // Ostatním jde obraz přes internet. Pořadatel ho má ve stejném zařízení, proto počká stejně dlouho, jinak by měl u bzučáku náskok.
+    const json = JSON.stringify(msg), now = performance.now(), at = (this.next = Math.max(this.next, now + (this.net.lag?.() ?? 0)));
+    const go = () => { if (!this.shut) this.me.onMsg(JSON.parse(json)); };
+    if (at - now < 2 && !this.line.length) queueMicrotask(go); else { this.line.push(go); setTimeout(() => this.line.shift()!(), at - now); }
   }
-  close() { this.net.close(); }
+  /** Zprávy se nesmějí předběhnout, i když se odhad zpoždění změní. */
+  private next = 0;
+  private line: (() => void)[] = [];
+  private shut = false;
+  close() { this.shut = true; this.net.close(); }
 }
 
 // ---------- internet ----------
@@ -58,6 +64,11 @@ class Socket {
   private dead = false;
   private ping: ReturnType<typeof setInterval>;
   private lastPong = 0;
+  private asked = 0;
+  /** Jak dlouho trvala posledních pár cest na server a zpátky. */
+  private trips: number[] = [];
+  get trip() { return this.trips.length ? Math.min(...this.trips) : 60; }
+  private ask() { this.asked = performance.now(); this.ws?.send('ping'); }
   private url: string;
   private onData: (d: any) => void;
   private onState: (up: boolean, code: number) => void;
@@ -66,7 +77,7 @@ class Socket {
     this.ping = setInterval(() => {
       if (this.ws?.readyState !== 1) return;
       if (Date.now() - this.lastPong > 45000) return this.reopen();
-      this.ws.send('ping');
+      this.ask();
     }, 15000);
     document.addEventListener('visibilitychange', this.wake);
     window.addEventListener('online', this.wake);
@@ -78,8 +89,8 @@ class Socket {
   private open() {
     if (this.dead || (this.ws && this.ws.readyState < 2)) return;
     const ws = (this.ws = new WebSocket(this.url));
-    ws.onopen = () => { this.wait = 500; this.lastPong = Date.now(); this.onState(true, 0); };
-    ws.onmessage = (e) => { if (e.data === 'pong') this.lastPong = Date.now(); else this.onData(JSON.parse(e.data)); };
+    ws.onopen = () => { this.wait = 500; this.lastPong = Date.now(); this.onState(true, 0); this.ask(); };
+    ws.onmessage = (e) => { if (e.data === 'pong') { this.lastPong = Date.now(); if (this.asked) { this.trips = [...this.trips.slice(-4), performance.now() - this.asked]; this.asked = 0; } } else this.onData(JSON.parse(e.data)); };
     ws.onclose = (e) => {
       if (this.ws !== ws) return;
       this.ws = null;
@@ -120,6 +131,8 @@ export class RemoteHost implements HostLink {
       else if (d.from) this.onMsg(d.from, d.d);
     }, onState);
   }
+  /** Za jak dlouho zhruba dorazí zpráva k ostatním hráčům. Když nikdo další není, čekat netřeba. */
+  lag = () => ([...this.here].some((p) => !p.startsWith('~')) ? Math.min(300, this.sock.trip + 15) : 0);
   /** Kdo se ohlásil dřív, než se hra stihla načíst. */
   replay() { for (const p of this.here) this.onPresence(p, true); }
   private box: { to: string[]; d: ToPhone }[] = [];
