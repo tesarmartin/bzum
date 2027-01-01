@@ -214,7 +214,7 @@ export default {
         if (text.length < 10 || text.length > 2000) return json({ error: 'Zpráva musí mít 10 až 2 000 znaků.' }, 400);
         try { await env.EMAIL.send({ to, from: { email: MAIL_FROM, name: 'Bzum!' }, replyTo: MAIL_FROM, subject: MAIL_SUBJECT, text }); }
         catch (e) { const code = String((e as { code?: unknown }).code ?? ''); console.error('E-mail', code); return json({ error: /SENDER|NOT_READY/.test(code) ? 'Cloudflare ještě nemá pro hrajbzum.cz zapnuté odesílání (Email Sending).' : `E-mail se nepodařilo odeslat${code ? ` (${code})` : ''}.` }, 502); }
-        await env.STATS.getByName('all').replied(id, b.kind === 'ano');
+        await env.STATS.getByName('all').replied(id, b.kind === 'ano' ? 1 : b.kind === 'mame' ? 2 : 0);
         return json({ ok: true });
       }
       if (!('error' in out) && b?.action === 'eleven') return json(await elevenVoices(env));
