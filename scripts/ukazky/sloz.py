@@ -35,7 +35,10 @@ for x in out:
     if 'lvs' not in x: x['lvs'] = {k: v for k, v in levels(x).items() if int(k) in x['ages']}
 # Ruční zařazení podle úspěšnosti hráčů (jen pro dospělé), klíč „otázka|odpověď“.
 hand = json.load(open(H + '/../obtiznost-rucne.json'))
-for x in out: x['lv'] = hand.get(f"{x['q']}|{x['a']}", x['lv'])
+kids = json.load(open(H + '/../deti/obtiznost-hraci.json'))
+for x in out:
+    x['lv'] = hand.get(f"{x['q']}|{x['a']}", x['lv'])
+    for k in x['lvs']: x['lvs'][k] = kids.get(f"{k}|{x['q']}|{x['a']}", x['lvs'][k])
 used = {x['f'] for x in out}
 for f in os.listdir(P + 'ukazky'):
     if f not in used: print('nepoužité', f); os.remove(P + 'ukazky/' + f)
