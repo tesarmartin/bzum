@@ -25,7 +25,7 @@ export interface Env {
   /** Odesílání odpovědí na nápady. */
   EMAIL?: { send(m: { to: string; from: { email: string; name: string }; replyTo: string; subject: string; text: string }): Promise<unknown> };
   TTS_DAILY_CHARS?: string;
-  ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string; /** „1“ pustí hlasy z ElevenLabs do hry. Bez toho slouží klíč jen k ukázce ve statistikách. */ ELEVENLABS_LIVE?: string; /** „zive“ nebo „naplno“ (výchozí), viz game/tone.ts. */ ELEVENLABS_STYLE?: string; ELEVENLABS_TEST_URL?: string;
+  ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string; /** „1“ pustí hlasy z ElevenLabs do hry. Bez toho slouží klíč jen k ukázce ve statistikách. */ ELEVENLABS_LIVE?: string; /** Kolik znaků denně smí Karel namluvit. Pak ho zastoupí Grant. */ ELEVENLABS_DAILY_CHARS?: string; /** „zive“ nebo „naplno“ (výchozí), viz game/tone.ts. */ ELEVENLABS_STYLE?: string; ELEVENLABS_TEST_URL?: string;
   AZURE_SPEECH_KEY?: string; AZURE_SPEECH_REGION?: string; AZURE_VOICE?: string;
   /** Jen pro zkoušky na počítači: náhradní adresa místo Azure. */
   AZURE_TEST_URL?: string; GEMINI_TEST_URL?: string;
@@ -54,24 +54,18 @@ const AZURE_VOICES: VoiceInfo[] = [
   { id: 'az:cs-CZ-Vlasta:DragonLatestNeural', name: 'Vlasta HD, živější žena', her: true },
   { id: 'az:cs-CZ-VlastaNeural', name: 'Vlasta, úsporná', her: true },
 ];
-let elevenList: { at: number; list: VoiceInfo[] } | null = null;
+/** Jen záloha, kdyby Grant neodpovídal. Na výběr se nenabízí. */
+const HIDDEN = new Set(['az:cs-CZ-AntoninNeural']);
 
 /** Hlasy, které jdou s nastavenými klíči použít. První v pořadí je výchozí. */
 async function voices(env: Env): Promise<VoiceInfo[]> {
   const out: VoiceInfo[] = [];
-  if (elevenOn(env)) {
-    if (!elevenList || Date.now() - elevenList.at > 600_000) {
-      const res = await fetch(`${elevenUrl(env)}/v1/voices`, { headers: { 'xi-api-key': env.ELEVENLABS_API_KEY! } }).catch(() => null);
-      const data = res?.ok ? ((await res.json()) as { voices?: { voice_id: string; name: string; labels?: { gender?: string } }[] }) : null;
-      elevenList = { at: Date.now(), list: (data?.voices ?? []).slice(0, 14).map((v) => ({ id: `el:${v.voice_id}`, name: `${v.name.slice(0, 26)} (ElevenLabs)`, her: v.labels?.gender === 'female' })) };
-    }
-    const main = `el:${env.ELEVENLABS_VOICE_ID}`;
-    out.push(elevenList.list.find((v) => v.id === main) ?? { id: main, name: 'Výchozí (ElevenLabs)' }, ...elevenList.list.filter((v) => v.id !== main));
-  }
   if (env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION) {
     const main = `az:${env.AZURE_VOICE}`;
     out.push(...AZURE_VOICES.filter((v) => v.id === main), ...AZURE_VOICES.filter((v) => v.id !== main));
   }
+  // Karel je druhý v nabídce: výchozí zůstává Grant.
+  if (elevenOn(env) && env.ELEVENLABS_VOICE_ID) out.splice(Math.min(1, out.length), 0, { id: `el:${env.ELEVENLABS_VOICE_ID}`, name: 'Karel, energický reportér' });
   // Google pustí jen pár nahrávek za minutu a desítky za den, takže živou hru neutáhne: hlas by se uprostřed změnil a zpožďoval.
   if (env.GEMINI_API_KEY && (!out.length || env.GEMINI_LIVE === '1')) out.push(...GEMINI_VOICES);
   return out;
@@ -101,7 +95,7 @@ export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
 
-    if (url.pathname === '/api/config') return json({ tts: hasVoice(env), voices: await voices(env) });
+    if (url.pathname === '/api/config') return json({ tts: hasVoice(env), voices: (await voices(env)).filter((v) => !HIDDEN.has(v.id)) });
 
     if (url.pathname === '/api/podpora') {
       const iban = toIban(env.PODPORA_UCET ?? ''), name = (env.PODPORA_JMENO ?? '').trim().slice(0, 60), seat = (env.PODPORA_SIDLO ?? '').trim().slice(0, 120), ico = env.PODPORA_ICO ? validIco(env.PODPORA_ICO) : undefined;
@@ -390,6 +384,7 @@ export class Voice extends DurableObject<Env> {
   private misses: number[] = [];
   private empty = '';
   private rest = 0;
+  private elRest = 0;
   /** Den, kdy došel denní limit nových nahrávek. */
   limited() { return this.empty === new Date().toISOString().slice(0, 10); }
 
@@ -428,6 +423,7 @@ export class Voice extends DurableObject<Env> {
     super(ctx, env);
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS clips (id TEXT PRIMARY KEY, mp3 BLOB NOT NULL)');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS usage (day TEXT PRIMARY KEY, chars INTEGER NOT NULL)');
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS usage_el (day TEXT PRIMARY KEY, chars INTEGER NOT NULL)');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS job (id INTEGER PRIMARY KEY, state TEXT NOT NULL)');
   }
 
@@ -461,17 +457,21 @@ export class Voice extends DurableObject<Env> {
   private async make(id: string, voice: string, text: string): Promise<ArrayBuffer | null> {
     const day = new Date().toISOString().slice(0, 10);
     const sql = this.ctx.storage.sql;
+    const el = voice.startsWith('el:'), cost = el ? perform(text, this.env.ELEVENLABS_STYLE !== 'zive').length : text.length;
+    // Karel je dražší, proto má vlastní strop. Když dojde nebo účet odmítá, mluví rovnou záložní hlas.
+    if (el && (Date.now() < this.elRest || (sql.exec<{ chars: number }>('SELECT chars FROM usage_el WHERE day = ?', day).toArray()[0]?.chars ?? 0) + cost > Number(this.env.ELEVENLABS_DAILY_CHARS || 50000))) return null;
     const spent = sql.exec<{ chars: number }>('SELECT chars FROM usage WHERE day = ?', day).toArray()[0]?.chars ?? 0;
-    if (spent + text.length > Number(this.env.TTS_DAILY_CHARS || 15000)) { this.empty = day; console.warn('Denní limit znaků je vyčerpaný.'); return null; }
+    if (!el && spent + text.length > Number(this.env.TTS_DAILY_CHARS || 15000)) { this.empty = day; console.warn('Denní limit znaků je vyčerpaný.'); return null; }
     const name = voice.slice(3);
     if (voice.startsWith('gm:') && Date.now() < this.rest) return null; // Google hlásí vyčerpaný limit, chvíli se nezkouší
     const began = Date.now(), order = () => (voice.startsWith('gm:') ? this.gemini(name, text) : voice.startsWith('el:') ? this.eleven(name, text) : this.azure(name, text));
     let res = await order();
     // Přechodnou chybu (přetížená služba) hned zkusíme znovu, ať větu nemusí říkat náhradní hlas.
-    if (!res.ok && voice.startsWith('az:') && (res.status === 429 || res.status >= 500) && Date.now() - began < 2500) { await res.body?.cancel(); await new Promise((ok) => setTimeout(ok, 300)); res = await order(); }
+    if (!res.ok && (el || voice.startsWith('az:')) && (res.status === 429 || res.status >= 500) && Date.now() - began < 2500) { await res.body?.cancel(); await new Promise((ok) => setTimeout(ok, 300)); res = await order(); }
     if (res.status === 429 && voice.startsWith('gm:')) this.rest = Date.now() + 60_000;
+    if (el && [401, 402, 403, 404].includes(res.status)) this.elRest = Date.now() + 600_000;
     if (!res.ok) { console.error('TTS', voice, res.status, (await res.text()).slice(0, 300)); return null; }
-    sql.exec('INSERT INTO usage VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET chars = chars + excluded.chars', day, text.length);
+    sql.exec(`INSERT INTO ${el ? 'usage_el' : 'usage'} VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET chars = chars + excluded.chars`, day, cost);
     const mp3 = await res.arrayBuffer();
     if (mp3.byteLength < 1000) return null;
     if (mp3.byteLength < 1_900_000) sql.exec('INSERT OR REPLACE INTO clips VALUES (?, ?)', id, mp3);

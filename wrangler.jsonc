@@ -17,7 +17,10 @@
     // Pojistka proti útratě: víc nových znaků se za den nenamluví, hra pak přejde na hlas prohlížeče.
     "TTS_DAILY_CHARS": "600000",
     "ELEVENLABS_MODEL": "eleven_v4",
-    "ELEVENLABS_VOICE_ID": "JBFqnCBsd6RMkjVDRZzb",
+    "ELEVENLABS_VOICE_ID": "wNYzYiprejHCPi4voSeA",
+    // Karel je ve hře na výběr. Denně namluví nejvýš tolik placených znaků, pak ho do konce dne zastoupí Grant.
+    "ELEVENLABS_LIVE": "1",
+    "ELEVENLABS_DAILY_CHARS": "50000",
     "AZURE_SPEECH_REGION": "swedencentral",
     "AZURE_VOICE": "cs-CZ-Grant:MAI-Voice-2.1",
     // Komu jdou příspěvky přes QR platbu. Číslo účtu je tajná hodnota PODPORA_UCET. Bez IČO jde o dar soukromé osobě; podnikatel přidá i PODPORA_ICO a PODPORA_SIDLO. Kdo si hru nasazuje k sobě, dá sem svoje údaje.
