@@ -25,6 +25,7 @@ export function createHost(outside: HostLink, opt: GameOptions): Host {
     music: (m) => { sounds.music(m); if (m !== music.music) { music = { music: m }; cue(music); } },
   }, { ...opt, onStat: opt.onStat && ((g) => opt.onStat!({ ...g, voices: voice.takeHeard() })) });
   voice.onSay = (say, v) => cue({ say, voice: v });
+  voice.lead = () => (far().some((p) => !p.startsWith('~')) ? 400 : 0);
   voice.onHush = () => cue({ hush: true });
   // Kdo se připojí nebo přepne uprostřed, dostane hudbu, která už hraje.
   let had = new Set<string>(), ran = false;

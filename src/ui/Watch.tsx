@@ -50,17 +50,20 @@ export function LiveGames({ ask }: { ask: Ask }) {
   );
 }
 
+/** O kolik ms je divák za hrou. Všechno se zpozdí stejně, takže zvuk a obraz jdou spolu. */
+const HOLD = 800;
 function Watch({ code, pid, onClose }: { code: string; pid: string; onClose: () => void }) {
   const [view, setView] = useState<PhoneView | null>(null), [status, setStatus] = useState<LinkStatus>('connecting'), [offset, setOffset] = useState(0), [loud, setLoud] = useState(() => store.get<boolean>('loud') ?? true);
   const sound = useRef<FarSound | null>(null), first = useRef<HTMLButtonElement>(null), who = useMemo(() => ({ code, pid }), [code, pid]);
   useEffect(() => {
-    const s = (sound.current = new FarSound(who)), link = remotePhone(code, pid);
+    let on = true;
+    const s = (sound.current = new FarSound(who, HOLD)), link = remotePhone(code, pid);
     link.onStatus = (x) => { setStatus(x); if (x !== 'online') s.stop(); };
-    link.onMsg = (m) => { if (m.t === 'view') { setView(m.v); setOffset(Date.now() - m.now); } if (m.t === 'cue') s.cue(m.c); };
+    link.onMsg = (m) => { if (m.t === 'view') setTimeout(() => { if (on) { setView(m.v); setOffset(Date.now() - m.now); } }, HOLD); if (m.t === 'cue') s.cue(m.c); };
     first.current?.focus();
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', esc);
-    return () => { window.removeEventListener('keydown', esc); link.close(); s.close(); };
+    return () => { on = false; window.removeEventListener('keydown', esc); link.close(); s.close(); };
   }, [who]);
   useEffect(() => { sound.current?.set(loud); }, [loud]);
   const v = view?.screen.k === 'watch' ? view.stage : null, art = useStudioArt(!!v, !!v?.her), left = useLeft(view?.timer ?? null, view?.paused, offset);
