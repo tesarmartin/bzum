@@ -19,7 +19,18 @@ export interface HostLink {
   send(pid: string, msg: ToPhone): void;
   close(): void;
 }
-export interface Speaker { speak(text: string): Promise<void>; cancel(): void; prefetch(texts: string[]): void }
+export interface Speaker { speak(text: string): Promise<void>; cancel(): void; prefetch(texts: string[]): void; /** Je nahrávka po ruce, takže by věta zazněla hned? */ ready?(text: string): boolean }
+
+/** Věty se jménem jednoho hráče. Chystají se předem, jinak by se na ně čekalo i několik vteřin. */
+const NAMED = {
+  fastest: L.fastest, fastestKid: L.fastestKid, buzzes: L.buzzes, thief: L.thief, closest: L.closest, bombStart: L.bombStart, boom: L.boom, boomKid: L.boomKid, pieThrow: L.pieThrow, pieOut: L.pieOut, pieWin: L.pieWin,
+  boilWin: L.boilWin, dareTurn: L.dareTurn, dareTo: L.dareTo, dareSelf: L.dareSelf, raceLead: L.raceLead, finish: L.finish, mostHit: L.mostHit, newLeader: L.newLeader, stillLeader: L.stillLeader, last: L.last, lastKid: L.lastKid, category: L.category,
+  thiefKid: (n: string) => `Nejrychlejší je ${n}! Komu vezme body?`, dareKid: (n: string) => `Vybírá ${n}. Kdo odpoví?`,
+  streak3: (n: string) => L.streak(n, 3), streak5: (n: string) => L.streak(n, 5), streak8: (n: string) => L.streak(n, 8),
+};
+type Named = keyof typeof NAMED;
+/** Zazní za kolo víckrát, takže se po použití hned chystá další. */
+const AGAIN: Named[] = ['fastest', 'fastestKid', 'buzzes', 'thief', 'thiefKid', 'pieThrow', 'raceLead', 'closest'];
 export interface Sounds {
   play(name: string): void; buzz(kind: number): void; tick(heat: number): void;
   music(kind: 'lobby' | 'think' | 'race' | 'napeti' | 'legrace' | 'kasino' | null): void;
@@ -385,7 +396,7 @@ export class Game {
     this.sfx.music('lobby');
     this.set({ k: 'lobby' });
   }
-  async openLobby() { this.sfx.music('lobby'); await this.greet(pick(this.S.welcome)); }
+  async openLobby() { this.sfx.music('lobby'); this.speaker.prefetch(ahead(this.S.start, 1)); await this.greet(pick(this.S.welcome)); }
   private async greet(text: string, mood: Mood = 'radost') { try { await this.say(text, mood); } catch (e) { if (!(e instanceof Cancelled)) throw e; } }
 
   stop() {
@@ -450,6 +461,41 @@ export class Game {
     this.asked = []; this.voted = [];
   }
 
+  private planned = new Map<string, string>();
+  private plan(k: Named, n: string) {
+    const id = `${k}|${n}`, t = this.planned.get(id) ?? NAMED[k](n);
+    this.planned.set(id, t);
+    return t;
+  }
+  /** Nechá předem namluvit větu pro každé ze jmen. Nepoužité zůstanou na příště. */
+  private prepare(k: Named, who: Player[]) { if (who.length) this.speaker.prefetch(who.map((p) => this.plan(k, p.name))); }
+  private line(k: Named, n: string) {
+    const t = this.plan(k, n);
+    this.planned.delete(`${k}|${n}`);
+    if (AGAIN.includes(k)) this.speaker.prefetch([t, this.plan(k, n)]);
+    return t;
+  }
+  /** Větu řekne, jen když je hned (nebo za chviličku) po ruce. Jinak místo ní řekne obecnou, která už připravená je. */
+  private async sayOr(text: string, spare: () => string, mood: Mood) {
+    const ok = () => this.speaker.ready?.(text) ?? true;
+    if (!ok()) { this.speaker.prefetch([text]); for (let i = 0; i < 8 && !ok(); i++) await this.clock.sleep(100); }
+    await this.say(ok() ? text : spare(), mood);
+  }
+  private get quick(): Named { return this.age ? 'fastestKid' : 'fastest'; }
+  private ranked = false;
+  /** Po každé změně bodů se připraví, co moderátor řekne o prvním a posledním. */
+  private standings() {
+    if (this.ranked) return;
+    this.ranked = true;
+    setTimeout(() => {
+      this.ranked = false;
+      const now = [...this.state.players].sort((a, b) => b.score - a.score || a.seat - b.seat), first = now[0], tail = now.at(-1);
+      if (!this.running || !first || !tail || this.show[this.step] === 'race') return;
+      this.prepare(first.seat === this.leader ? 'stillLeader' : 'newLeader', [first]);
+      if (now.length > 2 && tail.score < first.score) this.prepare(this.age ? 'lastKid' : 'last', [tail]);
+    }, 0);
+  }
+
   /** Hlášky se stahují postupně: pro kolo, které začíná, a pro to po něm. Kdo hru hned vypne, nestáhne zbytek nadarmo. */
   private warm() {
     const S = this.S, common = [...ahead(S.allRight, 2), ...ahead(S.noneRight, 4), ...ahead(S.someRight, 8), ...ahead(S.oneRight, 2)];
@@ -460,6 +506,13 @@ export class Game {
     // Hlasování patří ke kolu za ním, proto se počítají jen kola.
     const next = this.show.slice(this.step), at = next.findIndex((x) => x !== 'vote'), after = next.findIndex((x, i) => i > at && x !== 'vote');
     this.speaker.prefetch([...next.slice(0, (after < 0 ? at : after) + 1).flatMap((x) => lines[x]), ...common, ...(this.step ? ahead(S.quip, 1) : [])]);
+    // Věty se jmény pro kolo, které teď přijde (i když se před ním ještě hlasuje).
+    const q = this.quick, names: Partial<Record<Step, Named[]>> = {
+      fast: [q], bet: [q], look: [q], boil: [q], sabotage: [q], steal: [q, this.age ? 'thiefKid' : 'thief'], pie: [q, 'pieThrow'], order: ['fastest'], guess: ['closest'], buzzer: ['buzzes', 'fastest'], snap: ['fastest'], slow: ['fastest'],
+      bomb: [this.age ? 'boomKid' : 'boom'], dare: [this.age ? 'dareKid' : 'dareTurn', 'dareTo'],
+    };
+    this.standings();
+    for (const k of names[next[at]!] ?? []) this.prepare(k, this.online());
   }
 
   private async run(from: number) {
@@ -469,7 +522,7 @@ export class Game {
     this.asked = []; this.voted = []; // nedohrané kolo se hraje znovu
     this.emit();
     try {
-      if (first && from === 0) { this.sfx.play('cheer'); await this.say(pick(this.S.start), 'radost'); }
+      if (first && from === 0) { this.warm(); this.sfx.play('cheer'); await this.say(pick(this.S.start), 'radost'); }
       for (; this.step < this.show.length; this.step++) {
         // Zbyli jen dva? Zlodějna, Dortová bitva i Sabotáže se vynechají, i s hlasováním před nimi.
         const crowd = needsCrowd(this.show[this.step]) || (this.show[this.step] === 'vote' && needsCrowd(this.show[this.step + 1]));
@@ -538,6 +591,7 @@ export class Game {
   private add(p: Player, delta: number) {
     const before = p.score;
     p.score = Math.max(0, p.score + delta);
+    this.standings();
     return p.score - before;
   }
 
@@ -585,6 +639,7 @@ export class Game {
     };
     this.setTimer(this.T.vote);
     this.saySoon(pick(this.S.vote));
+    this.speaker.prefetch(cats.map((c) => this.plan('category', c.name)));
     await this.clock.until(() => !!joker || (this.people().length > 0 && this.people().every((p) => p.seat in votes)), this.T.vote);
     this.handlers = {}; this.setTimer(null); this.sfx.music(null);
     let win: number;
@@ -600,7 +655,8 @@ export class Game {
     this.catsUsed = [...this.catsUsed, this.cat];
     this.sfx.play(j ? 'fanfare' : 'reveal');
     this.patch({ win, joker: j?.seat ?? null });
-    await this.say(j ? L.joker(this.name(j.seat), cats[win]!.name) : L.category(cats[win]!.name), j ? 'sok' : 'radost');
+    const theme = this.line('category', cats[win]!.name);
+    await this.sayOr(j ? L.joker(this.name(j.seat), cats[win]!.name) : theme, () => theme, j ? 'sok' : 'radost');
     await this.clock.sleep(700);
   }
 
@@ -642,6 +698,7 @@ export class Game {
     this.sfx.play(right.length ? 'right' : 'wrong');
     this.crowd(right.length, mode === 'truth' && q.correct === 1);
     for (const p of playing) this.streak.set(p.seat, out[p.seat]!.ok ? (this.streak.get(p.seat) ?? 0) + 1 : 0);
+    for (const k of [3, 5, 8] as const) this.prepare(`streak${k}`, right.filter((p) => this.streak.get(p.seat) === k - 1));
     this.shown(mode, q.cat, q.q, q.opts[q.correct]!, q.opts);
     this.patch({ reveal: { correct: q.correct, out } });
     for (const p of this.online()) if (out[p.seat]) this.vibe(p.seat, out[p.seat]!.ok ? [40, 60, 40] : [250]);
@@ -668,10 +725,10 @@ export class Game {
     // Série od tří správných za sebou, ale ne pokaždé stejný hráč dokola.
     const hot = right.filter((p) => { const k = this.streak.get(p.seat) ?? 0; return k === 3 || k === 5 || k === 8; })[0];
     if (!right.length) await this.say(pick(this.S.noneRight), 'sok');
-    else if (hot) await this.say(L.streak(hot.name, this.streak.get(hot.seat)!), 'radost');
+    else if (hot) await this.sayOr(this.line(`streak${this.streak.get(hot.seat) as 3 | 5 | 8}`, hot.name), () => pick(this.S.someRight), 'radost');
     else if (right.length === 1 && this.online().length > 2 && Math.random() < 0.5) await this.say(pick(this.S.oneRight), 'radost');
     else if (right.length === this.online().length && right.length > 2) await this.say(pick(this.S.allRight), 'radost');
-    else if (Math.random() < 0.6) await this.say(this.age ? L.fastestKid(fastest!.name) : L.fastest(fastest!.name), 'radost');
+    else if (Math.random() < 0.6) await this.sayOr(this.line(this.quick, fastest!.name), () => pick(this.S.someRight), 'radost');
     else await this.say(pick(this.S.someRight), 'radost');
     await this.clock.sleep(1500);
   }
@@ -760,7 +817,7 @@ export class Game {
         this.collect(id, 4, (x) => x === seat, () => this.sfx.play('pop'), bad);
         this.setTimer(this.T.buzzAnswer);
         this.patch({ phase: 'answer', open, holder: seat, picked: null });
-        this.saySoon(L.buzzes(h.name));
+        this.saySoon(this.line('buzzes', h.name));
         await this.clock.until(() => this.picks.has(seat) || !this.isOnline(seat), this.T.buzzAnswer);
         this.handlers = {}; this.setTimer(null);
         const a = this.picks.get(seat), ok = a?.i === q.correct;
@@ -781,7 +838,7 @@ export class Game {
         this.patch({ phase: 'listen', holder: null, picked: null, worth: buzzWorth(q.opts.length - bad.length) });
       }
       this.shown('buzzer', q.cat, q.q, q.opts[q.correct]!, q.opts);
-      if (winner) await this.say(L.fastest(winner.name), 'radost');
+      if (winner) await this.sayOr(this.line('fastest', winner.name), () => pick(this.S.someRight), 'radost');
       else { this.sfx.play('gong'); if (!out.length) this.sfx.play('crickets'); this.patch({ phase: 'nobody', holder: null, picked: null, correct: q.correct }); await this.say(pick(this.S.nobody), 'sok'); }
       await this.clock.sleep(1300);
     }
@@ -858,14 +915,16 @@ export class Game {
         out[p.seat] = { value: g, place, delta: this.add(p, ([500, 300, 150][place - 1] ?? 0) + (g === t.value ? 300 : 0)) };
       }
       this.log('guess', '', t.q, `${t.value} ${t.unit}`.trim(), this.state.players.filter((p) => p.connected || got.has(p.seat)).map((p) => ({ p, part: got.has(p.seat) ? 1 - Math.min(1, miss(p.seat) / (t.max - t.min)) : 0, ms: took.get(p.seat) ?? null, pick: got.has(p.seat) ? String(got.get(p.seat)) : null })));
+      const best = [...got.keys()].filter((x) => miss(x) === distances[0]).map((x) => this.name(x)), who = best.join(' a ');
+      const verdict = !best.length ? pick(this.S.nobody) : distances[0] === 0 ? L.bullseye(best[0]!) : this.line('closest', who);
+      this.speaker.prefetch([verdict]);
       this.sfx.play('drum');
       await this.clock.sleep(this.T.drum);
       this.sfx.play('reveal');
       this.sfx.play(distances[0] === 0 ? 'cheer' : got.size ? 'clap' : 'crickets');
       this.shown('guess', '', t.q, `${t.value} ${t.unit}`.trim(), []);
       this.patch({ open: false, reveal: { value: t.value, out } });
-      const best = [...got.keys()].filter((x) => miss(x) === distances[0]).map((x) => this.name(x));
-      await this.say(!best.length ? pick(this.S.nobody) : distances[0] === 0 ? L.bullseye(best[0]!) : L.closest(best.join(' a ')), 'radost');
+      await this.sayOr(verdict, () => pick(this.S.someRight), 'radost');
       await this.clock.sleep(1800);
     }
     await this.showScores('Po tipování', before);
@@ -888,7 +947,8 @@ export class Game {
       this.handlers = { target: (p, m) => { if (p.seat === thief.seat && prey.some((x) => x.seat === m.seat)) victim = m.seat; } };
       this.setTimer(this.T.stealPick);
       this.set({ k: 'steal', thief: thief.seat, victim: null, amount: 0 });
-      this.saySoon(this.age ? `Nejrychlejší je ${thief.name}! Komu vezme body?` : L.thief(thief.name), 'napeti');
+      this.saySoon(this.line(this.age ? 'thiefKid' : 'thief', thief.name), 'napeti');
+      this.speaker.prefetch([...prey].sort((a, b) => b.score - a.score).slice(0, 5).map((p) => L.stolen(thief.name, p.name, points(Math.min(300, p.score)))));
       await this.clock.until(() => victim !== null || !this.isOnline(thief.seat), this.T.stealPick);
       this.handlers = {}; this.setTimer(null);
       // Kdo nevybere včas, tomu padne za oběť nejbohatší soupeř.
@@ -910,7 +970,8 @@ export class Game {
     const base = () => ({ k: 'bomb' as const, id: 0, no, of, cat: '', q: '', opts: [] as string[], holder: holder.seat, phase: 'ready' as const, heat: 0, picked: null, correct: null });
     this.set(base());
     this.vibe(holder.seat, [100, 50, 100]);
-    await this.say(L.bombStart(holder.name), 'napeti');
+    await this.say(this.line('bombStart', holder.name), 'napeti');
+    this.prepare(this.age ? 'boomKid' : 'boom', this.online());
     const now = this.clock.now;
     const end = now + (24000 + Math.random() * 20000) * SLOWER[this.age];
     this.fuse = { start: now, end, next: now };
@@ -958,13 +1019,14 @@ export class Game {
     this.lose(victim, 400);
     if (this.age) for (const p of this.online()) if (p.seat !== victim.seat) this.add(p, 200);
     this.sfx.play('boom');
+    if (no < of) this.prepare('bombStart', [this.bySeat(this.nextSeat(victim.seat))]);
     this.vibe(null, [80]);
     this.vibe(victim.seat, [600, 80, 300]);
     this.patch({ phase: 'boom', heat: 1 });
     await this.clock.sleep(500);
     this.sfx.play(Math.random() < 0.6 ? 'gasp' : 'laugh');
     await this.clock.sleep(700);
-    await this.say(this.age ? L.boomKid(victim.name) : L.boom(victim.name), 'sok');
+    await this.say(this.line(this.age ? 'boomKid' : 'boom', victim.name), 'sok');
     await this.clock.sleep(900);
     return victim;
   }
@@ -977,8 +1039,9 @@ export class Game {
       if (pool.length < 3) { const more = this.bank.take(1, this.cat); this.speaker.prefetch(this.texts(more)); pool.push(...more); }
       return pool.shift()!;
     };
-    await this.intro('Horká brambora', ['Bomba jde po řadě od hráče k hráči', 'Správně: 100 bodů a předáváš ji dál', 'Špatně: zůstává ti a tiká', this.rule('Výbuch: minus 400 bodů', 'Výbuch: všichni ostatní dostanou 200 bodů')], pick(this.S.bomb));
     let start = shuffle(this.online())[0] ?? this.state.players[0]!;
+    this.prepare('bombStart', [start]);
+    await this.intro('Horká brambora', ['Bomba jde po řadě od hráče k hráči', 'Správně: 100 bodů a předáváš ji dál', 'Špatně: zůstává ti a tiká', this.rule('Výbuch: minus 400 bodů', 'Výbuch: všichni ostatní dostanou 200 bodů')], pick(this.S.bomb));
     for (let r = 1; r <= rounds; r++) {
       const victim = await this.bombRound(r, rounds, start, supply);
       start = this.bySeat(this.nextSeat(victim.seat));
@@ -996,12 +1059,17 @@ export class Game {
     await this.intro('Sabotáže', ['Před otázkou zavař soupeři mobil', 'Každou sabotáž máš jen jednou', 'Správně: 300 až 600 bodů'], pick(this.S.sabotage));
     for (const [i, q] of qs.entries()) {
       if (i > 0 && i % 4 === 0) for (const p of this.state.players) p.fxLeft = ['led', 'barva', 'zrcadlo', 'tma'];
-      const chosen = new Map<number, { fx: Fx; to: number } | null>();
+      const chosen = new Map<number, { fx: Fx; to: number } | null>(), said = new Map<number, string>();
       this.handlers = {
         sabotage: (p, m) => {
           if (chosen.has(p.seat)) return;
           if (m.fx === null) chosen.set(p.seat, null);
-          else if (m.fx in FX && p.fxLeft.includes(m.fx) && m.seat !== p.seat && this.online().some((o) => o.seat === m.seat)) chosen.set(p.seat, { fx: m.fx, to: m.seat });
+          else if (m.fx in FX && p.fxLeft.includes(m.fx) && m.seat !== p.seat && this.online().some((o) => o.seat === m.seat)) {
+            chosen.set(p.seat, { fx: m.fx, to: m.seat });
+            // Ohlásí se jen jedna sabotáž, tak se chystá pár prvních.
+            if (said.size < 3) { said.set(p.seat, L.sabotage(p.name, this.name(m.seat), m.fx)); this.speaker.prefetch([said.get(p.seat)!]); }
+            if ([...chosen.values()].filter((c) => c?.to === m.seat).length === 3) this.prepare('mostHit', [this.bySeat(m.seat)]);
+          }
           else return;
           this.sfx.play('pop');
           this.patch({ ready: [...chosen.keys()] });
@@ -1027,12 +1095,12 @@ export class Game {
       this.patch({ list });
       if (!list.length) await this.say(pick(this.S.noSabotage));
       else {
-        const s = shuffle(list)[0]!;
+        const s = shuffle(list.filter((x) => said.has(x.from)))[0]!;
         this.sfx.play(s.fx);
         this.sfx.play(Math.random() < 0.5 ? 'laugh' : 'ooh');
-        await this.say(L.sabotage(this.name(s.from), this.name(s.to), s.fx), 'sok');
+        await this.say(said.get(s.from)!, 'sok');
         const worst = Object.entries(fx).sort((a, b) => b[1].length - a[1].length)[0]!;
-        if (worst[1].length > 2) await this.say(L.mostHit(this.name(+worst[0])), 'sok');
+        if (worst[1].length > 2) await this.say(this.line('mostHit', this.name(+worst[0])), 'sok');
       }
       await this.clock.sleep(500);
       const { right, out } = await this.ask(q, 'sabotage', i + 1, n, this.T.sabotage, fx, (p, ok, _a, ms) => (ok ? this.add(p, 300 + Math.round((30 * (this.T.sabotage - ms)) / this.T.sabotage) * 10) : 0));
@@ -1085,7 +1153,7 @@ export class Game {
       this.patch({ open: false, reveal: { items: t.items, out } });
       const perfect = this.online().filter((p) => out[p.seat]!.hits === 4);
       this.crowd(perfect.length);
-      await this.say(perfect.length ? (perfect.length === this.online().length ? pick(this.S.allRight) : L.fastest([...perfect].sort((a, b) => got.get(a.seat)!.ms - got.get(b.seat)!.ms)[0]!.name)) : pick(this.S.noneRight), perfect.length ? 'radost' : 'sok');
+      await this.say(perfect.length ? (perfect.length === this.online().length ? pick(this.S.allRight) : this.line('fastest', [...perfect].sort((a, b) => got.get(a.seat)!.ms - got.get(b.seat)!.ms)[0]!.name)) : pick(this.S.noneRight), perfect.length ? 'radost' : 'sok');
       await this.clock.sleep(5500); // čas projít si na mobilu, co kam patřilo
     }
     await this.showScores('Po řazení', before);
@@ -1110,10 +1178,13 @@ export class Game {
       const seat = await this.aim(thrower, [...prey, thrower]), own = seat === thrower.seat;
       this.sfx.play('reveal');
       this.patch({ stop: seat });
-      await this.clock.sleep(600);
       const v = this.bySeat(seat);
       hits[v.seat] = (hits[v.seat] ?? 0) + 1;
-      const gone = hits[v.seat]! >= lives;
+      const gone = hits[v.seat]! >= lives, splat = own ? L.pieSelf(v.name) : gone ? this.line('pieOut', v.name) : L.pieHit(thrower.name, v.name);
+      this.speaker.prefetch([splat]);
+      this.prepare('pieOut', this.online().filter((p) => hits[p.seat] === lives - 1));
+      if (alive().length < 3) this.prepare('pieWin', alive());
+      await this.clock.sleep(600);
       this.sfx.play('whoosh');
       this.patch({ victim: v.seat, out: gone });
       await this.clock.sleep(this.T.pieFly);
@@ -1121,14 +1192,14 @@ export class Game {
       this.vibe(v.seat, [300]);
       this.state.marks = { kind: 'pie', max: lives, n: { ...hits } };
       this.patch({ landed: true });
-      await this.say(own ? L.pieSelf(v.name) : gone ? L.pieOut(v.name) : L.pieHit(thrower.name, v.name), 'sok');
+      await this.say(splat, 'sok');
       await this.clock.sleep(900);
       if (alive().length < 2) break;
     }
     const left = alive();
     for (const p of left) this.add(this.bySeat(p.seat), 300);
     if (left.length) this.sfx.play('cheer');
-    await this.say(left.length === 1 ? L.pieWin(left[0]!.name) : pick(this.S.pieEnd), 'radost');
+    await this.say(left.length === 1 ? this.line('pieWin', left[0]!.name) : pick(this.S.pieEnd), 'radost');
     this.state.marks = null;
     await this.showScores('Po dortové bitvě', before);
   }
@@ -1143,7 +1214,7 @@ export class Game {
     this.setTimer(this.T.pieThrow);
     this.set({ k: 'pie', thrower: who.seat, order, stop: null, victim: null, landed: false, out: false });
     this.vibe(who.seat, [80, 40, 80]);
-    this.saySoon(L.pieThrow(who.name), 'napeti');
+    this.saySoon(this.line('pieThrow', who.name), 'napeti');
     const free = () => seat !== null || !this.isOnline(who.seat);
     for (let k = 0; !free() && this.clock.now - t0 < this.T.pieThrow; ) {
       await this.clock.until(() => free() || hop(this.clock.now - t0) !== k, 600);
@@ -1174,6 +1245,7 @@ export class Game {
       const bonus = this.online().length > 1 ? 2 : 1;
       for (const [k, p] of right.entries()) heat[p.seat] = Math.min(top, (heat[p.seat] ?? 0) + (k ? 1 : bonus));
       this.state.marks = { kind: 'heat', max: top, n: { ...heat } };
+      this.prepare('boilWin', this.online().filter((p) => (heat[p.seat] ?? 0) >= top - 2));
       this.emit();
       if (right.length) this.sfx.play('bubble');
       // Když se dva dovaří najednou, rozhoduje rychlost.
@@ -1184,7 +1256,7 @@ export class Game {
     this.bank.release(qs.slice(asked)); // na co se nedostalo, zůstane na příště
     if (!winner) winner = [...this.online()].filter((p) => heat[p.seat]).sort((a, b) => heat[b.seat]! - heat[a.seat]!)[0] ?? null;
     for (const p of this.state.players) this.add(p, p.seat === winner?.seat ? 500 : (heat[p.seat] ?? 0) * 50);
-    if (winner) { this.sfx.play('kettle'); this.sfx.play('cheer'); await this.say(L.boilWin(winner.name), 'radost'); }
+    if (winner) { this.sfx.play('kettle'); this.sfx.play('cheer'); await this.say(this.line('boilWin', winner.name), 'radost'); }
     else await this.say(pick(this.S.noneRight), 'sok');
     this.state.marks = null;
     await this.showScores('Po bodu varu', before);
@@ -1205,12 +1277,14 @@ export class Game {
       this.picks.clear();
       this.set({ k: 'dare', id, no: i + 1, of: turns, cat: q.cat, q: q.q, opts: [], chooser: chooser.seat, target: null, phase: 'pick', picked: null, correct: null });
       this.sfx.play('whoosh');
+      this.prepare(this.age ? 'dareKid' : 'dareTurn', [chooser]);
+      if (this.age !== 9) { this.prepare('dareTo', this.online().filter((p) => p.seat !== chooser.seat)); this.prepare('dareSelf', [chooser]); }
       await this.say(q.q, 'napeti');
       let seat: number | null = null;
       this.handlers = { target: (p, m) => { if (p.seat === chooser.seat && this.isOnline(m.seat)) seat = m.seat; } };
       this.setTimer(this.T.darePick);
       this.emit();
-      this.saySoon(this.age ? `Vybírá ${chooser.name}. Kdo odpoví?` : L.dareTurn(chooser.name), 'napeti');
+      this.saySoon(this.line(this.age ? 'dareKid' : 'dareTurn', chooser.name), 'napeti');
       await this.clock.until(() => seat !== null || !this.isOnline(chooser.seat), this.T.darePick);
       this.handlers = {}; this.setTimer(null);
       const t = this.bySeat(seat ?? shuffle(this.online().filter((p) => p.seat !== chooser.seat))[0]?.seat ?? chooser.seat), self = t.seat === chooser.seat;
@@ -1219,7 +1293,7 @@ export class Game {
       this.collect(id, q.opts.length, (s) => s === t.seat, () => this.sfx.buzz(t.buzz));
       this.setTimer(this.T.dareAnswer);
       this.patch({ target: t.seat, phase: 'answer', opts: q.opts });
-      if (this.age === 9) this.readOpts(q); else this.saySoon(self ? L.dareSelf(t.name) : L.dareTo(t.name));
+      if (this.age === 9) this.readOpts(q); else this.saySoon(this.line(self ? 'dareSelf' : 'dareTo', t.name));
       await this.clock.until(() => this.picks.has(t.seat) || !this.isOnline(t.seat), this.T.dareAnswer);
       this.handlers = {}; this.setTimer(null);
       const a = this.picks.get(t.seat), ok = a?.i === q.correct;
@@ -1303,7 +1377,7 @@ export class Game {
         }
         prev = now;
       }
-      if (winner) await this.say(L.fastest(winner.name), 'radost');
+      if (winner) await this.sayOr(this.line('fastest', winner.name), () => pick(this.S.someRight), 'radost');
       else { this.sfx.play('gong'); this.shown('snap', q.cat, q.q, right, q.opts); this.patch({ phase: 'nobody', holder: null, show: right, opts: q.opts, correct: q.correct }); await this.say(pick(out.length ? this.S.noneRight : this.S.nobody), 'sok'); }
       await this.clock.sleep(1300);
     }
@@ -1369,7 +1443,7 @@ export class Game {
         this.vibe(winner.seat, [40, 60, 40]);
         this.sfx.play('right'); this.sfx.play('clap');
         this.patch({ phase: 'right', tried, holder: winner.seat, opts: q.opts, worth: value, picked: q.correct, correct: q.correct });
-        await this.say(L.fastest(winner.name), 'radost');
+        await this.sayOr(this.line('fastest', winner.name), () => pick(this.S.someRight), 'radost');
       } else { this.sfx.play('gong'); this.patch({ phase: 'nobody', tried, opts: q.opts, correct: q.correct }); await this.say(pick(out.length ? this.S.noneRight : this.S.nobody), 'sok'); }
       await this.clock.sleep(1300);
     }
@@ -1401,6 +1475,7 @@ export class Game {
     for (const p of this.state.players) p.pos = Math.round((p.score / top) * HEAD_START);
     await this.intro('Finálový sprint', [`Náskok podle bodů: 0 až ${HEAD_START} metrů`, 'Správně: 20 až 30 metrů vpřed', this.rule(`Špatně: 10 metrů zpátky, po ${RACE_BACK}. otázce už ne`, 'Nikdy se necouvá'), `Cíl je na ${TRACK}. metru`], pick(this.S.race));
     let lead = -1, i = 0;
+    this.prepare('raceLead', this.ranking().slice(0, 4));
     // Když pětkrát po sobě nikdo ani neodpoví, nikdo už nehraje a závod skončí sám.
     for (let quiet = 0; quiet < 5; i++) {
       if (qs.length - i < 4) more();
@@ -1413,10 +1488,12 @@ export class Game {
       });
       quiet = Object.values(out).some((o) => o.i !== null) ? 0 : quiet + 1;
       if (right.length) this.sfx.play('run');
+      this.prepare('raceLead', this.ranking().slice(0, 3));
+      this.prepare('finish', this.online().filter((p) => p.pos >= TRACK - 30));
       await this.clock.sleep(1600);
       const first = this.ranking()[0]!;
-      if (first.pos >= TRACK) { this.bank.release(qs.slice(i + 1)); this.sfx.play('cheer'); await this.say(L.finish(first.name), 'radost'); await this.clock.sleep(600); return; }
-      if (first.seat !== lead) { lead = first.seat; await this.say(L.raceLead(first.name)); }
+      if (first.pos >= TRACK) { this.bank.release(qs.slice(i + 1)); this.sfx.play('cheer'); await this.say(this.line('finish', first.name), 'radost'); await this.clock.sleep(600); return; }
+      if (first.seat !== lead) { lead = first.seat; await this.say(this.line('raceLead', first.name)); }
       else await this.clock.sleep(900);
     }
     this.bank.release(qs.slice(i));
@@ -1485,10 +1562,10 @@ export class Game {
     this.set({ k: 'scores', title, rows: now.map((p, i) => ({ seat: p.seat, score: p.score, delta: p.score - (before.get(p.seat) ?? 0), move: [...before.values()].some((v) => v > 0) ? old.indexOf(p.seat) - i : 0 })) });
     const first = now[0]!, tail = now[now.length - 1]!;
     await this.clock.sleep(600);
-    await this.say(first.seat === this.leader ? L.stillLeader(first.name) : L.newLeader(first.name), 'radost');
+    await this.say(this.line(first.seat === this.leader ? 'stillLeader' : 'newLeader', first.name), 'radost');
     this.leader = first.seat;
     const quip = Math.random() < 0.5;
-    if (now.length > 2 && tail.score < first.score && !quip) await this.say(this.age ? L.lastKid(tail.name) : L.last(tail.name));
+    if (now.length > 2 && tail.score < first.score && !quip) await this.say(this.line(this.age ? 'lastKid' : 'last', tail.name));
     if (quip) { const no = this.sayNo + 1; await this.say(pick(this.S.quip)); if (this.sayNo === no) this.sfx.play('laugh'); await this.clock.sleep(900); }
     await this.clock.sleep(1200);
   }

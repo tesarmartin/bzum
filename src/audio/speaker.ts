@@ -175,6 +175,8 @@ export class HostVoice implements Speaker {
     this.queue = [...new Set([...texts, ...this.queue])].filter((t) => !this.clips.has(t)); // nejnovější přání má přednost
     this.pump();
   }
+  /** Nahrávka je stažená, nebo se na žádnou nečeká. */
+  ready(text: string) { return this.source() !== 'cloud' || this.by.has(text); }
   private pump() {
     while (this.busy < 3 && this.queue.length) {
       this.busy++;
