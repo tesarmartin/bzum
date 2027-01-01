@@ -8,6 +8,8 @@ export class FarSound {
   on = false;
   private src: AudioBufferSourceNode | null = null;
   private turn = 0;
+  /** Kdy dohraje věta, která zrovna zní. */
+  private ends = 0;
   private music: Parameters<typeof sounds.music>[0] = null;
   private who: { code: string; pid: string };
   constructor(who: { code: string; pid: string }) {
@@ -58,17 +60,20 @@ export class FarSound {
     this.src = null; browserHush(); duck(false);
   }
   private async speak(text: string, voice: string | null) {
-    this.quiet();
-    const me = this.turn;
+    // Mobil je za televizí o kousek pozadu. Konec předchozí věty proto nechá doznít a novou pustí hned po něm.
+    const left = () => (this.src ? this.ends - performance.now() : 0), tail = left() > 0 && left() < 2500;
+    if (!tail) this.quiet();
+    const me = ++this.turn;
     const buf = voice ? await this.load(text, voice).catch(() => null) : null;
     if (me !== this.turn || !this.on) return;
+    if (left() > 0) { await new Promise((ok) => setTimeout(ok, left() + 60)); if (me !== this.turn || !this.on) return; }
     duck(true);
     if (buf) {
       if (!this.ready) return duck(false);
       const { ctx, voice: out } = audio(), s = (this.src = ctx.createBufferSource());
       s.buffer = buf; s.connect(out);
       s.onended = () => { if (me === this.turn) { this.src = null; duck(false); } };
-      s.start();
+      s.start(); this.ends = performance.now() + buf.duration * 1000;
     } else {
       if (czechVoice()) await browserSpeak(text);
       if (me === this.turn) duck(false);
