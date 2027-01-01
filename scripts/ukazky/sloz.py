@@ -33,6 +33,9 @@ for x in out:
     assert len({x['a'], *x['w']}) == 4, x; assert os.path.exists(P + 'ukazky/' + x['f']), x
 for x in out:
     if 'lvs' not in x: x['lvs'] = {k: v for k, v in levels(x).items() if int(k) in x['ages']}
+# Ruční zařazení podle úspěšnosti hráčů (jen pro dospělé), klíč „otázka|odpověď“.
+hand = json.load(open(H + '/../obtiznost-rucne.json'))
+for x in out: x['lv'] = hand.get(f"{x['q']}|{x['a']}", x['lv'])
 used = {x['f'] for x in out}
 for f in os.listdir(P + 'ukazky'):
     if f not in used: print('nepoužité', f); os.remove(P + 'ukazky/' + f)

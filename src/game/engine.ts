@@ -279,12 +279,8 @@ export class Game {
   chatLog: ChatLine[] = [];
   private talked = new Map<string, number>();
   private talkId = 0;
-  /** Proč se zrovna nedá psát. Reakce fungují vždycky. V dětské hře chat není a během otázky by se napovídalo. */
-  chatOff(): 'deti' | 'otazka' | null {
-    const s = this.state.scene;
-    if (this.age) return 'deti';
-    return ((s.k === 'question' || s.k === 'guess' || s.k === 'order') && !s.reveal) || (s.k === 'bomb' && s.phase !== 'boom') || s.k === 'buzzer' || s.k === 'hunt' || s.k === 'dare' ? 'otazka' : null;
-  }
+  /** Proč se zrovna nedá psát. Reakce fungují vždycky, v dětské hře chat není. */
+  chatOff(): 'deti' | null { return this.age ? 'deti' : null; }
   private talk(p: Player, m: { r?: unknown; text?: unknown }) {
     const now = Date.now(), raw = typeof m.text === 'string' ? m.text.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, CHAT_MAX) : '';
     // Mezi cizími lidmi se sprostá slova a odkazy zakryjí.
@@ -1395,7 +1391,7 @@ export class Game {
     more(); more();
     const top = Math.max(1, ...this.state.players.map((p) => p.score));
     for (const p of this.state.players) p.pos = Math.round((p.score / top) * HEAD_START);
-    await this.intro('Finálový sprint', [`Náskok podle bodů: 0 až ${HEAD_START} metrů`, 'Správně: až 40 metrů vpřed', this.rule(`Špatně: 10 metrů zpátky, po ${RACE_BACK}. otázce už ne`, 'Nikdy se necouvá'), `Cíl je na ${TRACK}. metru`], pick(this.S.race));
+    await this.intro('Finálový sprint', [`Náskok podle bodů: 0 až ${HEAD_START} metrů`, 'Správně: 20 až 30 metrů vpřed', this.rule(`Špatně: 10 metrů zpátky, po ${RACE_BACK}. otázce už ne`, 'Nikdy se necouvá'), `Cíl je na ${TRACK}. metru`], pick(this.S.race));
     let lead = -1, i = 0;
     // Když pětkrát po sobě nikdo ani neodpoví, nikdo už nehraje a závod skončí sám.
     for (let quiet = 0; quiet < 5; i++) {
@@ -1404,7 +1400,7 @@ export class Game {
       if (i === RACE_BACK && !this.age) { this.sfx.play('reveal'); await this.say(pick(this.S.noBack), 'radost'); }
       const { right, out } = await this.ask(qs[i]!, 'race', i + 1, 0, this.T.race, {}, (p, ok, answered, ms) => {
         const from = p.pos;
-        p.pos = ok ? from + 25 + Math.round((15 * (this.T.race - ms)) / this.T.race) : answered && i < RACE_BACK && !this.age ? Math.max(0, from - 10) : from;
+        p.pos = ok ? from + 20 + Math.round((10 * (this.T.race - ms)) / this.T.race) : answered && i < RACE_BACK && !this.age ? Math.max(0, from - 10) : from;
         return p.pos - from;
       });
       quiet = Object.values(out).some((o) => o.i !== null) ? 0 : quiet + 1;
