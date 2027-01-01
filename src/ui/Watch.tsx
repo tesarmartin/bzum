@@ -1,7 +1,7 @@
 // Živé hry ve statistikách a sledování hry jako divák. Divák nic neovládá a nevidí víc než hráč na dálku; že hru může někdo sledovat, se hráč dozví při přihlášení.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FarSound } from '../audio/far.ts';
-import { unlockAudio } from '../audio/ctx.ts';
+import { mumble, unlockAudio } from '../audio/ctx.ts';
 import { plural } from '../game/lines.ts';
 import type { LiveGame } from '../game/live.ts';
 import type { PhoneView } from '../game/types.ts';
@@ -70,7 +70,7 @@ function Watch({ code, pid, onClose }: { code: string; pid: string; onClose: () 
     <div className="watch" role="dialog" aria-label={`Sleduješ hru ${code}`}>
       <header><b>Sleduješ hru {code}</b><button aria-pressed={loud} onClick={() => { store.set('loud', !loud); setLoud(!loud); }}>{loud ? 'Vypnout zvuk' : 'Zapnout zvuk'}</button><button ref={first} onClick={onClose}>Zavřít</button></header>
       {note && <p className="wnote">{note}</p>}
-      {v && <Safe retry={v} fallback={<p className="wnote">Tuhle chvíli ukázat neumíme, hned to naskočí.</p>}><div className="wbody"><div className="wcam">{art && <PhoneStudio v={v} me={-1} strip={false} line={line} level={() => 0.35 + 0.35 * Math.sin(performance.now() / 70) * Math.sin(performance.now() / 190)} />}</div>
+      {v && <Safe retry={v} fallback={<p className="wnote">Tuhle chvíli ukázat neumíme, hned to naskočí.</p>}><div className="wbody"><div className="wcam">{art && <PhoneStudio v={v} me={-1} strip={false} line={line} level={() => sound.current?.level() ?? (v.talking ? mumble() : -1)} />}</div>
         <div className="winfo phone-in">{left && !view!.paused && <div className={`ptimer ${left.sec <= 5 ? 'hot' : ''}`}><i style={{ transform: `scaleX(${left.part})` }} /></div>}<Stage v={v} me={-1} full /></div></div></Safe>}
     </div>
   );

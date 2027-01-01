@@ -4,7 +4,7 @@
 //   3. mobil    – když televize česky neumí, mluví telefon prvního hráče
 // Titulky běží vždy, takže se dá hrát i bez hlasu.
 import type { VoiceStat } from '../game/stats.ts';
-import { audio, duck } from './ctx.ts';
+import { audio, duck, loudness, mumble } from './ctx.ts';
 import type { Speaker } from '../game/engine.ts';
 
 export type VoiceMode = 'auto' | 'cloud' | 'browser' | 'phone' | 'off';
@@ -100,7 +100,6 @@ export class HostVoice implements Speaker {
   private busy = 0;
   private src: AudioBufferSourceNode | null = null;
   private turn = 0;
-  private buf = new Uint8Array(512);
 
   async connect(auth: { code: string; key: string }) {
     this.auth = auth;
@@ -136,12 +135,13 @@ export class HostVoice implements Speaker {
   async speak(text: string) {
     this.cancel();
     const me = ++this.turn;
-    this.talking = true;
+    this.talking = true; this.aloud = false;
     duck(true);
     try {
       const src = this.source();
       if (src === 'cloud' && (await this.playClip(text, me))) return;
       if (me !== this.turn) return;
+      this.aloud = true;
       if (this.mode !== 'off') this.onSay(text, null);
       this.note(this.mute ? 'ticho' : src === 'phone' ? 'mobil' : src === 'browser' || (src === 'cloud' && czechVoice()) ? 'prohlizec' : 'ticho', text);
       if (src === 'phone') { await (this.viaPhone(text) ?? wait(readingTime(text))); return; }
@@ -163,19 +163,10 @@ export class HostVoice implements Speaker {
     this.hushPhone();
   }
 
-  /** Otevření pusy 0–1 pro animaci moderátora. */
-  level(): number {
-    if (!this.talking) return 0;
-    if (this.src) {
-      const { analyser } = audio();
-      analyser.getByteTimeDomainData(this.buf);
-      let sum = 0;
-      for (const v of this.buf) sum += (v - 128) ** 2;
-      return Math.min(1, Math.sqrt(sum / this.buf.length) / 26);
-    }
-    const t = performance.now() / 1000;
-    return Math.max(0, 0.45 + 0.4 * Math.sin(t * 21) + 0.3 * Math.sin(t * 13.3 + 1)) * (Math.sin(t * 2.1) > -0.85 ? 1 : 0.15);
-  }
+  /** Otevření pusy 0–1 pro animaci moderátora. Než se nahrávka stáhne, je to −1: ještě nemluví. */
+  level(): number { return !this.talking ? -1 : this.src ? loudness() : this.aloud ? mumble() : -1; }
+  /** Mluví prohlížeč nebo mobil, případně běží jen titulky. */
+  private aloud = false;
 
   prefetch(texts: string[]) {
     if (this.source() !== 'cloud') return;

@@ -130,7 +130,7 @@ function Presenter({ spot, mood, talking, level, her, small }: { small?: boolean
     const draw = (t: number) => {
       raf = requestAnimationFrame(draw);
       const dt = Math.min(0.1, (t - last) / 1000); last = t;
-      const { talking: on, mood: m, level: loud } = live.current, ease = (v: number, to: number, speed: number) => v + (to - v) * (1 - Math.exp(-dt * speed));
+      const { mood: m, level: loud } = live.current, now = loud(), on = now >= 0, ease = (v: number, to: number, speed: number) => v + (to - v) * (1 - Math.exp(-dt * speed));
       if (on && !was) { // nová věta: gesto podle nálady hned, další až po chvíli
         const first = m === 'radost' ? 'jasot' : m === 'sok' || m === 'napeti' ? 'pozor' : 'nabidka';
         if (!play.L) play.L = { name: first, from: t };
@@ -147,7 +147,7 @@ function Presenter({ spot, mood, talking, level, her, small }: { small?: boolean
         if (f >= n) { play[side] = null; show(side, rest, 0); } else show(side, p.name, Math.max(0, f));
       }
       // hlava: pomalu se rozhlíží, při řeči přikyvuje do rytmu hlasu
-      open = ease(open, on ? loud() : 0, 22); energy = ease(energy, on ? 1 : 0, 4);
+      open = ease(open, on ? now : 0, 22); energy = ease(energy, on ? 1 : 0, 4);
       if (t > turnAt) { aim = (Math.random() * 2 - 1) * (on ? 0.95 : 0.6) + 0.12; turnAt = t + (on ? 900 + Math.random() * 1500 : 2200 + Math.random() * 3000); }
       yaw = ease(yaw, aim, 3.2); nod = ease(nod, open, 9); tilt = ease(tilt, aim * -1.4 + Math.sin(t / 900) * (0.7 + energy), 3); lean = ease(lean, on ? (m === 'napeti' ? 1 : 0.35) : 0, 2.5);
       if (head.current) head.current.style.transform = `translate3d(${(yaw * 0.55).toFixed(3)}%, ${(nod * 1.5 - energy * 0.4 + Math.sin(t / 1100) * 0.25).toFixed(3)}%, 0) rotate(${(tilt + nod * 0.9 * Math.sign(yaw || 1)).toFixed(3)}deg)`;

@@ -32,6 +32,22 @@ function studio(c: AudioContext, from: AudioNode, to: AudioNode) {
   const echo = c.createConvolver(); echo.buffer = room; const wet = c.createGain(); wet.gain.value = 0.07;
   press.connect(echo); echo.connect(wet); wet.connect(to);
 }
+const heard: [at: number, v: number][] = [], wave = new Uint8Array(512);
+/** Jak nahlas je moderátor právě teď slyšet, 0–1. Počítá i s tím, že zvuk z reproduktoru vyjde o chvilku později, třeba přes Bluetooth. */
+export function loudness(): number {
+  const { ctx: c, analyser: a } = audio(), now = performance.now(), lag = Math.min(0.5, c.outputLatency || c.baseLatency || 0) * 1000;
+  a.getByteTimeDomainData(wave);
+  let sum = 0;
+  for (const v of wave) sum += (v - 128) ** 2;
+  heard.push([now, Math.min(1, Math.sqrt(sum / wave.length) / 26)]);
+  while (heard.length > 1 && heard[1]![0] <= now - lag) heard.shift();
+  return heard[0]![0] <= now - lag ? heard[0]![1] : 0;
+}
+/** Pohyb pusy, když se hlas změřit nedá (mluví prohlížeč nebo nikdo). */
+export function mumble(): number {
+  const t = performance.now() / 1000;
+  return Math.max(0, 0.45 + 0.4 * Math.sin(t * 21) + 0.3 * Math.sin(t * 13.3 + 1)) * (Math.sin(t * 2.1) > -0.85 ? 1 : 0.15);
+}
 let wanted = false, last = -1, stuck = 0;
 /** Telefon zvuk občas přeruší (hovor, čtení textu, sdílení, jiná aplikace) a sám ho nevrátí. Tohle ho hlídá a rozběhne. */
 function guard(c: AudioContext) {

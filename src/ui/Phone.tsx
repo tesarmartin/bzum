@@ -4,7 +4,7 @@ import type { LinkStatus, PlayerLink } from '../net/link.ts';
 import { AVATARS, BUZZERS, FLAGS, FX, MAX_PLAYERS, type Fx, type PhoneScreen, type PhoneView, type Target } from '../game/types.ts';
 import { points } from '../game/lines.ts';
 import { playBuzz, SAMPLES, sounds } from '../audio/sounds.ts';
-import { unlockAudio } from '../audio/ctx.ts';
+import { mumble, unlockAudio } from '../audio/ctx.ts';
 import { audioStuck, setLoud as setPageLoud } from '../audio/ctx.ts';
 import { Media } from './Media.tsx';
 import { Sorted } from './Sorted.tsx';
@@ -112,7 +112,7 @@ export function Phone({ link, who, solo, initial, onView, demo }: { link: Player
             {view.running && !view.noTv && <button className="farbtn" aria-pressed={remote} aria-label="Ukazovat hru na mobilu" onClick={() => far(!remote)}>{remote ? 'Bez TV' : 'S TV'}</button>}
           </header>
         )}
-        {cam && <PhoneStudio v={cam} me={me!.seat} strip={!big} line={line} level={() => (solo ? solo.voice.level() : 0.35 + 0.35 * Math.sin(performance.now() / 70) * Math.sin(performance.now() / 190))} />}
+        {cam && <PhoneStudio v={cam} me={me!.seat} strip={!big} line={line} level={() => (solo ? solo.voice.level() : sound.current?.level() ?? (cam.talking ? mumble() : -1))} />}
         {view.stage?.talk && me && !joining && <TalkBar talk={view.stage.talk} players={view.stage.players} all={!cam || ['lobby', 'scores', 'podium', 'intro'].includes(view.stage.scene.k)} />}
         {stuck && remote && loud && <button className="wakeup" onClick={() => unlockAudio()}>Telefon zastavil zvuk. Klepni a pustí se znovu.</button>}
         {status !== 'online' && <p className="lost">{status === 'nohost' ? view.noTv ? 'Čekám na hráče, který hru vede…' : 'Televize se připojuje…' : 'Obnovuji spojení…'}</p>}

@@ -1,6 +1,6 @@
 // Zvuk studia v mobilu hráče, který hraje na dálku. Televize hlásí, co zrovna hraje, a mobil to pustí taky.
 import type { Cue } from '../game/types.ts';
-import { audio, duck, unlockAudio } from './ctx.ts';
+import { audio, duck, unlockAudio, loudness, mumble } from './ctx.ts';
 import { sounds, warmCrowd } from './sounds.ts';
 import { browserHush, browserSpeak, czechVoice, unlockSpeech } from './speaker.ts';
 
@@ -57,13 +57,21 @@ export class FarSound {
   private quiet() {
     this.turn++;
     try { this.src?.stop(); } catch { /* už dohrálo */ }
-    this.src = null; browserHush(); duck(false);
+    this.src = null; this.aloud = null; browserHush(); duck(false);
+  }
+  /** Mluví prohlížeč (měřit ho nejde), nebo není koho slyšet a běží jen titulky. */
+  private aloud: 'hlas' | 'nic' | null = null;
+  /** Otevření pusy podle toho, co je na tomhle mobilu opravdu slyšet; −1 mlčí, null neví. */
+  level(): number | null {
+    if (!this.on || !this.ready || this.aloud === 'nic') return null;
+    return this.src && this.ends > performance.now() ? loudness() : this.aloud === 'hlas' ? mumble() : -1;
   }
   private async speak(text: string, voice: string | null) {
     // Mobil je za televizí o kousek pozadu. Konec předchozí věty proto nechá doznít a novou pustí hned po něm.
     const left = () => (this.src ? this.ends - performance.now() : 0), tail = left() > 0 && left() < 2500;
     if (!tail) this.quiet();
     const me = ++this.turn;
+    this.aloud = null;
     const buf = voice ? await this.load(text, voice).catch(() => null) : null;
     if (me !== this.turn || !this.on) return;
     if (left() > 0) { await new Promise((ok) => setTimeout(ok, left() + 60)); if (me !== this.turn || !this.on) return; }
@@ -75,8 +83,9 @@ export class FarSound {
       s.onended = () => { if (me === this.turn) { this.src = null; duck(false); } };
       s.start(); this.ends = performance.now() + buf.duration * 1000;
     } else {
+      this.aloud = czechVoice() ? 'hlas' : 'nic';
       if (czechVoice()) await browserSpeak(text);
-      if (me === this.turn) duck(false);
+      if (me === this.turn) { duck(false); if (this.aloud === 'hlas') this.aloud = null; }
     }
   }
   private async load(text: string, voice: string): Promise<AudioBuffer | null> {
