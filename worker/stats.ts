@@ -41,6 +41,8 @@ export class Stats extends DurableObject<Env> {
     sql.exec(`CREATE TABLE IF NOT EXISTS visits (day TEXT, page TEXT, src TEXT, phone INTEGER, n INTEGER, at INTEGER, PRIMARY KEY (day, page, src, phone)) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS ideas (id TEXT PRIMARY KEY, at INTEGER, q TEXT, ans TEXT, wrong TEXT, who TEXT, note TEXT, contact TEXT, type TEXT, size INTEGER) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS idea_files (id TEXT, part INTEGER, data BLOB, PRIMARY KEY (id, part))`);
+    // Poslední hra v místnosti: podle ní se pozná, která hra právě běží.
+    sql.exec(`CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, game TEXT) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS votes (cat TEXT PRIMARY KEY, offered INTEGER, won INTEGER) WITHOUT ROWID`);
   }
 
@@ -118,7 +120,7 @@ export class Stats extends DurableObject<Env> {
     return { type: row.type, data: out.buffer };
   }
 
-  async add(g: GameStat): Promise<boolean> {
+  async add(g: GameStat, code = ''): Promise<boolean> {
     const id = str(g?.id, 40), no = num(g?.no, 1000);
     const list = arr(g?.people, 12);
     if (!/^[\w-]{8,40}$/.test(id) || !list.length) return false;
@@ -128,6 +130,7 @@ export class Stats extends DurableObject<Env> {
     const sql = this.ctx.storage.sql;
     return this.ctx.storage.transactionSync(() => {
       const last = sql.exec<{ no: number }>('SELECT no FROM games WHERE id = ?', id).toArray()[0];
+      if (code) sql.exec('INSERT OR REPLACE INTO rooms VALUES (?,?)', code, id);
       if (last && last.no >= no) return true; // tahle dávka už dorazila
       const best = Math.min(...list.map((p) => num(p?.place, 12, 1)));
       const counts = Object.fromEntries(Object.entries(g.counts ?? {}).filter(([k]) => KINDS.has(k) || k === 'total' || k === 'age').map(([k, v]) => [k, num(v, 99)]));
@@ -170,12 +173,12 @@ export class Stats extends DurableObject<Env> {
   }
 
   /** Heslo se ověřuje tady, aby hádání brzdila jediná společná pojistka. */
-  read(ok: boolean, b: Ask): Record<string, unknown> {
+  read(ok: boolean, b: Ask, /** Místnosti, kde se právě hraje. */ live: string[] = []): Record<string, unknown> {
     this.misses = this.misses.filter((t) => Date.now() - t < 600_000);
     if (this.misses.length >= 10) return { error: 'Příliš mnoho pokusů. Zkus to za deset minut.' };
     if (!ok) { this.misses.push(Date.now()); return { error: 'Heslo nesedí.' }; }
     const sql = this.ctx.storage.sql, all = (q: string, ...v: (string | number)[]) => sql.exec(q, ...v).toArray();
-    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings', 'voices', 'visits']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
+    if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings', 'voices', 'visits', 'rooms']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
     if (['live', 'watch', 'voice', 'eleven', 'sample', 'ideafile'].includes(String(b.action))) return { ok: true }; // vyřídí to vývěska a místnost, tady se jen ověřilo heslo
     if (b.action === 'ideadone') { const id = str(b.text, 40); sql.exec('DELETE FROM ideas WHERE id = ?', id); sql.exec('DELETE FROM idea_files WHERE id = ?', id); return { ok: true }; }
     if (b.action === 'solved') { sql.exec('DELETE FROM flags WHERE id = ?', str(b.text, 40)); return { ok: true }; }
@@ -192,6 +195,7 @@ export class Stats extends DurableObject<Env> {
     }
     this.tidy();
     const games = all('SELECT * FROM games ORDER BY at DESC LIMIT 60') as any[];
+    const now = new Set(all('SELECT g.id FROM rooms r JOIN games g ON g.id = r.game WHERE g.finished = 0 AND r.code IN (SELECT value FROM json_each(?))', JSON.stringify(live)).map((r) => String(r.id))), runs = JSON.stringify([...now]), quit = 'finished = 0 AND id NOT IN (SELECT value FROM json_each(?))';
     return {
       total: all('SELECT count(*) AS games, coalesce(sum(finished), 0) AS finished, coalesce(sum(people), 0) AS seats, coalesce(sum(notv), 0) AS notv, coalesce(sum(skips), 0) AS skips, coalesce(avg(CASE WHEN finished THEN ms END), 0) AS ms, coalesce(sum(CASE WHEN finished AND bots != \'[]\' THEN 1 END), 0) AS vsbots, coalesce(sum(CASE WHEN finished THEN botwin END), 0) AS botwins FROM games')[0],
       people: all('SELECT count(*) AS people, coalesce(sum(n > 1), 0) AS back FROM (SELECT count(*) AS n FROM players GROUP BY who)')[0],
@@ -206,14 +210,15 @@ export class Stats extends DurableObject<Env> {
       ideas: all('SELECT * FROM ideas ORDER BY at DESC LIMIT 300'),
       visits: all('SELECT day, page, src, phone, n, at FROM visits ORDER BY day DESC LIMIT 5000'),
       starts: all('SELECT at FROM games ORDER BY at DESC LIMIT 5000').map((r) => r.at),
-      left: all('SELECT step, count(*) AS n FROM games WHERE finished = 0 GROUP BY step'),
+      left: all(`SELECT step, count(*) AS n FROM games WHERE ${quit} GROUP BY step`, runs),
       // Dávka se posílá na začátku každého kola, její číslo je tedy pořadí kola.
-      leftAt: all('SELECT step, no, counts, count(*) AS n FROM games WHERE finished = 0 GROUP BY step, no, counts').map((r) => ({ ...r, counts: JSON.parse(r.counts as string) })),
+      leftAt: all(`SELECT step, no, counts, count(*) AS n FROM games WHERE ${quit} GROUP BY step, no, counts`, runs).map((r) => ({ ...r, counts: JSON.parse(r.counts as string) })),
       settings: all('SELECT counts, count(*) AS n FROM games GROUP BY counts ORDER BY n DESC LIMIT 400'),
       rounds: all('SELECT * FROM rounds'),
       topics: all('SELECT cat, count(*) AS qs, sum(seen) AS seen, sum(answered) AS answered, sum(points) AS points, sum(ms) AS ms FROM questions WHERE cat != \'\' GROUP BY cat ORDER BY seen DESC'),
       votes: all('SELECT * FROM votes ORDER BY won * 1.0 / offered DESC'),
-      games: games.map((g) => ({ ...g, counts: JSON.parse(g.counts), bots: JSON.parse(g.bots), voices: all('SELECT voice, n, say FROM voices WHERE game = ? ORDER BY n DESC', g.id).map((v) => ({ ...v, say: JSON.parse(v.say as string) })), players: all('SELECT name, score, place, answered, correct, ms, chief, far FROM players WHERE game = ? ORDER BY place', g.id) })),
+      live: now.size,
+      games: games.map((g) => ({ ...g, live: now.has(g.id), counts: JSON.parse(g.counts), bots: JSON.parse(g.bots), voices: all('SELECT voice, n, say FROM voices WHERE game = ? ORDER BY n DESC', g.id).map((v) => ({ ...v, say: JSON.parse(v.say as string) })), players: all('SELECT name, score, place, answered, correct, ms, chief, far FROM players WHERE game = ? ORDER BY place', g.id) })),
     };
   }
 }

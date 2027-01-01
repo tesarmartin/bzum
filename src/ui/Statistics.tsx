@@ -12,12 +12,13 @@ import { EmotionTest, Prerecord, VoiceTest, VoiceUse } from './Prerecord.tsx';
 interface Sum { seen: number; answered: number; points: number; ms: number }
 interface QRow extends Sum { kind: string; cat: string; q: string; ans: string; shown: number; picks: string; /** 0 dospělí, 13 nebo 9 dětská hra. */ age: number }
 interface PRow { name: string; score: number; place: number; answered: number; correct: number; ms: number; chief: number; far: number }
-interface GRow { no?: number; voices?: { voice: string; n: number; say: string[] }[]; id: string; at: number; ms: number; notv: number; counts: Counts; step: string; finished: number; skips: number; bots: string[]; people: number; players: PRow[] }
+interface GRow { no?: number; /** Právě se hraje. */ live?: boolean; voices?: { voice: string; n: number; say: string[] }[]; id: string; at: number; ms: number; notv: number; counts: Counts; step: string; finished: number; skips: number; bots: string[]; people: number; players: PRow[] }
 interface Tally { n: number }
 interface Ratings { stars: (Tally & { stars: number })[]; good: (Tally & { i: number })[]; bad: (Tally & { i: number })[]; best: (Tally & { id: string })[]; worst: (Tally & { id: string })[]; notes: { at: number; stars: number; note: string; notv: number; people: number }[] }
 interface FRow { id: string; cat: string; q: string; ans: string; opts: string; why: string; who?: string; n: number; at: number; answered: number | null; points: number | null }
 interface Visit { day: string; page: string; src: string; phone: number; n: number; at: number }
 interface Data {
+  /** Kolik her právě běží. */ live?: number;
   total: { games: number; finished: number; seats: number; notv: number; skips: number; ms: number; vsbots: number; botwins: number };
   people: { people: number; back: number }; scores: { avg: number; max: number };
   visits?: Visit[]; ratings: Ratings; flags: FRow[]; ideas?: IdeaRow[]; starts: number[]; left: { step: string; n: number }[]; /** Kolikáté kolo to bylo. */ leftAt?: { step: string; no: number; counts: Counts; n: number }[]; settings: { counts: string; n: number }[];
@@ -122,7 +123,7 @@ function Overview({ d, ideas, flags, go, pass, reload }: { d: Data; ideas: numbe
   if (d.games[0]) news.push(['hry', 'Poslední hra', new Date(d.games[0].at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })]);
   return <>
     <dl className="tiles">
-      <Tile name="Her" value={n(t.games)} note={`${pct(t.finished, t.games)} dohraných`} />
+      <Tile name="Her" value={n(t.games)} note={`${pct(t.finished, t.games - (d.live ?? 0))} dohraných`} />
       <Tile name="Různých hráčů" value={n(d.people.people)} note={`${n(d.people.back)} se vrátilo`} />
       <Tile name="Správně" value={pct(all.points, all.answered)} note={`odpověď za ${sec(all)}`} />
       <Tile name="Délka hry" value={t.finished ? `${n(t.ms / 60000)} min` : '–'} note={`${n(t.skips / t.games, 1)}× přeskočená řeč`} />
@@ -189,9 +190,9 @@ function Leaving({ d }: { d: Data }) {
   const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0), total = [...by.values()].reduce((a, m) => a + sum(m), 0);
   if (!total) return <p>Zatím se všechny hry dohrály.</p>;
   const last = Math.max(...by.keys()), top = Math.max(...[...by.values()].map(sum)), usual = [...sizes].sort((a, b) => b[1] - a[1])[0]!;
-  return <><p>Nedohraných her je {n(total)} z {n(d.total.games)}. Nejčastěji měly {plural(usual[0], 'kolo', 'kola', 'kol')} ({pct(usual[1], total)} z nich).</p>
+  return <><p>Nedohraných her je {n(total)} z {n(d.total.games - (d.live ?? 0))}. Nejčastěji měly {plural(usual[0], 'kolo', 'kola', 'kol')} ({pct(usual[1], total)} z nich).</p>
     <ul className="rows">{Array.from({ length: last }, (_, i) => i + 1).map((k) => { const m = by.get(k) ?? new Map<string, number>(), x = sum(m); return <Row key={k} name={`${k}. kolo`} note={[...m].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, c]) => `${roundName(s)} ${c}×`).join(', ') || 'nikdo'} value={`${n(x)}`} part={x / top} />; })}</ul>
-    <p>Číslo je počet her, které v tomhle kole skončily. Počítá se i hra, která právě běží.</p></>;
+    <p>Číslo je počet her, které v tomhle kole skončily. Hra, která právě běží, se nepočítá.</p></>;
 }
 function RoundList({ d }: { d: Data }) {
   return <><ul className="rows">{ROUNDS.map((r) => {
@@ -201,7 +202,7 @@ function RoundList({ d }: { d: Data }) {
     for (const l of (d.leftAt ?? []).filter((y) => y.step === r.id)) { const k = place(l.no, l.counts).join('. z '); at.set(k, (at.get(k) ?? 0) + l.n); }
     const when = [...at].sort((a, b) => b[1] - a[1] || parseInt(a[0]) - parseInt(b[0])), more = when.length - 4;
     return <Row key={r.id} name={r.name} value={pct(x.points, x.answered)} part={x.answered ? x.points / x.answered : 0}><Facts list={[['Odpovědí', n(x.answered)], ['Nestihli', pct(x.seen - x.answered, x.seen)], ['Průměrný čas', sec(x)], ['Tady skončilo her', n(left)], ...(when.length ? [['Bylo to kolo', `${when.slice(0, 4).map(([k, c]) => `${k} (${c}×)`).join(', ')}${more > 0 ? ` a ${more} další` : ''}`] as [string, ReactNode]] : [])]} /></Row>;
-  })}</ul><p>U kola Tipni číslo je úspěšnost blízkost tipu, u Seřaď to podíl položek na správném místě. Mezi nedohrané se počítá i hra, která právě běží.</p></>;
+  })}</ul><p>U kola Tipni číslo je úspěšnost blízkost tipu, u Seřaď to podíl položek na správném místě. Hra, která právě běží, se mezi nedohrané nepočítá.</p></>;
 }
 function Topics({ d }: { d: Data }) {
   const [by, setBy] = useState<'most' | 'hard' | 'easy' | 'loved'>('most');
@@ -329,9 +330,9 @@ function Games({ games, total }: { games: GRow[]; total: number }) {
   return <>{total > games.length && <p>Posledních {games.length} her z {n(total)}.</p>}
     <ul className="rows games">{games.slice(0, m.n).map((g) => {
       const chief = g.players.find((p) => p.chief), own = ROUNDS.filter((r) => r.id in g.counts && (r.endless ? !g.counts[r.id] : g.counts[r.id] !== DEFAULT_COUNTS[r.id])), all = g.counts.total !== undefined && g.counts.total !== DEFAULT_COUNTS.total;
-      return <Row key={g.id} name={new Date(g.at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} note={g.players.map((p) => p.name || 'bez jména').join(', ')} value={g.finished ? `${n(g.ms / 60000)} min` : 'nedohráno'}>
+      return <Row key={g.id} name={new Date(g.at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} note={g.players.map((p) => p.name || 'bez jména').join(', ')} value={g.finished ? `${n(g.ms / 60000)} min` : g.live ? 'právě probíhá' : 'nedohráno'}>
         <ol className="res">{g.players.map((p, i) => <li key={i}><b>{p.place}.</b><span>{p.name || 'bez jména'}<small>{p.correct} z {p.answered} správně{p.answered ? `, ${n(p.ms / p.answered / 1000, 1)} s na odpověď` : ''}{p.far && !g.notv ? ', na dálku' : ''}</small></span><strong>{n(p.score)}</strong></li>)}</ol>
-        <Facts list={[['Kde', g.notv ? 'bez televize' : 'na televizi'], ['Hru vedl', chief?.name || 'bez jména'], ['Boti', g.bots.length ? g.bots.map(levelName).join(', ') : 'žádní'], ['Přeskočená řeč', `${g.skips}×`], ['Mluvil', g.voices?.length ? g.voices.map((v) => `${voiceName(v.voice)} ${plural(v.n, 'věta', 'věty', 'vět')}`).join(', ') : 'nezaznamenáno'], ...(g.finished ? [] : [['Skončilo v kole', g.no ? `${roundName(g.step)}, ${place(g.no, g.counts).join('. z ')}` : roundName(g.step)] as [string, ReactNode]])]} />
+        <Facts list={[['Kde', g.notv ? 'bez televize' : 'na televizi'], ['Hru vedl', chief?.name || 'bez jména'], ['Boti', g.bots.length ? g.bots.map(levelName).join(', ') : 'žádní'], ['Přeskočená řeč', `${g.skips}×`], ['Mluvil', g.voices?.length ? g.voices.map((v) => `${voiceName(v.voice)} ${plural(v.n, 'věta', 'věty', 'vět')}`).join(', ') : 'nezaznamenáno'], ...(g.finished ? [] : [[g.live ? 'Právě se hraje' : 'Skončilo v kole', g.no ? `${roundName(g.step)}, ${place(g.no, g.counts).join('. z ')}` : roundName(g.step)] as [string, ReactNode]])]} />
         <Spoke list={g.voices ?? []} />
         <p>{g.counts.age ? <b>Dětská hra, {g.counts.age === 13 ? '10 až 13' : '6 až 9'} let. </b> : null}{own.length || all ? <>Změněné nastavení: {[...(all ? [`kol ve hře ${g.counts.total}`] : []), ...own.map((r) => `${r.name} ${g.counts[r.id]}`)].join(', ')}.</> : 'Hrálo se s výchozím nastavením kol.'}</p>
       </Row>;
