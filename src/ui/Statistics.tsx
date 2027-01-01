@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { cleanCounts, DEFAULT_COUNTS, ROUNDS, roundsIn, type Counts } from '../game/rounds.ts';
 import { ASPECTS } from '../game/stats.ts';
 import { LEVELS } from '../game/bots.ts';
-import { isMail, type IdeaRow } from '../game/idea.ts';
+import { isMail, MAIL_FROM, type IdeaRow } from '../game/idea.ts';
 import { loadBank, type Level } from '../game/bank.ts';
 import { plural } from '../game/lines.ts';
 import { LiveGames, Online } from './Watch.tsx';
@@ -344,16 +344,28 @@ function Games({ games, total }: { games: GRow[]; total: number }) {
 function Ideas({ list, pass, onDone }: { list: IdeaRow[]; pass: string; onDone: (id: string) => void }) {
   const m = useMore(list.length, 8), [copied, setCopied] = useState('');
   const done = async (x: IdeaRow) => { if (!confirm('Smazat nápad i s přílohou a kontaktem? Nejde to vrátit.')) return; try { await ask(pass, { action: 'ideadone', text: x.id }); onDone(x.id); } catch (e) { alert((e as Error).message); } };
-  const reply = (x: IdeaRow, yes: boolean) => {
-    const text = `Ahoj, díky za nápad na otázku do hry Bzum! „${x.q}“ ${yes ? 'Otázku jsme přidali do hry, můžeš na ni narazit na hrajbzum.cz.' : 'Tentokrát jsme ji do hry nepřidali, ale budeme rádi za další nápady.'}`;
-    return isMail(x.contact) ? `mailto:${x.contact}?subject=${encodeURIComponent('Tvůj nápad do hry Bzum!')}&body=${encodeURIComponent(text)}` : `sms:${x.contact.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(text)}`;
-  };
+  const [open, setOpen] = useState<{ id: string; yes: boolean } | null>(null);
   const copy = (x: IdeaRow) => void navigator.clipboard?.writeText([x.q, `Správně: ${x.ans}`, `Špatně: ${(JSON.parse(x.wrong) as string[]).join(', ') || 'neuvedeno'}`, `Pro koho: ${x.who}`, ...(x.note ? [`Poznámka: ${x.note}`] : []), ...(x.type ? ['Má přílohu.'] : [])].join('\n')).then(() => { setCopied(x.id); setTimeout(() => setCopied(''), 2000); });
   return <section className="ideas"><h2>Nápady na otázky</h2>{!list.length && <p>Zatím žádné. Posílají se tlačítkem na hlavní stránce.</p>}<ul>{list.slice(0, m.n).map((x) => { const wrong = JSON.parse(x.wrong) as string[]; return (
     <li key={x.id}><b>{x.q}</b><p>Správně: {x.ans}.{wrong.length ? ` Špatně: ${wrong.join(', ')}.` : ''}</p><p className="fine">{new Date(x.at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}, {x.who}{x.note ? `. ${x.note}` : ''}</p>
       {x.type && <Attachment x={x} pass={pass} />}
       <p>{x.contact ? <>Kontakt: {x.contact}</> : 'Bez kontaktu.'}</p>
-      <div className="acts">{x.contact && <><a href={reply(x, true)}>Napsat, že je přidaná</a><a href={reply(x, false)}>Napsat, že ne</a></>}<button onClick={() => copy(x)}>{copied === x.id ? 'Zkopírováno' : 'Kopírovat'}</button><button onClick={() => void done(x)}>Smazat</button></div></li>); })}</ul>{m.more}</section>;
+      {x.sent ? <p className="good">Odpovězeno {new Date(x.sent).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}: {x.yes ? 'otázka je přidaná' : 'otázku jsme nepřidali'}.</p> : null}
+      {open?.id === x.id && <Reply key={String(open.yes)} x={x} yes={open.yes} pass={pass} onClose={() => setOpen(null)} />}
+      <div className="acts">{x.contact && open?.id !== x.id && <><button onClick={() => setOpen({ id: x.id, yes: true })}>Napsat, že je přidaná</button><button onClick={() => setOpen({ id: x.id, yes: false })}>Napsat, že ne</button></>}<button onClick={() => copy(x)}>{copied === x.id ? 'Zkopírováno' : 'Kopírovat'}</button><button onClick={() => void done(x)}>Smazat</button></div></li>); })}</ul>{m.more}</section>;
+}
+/** Odpověď autorovi nápadu. E-mail odejde z adresy hry, na telefonní číslo se otevře SMS. */
+function Reply({ x, yes, pass, onClose }: { x: IdeaRow; yes: boolean; pass: string; onClose: () => void }) {
+  const [text, setText] = useState(`Ahoj,\n\ndíky za nápad na otázku do hry Bzum!\n„${x.q}“\n\n${yes ? 'Otázku jsme přidali do hry. Můžeš na ni narazit na hrajbzum.cz.' : 'Tentokrát jsme ji do hry nepřidali, ale budeme rádi za další nápady.'}\n\nBzum!\nhrajbzum.cz`);
+  const [state, setState] = useState<'' | 'posilam' | 'hotovo'>(''), [err, setErr] = useState(''), mail = isMail(x.contact);
+  const send = async () => {
+    setState('posilam'); setErr('');
+    try { await ask(pass, { action: 'reply', text: x.id, kind: yes ? 'ano' : 'ne', note: text }); x.sent = Date.now(); x.yes = yes ? 1 : 0; setState('hotovo'); setTimeout(onClose, 1500); } catch (e) { setErr((e as Error).message); setState(''); }
+  };
+  if (state === 'hotovo') return <p className="good" role="status">E-mail je odeslaný.</p>;
+  return <div className="reply"><label>{mail ? <>E-mail z {MAIL_FROM} pro {x.contact}</> : <>SMS pro {x.contact}</>}<textarea rows={9} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} /></label>
+    {x.sent ? <p>Na tenhle nápad už jsi odpověděl, odejde druhá zpráva.</p> : null}{err && <p className="err" role="alert">{err}</p>}
+    <div className="acts">{mail ? <button disabled={!!state} onClick={() => void send()}>{state ? 'Odesílám…' : 'Odeslat'}</button> : <a href={`sms:${x.contact.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(text)}`}>Otevřít SMS</a>}<button onClick={onClose}>Zrušit</button></div></div>;
 }
 function Attachment({ x, pass }: { x: IdeaRow; pass: string }) {
   const [src, setSrc] = useState(''), [err, setErr] = useState(''), kind = x.type.split('/')[0]!, name = { image: 'fotku', audio: 'zvuk', video: 'video' }[kind] ?? 'přílohu';

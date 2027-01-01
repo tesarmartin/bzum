@@ -1,5 +1,5 @@
 // Server: statické soubory + místnosti (Durable Object) + hlas moderátora s mezipamětí.
-import { IDEA_FILE_MAX } from '../src/game/idea.ts';
+import { IDEA_FILE_MAX, MAIL_FROM, MAIL_SUBJECT } from '../src/game/idea.ts';
 import { perform, ACTING, AZURE_STYLE, HOST_STYLE, toneOf } from '../src/game/tone.ts';
 import { DurableObject } from 'cloudflare:workers';
 import type { FlagStat, GameStat, RatingStat } from '../src/game/stats.ts';
@@ -22,6 +22,8 @@ export interface Env {
   PODPORA_UCET?: string; PODPORA_JMENO?: string; PODPORA_ICO?: string; PODPORA_SIDLO?: string;
   /** Tajná adresa, na kterou přijde zpráva o každé začaté hře (třeba webhook z Home Assistanta). Bez ní se nic neposílá. */
   UPOZORNENI_URL?: string;
+  /** Odesílání odpovědí na nápady. */
+  EMAIL?: { send(m: { to: string; from: { email: string; name: string }; replyTo: string; subject: string; text: string }): Promise<unknown> };
   TTS_DAILY_CHARS?: string;
   ELEVENLABS_API_KEY?: string; ELEVENLABS_VOICE_ID?: string; ELEVENLABS_MODEL?: string; /** „1“ pustí hlasy z ElevenLabs do hry. Bez toho slouží klíč jen k ukázce ve statistikách. */ ELEVENLABS_LIVE?: string; /** „zive“ nebo „naplno“ (výchozí), viz game/tone.ts. */ ELEVENLABS_STYLE?: string; ELEVENLABS_TEST_URL?: string;
   AZURE_SPEECH_KEY?: string; AZURE_SPEECH_REGION?: string; AZURE_VOICE?: string;
@@ -204,6 +206,16 @@ export default {
       if (!('error' in out) && b?.action === 'ideafile') {
         const f = await env.STATS.getByName('all').ideaFile(String(b.text ?? '').slice(0, 40));
         return f ? new Response(f.data, { headers: { 'content-type': f.type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } }) : json({ error: 'Příloha už tu není.' }, 404);
+      }
+      if (!('error' in out) && b?.action === 'reply') {
+        const id = String(b.text ?? '').slice(0, 40), text = String(b.note ?? '').trim(), to = await env.STATS.getByName('all').ideaMail(id);
+        if (!env.EMAIL) return json({ error: 'Odesílání e-mailů není zapnuté.' }, 501);
+        if (!to) return json({ error: 'U nápadu už není e-mail.' }, 404);
+        if (text.length < 10 || text.length > 2000) return json({ error: 'Zpráva musí mít 10 až 2 000 znaků.' }, 400);
+        try { await env.EMAIL.send({ to, from: { email: MAIL_FROM, name: 'Bzum!' }, replyTo: MAIL_FROM, subject: MAIL_SUBJECT, text }); }
+        catch (e) { const code = String((e as { code?: unknown }).code ?? ''); console.error('E-mail', code); return json({ error: /SENDER|NOT_READY/.test(code) ? 'Cloudflare ještě nemá pro hrajbzum.cz zapnuté odesílání (Email Sending).' : `E-mail se nepodařilo odeslat${code ? ` (${code})` : ''}.` }, 502); }
+        await env.STATS.getByName('all').replied(id, b.kind === 'ano');
+        return json({ ok: true });
       }
       if (!('error' in out) && b?.action === 'eleven') return json(await elevenVoices(env));
       if (!('error' in out) && b?.action === 'sample') {
