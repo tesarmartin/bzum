@@ -10,6 +10,8 @@
   "compatibility_date": "2026-11-01",
   "assets": { "binding": "ASSETS", "directory": "./dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "VOICE", "class_name": "Voice" }, { "name": "STATS", "class_name": "Stats" }, { "name": "BOARD", "class_name": "Board" }] },
+  // Odpovědi na nápady ze statistik. Posílat smí jen z téhle adresy; doména musí mít v Cloudflare zapnuté Email Sending.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["info@hrajbzum.cz"] }],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Voice"] }, { "tag": "v2", "new_sqlite_classes": ["Stats"] }, { "tag": "v3", "new_sqlite_classes": ["Board"] }],
   "vars": {
     // Pojistka proti útratě: víc nových znaků se za den nenamluví, hra pak přejde na hlas prohlížeče.

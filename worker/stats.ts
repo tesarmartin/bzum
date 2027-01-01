@@ -20,7 +20,7 @@ async function digest(text: string) {
 }
 
 interface Who { name: string; why: string; at: number }
-export interface Ask { action?: unknown; sort?: unknown; kind?: unknown; age?: unknown; cat?: unknown; text?: unknown; min?: unknown; offset?: unknown }
+export interface Ask { action?: unknown; sort?: unknown; kind?: unknown; age?: unknown; cat?: unknown; text?: unknown; note?: unknown; min?: unknown; offset?: unknown }
 
 export class Stats extends DurableObject<Env> {
   private misses: number[] = [];
@@ -43,6 +43,7 @@ export class Stats extends DurableObject<Env> {
     sql.exec(`CREATE TABLE IF NOT EXISTS idea_files (id TEXT, part INTEGER, data BLOB, PRIMARY KEY (id, part))`);
     // Poslední hra v místnosti: podle ní se pozná, která hra právě běží.
     sql.exec(`CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, game TEXT) WITHOUT ROWID`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS replies (id TEXT PRIMARY KEY, at INTEGER, yes INTEGER) WITHOUT ROWID`);
     sql.exec(`CREATE TABLE IF NOT EXISTS votes (cat TEXT PRIMARY KEY, offered INTEGER, won INTEGER) WITHOUT ROWID`);
   }
 
@@ -112,6 +113,9 @@ export class Stats extends DurableObject<Env> {
   }
   /** Po devadesáti dnech zmizí kontakt, i kdyby na nápad nikdo neodpověděl. */
   private tidy() { this.ctx.storage.sql.exec("UPDATE ideas SET contact = '' WHERE contact != '' AND at < ?", Date.now() - KEEP_NAMES); }
+  /** Komu odpovědět. Adresa se bere z uloženého nápadu, nikdy z požadavku. */
+  ideaMail(id: string): string { const c = this.ctx.storage.sql.exec<{ contact: string }>('SELECT contact FROM ideas WHERE id = ?', id).toArray()[0]?.contact ?? ''; return isMail(c) ? c : ''; }
+  replied(id: string, yes: boolean) { this.ctx.storage.sql.exec('INSERT OR REPLACE INTO replies VALUES (?,?,?)', id, Date.now(), yes ? 1 : 0); }
   ideaFile(id: string): { type: string; data: ArrayBuffer } | null {
     const sql = this.ctx.storage.sql, row = sql.exec<{ type: string; size: number }>("SELECT type, size FROM ideas WHERE id = ? AND type != ''", id).toArray()[0];
     if (!row) return null;
@@ -179,8 +183,8 @@ export class Stats extends DurableObject<Env> {
     if (!ok) { this.misses.push(Date.now()); return { error: 'Heslo nesedí.' }; }
     const sql = this.ctx.storage.sql, all = (q: string, ...v: (string | number)[]) => sql.exec(q, ...v).toArray();
     if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings', 'voices', 'visits', 'rooms']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
-    if (['live', 'watch', 'voice', 'eleven', 'sample', 'ideafile'].includes(String(b.action))) return { ok: true }; // vyřídí to vývěska a místnost, tady se jen ověřilo heslo
-    if (b.action === 'ideadone') { const id = str(b.text, 40); sql.exec('DELETE FROM ideas WHERE id = ?', id); sql.exec('DELETE FROM idea_files WHERE id = ?', id); return { ok: true }; }
+    if (['live', 'watch', 'voice', 'eleven', 'sample', 'ideafile', 'reply'].includes(String(b.action))) return { ok: true }; // vyřídí to vývěska a místnost, tady se jen ověřilo heslo
+    if (b.action === 'ideadone') { const id = str(b.text, 40); sql.exec('DELETE FROM ideas WHERE id = ?', id); sql.exec('DELETE FROM idea_files WHERE id = ?', id); sql.exec('DELETE FROM replies WHERE id = ?', id); return { ok: true }; }
     if (b.action === 'solved') { sql.exec('DELETE FROM flags WHERE id = ?', str(b.text, 40)); return { ok: true }; }
     if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks, age FROM questions ORDER BY cat, q') };
     if (b.action === 'questions') {
@@ -207,7 +211,7 @@ export class Stats extends DurableObject<Env> {
         notes: all("SELECT at, stars, note, notv, people FROM ratings WHERE note != '' ORDER BY at DESC LIMIT 200"),
       },
       flags: all('SELECT f.*, q.answered, q.points FROM flags f LEFT JOIN questions q ON q.id = f.id ORDER BY f.n DESC, f.at DESC LIMIT 200'),
-      ideas: all('SELECT * FROM ideas ORDER BY at DESC LIMIT 300'),
+      ideas: all('SELECT i.*, r.at AS sent, r.yes FROM ideas i LEFT JOIN replies r ON r.id = i.id ORDER BY i.at DESC LIMIT 300'),
       visits: all('SELECT day, page, src, phone, n, at FROM visits ORDER BY day DESC LIMIT 5000'),
       starts: all('SELECT at FROM games ORDER BY at DESC LIMIT 5000').map((r) => r.at),
       left: all(`SELECT step, count(*) AS n FROM games WHERE ${quit} GROUP BY step`, runs),
