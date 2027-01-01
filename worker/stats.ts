@@ -184,6 +184,8 @@ export class Stats extends DurableObject<Env> {
     const sql = this.ctx.storage.sql, all = (q: string, ...v: (string | number)[]) => sql.exec(q, ...v).toArray();
     if (b.action === 'reset') { for (const t of ['games', 'players', 'questions', 'rounds', 'votes', 'flags', 'ratings', 'voices', 'visits', 'rooms']) sql.exec(`DELETE FROM ${t}`); return { ok: true }; }
     if (['live', 'watch', 'voice', 'eleven', 'sample', 'ideafile', 'reply'].includes(String(b.action))) return { ok: true }; // vyřídí to vývěska a místnost, tady se jen ověřilo heslo
+    if (b.action === 'ideaclose') { const id = str(b.text, 40); if (sql.exec('SELECT 1 FROM ideas WHERE id = ?', id).toArray().length) this.replied(id, 3); return { ok: true }; }
+    if (b.action === 'ideaopen') { sql.exec('DELETE FROM replies WHERE id = ?', str(b.text, 40)); return { ok: true }; }
     if (b.action === 'ideadone') { const id = str(b.text, 40); sql.exec('DELETE FROM ideas WHERE id = ?', id); sql.exec('DELETE FROM idea_files WHERE id = ?', id); sql.exec('DELETE FROM replies WHERE id = ?', id); return { ok: true }; }
     if (b.action === 'solved') { sql.exec('DELETE FROM flags WHERE id = ?', str(b.text, 40)); return { ok: true }; }
     if (b.action === 'export') return { rows: all('SELECT kind, cat, q, ans, shown, seen, answered, points, ms, picks, age FROM questions ORDER BY cat, q') };
