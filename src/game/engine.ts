@@ -1427,6 +1427,8 @@ export class Game {
     this.ended = { id: this.gid, rounds: this.show.flatMap((x) => { const r = ROUNDS.find((y) => y.id === x); return r ? [{ id: r.id, name: r.name }] : []; }), people: this.people().length, by: new Set() };
     const order = this.ranking();
     const awards = this.awards();
+    // Věty se jmény se namluví už během bubnů, jinak by hlas dobíhal za obrazem.
+    this.speaker.prefetch([...order.slice(0, 3).map((p, i) => L.place(i + 1, p.name)).reverse(), ...awards.map((a) => L.award(a.title, this.name(a.seat)))]);
     this.set({ k: 'podium', order: order.map((p) => p.seat), shown: 0, awards, awardsShown: 0 });
     this.sfx.play('whoosh');
     await this.say(pick(this.S.podium), 'napeti');
@@ -1438,14 +1440,14 @@ export class Game {
       if (place !== 1) this.sfx.play('clap');
       if (place === 1) { this.sfx.play('cheer'); this.vibe(order[0]!.seat, [100, 50, 100, 50, 400]); }
       await this.say(L.place(place, order[place - 1]!.name), 'radost');
-      await this.clock.sleep(800);
+      await this.clock.sleep(1200);
     }
     await this.say(pick(this.S.awards));
     for (const [i, a] of awards.entries()) {
       this.patch({ awardsShown: i + 1 });
       this.sfx.play('reveal'); this.sfx.play(i % 2 ? 'clap' : 'laugh');
       await this.say(L.award(a.title, this.name(a.seat)), 'radost');
-      await this.clock.sleep(600);
+      await this.clock.sleep(1200);
     }
     this.sfx.play('applause');
     await this.say(pick(this.S.bye), 'radost');
