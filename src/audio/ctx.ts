@@ -33,6 +33,16 @@ function studio(c: AudioContext, from: AudioNode, to: AudioNode) {
   press.connect(echo); echo.connect(wet); wet.connect(to);
 }
 const heard: [at: number, v: number][] = [], wave = new Uint8Array(512);
+/** Pustí nahrávku a počká, až opravdu dozní. Když se zvuk na chvíli zadrhne, měří se čas zvuku, ne hodin, ať se věta neutne. */
+export function playOut(s: AudioBufferSourceNode, dur: number): Promise<void> {
+  const { ctx: c } = audio();
+  return new Promise((ok) => {
+    const from = c.currentTime, began = performance.now();
+    const end = () => { clearInterval(t); ok(); };
+    const t = setInterval(() => { if (c.currentTime - from > dur + 0.25 || performance.now() - began > dur * 1000 + 8000) end(); }, 100);
+    s.onended = end; s.start();
+  });
+}
 /** Jak nahlas je moderátor právě teď slyšet, 0–1. Počítá i s tím, že zvuk z reproduktoru vyjde o chvilku později, třeba přes Bluetooth. */
 export function loudness(): number {
   const { ctx: c, analyser: a } = audio(), now = performance.now(), lag = Math.min(0.5, c.outputLatency || c.baseLatency || 0) * 1000;

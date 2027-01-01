@@ -12,8 +12,11 @@ export class FarSound {
   private ends = 0;
   private music: Parameters<typeof sounds.music>[0] = null;
   private who: { code: string; pid: string };
-  constructor(who: { code: string; pid: string }) {
-    this.who = who;
+  /** Divák vidí i slyší hru o chvilku později, věta se mezitím stihne stáhnout a zvuk sedí s obrazem. */
+  private hold: number;
+  private warm = new Map<string, Promise<AudioBuffer | null>>();
+  constructor(who: { code: string; pid: string }, hold = 0) {
+    this.who = who; this.hold = hold;
     // Prohlížeč pustí zvuk až po dotyku. iPhone uznává jen konec dotyku nebo klepnutí.
     for (const e of ['pointerup', 'touchend', 'click']) document.addEventListener(e, this.touch, true);
     document.addEventListener('visibilitychange', this.look);
@@ -43,6 +46,11 @@ export class FarSound {
     document.removeEventListener('visibilitychange', this.look);
   }
   cue(c: Cue) {
+    if (!this.hold) return this.run(c);
+    if (this.on && 'say' in c && c.voice) { const k = c.voice + c.say; this.warm.set(k, this.load(c.say, c.voice).catch(() => null)); setTimeout(() => this.warm.delete(k), 10_000); }
+    setTimeout(() => this.run(c), this.hold);
+  }
+  private run(c: Cue) {
     if ('music' in c) this.music = c.music;
     if (!this.on || document.visibilityState === 'hidden') return;
     if ('music' in c) return sounds.music(c.music);
@@ -68,11 +76,11 @@ export class FarSound {
   }
   private async speak(text: string, voice: string | null) {
     // Mobil je za televizí o kousek pozadu. Konec předchozí věty proto nechá doznít a novou pustí hned po něm.
-    const left = () => (this.src ? this.ends - performance.now() : 0), tail = left() > 0 && left() < 2500;
+    const left = () => (this.src ? this.ends - performance.now() : 0), tail = left() > 0 && left() < 3500;
     if (!tail) this.quiet();
     const me = ++this.turn;
     this.aloud = null;
-    const buf = voice ? await this.load(text, voice).catch(() => null) : null;
+    const buf = voice ? await (this.warm.get(voice + text) ?? this.load(text, voice).catch(() => null)) : null;
     if (me !== this.turn || !this.on) return;
     if (left() > 0) { await new Promise((ok) => setTimeout(ok, left() + 60)); if (me !== this.turn || !this.on) return; }
     duck(true);

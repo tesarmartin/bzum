@@ -4,7 +4,7 @@
 //   3. mobil    – když televize česky neumí, mluví telefon prvního hráče
 // Titulky běží vždy, takže se dá hrát i bez hlasu.
 import type { VoiceStat } from '../game/stats.ts';
-import { audio, duck, loudness, mumble } from './ctx.ts';
+import { audio, duck, loudness, mumble, playOut } from './ctx.ts';
 import type { Speaker } from '../game/engine.ts';
 
 export type VoiceMode = 'auto' | 'cloud' | 'browser' | 'phone' | 'off';
@@ -72,6 +72,8 @@ export class HostVoice implements Speaker {
   hasPhone: () => boolean = () => false;
   /** Ohlásí, co moderátor právě začal říkat (`voice` jen u nahrávky ze serveru), nebo že ho někdo utnul. */
   onSay: (text: string, voice: string | null) => void = () => {};
+  /** O kolik ms dřív se věta ohlásí mobilům hráčů na dálku, ať ji stihnou stáhnout a mluví se všude zároveň. */
+  lead: () => number = () => 0;
   /** Kdo doopravdy mluvil: kolik vět a u náhradních hlasů i které. Jde to do soukromých statistik. */
   private heard = new Map<string, VoiceStat>();
   private note(who: string, text: string) {
@@ -173,6 +175,8 @@ export class HostVoice implements Speaker {
     this.queue = [...new Set([...texts, ...this.queue])].filter((t) => !this.clips.has(t)); // nejnovější přání má přednost
     this.pump();
   }
+  /** Nahrávka je stažená, nebo se na žádnou nečeká. */
+  ready(text: string) { return this.source() !== 'cloud' || this.by.has(text); }
   private pump() {
     while (this.busy < 3 && this.queue.length) {
       this.busy++;
@@ -207,15 +211,18 @@ export class HostVoice implements Speaker {
   private async playClip(text: string, me: number): Promise<boolean> {
     // Když se nahrávka nestihne do 6 sekund, řekne větu prohlížeč a hra nečeká.
     const data = await Promise.race([this.clip(text), wait(6000).then(() => null)]);
+    const ahead = data && me === this.turn ? this.lead() : 0, from = performance.now();
+    if (ahead) this.onSay(text, this.voice);
     const buf = data && (await new Promise<AudioBuffer | null>((ok) => audio().ctx.decodeAudioData(data.slice(0), ok, () => ok(null))));
     if (me !== this.turn) return true;
     if (!buf) return false;
+    if (ahead) { await wait(Math.max(0, ahead - (performance.now() - from))); if (me !== this.turn) return true; }
     const { ctx, voice } = audio();
     const s = (this.src = ctx.createBufferSource());
     s.buffer = buf; s.connect(voice);
-    this.onSay(text, this.voice);
+    if (!ahead) this.onSay(text, this.voice);
     this.note(this.by.get(text) ?? this.voice, text);
-    await new Promise<void>((done) => { s.onended = () => done(); s.start(); setTimeout(done, buf.duration * 1000 + 800); });
+    await playOut(s, buf.duration);
     if (this.src === s) this.src = null;
     return true;
   }
