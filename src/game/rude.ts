@@ -3,7 +3,7 @@
 /** Kořeny, které vadí kdekoli ve jméně, i s mezerami, čísly místo písmen a zdvojenými písmeny. */
 const ROOTS = /^porno|kokot|curak|curaci?$|picus|picovin|(?<!s)mrd(?!i)|zmrd|kurv|pizd|zjeb|jeba[tkn]|jebn|jebe|vyjeb|pojeb|najeb|ojeb|(?<!c|kni)hovn|nasrat|posrat|vysrat|zasran|posran|nasran|vysran|srack|sraci|prdel|buzerant|buzik|(?<!pri)buzna|sukac|sukat(?!a)|sukani|prcat|prcani|honibrk|pindour|devka|(?<!se)kunda(?!l)|kundicka|penis(?!te)|vagin(?!g)|klitoris|orgasm|(?<!ge)orgie|gangban|incest|masturb|(?<!k)onani|ejakul|dildo|blowjob|bukake|cumshot|pedofil|nekrofil|zoofil|znasil|fuck|bitch|whore|hitler|nacist[aiey]|holokaust|siegheil/;
 /** Krátká slova jen samostatně, jinak by neprošla slušná jména (Picasso, Kundera, Analýza). */
-const WORDS = new Set('pica pice pici pico picu kundo kundy kunde kundu sex porn porno porna anal anus cunt cock shit slut rape negr negri heil srac srat seru serte cecky cum fuk'.split(' '));
+const WORDS = new Set('pica pice pici pico picu kundo kundy kunde kundu sex porn porno porna anal anus cunt cock shit slut rape negr negri heil srac sracek sracci sracicka srat seru serte cecky cum fuk'.split(' '));
 const DIGITS: Record<string, string> = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i' };
 
 /** Zpráva do veřejného chatu: sprostá slova a odkazy se zakryjí. */
