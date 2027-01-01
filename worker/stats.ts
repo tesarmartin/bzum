@@ -115,7 +115,7 @@ export class Stats extends DurableObject<Env> {
   private tidy() { this.ctx.storage.sql.exec("UPDATE ideas SET contact = '' WHERE contact != '' AND at < ?", Date.now() - KEEP_NAMES); }
   /** Komu odpovědět. Adresa se bere z uloženého nápadu, nikdy z požadavku. */
   ideaMail(id: string): string { const c = this.ctx.storage.sql.exec<{ contact: string }>('SELECT contact FROM ideas WHERE id = ?', id).toArray()[0]?.contact ?? ''; return isMail(c) ? c : ''; }
-  replied(id: string, yes: boolean) { this.ctx.storage.sql.exec('INSERT OR REPLACE INTO replies VALUES (?,?,?)', id, Date.now(), yes ? 1 : 0); }
+  replied(id: string, yes: number) { this.ctx.storage.sql.exec('INSERT OR REPLACE INTO replies VALUES (?,?,?)', id, Date.now(), yes); }
   ideaFile(id: string): { type: string; data: ArrayBuffer } | null {
     const sql = this.ctx.storage.sql, row = sql.exec<{ type: string; size: number }>("SELECT type, size FROM ideas WHERE id = ? AND type != ''", id).toArray()[0];
     if (!row) return null;
