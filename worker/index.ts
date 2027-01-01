@@ -158,7 +158,7 @@ export default {
       if (!b || !/^\d{4}$/.test(String(b.code)) || typeof b.key !== 'string' || !(await env.ROOMS.getByName(String(b.code)).owns(b.key))) return json({ error: 'Neplatná místnost.' }, 403);
       if (b.rating) return json({ ok: await env.STATS.getByName('all').rate(b.rating as RatingStat) });
       if (b.flag) return json({ ok: await env.STATS.getByName('all').flag(b.flag as FlagStat) });
-      return json({ ok: await env.STATS.getByName('all').add(b.game as GameStat) });
+      return json({ ok: await env.STATS.getByName('all').add(b.game as GameStat, String(b.code)) });
     }
     // Nápad na otázku z hlavní stránky, může mít přílohu.
     if (url.pathname === '/api/napad' && req.method === 'POST') {
@@ -198,7 +198,7 @@ export default {
     if (url.pathname === '/api/statistiky' && req.method === 'POST') {
       const b = (await req.json().catch(() => null)) as (Ask & { password?: unknown }) | null;
       if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 8) return json({ error: 'V Cloudflare chybí tajná hodnota ADMIN_PASSWORD (aspoň 8 znaků).' }, 501);
-      const out = await env.STATS.getByName('all').read(await same(String(b?.password ?? ''), env.ADMIN_PASSWORD), b ?? {});
+      const out = await env.STATS.getByName('all').read(await same(String(b?.password ?? ''), env.ADMIN_PASSWORD), b ?? {}, b?.action ? [] : (await env.BOARD.getByName('all').all()).filter((g) => g.running).map((g) => g.code));
       if (!('error' in out) && b?.action === 'live') { const board = env.BOARD.getByName('all'), [rows, web] = await Promise.all([board.all(), board.online()]); return json({ rows, web }); }
       if (!('error' in out) && b?.action === 'voice') return json(await env.VOICE.getByName('cs').usage());
       if (!('error' in out) && b?.action === 'ideafile') {
