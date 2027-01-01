@@ -465,7 +465,10 @@ export class Voice extends DurableObject<Env> {
     if (spent + text.length > Number(this.env.TTS_DAILY_CHARS || 15000)) { this.empty = day; console.warn('Denní limit znaků je vyčerpaný.'); return null; }
     const name = voice.slice(3);
     if (voice.startsWith('gm:') && Date.now() < this.rest) return null; // Google hlásí vyčerpaný limit, chvíli se nezkouší
-    const res = await (voice.startsWith('gm:') ? this.gemini(name, text) : voice.startsWith('el:') ? this.eleven(name, text) : this.azure(name, text));
+    const began = Date.now(), order = () => (voice.startsWith('gm:') ? this.gemini(name, text) : voice.startsWith('el:') ? this.eleven(name, text) : this.azure(name, text));
+    let res = await order();
+    // Přechodnou chybu (přetížená služba) hned zkusíme znovu, ať větu nemusí říkat náhradní hlas.
+    if (!res.ok && voice.startsWith('az:') && (res.status === 429 || res.status >= 500) && Date.now() - began < 2500) { await res.body?.cancel(); await new Promise((ok) => setTimeout(ok, 300)); res = await order(); }
     if (res.status === 429 && voice.startsWith('gm:')) this.rest = Date.now() + 60_000;
     if (!res.ok) { console.error('TTS', voice, res.status, (await res.text()).slice(0, 300)); return null; }
     sql.exec('INSERT INTO usage VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET chars = chars + excluded.chars', day, text.length);
