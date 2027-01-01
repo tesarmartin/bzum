@@ -315,7 +315,7 @@ const SPOKE: Record<string, string> = { prohlizec: 'hlas prohlížeče', mobil: 
 function voiceName(id: string): string {
   if (SPOKE[id]) return SPOKE[id];
   if (id.startsWith('gm:')) return `${id.slice(3)} (Gemini)`;
-  if (id.startsWith('el:')) return 'ElevenLabs';
+  if (id.startsWith('el:')) return 'Karel';
   const name = id.split('-').slice(2).join('-').replace(/:.*/, '').replace('Neural', '').replace('Antonin', 'Antonín');
   return id.includes('Dragon') ? `${name} HD` : name || id;
 }

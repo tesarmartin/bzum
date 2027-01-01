@@ -75,7 +75,7 @@ export function VoiceTest({ pass }: { pass: string }) {
   return (
     <section className="voicetest"><h2>Ukázka hlasů z ElevenLabs</h2>
       {!info.key ? <p>Klíč z ElevenLabs zatím není nastavený. V Cloudflare ho přidej jako Secret <b>ELEVENLABS_API_KEY</b>. Do hry se tím nic nepustí.</p> : info.error ? <p className="err" role="alert">{info.error}</p> : !info.voices.length ? <p>Na účtu nejsou žádné hlasy. V ElevenLabs si je přidej do My Voices.</p> : <>
-        <p>{info.live ? 'Hlasy z ElevenLabs jsou puštěné do hry.' : 'Hráči pořád slyší Granta, tohle je jen pro tebe.'} Celá ukázka stojí asi {n(size)} znaků z tvého účtu, ale jen poprvé. Každý hlas a projev se platí zvlášť.</p>
+        <p>{info.live ? 'Ve hře je na výběr Karel, výchozí je Grant.' : 'Hráči pořád slyší Granta, tohle je jen pro tebe.'} Celá ukázka stojí asi {n(size)} znaků z tvého účtu, ale jen poprvé. Každý hlas a projev se platí zvlášť.</p>
         <div className="pickvoice"><label>Hlas<select value={voice} onChange={(e) => { stop(); setErr(''); setVoice(e.target.value); }}>{info.voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label></div>
         <div className="seg">{([['naplno', 'Naplno'], ['zive', 'Živě']] as const).map(([k, t]) => <button key={k} aria-pressed={style === k} onClick={() => { stop(); setErr(''); setStyle(k); }}>{t}</button>)}</div>
         <div className="tests"><button onClick={() => void play(voice, 0, last)}>Přehrát ElevenLabs</button><button onClick={() => void play('azure', 0, last)}>Přehrát Granta</button><button onClick={stop} disabled={!at}>Zastavit</button></div>
