@@ -48,3 +48,4 @@
 1|Pštrosí vejce je největší ptačí vejce na světě.|
 0|Pštros umí létat.|Pštros nelétá, zato rychle běhá.
 1|Kočka má na předních tlapkách víc prstů než na zadních.|
+1|Fotbalový klub Borussia Dortmund je z Německa.|

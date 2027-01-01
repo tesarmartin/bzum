@@ -239,6 +239,7 @@ Do které popelnice patří noviny?|Do modré|Do žluté|Do zelené|Do hnědé
 Do které popelnice patří sklenice od okurek?|Do zelené|Do modré|Do žluté|Do hnědé
 Kolik dní má přestupný rok?|366|365|364|360
 Který měsíc má nejméně dní?|Únor|Duben|Listopad|Leden
+Který měsíc má v přestupném roce 29 dní?|Únor|Leden|Březen|Prosinec
 Kdy je nejdelší den v roce?|V červnu|V srpnu|V prosinci|V březnu
 Jak se jmenuje zamrzlá rosa na trávě?|Jíní|Kroupy|Závěj|Rampouch
 ## Hádanky a chytáky

@@ -456,6 +456,7 @@ Kolik písmen má slovo pes?|Tři|Dvě|Čtyři|Pět
 Kolik písmen má slovo máma?|Čtyři|Tři|Pět|Dvě
 Který měsíc je první v roce?|Leden|Březen|Květen|Prosinec
 Který měsíc je poslední v roce?|Prosinec|Leden|Říjen|Srpen
+Který měsíc je nejkratší?|Únor|Leden|Březen|Prosinec
 Ve kterém měsíci jsou Vánoce?|V prosinci|V lednu|V květnu|V říjnu
 Co slavíme 31. prosince?|Silvestr|Velikonoce|Den dětí|Mikuláše
 Co je vidět na nebi o půlnoci na Silvestra?|Ohňostroj|Duha|Slunce|Draci
