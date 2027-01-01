@@ -69,7 +69,7 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
   const [flags, setFlags] = useState(d.flags);
   const [ideas, setIdeas] = useState(d.ideas ?? []);
   useEffect(() => { setFlags(d.flags); setIdeas(d.ideas ?? []); }, [d]);
-  const waits = flags.length + ideas.length;
+  const fresh = ideas.filter((x) => !x.sent).length, waits = flags.length + fresh;
   const go = (t: Tab) => { setTab(t); history.replaceState(null, '', `#${t}`); document.querySelector('.st')?.parentElement?.scrollTo(0, 0); window.scrollTo(0, 0); };
   const none = !d.total.games && tab !== 'hry' && tab !== 'ohlasy' && tab !== 'hlas';
   return (
@@ -78,11 +78,11 @@ function Report({ d, pass, busy, reload, leave }: { d: Data; pass: string; busy:
       <nav className="tabs" aria-label="Části statistik">{TABS.map(([k, t]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>{t}{k === 'ohlasy' && waits > 0 && <b aria-label={`${waits} čeká na vyřízení`}>{waits}</b>}</button>)}</nav>
       {tab === 'prehled' && <Online ask={(body) => ask(pass, body)} />}
       {none ? <>{tab === 'prehled' && <Visits list={d.visits ?? []} starts={d.starts} />}<p>Zatím tu nic není. První čísla se objeví po dohraném kole.</p></>
-        : tab === 'prehled' ? <Overview d={d} ideas={ideas.length} flags={flags.length} go={go} pass={pass} reload={reload} />
+        : tab === 'prehled' ? <Overview d={d} ideas={fresh} flags={flags.length} go={go} pass={pass} reload={reload} />
         : tab === 'hry' ? <><LiveGames ask={(body) => ask(pass, body)} /><section><h2>Odehrané hry</h2>{d.games.length ? <Games games={d.games} total={d.total.games} /> : <p>Zatím žádné.</p>}</section></>
         : tab === 'kola' ? <Rounds d={d} />
         : tab === 'otazky' ? <Questions pass={pass} cats={d.topics.map((x) => x.cat)} />
-        : tab === 'ohlasy' ? <><Ideas list={ideas} pass={pass} onDone={(id) => setIdeas((l) => l.filter((x) => x.id !== id))} /><Flags list={flags} pass={pass} onSolved={(id) => setFlags((f) => f.filter((x) => x.id !== id))} /><Voices r={d.ratings} /></>
+        : tab === 'ohlasy' ? <><Ideas list={ideas} pass={pass} onDone={(id) => setIdeas((l) => l.filter((x) => x.id !== id))} onMark={(id, yes) => setIdeas((l) => l.map((x) => (x.id === id ? { ...x, yes, sent: yes === null ? null : Date.now() } : x)))} /><Flags list={flags} pass={pass} onSolved={(id) => setFlags((f) => f.filter((x) => x.id !== id))} /><Voices r={d.ratings} /></>
         : <><VoiceUse pass={pass} /><EmotionTest pass={pass} /><VoiceTest pass={pass} /><Prerecord pass={pass} /></>}
     </div></div>
   );
@@ -341,33 +341,37 @@ function Games({ games, total }: { games: GRow[]; total: number }) {
 
 // ---------- ohlasy ----------
 /** Nápady na otázky z hlavní stránky. Odpověď se píše z vlastního e-mailu nebo telefonu, text je předepsaný. */
-function Ideas({ list, pass, onDone }: { list: IdeaRow[]; pass: string; onDone: (id: string) => void }) {
-  const m = useMore(list.length, 8), [copied, setCopied] = useState('');
+/** Nápady, které čekají na odpověď, a pod nimi sbalený archiv vyřízených. */
+function Ideas({ list, pass, onDone, onMark }: { list: IdeaRow[]; pass: string; onDone: (id: string) => void; onMark: (id: string, yes: number | null) => void }) {
+  const wait = list.filter((x) => !x.sent), old = list.filter((x) => x.sent).sort((a, b) => b.sent! - a.sent!), m = useMore(wait.length, 8), more = useMore(old.length, 8), [copied, setCopied] = useState('');
   const done = async (x: IdeaRow) => { if (!confirm('Smazat nápad i s přílohou a kontaktem? Nejde to vrátit.')) return; try { await ask(pass, { action: 'ideadone', text: x.id }); onDone(x.id); } catch (e) { alert((e as Error).message); } };
   const [open, setOpen] = useState<{ id: string; yes: Verdict } | null>(null);
+  const mark = async (x: IdeaRow, close: boolean) => { try { await ask(pass, { action: close ? 'ideaclose' : 'ideaopen', text: x.id }); onMark(x.id, close ? 3 : null); } catch (e) { alert((e as Error).message); } };
   const copy = (x: IdeaRow) => void navigator.clipboard?.writeText([x.q, `Správně: ${x.ans}`, `Špatně: ${(JSON.parse(x.wrong) as string[]).join(', ') || 'neuvedeno'}`, `Pro koho: ${x.who}`, ...(x.note ? [`Poznámka: ${x.note}`] : []), ...(x.type ? ['Má přílohu.'] : [])].join('\n')).then(() => { setCopied(x.id); setTimeout(() => setCopied(''), 2000); });
-  return <section className="ideas"><h2>Nápady na otázky</h2>{!list.length && <p>Zatím žádné. Posílají se tlačítkem na hlavní stránce.</p>}<ul>{list.slice(0, m.n).map((x) => { const wrong = JSON.parse(x.wrong) as string[]; return (
+  const row = (x: IdeaRow) => { const wrong = JSON.parse(x.wrong) as string[]; return (
     <li key={x.id}><b>{x.q}</b><p>Správně: {x.ans}.{wrong.length ? ` Špatně: ${wrong.join(', ')}.` : ''}</p><p className="fine">{new Date(x.at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}, {x.who}{x.note ? `. ${x.note}` : ''}</p>
       {x.type && <Attachment x={x} pass={pass} />}
       <p>{x.contact ? <>Kontakt: {x.contact}</> : 'Bez kontaktu.'}</p>
-      {x.sent ? <p className="good">Odpovězeno {new Date(x.sent).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}: {['otázku jsme nepřidali', 'otázka je přidaná', 'takovou už máme'][x.yes ?? 0]}.</p> : null}
-      {open?.id === x.id && <Reply key={String(open.yes)} x={x} yes={open.yes} pass={pass} onClose={() => setOpen(null)} />}
-      <div className="acts">{x.contact && open?.id !== x.id && <><button onClick={() => setOpen({ id: x.id, yes: 1 })}>Napsat, že je přidaná</button><button onClick={() => setOpen({ id: x.id, yes: 2 })}>Napsat, že ji už máme</button><button onClick={() => setOpen({ id: x.id, yes: 0 })}>Napsat, že ne</button></>}<button onClick={() => copy(x)}>{copied === x.id ? 'Zkopírováno' : 'Kopírovat'}</button><button onClick={() => void done(x)}>Smazat</button></div></li>); })}</ul>{m.more}</section>;
+      {x.sent ? <p className="good">{x.yes === 3 ? 'Vyřízeno bez odpovědi' : 'Odpovězeno'} {new Date(x.sent).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}{x.yes === 3 ? '' : `: ${['otázku jsme nepřidali', 'otázka je přidaná', 'takovou už máme'][x.yes ?? 0]}`}.</p> : null}
+      {open?.id === x.id && <Reply key={String(open.yes)} x={x} yes={open.yes} pass={pass} onSent={() => { const yes = open.yes; setOpen(null); onMark(x.id, yes); }} onClose={() => setOpen(null)} />}
+      <div className="acts">{x.contact && !x.sent && open?.id !== x.id && <><button onClick={() => setOpen({ id: x.id, yes: 1 })}>Napsat, že je přidaná</button><button onClick={() => setOpen({ id: x.id, yes: 2 })}>Napsat, že ji už máme</button><button onClick={() => setOpen({ id: x.id, yes: 0 })}>Napsat, že ne</button></>}{!x.sent && <button onClick={() => void mark(x, true)}>Vyřídit bez odpovědi</button>}{x.sent && <button onClick={() => void mark(x, false)}>Vrátit mezi nové</button>}<button onClick={() => copy(x)}>{copied === x.id ? 'Zkopírováno' : 'Kopírovat'}</button><button onClick={() => void done(x)}>Smazat</button></div></li>); };
+  return <section className="ideas"><h2>Nápady na otázky</h2>{!wait.length && <p>{list.length ? 'Všechny nápady jsou vyřízené.' : 'Zatím žádné. Posílají se tlačítkem na hlavní stránce.'}</p>}<ul>{wait.slice(0, m.n).map(row)}</ul>{m.more}
+    {old.length > 0 && <details className="extra"><summary>Archiv vyřízených ({old.length})</summary><ul>{old.slice(0, more.n).map(row)}</ul>{more.more}</details>}</section>;
 }
 /** 1 přidaná, 0 nepřidaná, 2 už ji máme. */
 type Verdict = 0 | 1 | 2;
 const VERDICT = ['Tentokrát jsme ji do hry nepřidali, ale budeme rádi za další nápady.', 'Otázku jsme přidali do hry. Můžeš na ni narazit na hrajbzum.cz.', 'Takovou otázku už ve hře máme, takže jsi na dobré stopě. Budeme rádi za další nápady.'];
 /** Odpověď autorovi nápadu. E-mail odejde z adresy hry, na telefonní číslo se otevře SMS. */
-function Reply({ x, yes, pass, onClose }: { x: IdeaRow; yes: Verdict; pass: string; onClose: () => void }) {
+function Reply({ x, yes, pass, onSent, onClose }: { x: IdeaRow; yes: Verdict; pass: string; onSent: () => void; onClose: () => void }) {
   const [text, setText] = useState(`Ahoj,\n\ndíky za nápad na otázku do hry Bzum!\n„${x.q}“\n\n${VERDICT[yes]}\n\nBzum!\nhrajbzum.cz`);
   const [state, setState] = useState<'' | 'posilam' | 'hotovo'>(''), [err, setErr] = useState(''), mail = isMail(x.contact);
   const send = async () => {
     setState('posilam'); setErr('');
-    try { await ask(pass, { action: 'reply', text: x.id, kind: ['ne', 'ano', 'mame'][yes], note: text }); x.sent = Date.now(); x.yes = yes; setState('hotovo'); setTimeout(onClose, 1500); } catch (e) { setErr((e as Error).message); setState(''); }
+    try { await ask(pass, { action: 'reply', text: x.id, kind: ['ne', 'ano', 'mame'][yes], note: text }); setState('hotovo'); setTimeout(onSent, 1500); } catch (e) { setErr((e as Error).message); setState(''); }
   };
   if (state === 'hotovo') return <p className="good" role="status">E-mail je odeslaný.</p>;
   return <div className="reply"><label>{mail ? <>E-mail z {MAIL_FROM} pro {x.contact}</> : <>SMS pro {x.contact}</>}<textarea rows={9} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} /></label>
-    {x.sent ? <p>Na tenhle nápad už jsi odpověděl, odejde druhá zpráva.</p> : null}{err && <p className="err" role="alert">{err}</p>}
+    {err && <p className="err" role="alert">{err}</p>}
     <div className="acts">{mail ? <button disabled={!!state} onClick={() => void send()}>{state ? 'Odesílám…' : 'Odeslat'}</button> : <a href={`sms:${x.contact.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(text)}`}>Otevřít SMS</a>}<button onClick={onClose}>Zrušit</button></div></div>;
 }
 function Attachment({ x, pass }: { x: IdeaRow; pass: string }) {
